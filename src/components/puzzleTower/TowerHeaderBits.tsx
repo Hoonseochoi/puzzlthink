@@ -27,7 +27,8 @@ export function TowerTitle() {
   return <span className="mr-2 rounded-md bg-[linear-gradient(135deg,#ffe9a8,#f5b83d)] px-1.5 py-0.5 align-[3px] font-mono text-[11px] font-black text-[#3b2604]">{tower.floor}F</span>;
 }
 
-/** The floor's countdown (mm:ss), red in the last 30 seconds. */
+/** The floor's countdown (mm:ss), red in the last 30 seconds. None for a game that shows its own clock: two clocks
+ *  with different times left players unsure which one counts. */
 export function TowerClock({ className = '' }: { className?: string }) {
   const tower = useTowerPlay();
   const [now, setNow] = useState(0);
@@ -38,7 +39,7 @@ export function TowerClock({ className = '' }: { className?: string }) {
     const id = window.setInterval(tick, 250);
     return () => window.clearInterval(id);
   }, [tower]);
-  if (!tower || !now) return null;
+  if (!tower || !now || tower.ownClock) return null;
   const left = Math.max(0, tower.deadlineAt - now);
   const s = Math.ceil(left / 1000);
   const low = s <= 30;

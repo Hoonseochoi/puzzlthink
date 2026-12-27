@@ -18,7 +18,7 @@ import { armGame, type GameId } from '@/lib/stats';
 import { watchToken } from '@/lib/keepaliveRpc';
 import { type TowerAttempt, type TowerMe, type TowerResult, towerAbandon, towerAbandonKeepalive, towerFinishClient, towerFinishPool, towerFinishRef, towerMe, towerStart } from '@/lib/puzzleTower/api';
 import { type TowerBoard, buildTowerBoard } from '@/lib/puzzleTower/boards';
-import { GAME_COLOR, NAME_KEY, type TowerFloor, TOWER_TOP, bandOf, floorOf, isPoolGame, towerSlug } from '@/lib/puzzleTower/floors';
+import { GAME_COLOR, NAME_KEY, type TowerFloor, TOWER_TOP, bandOf, floorOf, hasOwnClock, isPoolGame, shownLimitSec, towerSlug } from '@/lib/puzzleTower/floors';
 import { BAND_COLOR, BAND_NAME, challengeText, clockText, floorFeel, floorLine } from '@/lib/puzzleTower/floorText';
 import { TowerContext, type TowerOutcome, type TowerPlay } from '@/lib/puzzleTower/towerContext';
 import { TowerClock } from './TowerHeaderBits';
@@ -178,7 +178,7 @@ export default function TowerShell({ slug, children }: { slug: string; children?
 
   const ctx: TowerPlay | null = useMemo(() => (live ? {
     floor: live.floor, game: live.game, level: live.level ?? undefined, size: live.size ?? undefined, limitSec: Math.round(live.limit_ms / 1000),
-    deadlineAt: live.deadlineAt, challenge: live.challenge ?? undefined, attempt: live.attempt, ref: live.ref, over, report,
+    deadlineAt: live.deadlineAt, ownClock: hasOwnClock(live.game), challenge: live.challenge ?? undefined, attempt: live.attempt, ref: live.ref, over, report,
   } : null), [live, over, report]);
 
   const next = () => {
@@ -295,7 +295,7 @@ function ReadyView({ phase, floor, me, error, onStart, onSignIn }: {
         <p className="mt-1 text-sm font-bold text-white/80">{floorLine(floor, name, en)}</p>
         <p className="mt-2 break-keep text-[13px] text-white/55">{floorFeel(floor, en)}</p>
         <div className="mt-4 grid grid-cols-2 gap-2 text-left">
-          <div className="rounded-xl bg-white/[0.05] px-3 py-2"><p className="text-[10px] font-bold text-white/45">{c.limit}</p><p className="font-mono text-base font-black text-[#ffe9a8]">{clockText(floor.limitSec, en)}</p></div>
+          <div className="rounded-xl bg-white/[0.05] px-3 py-2"><p className="text-[10px] font-bold text-white/45">{c.limit}</p><p className="font-mono text-base font-black text-[#ffe9a8]">{clockText(shownLimitSec(floor), en)}</p></div>
           <div className="rounded-xl bg-white/[0.05] px-3 py-2"><p className="text-[10px] font-bold text-white/45">{c.challenge}</p><p className="text-sm font-black">{ch ?? '—'}</p></div>
         </div>
         <ul className="mt-4 flex flex-wrap justify-center gap-1.5">

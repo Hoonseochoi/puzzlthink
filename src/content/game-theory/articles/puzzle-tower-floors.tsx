@@ -5,7 +5,7 @@
 import type { GTArticle, GTBlock, GTSection } from '../types';
 import type { GameId } from '@/lib/gameCatalog';
 import TowerFloorMap from '@/components/puzzleTower/TowerFloorMap';
-import { BORDER_FLOORS, FLOORS, GAME_ROUTE, ICON_FLOORS, NAME_KEY, bandOf, isPoolGame, type TowerBand, type TowerChallenge, type TowerFloor } from '@/lib/puzzleTower/floors';
+import { BORDER_FLOORS, FLOORS, GAME_ROUTE, ICON_FLOORS, NAME_KEY, bandOf, isPoolGame, type TowerBand, type TowerChallenge, type TowerFloor, shownLimitSec } from '@/lib/puzzleTower/floors';
 import { BAND_NAME, challengeText, clockText, floorSpec } from '@/lib/puzzleTower/floorText';
 import { towerGameName } from '@/content/puzzle-tower';
 
@@ -32,7 +32,7 @@ function line(f: TowerFloor, loc: Loc) {
   const en = loc === 'en', s = spec(f, loc), name = nm(f.game, loc);
   const head = f.size ? `${s} ${name}` : s ? `${name} (${s})` : name;
   const ch = challengeText(f.challenge, f.limitSec, en);
-  return `${head} · ${ch ?? (en ? `${clockText(f.limitSec, true)} limit` : `제한 ${clockText(f.limitSec, false)}`)}`;
+  return `${head} · ${ch ?? (en ? `${clockText(shownLimitSec(f), true)} limit` : `제한 ${clockText(shownLimitSec(f), false)}`)}`;
 }
 const at = (f: TowerFloor, loc: Loc) => (loc === 'en' ? `**Floor ${f.floor}**: ${line(f, loc)}` : `**${f.floor}층**: ${line(f, loc)}`);
 
@@ -62,7 +62,7 @@ function floorTable(b: TowerBand, loc: Loc): GTBlock {
       `${f.floor}${f.boss ? (en ? ' · boss' : ' · 보스') : ''}`,
       nm(f.game, loc),
       spec(f, loc) || '—',
-      clockText(f.limitSec, en),
+      clockText(shownLimitSec(f), en),
       challengeText(f.challenge, f.limitSec, en) ?? '—',
     ]),
     caption: en ? `Floors ${span(b)[0]}–${span(b)[1]} (${BAND_NAME.en[b]})` : `${span(b)[0]}–${span(b)[1]}층 (${BAND_NAME.ko[b]})`,

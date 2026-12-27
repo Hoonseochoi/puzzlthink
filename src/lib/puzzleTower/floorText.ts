@@ -1,6 +1,6 @@
 // 퍼즐의 탑: how a floor reads on the page ("12×12 슬리더링크 · 3분 안에"). Game names come from the Common namespace
 // (NAME_KEY); everything else is here, in both languages.
-import { type TowerBand, type TowerChallenge, type TowerFloor, type TowerGame, bandOf } from './floors';
+import { type TowerBand, type TowerChallenge, type TowerFloor, type TowerGame, bandOf, shownLimitSec } from './floors';
 
 type L = 'ko' | 'en';
 const LEVEL: Record<L, Record<string, string>> = {
@@ -52,7 +52,7 @@ export function floorLine(f: TowerFloor, gameName: string, en: boolean): string 
   const spec = floorSpec(f, en);
   const head = f.size ? `${spec} ${gameName}` : spec ? `${gameName} · ${spec}` : gameName;
   const ch = challengeText(f.challenge, f.limitSec, en);
-  return ch ? `${head} · ${ch}` : `${head} · ${en ? `${clockText(f.limitSec, true)} limit` : `제한 ${clockText(f.limitSec, false)}`}`;
+  return ch ? `${head} · ${ch}` : `${head} · ${en ? `${clockText(shownLimitSec(f), true)} limit` : `제한 ${clockText(shownLimitSec(f), false)}`}`;
 }
 
 /** A short feel for the floor, by its band and challenge. */

@@ -201,6 +201,17 @@ export const FLOORS: readonly TowerFloor[] = ROWS.map(([game, sl, rawSec, challe
 
 export const floorOf = (n: number): TowerFloor | null => FLOORS[n - 1] ?? null;
 
+/**
+ * Score games whose timed run has a length of its own, in seconds (the challenge their targets come from). The run ends
+ * the floor, so this is the time a player really has; the floor's limit above only leaves room for loading.
+ * Same values as the games' own clocks: GyulhapGame TOWER_MODE, equationSignal and equationTower CHALLENGE_MS.
+ */
+const RUN_SEC: Partial<Record<TowerGame, number>> = { gyulhap: 300, equation_signal: 600, equation_tower: 600 };
+/** The game shows and keeps its own clock on a floor, so the tower's countdown stays hidden. */
+export const hasOwnClock = (g: TowerGame) => RUN_SEC[g] !== undefined;
+/** The time limit to show for a floor. */
+export const shownLimitSec = (f: Pick<TowerFloor, 'game' | 'limitSec'>) => Math.min(f.limitSec, RUN_SEC[f.game] ?? Infinity);
+
 /** Rewards: an icon every 10 floors, a border every 5. */
 export const ICON_FLOORS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100] as const;
 export const BORDER_FLOORS = Array.from({ length: 20 }, (_, i) => (i + 1) * 5);

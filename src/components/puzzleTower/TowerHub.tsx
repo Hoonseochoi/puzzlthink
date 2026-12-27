@@ -14,7 +14,7 @@ import GameUpdates from '@/components/GameUpdates';
 import { Stone } from '@/components/StoneAvatar';
 import KeyArtStage from '@/components/titleScreen/KeyArtStage';
 import { type TowerMe, type TowerRankRow, towerMe, towerRanking, towerSetBorder } from '@/lib/puzzleTower/api';
-import { FLOORS, NAME_KEY, TOWER_TOP, bandOf, borderTier, floorOf, GAME_COLOR, towerSlug } from '@/lib/puzzleTower/floors';
+import { FLOORS, NAME_KEY, TOWER_TOP, bandOf, borderTier, floorOf, GAME_COLOR, shownLimitSec, towerSlug } from '@/lib/puzzleTower/floors';
 import { BAND_COLOR, BAND_NAME, challengeText, clockText, floorFeel, floorLine, floorSpec } from '@/lib/puzzleTower/floorText';
 import TowerSky from './TowerSky';
 import TowerArt from './TowerArt';
@@ -170,7 +170,7 @@ export default function TowerHub() {
               </p>
               <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[12px] font-bold">
                 {floorSpec(next, en) && <span className="rounded-full bg-white/[0.08] px-2.5 py-1 text-white/85">{floorSpec(next, en)}</span>}
-                <span className="flex items-center gap-1 rounded-full bg-white/[0.08] px-2.5 py-1 text-white/85"><Clock size={12} />{c.limit} {clockText(next.limitSec, en)}</span>
+                <span className="flex items-center gap-1 rounded-full bg-white/[0.08] px-2.5 py-1 text-white/85"><Clock size={12} />{c.limit} {clockText(shownLimitSec(next), en)}</span>
                 {next.challenge && <span className="rounded-full bg-[#ff7a59]/20 px-2.5 py-1 text-[#ffb59e] ring-1 ring-[#ff7a59]/40">{challengeText(next.challenge, next.limitSec, en)}</span>}
               </div>
               <p className="mt-2.5 break-keep text-[13px] text-white/55">{floorFeel(next, en)}</p>

@@ -33,6 +33,8 @@ export type TowerPlay = {
   limitSec: number;
   /** When the floor's time runs out (Date.now() clock). */
   deadlineAt: number;
+  /** The game shows its own clock, which ends the floor: the tower's countdown stays hidden (floors.ts hasOwnClock). */
+  ownClock?: boolean;
   challenge?: TowerChallenge;
   /** The server's attempt id. */
   attempt: string;
