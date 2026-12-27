@@ -256,6 +256,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 스너그', en: 'Puzzle Snug' },
     items: [
       {
+        date: '12/27', icon: Lightbulb,
+        ko: { title: '공략에 「어디부터 채우나」와 방 칸수 조합표가 생겼어요', desc: '어느 칸부터 손대면 헤매는 양이 열 배 줄어드는지 실제로 재서 비교했어요. 방이 몇 칸일 때 어떤 조각 조합이 들어갈 수 있는지, 조각마다 놓을 자리가 몇 곳인지도 표로 넣었고요.' },
+        en: { title: 'The guide now covers where to start, and which combinations fit', desc: 'We measured how much less you flounder when you pick the right cell first — about tenfold. The guide also adds a table of the piece combinations that fit each room size, and how many spots each piece has.' },
+      },
+      {
         date: '12/22', icon: History,
         ko: { title: '날짜별 맵: 지난 맵도 계속 열려 있어요', desc: '로비의 날짜 줄에서 오늘·지난 날짜를 골라 그날의 30곳을 볼 수 있어요. 맵은 닫히지 않아 지난 맵도 차지하거나 뺏을 수 있고, 점수는 모든 날짜를 합친 누적이에요.' },
         en: { title: 'Maps by date: old maps stay open', desc: 'Pick today or any earlier day on the lobby’s date strip to see that day’s thirty maps. Maps never close, so you can still claim or steal old ones, and your score adds up over all days.' },

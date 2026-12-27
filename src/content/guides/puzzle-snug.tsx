@@ -5,6 +5,9 @@
 // lists them by date. Practice levels: 5×5 입문, 6×6 쉬움, 7×7 보통, 9×9 어려움.
 // Battles: supabase/migrations/20280101000100_puzzle_snug_battle.sql (2–4 seats, 8/10/15 min, 45 s after the first
 // finish, places by time then cells filled). The worked example is the demo planet in src/components/puzzleSnug/SnugArt.tsx (one solution).
+// Every number in the 'order', 'rooms' and 'shapes' sections was measured, not guessed: see
+// reports/puzzle-snug/tools/README-guide-stats.md (private) for the scripts and sample sizes. Re-measure before
+// changing any of them; the room-combination table itself follows only from the piece sizes (1,2,3×2,4×5,5×12).
 import type { GameGuide, GuideCard } from './types';
 import { BoardPicture, DEMO_BOARD, DEMO_FILL, DEMO_N } from '@/components/puzzleSnug/SnugArt';
 
@@ -21,13 +24,13 @@ const steps = (items: { title: string; body: string }[]): GuideCard[] => {
 const guide: GameGuide = {
   game: 'puzzleSnug',
   origin: { kind: 'original' },
-  updated: '2026-12-22',
+  updated: '2026-12-27',
   related: ['blockstack', 'parking', 'kakuro', 'nurikabe'],
   ko: {
     meta: {
-      title: '퍼즐 스너그 하는 법과 공략 — 폴리오미노 조각 맞추기 빨리 푸는 요령 | PUZZLTHINK',
-      description: 'PUZZLTHINK 오리지널 퍼즐 스너그(폴리오미노·펜토미노 조각 맞추기) 하는 법과 공략. 21가지 조각, 탭 회전·튕겨 뒤집기 조작, 좁은 곳부터 채우기, 칸 수 세기, 체스판 색칠로 막다른 곳 찾기, 예제 풀이, 챌린지 맵 뺏기와 블랙홀 맵까지 정리했어요.',
-      keywords: ['퍼즐 스너그', '폴리오미노 퍼즐', '펜토미노 퍼즐', '조각 맞추기 공략', '블록 퍼즐', '타일링 퍼즐', '테트로미노', '논리 퍼즐', 'PUZZLTHINK 오리지널'],
+      title: '퍼즐 스너그 하는 법과 공략 — 어디부터 채우나, 방 칸수 조합 경우의 수 | PUZZLTHINK',
+      description: 'PUZZLTHINK 오리지널 퍼즐 스너그(폴리오미노·펜토미노 조각 맞추기) 하는 법과 공략. 어느 칸부터 손대야 열 배 빨라지는지 실측 비교, 방 칸수별 조각 조합 경우의 수 표, 조각마다 놓을 수 있는 자리 수, 체스판 색칠로 막다른 곳 찾기, 예제 풀이, 챌린지 맵 뺏기와 블랙홀 맵까지 정리했어요.',
+      keywords: ['퍼즐 스너그', '퍼즐 스너그 공략', '폴리오미노 퍼즐', '펜토미노 퍼즐', '조각 맞추기 공략', '블록 퍼즐', '타일링 퍼즐', '테트로미노', '논리 퍼즐', 'PUZZLTHINK 오리지널'],
     },
     title: '퍼즐 스너그 하는 법과 공략',
     lead: '가장 좁은 곳에 들어갈 수 있는 조각은 생각보다 적어요. 거기서부터 채우세요.',
@@ -36,7 +39,7 @@ const guide: GameGuide = {
       '챌린지에서는 **얼마나 빨리** 푸느냐가 중요해요. 맵마다 주인이 있고, 주인보다 빨리 풀면 그 맵과 점수를 뺏어요. 이 공략은 규칙과 조작, 빨리 푸는 생각법, 예제 풀이, 챌린지 규칙을 차례로 다뤄요.',
     ],
     gamePageTitle: '퍼즐 스너그 — 행성 조각을 별자리 판에 꼭 맞추는 폴리오미노 퍼즐',
-    summary: '규칙과 조작, 좁은 곳부터 채우기, 칸 수와 체스판 색칠, 조각별 자리, 예제 풀이, 챌린지 맵·뺏기·블랙홀, 친구·오픈 대전과 복기.',
+    summary: '규칙과 조작, 어디부터 채우면 열 배 빨라지는지 실측 비교, 방 칸수별 조합 경우의 수, 조각마다 놓을 자리 수, 체스판 색칠, 예제 풀이, 챌린지 맵·뺏기·블랙홀, 친구 대전과 복기.',
     sections: [
       {
         id: 'background',
@@ -89,6 +92,31 @@ const guide: GameGuide = {
         ],
       },
       {
+        id: 'order',
+        onGamePage: true,
+        level: 'intermediate',
+        title: '어디부터 손대나 — 순서 하나로 열 배',
+        lead: '같은 판이라도 어느 칸부터 채우느냐에 따라 헤매는 양이 열 배 넘게 달라져요.',
+        blocks: [
+          { type: 'p', text: '"어디부터 손대야 하나"는 느낌의 문제가 아니라 재 볼 수 있는 문제예요. 9×9 판 예순 개를 네 가지 순서로 풀게 해 보고, **조각을 한 번 놓아 본 횟수**(막히면 되돌리고 다시 놓는 것까지)를 셌어요. 순서만 바꿨을 뿐인데 이렇게 달라져요.' },
+          { type: 'table', head: ['채우는 순서', '놓아 본 횟수'], rows: [
+            ['왼쪽 위부터 차례로', '약 750번'],
+            ['갇힌 칸 순서를 미리 정해 두고 그대로', '약 1,120번'],
+            ['놓을 때마다 **가장 갇힌 칸**을 다시 고르기', '약 260번'],
+            ['놓을 때마다 **들어갈 조각이 가장 적은 칸**', '약 66번'],
+          ], caption: '판 예순 개의 중앙값이에요. 평균은 차례대로 4,950번 · 7,040번 · 950번 · 220번으로, 어려운 판일수록 차이가 더 벌어져요. 사람이 손으로 두는 횟수는 아니지만, 막혀서 되돌리는 일이 얼마나 줄어드는지는 그대로 드러나요.' },
+          { type: 'callout', tone: 'tip', title: '핵심은 「매번 다시 보기」예요', text: '둘째 줄을 보세요. 처음에 좋은 순서를 정해 두고 그대로 밀고 나가면 **왼쪽 위부터 하는 것보다 오히려 나빠요.** 조각 하나가 들어가면 그 둘레 칸들의 사정이 싹 바뀌거든요. 한 조각 놓을 때마다 판을 다시 훑고 가장 급한 칸을 새로 고르는 것, 그 한 가지가 열 배를 만들어요.' },
+          { type: 'h3', text: '눈으로 고르는 법' },
+          { type: 'list', ordered: true, items: [
+            '**네 면이 다 막힌 칸**이 있나 보세요. 거기는 태양(1칸) 자리예요 — 실제로 판 셋 중 하나는 이런 외딴 칸을 갖고 시작해요. 트레이에 태양이 없으면 그 판은 지금 뭔가 잘못된 거예요.',
+            '**세 면이 막힌 칸**을 찾으세요. 조각의 끝이 들어가는 자리라 열린 한 방향만 보면 돼요. 후보가 가장 적은 칸은 열에 아홉이 여기예요.',
+            '그 칸에 **실제로 들어가는 조각을 트레이에서 세어** 보세요. 두세 개로 줄면 그 칸부터 손대세요. 판 다섯 중 둘은 시작하자마자 **들어갈 조각이 딱 하나뿐인 칸**이 있어요.',
+            '조각을 놓았으면 **1번으로 돌아가세요.** 방금 놓은 조각 둘레에 새 막다른 칸이 생겨 있어요.',
+          ] },
+          { type: 'p', text: '반대로 말하면, **넓은 가운데를 먼저 건드리는 건 거의 항상 손해예요.** 가운데 칸은 어느 조각이든 들어가니 아무것도 정해 주지 않고, 잘못 놓으면 그 뒤로 놓는 것이 전부 헛수고가 돼요. 가운데는 테두리가 다 차면 알아서 모양이 드러나요.' },
+        ],
+      },
+      {
         id: 'count',
         onGamePage: true,
         level: 'intermediate',
@@ -97,11 +125,39 @@ const guide: GameGuide = {
         blocks: [
           { type: 'p', text: '조각을 놓다 보면 판이 여러 **방**(이어진 빈칸 덩어리)으로 갈라져요. 각 방의 칸 수는 남은 조각들의 칸 수를 더해 정확히 맞출 수 있어야 해요. 예를 들어 남은 조각이 5·4·3칸인데 3칸짜리 방과 7칸짜리 방이 생겼다면, 7칸은 4+3으로만 채울 수 있으니 3칸 방에는 5칸 조각이 들어갈 수 없어 막혀요. 이렇게 **방 크기가 안 맞는 수는 바로 되돌리면** 시간을 아껴요.' },
           { type: 'cards', items: [
-            { title: '큰 조각부터 자리 잡기', body: '5칸 조각, 특히 **십자(X)**·**W**·**U** 처럼 모양이 까다로운 조각은 들어갈 수 있는 자리가 적어요. 작은 조각은 마지막 빈틈을 메우는 데 쓰고, 큰 조각을 먼저 놓으세요.' },
+            { title: '자리 적은 조각부터', body: '같은 9×9 판에서 **북극성(십자)**은 들어갈 자리가 평균 일곱 곳, **혜성(5칸 막대)**은 열 곳, **목성(2×2 네모)**은 열한 곳뿐이에요. 장미 성운(ㄴ자 4칸)은 예순 곳이고요. 자리가 적은 조각부터 놓으면 고민할 게 없어요.' },
             { title: '한 칸 구멍 조심', body: '1칸짜리 빈칸이 생겼는데 트레이에 1칸 조각(태양)이 없다면 그 수는 틀렸어요. 1칸 조각이 있다면 그 칸이 바로 태양의 자리일 때가 많아요.' },
             { title: '체스판 색칠', body: '판을 체스판처럼 두 색으로 칠하면, 대부분의 조각은 두 색을 같은 수만큼(또는 1칸 차이로) 덮어요. T자(4칸)는 3:1로 한쪽 색을 더 덮어요. 남은 방의 두 색 칸 수가 남은 조각으로 맞출 수 없는 차이라면 그 방은 막다른 곳이에요.' },
           ] },
           { type: 'callout', tone: 'tip', title: '빠르게 풀려면', text: '조각을 돌리는 데 시간을 쓰지 마세요. 끌기 전에 트레이에서 **탭으로 방향을 먼저 맞추고** 한 번에 놓으면 가장 빨라요. 놓을 자리 근처에 대충 놓아도 가장 가까운 맞는 자리로 들어가요.' },
+        ],
+      },
+      {
+        id: 'rooms',
+        level: 'intermediate',
+        title: '방 칸수로 거르기 — 조합 경우의 수',
+        lead: '남은 방이 몇 칸인지만 세도, 거기 들어갈 수 있는 조각 조합은 한두 가지로 줄어요.',
+        blocks: [
+          { type: 'p', text: '조각은 1·2·3·4·5칸뿐이고, 같은 모양은 판에 한 번씩만 써요. 그래서 **방 하나의 칸 수가 정해지면 그 방을 채우는 「칸 수 조합」이 몇 가지 안 돼요.** 모양을 따지기 전에 숫자부터 맞춰 보면, 가 볼 필요도 없는 길이 먼저 지워져요.' },
+          { type: 'table', head: ['방 칸수', '가능한 칸 수 조합'], rows: [
+            ['1칸', '1'],
+            ['2칸', '2'],
+            ['3칸', '3 · 1+2'],
+            ['4칸', '4 · 1+3'],
+            ['5칸', '5 · 1+4 · 2+3'],
+            ['6칸', '1+5 · 2+4 · 3+3 · 1+2+3'],
+            ['7칸', '2+5 · 3+4 · 1+2+4 · 1+3+3'],
+            ['8칸', '3+5 · 4+4 · 1+2+5 · 1+3+4 · 2+3+3'],
+            ['9칸', '4+5 · 1+3+5 · 1+4+4 · 2+3+4 · 1+2+3+3'],
+            ['10칸', '5+5 · 2+3+5 · 2+4+4 · 3+3+4 · 1+4+5 · 1+2+3+4'],
+          ], caption: '21조각 전부가 있다고 쳤을 때예요. 1칸과 2칸 조각은 하나씩, 3칸은 둘, 4칸은 다섯, 5칸은 열둘이라 1+1 같은 조합은 아예 없어요. 11칸·12칸도 일곱 가지뿐이라, 방이 커져도 경우의 수는 천천히 늘어요.' },
+          { type: 'p', text: '실제 판에서는 더 줄어요. 트레이에 있는 조각만 따지면 **5칸 이하 방은 평균 한두 가지, 10칸 방도 세 가지**예요. 방 하나를 보고 "여긴 4+4 아니면 3+5네"까지 좁혀지면, 그다음은 모양 두어 번 대 보면 끝이에요.' },
+          { type: 'cards', items: [
+            { title: '1칸·2칸 방은 함정', body: '태양(1칸)이 트레이에 있는 판은 **셋 중 둘**, 달(2칸)은 **둘 중 하나**뿐이에요. 없는데 1칸이나 2칸 방이 생겼다면 다른 설명이 없어요 — 방금 놓은 조각이 틀린 거예요. 바로 빼세요.' },
+            { title: '숫자 먼저, 모양은 나중', body: '"이 모양에 뭐가 들어가지"는 오래 걸리고, "이 방 몇 칸이지"는 삼 초면 돼요. 칸을 먼저 세서 조합을 좁히고, 남은 한두 가지만 실제로 대 보세요.' },
+            { title: '방이 둘로 갈렸으면 둘 다', body: '한 조각이 판을 두 방으로 가르면 **두 방의 조합이 서로 맞물려야** 해요. 한쪽이 4+4를 써 버리면 다른 쪽은 4칸 조각이 모자라요. 큰 쪽만 보지 말고 작은 쪽 숫자부터 맞춰 보세요.' },
+          ] },
+          { type: 'callout', tone: 'warn', title: '다 더하면 딱 맞아야 해요', text: '남은 빈칸 수와 트레이에 남은 조각의 칸 수 합은 **언제나 같아요.** 한쪽이 남으면 그건 계산이 틀린 게 아니라 조각을 잘못 놓은 거예요. 막혔다 싶으면 제일 먼저 이걸 세어 보세요.' },
         ],
       },
       {
@@ -110,17 +166,21 @@ const guide: GameGuide = {
         title: '조각마다 들어가는 자리가 정해져 있어요',
         lead: '21조각의 성격을 알면 트레이를 보는 순간 자리가 보여요.',
         blocks: [
-          { type: 'p', text: '같은 5칸이라도 들어갈 수 있는 자리의 수는 크게 달라요. **십자(X)**는 사방이 열린 한가운데 칸이 있어야 하고, **U**는 오목한 홈이나 고정 조각을 감싸는 자리, **W**는 계단 모양 테두리에만 들어가요. 반대로 **L·막대**처럼 길쭉한 조각은 테두리를 따라 어디든 들어가서 마지막에 쓰기 좋아요. 트레이를 볼 때 **까다로운 조각부터 "어디에만 들어가나"** 찾고, 쉬운 조각은 남겨 두세요.' },
-          { type: 'table', head: ['조각', '잘 맞는 자리', '언제 놓나'], rows: [
-            ['십자 X (5칸)', '네 방향이 모두 열린 칸', '가장 먼저: 자리가 한두 곳뿐'],
-            ['U (5칸)', '오목한 홈, 고정 조각 끝을 감싸는 곳', '일찍'],
-            ['W·Z·S 계단 (4~5칸)', '계단 모양 테두리, 대각선 가장자리', '일찍'],
-            ['T (4·5칸)', '벽에서 한 칸 튀어나온 홈', '중간'],
-            ['L·J·막대 (2~5칸)', '긴 테두리, 좁은 통로', '나중: 빈틈 메우기'],
-            ['태양 (1칸)·도미노 (2칸)', '마지막 남는 한두 칸', '맨 마지막'],
-          ], caption: '뒤집어야만 맞는 조각(S↔Z, L↔J, N, F 등)은 탭만으로는 절대 안 맞아요. 아무리 돌려도 어긋나면 튕겨서 뒤집으세요.' },
+          { type: 'p', text: '같은 5칸이라도 들어갈 수 있는 자리의 수는 크게 달라요. 9×9 판에서 조각마다 **놓을 수 있는 자리가 몇 곳인지 세어 봤더니** 일곱 곳부터 예순 곳까지 벌어졌어요. 자리가 적은 조각은 틀릴 여지도 적으니 먼저 놓고, 어디든 들어가는 조각은 마지막 빈틈용으로 남겨 두세요.' },
+          { type: 'table', head: ['조각', '평균 놓을 자리'], rows: [
+            ['북극성 (십자)', '7곳'],
+            ['혜성 (막대 5칸)', '10곳'],
+            ['목성 (2×2)', '11곳'],
+            ['해왕성 (막대 4칸)', '16곳'],
+            ['민트 위성 (V자)', '18곳'],
+            ['보랏빛 별·호박별·용암별', '20곳'],
+            ['복숭아 가스별 (U자)', '22곳'],
+            ['태양·달', '35·44곳'],
+            ['얼음별·장미 성운', '54·60곳'],
+          ], caption: '실제 9×9 판 400개에서 센 평균이고, **위에 있는 조각부터 놓으면 돼요.** 막대와 네모가 까다롭다는 게 뜻밖일 텐데, 다섯 칸이 한 줄로 비어 있거나 2×2가 반듯하게 비어 있는 자리는 생각보다 드물어요. 반대로 꺾인 작은 조각은 아무 데나 들어가서 아무것도 안 알려 줘요.' },
+          { type: 'p', text: '어떤 자리냐면 — **북극성**은 네 방향이 다 트인 칸, **혜성·해왕성**은 한 줄로 뚫린 통로와 긴 테두리, **목성**은 반듯하게 빈 두 칸 × 두 칸, **민트 위성**은 ㄱ자로 꺾인 구석, **복숭아 가스별**은 오목한 홈이나 고정 조각을 감싸는 곳이에요. **태양·달**은 외딴 칸이 생기면 거기고, **얼음별·장미 성운**은 거의 모든 구석에 들어가니 마지막 빈틈용이에요. 뒤집어야만 맞는 조각은 탭만으로는 절대 안 맞으니, 아무리 돌려도 어긋나면 튕겨서 뒤집으세요.' },
           { type: 'cards', items: [
-            { title: '테두리를 따라가기', body: '바깥 테두리는 한쪽이 막힌 칸이 길게 이어진 곳이에요. 구석에서 시작해 테두리를 한 방향으로 돌며 채우면, 가운데에 넓고 다루기 쉬운 방 하나만 남아요.' },
+            { title: '테두리 먼저, 다만 한 바퀴 돌지는 말고', body: '바깥 테두리는 한쪽이 막힌 칸이 길게 이어진 곳이라 손대기 좋아요. 그렇다고 구석에서 시작해 **한 방향으로 쭉 도는 건 오히려 느려요** — 한 조각 놓을 때마다 가장 급한 칸이 반대편에 생기거든요. 테두리에서 시작하되, 다음 칸은 매번 새로 고르세요.' },
             { title: '홀짝으로 막다른 곳 찾기', body: '체스판처럼 칠했을 때 흰 칸과 검은 칸 수의 차이는 T자·F자 같은 조각이 맞춰 줘요. 차이를 만들 조각이 다 놓였는데 남은 방의 색이 안 맞으면, 방금 놓은 수부터 되돌리세요.' },
             { title: '두 갈래면 둘 다 세어 보기', body: '어떤 칸에 들어갈 조각이 두 가지로 좁혀졌다면, 각각 놓았을 때 남는 방 크기를 세어 보세요. 한쪽은 거의 항상 남은 조각 칸 수와 안 맞아요.' },
           ] },
@@ -193,9 +253,9 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'How to play Puzzle Snug and strategy — solve polyomino fitting puzzles faster | PUZZLTHINK',
-      description: 'How to play PUZZLTHINK’s original Puzzle Snug (a polyomino / pentomino fitting puzzle) and how to solve it fast: the 21 pieces, tap-to-turn and flick-to-flip controls, filling the narrowest spots first, counting cells, checkerboard colouring, a worked example, stealing challenge maps and black hole maps.',
-      keywords: ['Puzzle Snug', 'polyomino puzzle', 'pentomino puzzle', 'tiling puzzle', 'block fitting puzzle', 'tetromino', 'logic puzzle', 'PUZZLTHINK original'],
+      title: 'How to play Puzzle Snug and strategy — where to start, and the combinations that fit | PUZZLTHINK',
+      description: 'How to play PUZZLTHINK’s original Puzzle Snug (a polyomino / pentomino fitting puzzle) and how to solve it fast: a measured comparison of which cell to fill first, a table of the piece combinations that fit each room size, how many spots each piece has, checkerboard colouring, a worked example, stealing challenge maps and black hole maps.',
+      keywords: ['Puzzle Snug', 'Puzzle Snug strategy', 'polyomino puzzle', 'pentomino puzzle', 'tiling puzzle', 'block fitting puzzle', 'tetromino', 'logic puzzle', 'PUZZLTHINK original'],
     },
     title: 'How to play Puzzle Snug, and how to solve it faster',
     lead: 'Few pieces fit into the narrowest spot on the board. Start there.',
@@ -204,7 +264,7 @@ const guide: GameGuide = {
       'In the challenge, **speed** matters. Every map has an owner, and a faster clear steals the map and its points. This guide covers the rules and controls, how to think faster, a worked example and the challenge rules.',
     ],
     gamePageTitle: 'Puzzle Snug — a polyomino puzzle: fit the planet pieces into the outline',
-    summary: 'Rules and controls, narrowest spots first, counting cells and checkerboard colouring, each piece’s spots, a worked example, challenge maps, steals, black holes, and friend battles with replays.',
+    summary: 'Rules and controls, a measured look at which cell to fill first, the combinations that fit each room size, how many spots each piece has, checkerboard colouring, a worked example, challenge maps, steals, black holes and friend battles.',
     sections: [
       {
         id: 'background',
@@ -257,6 +317,31 @@ const guide: GameGuide = {
         ],
       },
       {
+        id: 'order',
+        onGamePage: true,
+        level: 'intermediate',
+        title: 'Where to start — order alone is worth ten times',
+        lead: 'On the same board, the cell you fill first changes how much you flounder by more than tenfold.',
+        blocks: [
+          { type: 'p', text: '“Where should I start?” is not a matter of feel; it can be measured. We had a computer solve sixty 9×9 boards in four different orders and counted **how many times a piece was tried** (including taking it back after a dead end). Nothing changed but the order.' },
+          { type: 'table', head: ['Order of filling', 'Pieces tried'], rows: [
+            ['Top-left cell, then along the rows', 'about 750'],
+            ['Rank the boxed-in cells once, then keep that order', 'about 1,120'],
+            ['After every piece, pick **the most boxed-in cell** again', 'about 260'],
+            ['After every piece, pick **the cell with the fewest pieces that fit**', 'about 66'],
+          ], caption: 'Medians over sixty boards. The means are 4,950 · 7,040 · 950 · 220 in the same order — the harder the board, the wider the gap. These are not the moves a person makes by hand, but they show exactly how much of the backtracking goes away.' },
+          { type: 'callout', tone: 'tip', title: 'The trick is to look again every time', text: 'Read the second row. Picking a good order up front and sticking to it is **worse than just going top-left.** Every piece you place changes what the cells around it can take. Scanning the board again after each piece and choosing the most urgent cell afresh — that one habit is the tenfold.' },
+          { type: 'h3', text: 'How to pick the cell by eye' },
+          { type: 'list', ordered: true, items: [
+            'Look for a cell **walled on all four sides**. That is the sun (1 cell) — about one board in three starts with such a lone cell. If the sun is not in your tray, something is already wrong.',
+            'Find the cells **walled on three sides**. The end of a piece goes there, and only the one open direction matters. Nine times in ten, the cell with the fewest options is one of these.',
+            'Count **how many tray pieces actually fit** that cell. Once you are down to two or three, start there. Two boards in five begin with a cell that **only one piece can cover**.',
+            'Placed a piece? **Go back to step 1.** New dead ends have just appeared around it.',
+          ] },
+          { type: 'p', text: 'The flip side: **touching the open middle first is almost always a loss.** Any piece fits there, so it settles nothing, and if it is wrong, everything built on it is wasted. The middle takes shape by itself once the edges are full.' },
+        ],
+      },
+      {
         id: 'count',
         onGamePage: true,
         level: 'intermediate',
@@ -265,11 +350,39 @@ const guide: GameGuide = {
         blocks: [
           { type: 'p', text: 'As you place pieces the board splits into **rooms** (connected groups of empty cells). Each room’s size must be made exactly from the sizes of pieces still in the tray. Say the tray holds pieces of 5, 4 and 3 cells and you have made a 3-cell room and a 7-cell room: 7 can only be 4 + 3, so the 5 has nowhere to go and the move is dead. **Take back a move that leaves rooms of impossible size** right away, and you save time.' },
           { type: 'cards', items: [
-            { title: 'Big pieces first', body: 'Five-cell pieces, especially awkward ones like the **X (plus)**, **W** and **U**, have few places to go. Save the small pieces for the last gaps and place the big ones first.' },
+            { title: 'Fewest spots first', body: 'On a 9×9 board the **Pole star (plus)** has about seven spots, the **Comet (5-bar)** ten and **Jupiter (2×2 square)** eleven, while the Rose nebula (L tetromino) has sixty. Place the pieces with the fewest spots first and there is nothing to agonise over.' },
             { title: 'Watch single cells', body: 'A lone empty cell with no one-cell piece (the sun) in the tray means the move was wrong. If the sun is in the tray, that lone cell is often its home.' },
             { title: 'Checkerboard colouring', body: 'Colour the board like a chessboard: most pieces cover the two colours equally (or within one). The T tetromino covers them 3 to 1. If a room’s colour counts differ by more than the remaining pieces can make up, the room is a dead end.' },
           ] },
           { type: 'callout', tone: 'tip', title: 'To solve faster', text: 'Don’t spend time turning pieces on the board. **Tap to set the direction in the tray first**, then drop it in one go. You don’t need to aim exactly: it snaps into the nearest spot where it fits.' },
+        ],
+      },
+      {
+        id: 'rooms',
+        level: 'intermediate',
+        title: 'Sift by room size — the combinations that fit',
+        lead: 'Just counting the cells of a room cuts the piece combinations that could fill it to one or two.',
+        blocks: [
+          { type: 'p', text: 'Pieces are 1, 2, 3, 4 or 5 cells, and each shape is used once per board. So **once a room’s cell count is fixed, only a few “size combinations” can fill it.** Settle the arithmetic before the shapes and whole branches disappear before you walk down them.' },
+          { type: 'table', head: ['Room', 'Possible size combinations'], rows: [
+            ['1 cell', '1'],
+            ['2 cells', '2'],
+            ['3 cells', '3 · 1+2'],
+            ['4 cells', '4 · 1+3'],
+            ['5 cells', '5 · 1+4 · 2+3'],
+            ['6 cells', '1+5 · 2+4 · 3+3 · 1+2+3'],
+            ['7 cells', '2+5 · 3+4 · 1+2+4 · 1+3+3'],
+            ['8 cells', '3+5 · 4+4 · 1+2+5 · 1+3+4 · 2+3+3'],
+            ['9 cells', '4+5 · 1+3+5 · 1+4+4 · 2+3+4 · 1+2+3+3'],
+            ['10 cells', '5+5 · 2+3+5 · 2+4+4 · 3+3+4 · 1+4+5 · 1+2+3+4'],
+          ], caption: 'This assumes all 21 pieces. There is one 1-cell and one 2-cell piece, two of 3, five of 4 and twelve of 5, so a combination like 1+1 does not exist at all. Rooms of 11 and 12 cells still have only seven each: the count grows slowly.' },
+          { type: 'p', text: 'In a real game it shrinks further. Counting only the pieces in your tray, **a room of five cells or fewer averages one or two combinations, and a ten-cell room three.** Narrow a room down to “this is either 4+4 or 3+5” and a couple of shape tries finish it.' },
+          { type: 'cards', items: [
+            { title: 'One- and two-cell rooms are traps', body: 'The sun (1 cell) is in the tray on **two boards in three**, the moon (2 cells) on **one in two**. If it is not there and you have made a room that size, there is no other explanation: the piece you just placed is wrong. Take it out.' },
+            { title: 'Numbers first, shapes later', body: '“What fits this shape?” takes a while; “how many cells is this room?” takes three seconds. Count first to narrow the combinations, then try only the one or two that survive.' },
+            { title: 'Split in two? Check both', body: 'When one piece splits the board in two, **the two rooms’ combinations have to agree**. If one side takes 4+4, the other runs out of four-cell pieces. Do not look only at the big side; do the small side’s arithmetic first.' },
+          ] },
+          { type: 'callout', tone: 'warn', title: 'The totals must match', text: 'The number of empty cells and the total cells of the pieces left in the tray are **always equal**. If one side is over, your arithmetic is not wrong — a piece is in the wrong place. When you feel stuck, count this first.' },
         ],
       },
       {
@@ -278,17 +391,21 @@ const guide: GameGuide = {
         title: 'Every piece has its kind of spot',
         lead: 'Know the character of the 21 pieces and you see their spots the moment you look at the tray.',
         blocks: [
-          { type: 'p', text: 'Pieces of the same size fit in very different numbers of places. The **X (plus)** needs a cell open on all four sides, the **U** wants a notch or the end of a fixed piece to wrap around, and the **W** only fits stair-shaped edges. Long pieces like the **L and the bars** fit almost anywhere along an edge, so keep them for last. When you look at the tray, ask **“where can only this go?”** for the awkward pieces first.' },
-          { type: 'table', head: ['Piece', 'Fits best', 'When to place'], rows: [
-            ['X plus (5)', 'A cell open on all four sides', 'First: only one or two spots'],
-            ['U (5)', 'A notch, around the end of a fixed piece', 'Early'],
-            ['W, Z, S stairs (4–5)', 'Stepped edges, diagonal borders', 'Early'],
-            ['T (4–5)', 'A one-cell bump off a wall', 'Middle'],
-            ['L, J, bars (2–5)', 'Long edges, narrow corridors', 'Late: filling gaps'],
-            ['Sun (1), domino (2)', 'The last one or two cells', 'Last'],
-          ], caption: 'Pieces that must be mirrored (S↔Z, L↔J, N, F…) never fit by turning alone. If it never lines up, flick to flip.' },
+          { type: 'p', text: 'Pieces of the same size fit in very different numbers of places. We counted **how many spots each piece has** on a 9×9 board, and the answers run from seven to sixty. A piece with few spots gives you little room to be wrong, so place it first and keep the go-anywhere pieces for the last gaps.' },
+          { type: 'table', head: ['Piece', 'Spots on average'], rows: [
+            ['Pole star (X)', '7'],
+            ['Comet (5-bar)', '10'],
+            ['Jupiter (2×2)', '11'],
+            ['Neptune (4-bar)', '16'],
+            ['Mint moon (V)', '18'],
+            ['Violet star, Amber, Lava', '20'],
+            ['Peach giant (U)', '22'],
+            ['Sun, Moon', '35, 44'],
+            ['Ice world, Rose nebula', '54, 60'],
+          ], caption: 'Averages counted over 400 real 9×9 boards, and **you can simply work down the list.** It may surprise you that the bars and the square are the awkward ones: five cells clear in a row, or a clean two-by-two, are rarer than they look. The small bent pieces, by contrast, go anywhere and so tell you nothing.' },
+          { type: 'p', text: 'Where each one goes: the **Pole star** needs a cell open on all four sides, the **Comet and Neptune** a one-wide corridor or a long edge, **Jupiter** a clean two-by-two, the **Mint moon** a right-angled corner, the **Peach giant** a notch or the end of a fixed piece to wrap. The **Sun and Moon** go wherever a lone cell appears, and the **Ice world and Rose nebula** fit almost any corner, so keep them for the last gaps. Pieces that must be mirrored never fit by turning alone — if it never lines up, flick to flip.' },
           { type: 'cards', items: [
-            { title: 'Follow the border', body: 'The outer border is a long run of cells closed on one side. Start in a corner and work around the border in one direction; you end with one wide, easy room in the middle.' },
+            { title: 'Start at the border — but do not walk it round', body: 'The outer border is a long run of cells closed on one side, so it is good to work from. Going round it in one direction from a corner, though, is **slower, not faster** — each piece you place throws up a more urgent cell somewhere else. Start at the border, but choose the next cell afresh every time.' },
             { title: 'Parity finds dead ends', body: 'Colour the board like a chessboard: pieces like the T and F make up the difference between light and dark cells. If those pieces are down and a room’s colours still don’t match, undo the last move.' },
             { title: 'Two choices? Count both', body: 'When a cell is down to two pieces, count the rooms each would leave. One of them almost always leaves a room no remaining pieces can fill.' },
           ] },

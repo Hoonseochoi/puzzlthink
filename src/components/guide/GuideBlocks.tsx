@@ -68,12 +68,17 @@ function Block({ block }: { block: GuideBlock }) {
       );
     case 'table':
       return (
-        <div className={`overflow-x-auto ${card}`}>
-          <table className="w-full min-w-[420px] border-collapse text-left text-sm">
-            {block.caption && <caption className="px-4 pt-4 text-left text-xs font-bold text-white/45">{block.caption}</caption>}
-            <thead><tr>{block.head.map((h) => <th key={h} scope="col" className="border-b border-white/10 px-4 py-3 text-xs font-black tracking-[0.06em] text-(--accent)">{h}</th>)}</tr></thead>
-            <tbody>{block.rows.map((row, r) => <tr key={r} className="border-b border-white/[0.06] last:border-0">{row.map((cell, c) => <td key={c} className={`break-keep px-4 py-3 align-top leading-6 ${c === 0 ? 'font-bold text-white/85' : 'text-white/60'}`}>{rich(cell)}</td>)}</tr>)}</tbody>
-          </table>
+        // The caption sits OUTSIDE the scrolling box: inside it wrapped at the table's min-width, so on a phone the
+        // right of every caption line was cut off. rich() too, like every other caption (mystery-sign had eight ** in captions).
+        <div className={card}>
+          {block.caption && <p className="break-keep px-4 pt-4 text-xs font-bold leading-5 text-white/45">{rich(block.caption)}</p>}
+          <div className="overflow-x-auto">
+            {/* Two columns fit any phone, so they stay put; three or more keep the 420px floor and scroll sideways. */}
+            <table className={`w-full border-collapse text-left text-sm ${block.head.length <= 2 ? '' : 'min-w-[420px]'}`}>
+              <thead><tr>{block.head.map((h) => <th key={h} scope="col" className="border-b border-white/10 px-4 py-3 text-xs font-black tracking-[0.06em] text-(--accent)">{h}</th>)}</tr></thead>
+              <tbody>{block.rows.map((row, r) => <tr key={r} className="border-b border-white/[0.06] last:border-0">{row.map((cell, c) => <td key={c} className={`break-keep px-4 py-3 align-top leading-6 ${c === 0 ? 'font-bold text-white/85' : 'text-white/60'}`}>{rich(cell)}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
         </div>
       );
     case 'figure':
