@@ -946,6 +946,7 @@ html.pc-hold .pc-screen[data-cube-screen] { overscroll-behavior: none; touch-act
 
 /* ── 퍼즐하프 (puzzleHalf/*): a dark stage lit coral from the left and blue from the right, the two halves of every cut ── */
 .hf-bg { background: radial-gradient(70% 55% at 0% 38%, rgba(255, 107, 87, .24), transparent 70%), radial-gradient(70% 55% at 100% 62%, rgba(63, 140, 255, .26), transparent 70%), #150e1f; }
+.hf-hell { background: radial-gradient(90% 46% at 50% 104%, rgba(255, 98, 24, .5), transparent 72%), radial-gradient(70% 50% at 0% 24%, rgba(190, 26, 60, .34), transparent 70%), radial-gradient(70% 50% at 100% 40%, rgba(120, 30, 160, .3), transparent 70%), #17080f; }
 html.hf-hold { overflow: hidden; overscroll-behavior: none; }
 .hf-screen { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 html.hf-hold .hf-screen.overflow-hidden { touch-action: none; overscroll-behavior: none; }

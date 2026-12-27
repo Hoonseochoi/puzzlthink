@@ -10,7 +10,7 @@
 // score = (miss + fuss) × (1 − 0.65·axis). The limits below are fixed, so a shape keeps its grade when others are added.
 import { split, type Cut, type Rings } from '../../src/lib/half/geometry';
 
-export type Raw = { family: string; ko: string; en: string; rings: number[][]; thin: number; fill: number; hull: [number, number]; edge: number; holes: number; pieces: number; skin: string };
+export type Raw = { art?: string; family: string; ko: string; en: string; rings: number[][]; thin: number; fill: number; hull: [number, number]; edge: number; holes: number; pieces: number; skin: string };
 export const LIMITS = [1.9, 3.75, 6.3] as const;
 
 function centroid(rings: Rings): [number, number] {

@@ -4,11 +4,12 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 import { gradeOf, split, unpackRings, type Cut, type Split } from '@/lib/half/geometry';
 import { HalfScene, type Tool } from './scene';
-import { readSkin } from './shapeArt';
-import { buzz, dropSound, gradeSound, missSound, sliceSound, tickSound, wakeHalfSound } from './halfSound';
+import { crackOf } from './halfInside';
+import { readArt, readSkin } from './shapeArt';
+import { buzz, dropSound, gradeSound, missSound, readyCrack, sliceSound, tickSound, wakeHalfSound } from './halfSound';
 
 export type StageCtl = { cut: () => void; nudge: (side: number, turn: number) => void; leave: () => Promise<void> };
-export type StageShape = { /** a new key = a new shape, also the same one again */ key: string; rings: string; skin: string; seed: number };
+export type StageShape = { /** a new key = a new shape, also the same one again */ key: string; rings: string; skin: string; art?: string | null; seed: number };
 
 export default function HalfStage({ ref, shape, tool, live, tol, onCut, onMiss, onReveal, label }: {
   ref?: Ref<StageCtl>; shape: StageShape | null; tool: Tool; live: boolean; tol: number; label: string;
@@ -19,7 +20,7 @@ export default function HalfStage({ ref, shape, tool, live, tol, onCut, onMiss, 
   useEffect(() => {
     const el = cv.current!, n = now.current;
     const s = new HalfScene(el, {
-      onCut: (cut) => { const at = n.shape; if (!at) return; const r = split(unpackRings(at.rings), cut); n.err = r.err; n.tick = 0; sliceSound(); s.play(cut, r.err < n.tol); n.onCut(cut, r); },
+      onCut: (cut) => { const at = n.shape; if (!at) return; const r = split(unpackRings(at.rings), cut); n.err = r.err; n.tick = 0; sliceSound(crackOf(readSkin(at.skin).fill)); s.play(cut, r.err < n.tol); n.onCut(cut, r); },
       onMiss: () => { missSound(); n.onMiss(); },
       onHit: () => buzz(14),
       onTick: (l, _r, done) => { if (done) return; const k = Math.floor(l / 60); if (k !== n.tick) { n.tick = k; tickSound(l / 1000); } },
@@ -32,7 +33,7 @@ export default function HalfStage({ ref, shape, tool, live, tol, onCut, onMiss, 
   }, []);
   useEffect(() => { scene.current?.setTool(tool); }, [tool]);
   const key = shape?.key;
-  useEffect(() => { const n = now.current.shape; if (n) { scene.current?.show(unpackRings(n.rings), readSkin(n.skin), n.seed, false); dropSound(); } }, [key]);
+  useEffect(() => { const n = now.current.shape; if (!n) return; const skin = readSkin(n.skin); scene.current?.show(unpackRings(n.rings), skin, readArt(n.art), n.seed, false); dropSound(); readyCrack(crackOf(skin.fill)); }, [key]);
   useEffect(() => { scene.current?.setLive(live); }, [live, key]);
   useImperativeHandle(ref, () => ({ cut: () => { wakeHalfSound(); scene.current?.cutLine(); }, nudge: (a, b) => scene.current?.nudge(a, b), leave: () => scene.current?.leave() ?? Promise.resolve() }), []);
   return <canvas ref={cv} role="img" aria-label={label} data-half-stage className="absolute inset-0 h-full w-full touch-none select-none" />;

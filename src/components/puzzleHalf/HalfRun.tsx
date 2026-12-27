@@ -147,7 +147,7 @@ export default function HalfRun({ t, mode, music, onClose, onPractice }: { t: Ha
         <div ref={stage} className="relative mt-1 min-h-0 flex-1">
           {phase === 'loading' && <Loader2 size={26} className="absolute inset-0 m-auto animate-spin text-white/50" />}
           {phase === 'closed' && <div className="absolute inset-0 grid place-content-center gap-3 px-8 text-center"><p className="break-keep text-[15px] font-bold leading-[22px]">{why}</p><button type="button" onClick={onClose} className="hf-cta mx-auto rounded-2xl px-6 py-3 text-[14px] font-black">{t('toLobby')}</button></div>}
-          <HalfStage ref={ctl} shape={shape && { key: `${shape.idx}`, rings: shape.rings, skin: shape.skin, seed: shape.idx }} tool={tool} live={phase === 'aim' && !asking} tol={run.tol} onCut={onCut} onMiss={() => say1(t('missed'))} onReveal={onReveal}
+          <HalfStage ref={ctl} shape={shape && { key: `${shape.idx}`, rings: shape.rings, skin: shape.skin, art: shape.art, seed: shape.idx }} tool={tool} live={phase === 'aim' && !asking} tol={run.tol} onCut={onCut} onMiss={() => say1(t('missed'))} onReveal={onReveal}
             label={shape ? t('stageLabel', { name: en ? shape.en : shape.ko }) : t('title')} />
           {toast && <p role="status" className="hf-rise pointer-events-none absolute inset-x-0 bottom-1 mx-auto w-fit rounded-full bg-black/70 px-4 py-2 text-[13px] font-bold">{toast}</p>}
         </div>

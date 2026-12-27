@@ -6,7 +6,7 @@
 // cut it also says where I stand and who is next: the place stays pinned on top, and passing somebody is a moment.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
-import { Check, ChevronsUp, Loader2, LogOut, Music2, PartyPopper, Undo2 } from 'lucide-react';
+import { Check, ChevronsUp, Flame, Loader2, LogOut, Music2, PartyPopper, Undo2 } from 'lucide-react';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import type { LoopMusic } from '@/components/loopMusic';
@@ -21,7 +21,7 @@ import HalfScreen, { Dot, useBack } from './HalfScreen';
 import { CutControls, LevelBadge, NextButton, Verdict, type HalfT } from './HalfControls';
 import { buzz, passSound, wakeHalfSound } from './halfSound';
 
-export default function HalfSolo({ t, music, onClose }: { t: HalfT; music: LoopMusic; onClose: () => void }) {
+export default function HalfSolo({ t, music, onClose, onHell }: { t: HalfT; music: LoopMusic; onClose: () => void; /** HELL is open: the way there */ onHell?: () => void }) {
   const en = useLocale() === 'en';
   const [me, setMe] = useState<Solo | null>(null);
   const [shape, setShape] = useState<HalfShape | null>(null);
@@ -85,6 +85,7 @@ export default function HalfSolo({ t, music, onClose }: { t: HalfT; music: LoopM
         <div className="flex items-center gap-2 px-3">
           <button type="button" onClick={onClose} data-half-solo-exit className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white/12 pl-3 pr-3.5 text-[13.5px] font-black transition active:scale-95"><LogOut size={16} className="-scale-x-100" />{t('leaveGo')}</button>
           <div className="min-w-0 flex-1 text-center">{shape && <><p className="truncate text-[17px] font-black tracking-[-0.03em]" data-half-name>{name}</p><p className="mt-1 flex items-center justify-center gap-1.5 text-[11.5px] font-bold text-white/55"><LevelBadge level={shape.level} t={t} />{t('solo')}</p></>}</div>
+          {onHell && <Dot label={t('hell')} onClick={onHell} className="!bg-[#ff5a1f]/25"><Flame size={18} fill="#ff5a1f" className="text-[#ffb02e]" data-half-solo-hell /></Dot>}
           <Dot label={t('music')} on={music.on} onClick={music.toggle} className={music.on ? '' : 'opacity-40'}><Music2 size={17} /></Dot>
         </div>
         {seen && <HalfStanding me={seen} t={t} />}
@@ -96,8 +97,8 @@ export default function HalfSolo({ t, music, onClose }: { t: HalfT; music: LoopM
         <div className="relative mt-1 min-h-0 flex-1">
           {phase === 'loading' && <Loader2 size={26} className="absolute inset-0 m-auto animate-spin text-white/50" />}
           {phase === 'closed' && <div className="absolute inset-0 grid place-content-center gap-3 px-8 text-center"><p className="break-keep text-[15px] font-bold leading-[22px]">{why}</p><button type="button" onClick={onClose} className="hf-cta mx-auto rounded-2xl px-6 py-3 text-[14px] font-black">{t('toLobby')}</button></div>}
-          {phase === 'done' && me && <div className="hf-rise absolute inset-0 grid place-content-center justify-items-center gap-3 px-8 text-center" data-half-solo-done><PartyPopper size={44} className="text-[#ffd84a]" /><p className="text-[24px] font-black tracking-[-0.04em]">{t(me.cleared >= me.total ? 'soloAll' : 'soloNone')}</p><p className="break-keep text-[13.5px] font-bold leading-[20px] text-white/65">{t(me.cleared >= me.total ? 'soloAllLead' : 'soloNoneLead')}</p><button type="button" onClick={onClose} className="hf-cta mt-1 rounded-2xl px-7 py-3.5 text-[15px] font-black">{t('toLobby')}</button></div>}
-          <HalfStage ref={ctl} shape={shape && { key: `solo-${shape.idx}`, rings: shape.rings, skin: shape.skin, seed: shape.idx }} tool={tool} live={phase === 'aim'} tol={me?.tol ?? 50} onCut={onCut} onReveal={() => setPhase('said')} label={t('stageLabel', { name })}
+          {phase === 'done' && me && <div className="hf-rise absolute inset-0 grid place-content-center justify-items-center gap-3 px-8 text-center" data-half-solo-done><PartyPopper size={44} className="text-[#ffd84a]" /><p className="text-[24px] font-black tracking-[-0.04em]">{t(me.cleared >= me.total ? 'soloAll' : 'soloNone')}</p><p className="break-keep text-[13.5px] font-bold leading-[20px] text-white/65">{t(me.cleared >= me.total ? 'soloAllLead' : 'soloNoneLead')}</p>{onHell && <button type="button" onClick={onHell} className="flex items-center gap-2 rounded-2xl bg-[#ff5a1f] px-7 py-3.5 text-[15px] font-black"><Flame size={17} fill="#ffd84a" />{t('hellOpen')}</button>}<button type="button" onClick={onClose} className="hf-cta mt-1 rounded-2xl px-7 py-3.5 text-[15px] font-black">{t('toLobby')}</button></div>}
+          <HalfStage ref={ctl} shape={shape && { key: `solo-${shape.idx}`, rings: shape.rings, skin: shape.skin, art: shape.art, seed: shape.idx }} tool={tool} live={phase === 'aim'} tol={me?.tol ?? 50} onCut={onCut} onReveal={() => setPhase('said')} label={t('stageLabel', { name })}
             onMiss={() => { const s = t('missed'); setToast(s); window.setTimeout(() => setToast((x) => (x === s ? null : x)), 2200); }} />
           {phase === 'said' && passed && <p role="status" data-half-passed={passed.n} className="hf-passed pointer-events-none absolute inset-x-0 top-2 z-10 mx-auto flex w-fit max-w-[92%] items-center gap-1.5 rounded-full bg-[#ffd84a] px-5 py-2.5 text-[16px] font-black tracking-[-0.02em] text-[#1c1228] shadow-[0_10px_34px_rgba(255,216,74,.45)]"><ChevronsUp size={19} strokeWidth={3} className="shrink-0" /><span className="truncate">{passed.from === null ? t('entered') : me?.rank === 1 ? t('nowFirst') : passed.n === 1 && passed.name ? t('passedOne', { name: passed.name }) : t('passedMany', { n: passed.n })}</span></p>}
           {phase === 'said' && !passed && last && me && <p role="status" data-half-solo-clear={clear} className={`hf-pop pointer-events-none absolute inset-x-0 top-2 mx-auto flex w-fit items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-black ${clear ? 'bg-[#7ef0a8] text-[#0d2a19]' : 'bg-white/15 text-white'}`}>{clear ? <Check size={16} strokeWidth={3.5} /> : <Undo2 size={15} />}{t(clear ? 'soloClear' : 'soloLater')}</p>}

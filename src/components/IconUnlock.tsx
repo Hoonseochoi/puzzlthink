@@ -65,7 +65,7 @@ function weight(ref: IconRef | null): number {
     case 'gsb': return GSB_WEIGHT[ref.tier];
     case 'choice': return CH_WEIGHT[ref.tier];
     case 'parking': return PK_WEIGHT[ref.tier];
-    case 'half': return ref.tier === 'exact' ? 860 : ref.tier === 'first' ? 846 : 373; // an exact half on a hard shape is the rarest of the three
+    case 'half': return ref.tier === 'radiant' ? 895 : ref.tier === 'exact' ? 860 : ref.tier === 'first' ? 846 : 373; // an exact half of a HELL shape above the #1 crowns, then one of a hard shape
     case 'cube': return ref.tier === 'king' ? 852 : 374; // the 3-day 1st place sits with the #1 crowns, the clear with the first wins
     case 'santa': return ref.tier === 'first' ? 845 : 372; // the day's 1st sits with the #1 crowns, the clear with the first wins
     case 'snug': return PS_WEIGHT[ref.tier];

@@ -36,6 +36,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐하프', en: 'Puzzle Half' },
     items: [
       {
+        date: '12/28', icon: Flame,
+        ko: { title: '솔로에 새 도형 504개와 HELL 도형 10개', desc: '세상의 신기한 물건, 생물, 영어 단어까지 새 도형이 솔로에 더해졌어요. 자르면 속이 보여요. HELL 도형은 하루 3번 도전할 수 있고, 하나라도 50.0 : 50.0으로 자르면 「찬란한 반반」 아이콘을 받아요.' },
+        en: { title: '504 new Solo shapes and 10 HELL shapes', desc: 'Strange things, creatures and even words have joined Solo, and a cut now shows what is inside. HELL gives you 3 tries a day: cut any of its shapes at 50.0 : 50.0 to earn the Radiant Half icon.' },
+      },
+      {
         date: '12/28', icon: Sparkles,
         ko: { title: '솔로에서도 「정확히 반」 아이콘을 받아요', desc: '솔로에서 어려움이나 매우 어려움 도형을 50.0 : 50.0으로 자르면 「정확히 반」 아이콘을 받아요. 전에 이미 성공한 분들께도 드렸어요.' },
         en: { title: 'Earn Exactly Half in Solo too', desc: 'Cut a Hard or Very hard shape at 50.0 : 50.0 in Solo and the Exactly Half icon is yours. Everyone who had already done it has received it.' },
