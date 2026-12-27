@@ -107,7 +107,7 @@ export async function fetchState(): Promise<{ data: RegionState | null; error: s
 }
 export const fetchCell = (idx: number) => call<CellLog[]>('rw_cell', { p_idx: idx });
 /** The home page's glance: when the season ends, every cell's owner (121, null = empty), the leading region. */
-export type Glance = { season: number; ends_at: string; owners: (TeamId | null)[] | null; leader: { team: TeamId; score: number } | null; mode?: 'pt' | null; eight?: boolean; edition?: Edition | null };
+export type Glance = { season: number; ends_at: string; owners: (TeamId | null)[] | null; leader: { team: TeamId; score: number } | null; /** The first two regions, best first. */ top?: { team: TeamId; score: number }[]; mode?: 'pt' | null; eight?: boolean; edition?: Edition | null };
 export const fetchGlance = () => call<Glance>('rw_glance');
 export const fetchHistory = (limit = 6) => call<SeasonResult[]>('rw_history', { p_limit: limit });
 export const setTeam = (team: TeamId) => call<{ team: TeamId; season: number }>('rw_set_team', { p_team: team });

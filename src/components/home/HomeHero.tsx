@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, ChevronLeft, ChevronRight, Scissors, Search, Swords } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { type Glance, NY27_END, NY27_FROM, teamName, teamOf } from '@/lib/regionWar';
+import { type Glance, NY27_END, NY27_FROM, teamName, teamOf, teamShort } from '@/lib/regionWar';
 import { type HalfTop, halfTop3 } from '@/lib/halfApi';
 import { accOf } from '@/lib/half/share';
 import { useAuth } from '../AuthProvider';
@@ -57,7 +57,7 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
   const [halfTop, setHalfTop] = useState<HalfTop[]>([]);
   useEffect(() => { let alive = true; halfTop3().then((rows) => { if (alive) setHalfTop(rows); }); return () => { alive = false; }; }, []);
 
-  const leader = glance?.leader ? teamOf(glance.leader.team) : null;
+  const top = glance?.top ?? (glance?.leader ? [glance.leader] : []);
   const ends = left(region);
   const cards: Card[] = [];
   // 퍼즐하프 (owner 12/27; second since the region war card moved in front of it): 오늘의 하프, with the cut playing on a loop. Fixed colours: this card is in the stored HTML.
@@ -93,7 +93,20 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
   if (region !== null) cards.unshift({
     key: 'region', href: '/region-war', icon: <Swords size={13} />, tag: soon ? t('regionNySoon') : ends ?? t('picks'), title: t(ny ? 'regionNyTitle' : 'regionTitle'), sub: t(ny ? 'regionNySub' : 'regionSub'), subLong: t('regionSubLong'), cta: t('regionCta'),
     bg: ny ? 'radial-gradient(80% 120% at 78% 55%, rgba(255,150,50,.5), transparent 68%), linear-gradient(180deg, #14062c 0%, #4a0c34 52%, #8f1424 100%)' : war.bg, accent: '#ffd36e', ink: '#17201e', decor: ny ? null : <SkinPattern look={war.look} />,
-    leader: !ny && glance && (leader ? <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-black lg:text-[14px]"><i className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: leader.color }} /><span className="truncate">{t('regionTop', { team: teamName(leader.id, locale), score: glance.leader?.score ?? 0 })}</span></span> : <span className="truncate text-[12px] font-black text-white/80">{t('regionEmpty')}</span>),
+    // the regions in first and second right now (owner 12/27)
+    leader: top.length ? (
+      <span className="flex w-full min-w-0 flex-col gap-0.5 lg:gap-1">
+        {top.map((r, i) => (
+          <span key={r.team} data-region-top={i + 1} className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-black leading-[15px] tracking-[-0.02em] [text-shadow:0_1px_6px_rgba(0,0,0,.45)] lg:text-[14px] lg:leading-5">
+            <i className={`shrink-0 not-italic ${i ? 'text-white/75' : 'text-[#ffd36e]'}`}>{t('regionRank', { n: i + 1 })}</i>
+            <i className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: teamOf(r.team)?.color }} />
+            {/* a phone's half of the card is narrow: 「충청」 there, 「대전·세종·충청」 on a wide one (the English codes say little) */}
+            <span className="min-w-0 truncate">{locale === 'en' ? teamName(r.team, locale) : <><span className="lg:hidden">{teamShort(r.team, locale)}</span><span className="hidden lg:inline">{teamName(r.team, locale)}</span></>}</span>
+            <span className="shrink-0 tabular-nums text-[#ffd36e]">{t('regionScore', { score: r.score })}</span>
+          </span>
+        ))}
+      </span>
+    ) : !ny && glance ? <span className="truncate text-[12px] font-black text-white/80">{t('regionEmpty')}</span> : undefined,
     art: <><RegionArtStyle /><RegionArt id="rwhero" shape="square" newYear={ny} className="absolute -bottom-4 -right-[30px] h-[196px] w-[196px] overflow-visible sm:-right-1 sm:h-[256px] sm:w-[256px] lg:-bottom-3 lg:right-3 lg:h-[350px] lg:w-[350px] xl:right-16 xl:h-[356px] xl:w-[356px]" /></>,
   });
   const PODIUM = 'absolute right-3 top-1/2 -translate-y-1/2 sm:right-8 sm:[zoom:1.25] lg:right-6 xl:right-10 xl:[zoom:1.75]';
