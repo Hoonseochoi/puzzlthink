@@ -131,20 +131,25 @@ const cardAt = new Map<string, string>();
   }
   ok(broken.length === 0, `쌍마다 두 장이 제때 손에 들어와요${list(broken)}`);
 
-  // A pair whose gate asks for MORE than the steps its two cards come from would answer a player who already holds
-  // both the same way it answers a wrong pair (ms_pair returns `miss` either way). So a player who reasoned correctly
-  // would be told they are wrong. The gate must never outrun what the cards themselves require.
-  const lies: string[] = [];
+  // What a gate must never do is strand a player. ms_pair_slots only lists a pair once its requires are met AND
+  // both cards are held; until then it is counted in `pair_more` and no slot is drawn, so a gate cannot tell anyone
+  // they are wrong — there is no way to try a pair the box has not offered. (An earlier rule here forbade any gate
+  // beyond the two cards' own steps, on the belief that it could; the box does not work that way, and the rule was
+  // what kept a clearing from being held until after the suspicion it clears.)
+  // What WOULD strand a player is a gate on a step they can skip for good, or one that waits on itself.
+  const stranded: string[] = [];
   for (const p of pairs) {
-    const [a, b] = (answers[p.id]?.[0] ?? '').split('+');
-    const from = [a, b].map((x) => cardAt.get(x)).filter(Boolean) as string[];
-    // every step the gate asks for must be one the cards already force, or earlier than it
-    const forced = new Set<string>();
-    const walk = (id: string) => { for (const r of byId.get(id)?.requires ?? []) if (!forced.has(r)) { forced.add(r); walk(r); } };
-    for (const f of from) { forced.add(f); walk(f); }
-    for (const need of byId.get(p.id)?.requires ?? []) if (!forced.has(need)) lies.push(`${p.id}→${need}`);
+    const seen = new Set<string>();
+    const walk = (id: string, from: string) => {
+      for (const r of byId.get(id)?.requires ?? []) {
+        if (r === p.id) { stranded.push(`${p.id}: ${from} 뒤에 다시 자기를 기다려요`); continue; }
+        if (byId.get(r)?.optional) stranded.push(`${p.id}: 건너뛸 수 있는 ${r}을 기다려요`);
+        if (!seen.has(r)) { seen.add(r); walk(r, r); }
+      }
+    };
+    walk(p.id, p.id);
   }
-  ok(lies.length === 0, `두 장을 다 쥐었는데 '아니에요'라고 답하는 쌍이 없어요${list(lies)}`);
+  ok(stranded.length === 0, `쌍이 기다리는 것은 모두 반드시 지나가는 단계예요${list(stranded)}`);
 }
 
 // ── 9. 영장은 세 칸을 다 채워야 나가요 ────────────────────────────────────────────────────────────────────────────

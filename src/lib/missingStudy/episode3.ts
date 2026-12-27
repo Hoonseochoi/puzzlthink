@@ -34,15 +34,13 @@ export const LOCKS3: LockSpec[] = [
     ['a1-cap', 'zoom', ['a1-desk']],
     ['a1-sheet', 'grid', ['a1-desk']],
     ['a1-bottle', 'zoom', ['a1-desk']],
-    ['p-01', 'pair', ['a1-desk']],
-    ['p-02', 'pair', ['a1-cap']],
     ['a1-lock1', 'sudoku', ['a1-desk']],
     ['a1-lock2', 'lightup', ['a1-desk']],
     ['a1-lock3', 'kenken', ['a1-desk']],
     ['a1-lock4', 'logic', ['a1-desk']],
     ['a1-lock', 'look', ['a1-lock1', 'a1-lock2', 'a1-lock3', 'a1-lock4']],
     ['a1-prelim', 'filter', ['a1-lock']],
-    ['act1-end', 'look', ['a1-cap', 'a1-sheet', 'a1-bottle', 'a1-prelim', 'p-01', 'p-02']],
+    ['act1-end', 'look', ['a1-cap', 'a1-sheet', 'a1-bottle', 'a1-prelim']],
   ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(1, i + 1, '', id, kind, requires, length, optional)),
   // Act 2. The rooms are open all at once and searched in any order; only act2-end waits for the lot.
   ...([
@@ -54,6 +52,11 @@ export const LOCKS3: LockSpec[] = [
     // p-03 puts the first name in the frame and p-04 takes it out again, in that order and both required:
     // that rise and fall is the shape the whole case repeats, one person at a time.
     ['p-04', 'pair', ['a1-yoonjae']],
+    // the glass and the bottle are read on the desk in act 1, but what they say together is held until the
+    // first name is in the frame. Handed over before p-03 they clear a man nobody has suspected yet — which
+    // is the whole complaint. The box simply does not offer a slot whose gate is unmet, so nobody is stranded.
+    ['p-01', 'pair', ['p-03']],
+    ['p-02', 'pair', ['p-01']],
     ['a2-frames', 'filter', ['a2-open']],
     ['a2-sea-memo', 'zoom', ['a2-open']],
     ['a2-sea-room', 'digits', ['a2-open'], 4],
@@ -74,17 +77,18 @@ export const LOCKS3: LockSpec[] = [
     ['a3-ledger', 'filter', ['a2-open']],
     ['a3-hinge', 'zoom', ['a2-open']],
     ['p-05', 'pair', ['a2-frames', 'a2-sea-room']],
-    ['p-06', 'pair', ['a2-doorlog', 'a2-sea-room']],
+    // the sheet's own story is settled first, so at p-06 she has only the card left to answer for
+    ['p-06', 'pair', ['a2-doorlog', 'a2-sea-room', 'p-05']],
     ['p-07', 'pair', ['a2-doorlog'], undefined, true],
-    ['p-08', 'pair', ['a2-counter']],
-    ['p-09', 'pair', ['a2-stage']],
-    ['p-10', 'pair', ['a2-bar'], undefined, true],
     ['p-17', 'pair', ['a3-ledger']],
-    ['p-18', 'pair', ['a3-hinge', 'a3-ledger']],
+    ['p-08', 'pair', ['a2-counter']],
     ['p-19', 'pair', ['a3-ledger', 'a2-laptop']],
+    ['p-09', 'pair', ['a2-stage']],
+    ['p-18', 'pair', ['a3-hinge', 'a3-ledger']],
+    ['p-10', 'pair', ['a2-bar'], undefined, true],
     ['act2-end', 'look', ['a2-frames', 'a2-sea-memo', 'a2-sea-room', 'a2-signature', 'a2-counter', 'a2-seat', 'a2-infirmary',
       'a2-rahee', 'a2-doorlog', 'a2-bar', 'a2-stage', 'a2-regrade', 'a2-laptop', 'a3-ledger', 'a3-hinge',
-      'p-03', 'p-04', 'p-05', 'p-06', 'p-08', 'p-09']],
+      'p-01', 'p-02', 'p-03', 'p-04', 'p-05', 'p-06', 'p-08', 'p-09']],
   ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(2, i, '', id, kind, requires, length, optional)),
   // Act 3. The slots that turn the case are held back to this act even when both their cards came earlier.
   ...([
