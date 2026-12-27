@@ -5,7 +5,7 @@
 // node --import ./scripts/missing-study/resolve-ts.mjs scripts/missing-study/check-ep3.ts
 import fs from 'node:fs';
 import path from 'node:path';
-import { EPISODE3, canFile } from '../../src/lib/missingStudy/episode3';
+import { EPISODE3, CLOCK3 as CLOCK, canFile } from '../../src/lib/missingStudy/episode3';
 import { sudoku4Solutions } from '../../src/lib/missingStudy/puzzles2';
 import { countSolutions as hitoriCount, isSolved as hitoriSolved, encodeCells as hitoriCode } from '../../src/lib/hitori';
 import { countSolutions as lightCount, isSolved as lightSolved, encodeCells as lightCode } from '../../src/lib/lightup';
@@ -405,6 +405,19 @@ const cardAt = new Map<string, string>();
     if (where.act > lockAct) walledIn.push(`${lockId}: ${lockAct}막 자물쇠인데 방 ${where.room}은 ${where.act}막에 열려요`);
   }
   ok(walledIn.length === 0, `막을 닫는 데 필요한 자물쇠는 모두 그 막에 들어갈 수 있는 방에 있어요${walledIn.length ? ` — ${walledIn.join(' / ')}` : ''}`);
+
+  // The screen reads the act off the LATEST clock time reached, not off the order of the chain. So a step
+  // whose clock belongs to a later act drags the map back to that act's rooms the moment it is solved, and
+  // whatever should have opened stays dark — which is how moving two steps between acts once cost five locks.
+  // Keep it simple and catch the whole family: along the chain the clock may never run backwards.
+  const timed = LOCKS.filter((l) => CLOCK[l.id as keyof typeof CLOCK]);
+  const backwards: string[] = [];
+  for (let i = 1; i < timed.length; i++) {
+    const prev = CLOCK[timed[i - 1].id as keyof typeof CLOCK] as string;
+    const here = CLOCK[timed[i].id as keyof typeof CLOCK] as string;
+    if (here < prev) backwards.push(`${timed[i].id} ${here} < ${timed[i - 1].id} ${prev}`);
+  }
+  ok(backwards.length === 0, `단계 차례대로 시계가 앞으로만 가요${list(backwards)}`);
 
   // a room whose picture is not there draws 「그림 준비 중」 — the very thing we are replacing lists with
   const scenePics = [...new Set([...rooms.map(({ r }) => r.scene?.pic), ...places.map((pl) => pl.map?.pic), ...places.map((pl) => pl.bg)].filter(Boolean) as string[])];

@@ -51,7 +51,9 @@ export const LOCKS3: LockSpec[] = [
     // not be closed by playing at all: it sat behind the very door that closing act 1 would open.
     ['a1-yoonjae', 'zoom', ['a2-open']],
     ['p-03', 'pair', ['a1-bottle', 'a1-yoonjae']],
-    ['p-04', 'pair', ['a1-yoonjae'], undefined, true],
+    // p-03 puts the first name in the frame and p-04 takes it out again, in that order and both required:
+    // that rise and fall is the shape the whole case repeats, one person at a time.
+    ['p-04', 'pair', ['a1-yoonjae']],
     ['a2-frames', 'filter', ['a2-open']],
     ['a2-sea-memo', 'zoom', ['a2-open']],
     ['a2-sea-room', 'digits', ['a2-open'], 4],
@@ -67,14 +69,22 @@ export const LOCKS3: LockSpec[] = [
     ['a2-regrade', 'kenken', ['a2-open']],
     ['a2-laptop', 'word', ['a2-open']],
     ['a2-funds', 'filter', ['a2-laptop'], undefined, true],
+    // the a3- names are ours and old; these two sit in act 2 now. Each reads as housekeeping while the player
+    // is looking at somebody else, so the last act never has to hand over a piece that names anyone.
+    ['a3-ledger', 'filter', ['a2-open']],
+    ['a3-hinge', 'zoom', ['a2-open']],
     ['p-05', 'pair', ['a2-frames', 'a2-sea-room']],
     ['p-06', 'pair', ['a2-doorlog', 'a2-sea-room']],
     ['p-07', 'pair', ['a2-doorlog'], undefined, true],
     ['p-08', 'pair', ['a2-counter']],
     ['p-09', 'pair', ['a2-stage']],
     ['p-10', 'pair', ['a2-bar'], undefined, true],
+    ['p-17', 'pair', ['a3-ledger']],
+    ['p-18', 'pair', ['a3-hinge', 'a3-ledger']],
+    ['p-19', 'pair', ['a3-ledger', 'a2-laptop']],
     ['act2-end', 'look', ['a2-frames', 'a2-sea-memo', 'a2-sea-room', 'a2-signature', 'a2-counter', 'a2-seat', 'a2-infirmary',
-      'a2-rahee', 'a2-doorlog', 'a2-bar', 'a2-stage', 'a2-regrade', 'a2-laptop', 'p-05', 'p-06', 'p-08', 'p-09']],
+      'a2-rahee', 'a2-doorlog', 'a2-bar', 'a2-stage', 'a2-regrade', 'a2-laptop', 'a3-ledger', 'a3-hinge',
+      'p-03', 'p-04', 'p-05', 'p-06', 'p-08', 'p-09']],
   ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(2, i, '', id, kind, requires, length, optional)),
   // Act 3. The slots that turn the case are held back to this act even when both their cards came earlier.
   ...([
@@ -84,17 +94,12 @@ export const LOCKS3: LockSpec[] = [
     ['a3-phonebox', 'look', ['a3-open']],
     ['a3-tablet', 'digits', ['a3-open'], 4],
     ['a3-mail', 'filter', ['a3-tablet']],
-    ['a3-ledger', 'filter', ['a3-open']],
-    ['a3-hinge', 'zoom', ['a3-open']],
     ['p-11', 'pair', ['a1-lock', 'a1-prelim']],
     ['p-12', 'pair', ['a3-window', 'a3-notes']],
     ['p-13', 'pair', ['a3-phonebox']],
     ['p-14', 'pair', ['a3-tablet']],
     ['p-15', 'pair', ['a3-mail']],
     ['p-16', 'pair', ['a2-seat', 'a2-stage']],
-    ['p-17', 'pair', ['a3-ledger']],
-    ['p-18', 'pair', ['a3-hinge', 'a3-ledger']],
-    ['p-19', 'pair', ['a3-ledger']],
     ['a3-warrant', 'look', ['p-11', 'p-12', 'p-13', 'p-14', 'p-16']],
   ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(3, i, '', id, kind, requires, length, optional)),
 ];
@@ -139,9 +144,13 @@ export const CLOCK3: Partial<Record<Ep3LockId, string>> = {
   // would run backwards on screen — 10:30 shown after the 10:40 that opened the act.
   'a2-open': '10:40', 'a1-yoonjae': '10:42', 'a2-frames': '10:43', 'a2-sea-memo': '10:45', 'a2-sea-room': '10:47', 'a2-signature': '10:50',
   'a2-notebook': '10:52', 'a2-counter': '10:55', 'a2-seat': '10:58', 'a2-infirmary': '11:00', 'a2-rahee': '11:02',
-  'a2-doorlog': '11:05', 'a2-bar': '11:07', 'a2-stage': '11:08', 'a2-regrade': '11:10', 'a2-laptop': '11:13', 'act2-end': '11:15',
-  'a3-open': '11:20', 'a3-window': '11:23', 'a3-notes': '11:26', 'a3-phonebox': '11:29', 'a3-tablet': '11:33',
-  'a3-mail': '11:37', 'a3-ledger': '11:41', 'a3-hinge': '11:45', 'a3-warrant': '11:50',
+  'a2-doorlog': '11:05', 'a2-bar': '11:07', 'a2-stage': '11:08', 'a2-regrade': '11:10', 'a2-laptop': '11:12',
+  // these two moved into act 2, so their times move with them. The screen reads the act off the latest time
+  // reached, so a step left with a later act's clock pulls the whole map back to the earlier act and the
+  // rooms that should have opened stay dark. check-ep3 now refuses a clock that runs backwards.
+  'a3-ledger': '11:14', 'a3-hinge': '11:16', 'act2-end': '11:18',
+  'a3-open': '11:22', 'a3-window': '11:25', 'a3-notes': '11:28', 'a3-phonebox': '11:31', 'a3-tablet': '11:35',
+  'a3-mail': '11:40', 'a3-warrant': '11:50',
 };
 
 export type Episode3 = EpisodeBase;
