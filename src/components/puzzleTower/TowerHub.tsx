@@ -25,7 +25,10 @@ import { refreshTowerBorders } from './TowerBorder';
 
 const COPY = {
   ko: {
-    speech: { kicker: '100층 돌파 · 첫 정복자', title: '킬러님의 소감 및 비법 보기', sub: '454번의 도전 끝에 꼭대기에 선 이야기' },
+    summits: [
+      { href: '/devlog/killer-tower-100#key-speech', kicker: '100층 · 첫 번째 정복', title: '킬러님의 소감 및 비법', sub: '454번 도전' },
+      { href: '/devlog/muna-tower-100', kicker: '100층 · 두 번째 정복', title: '무나님의 등반 기록', sub: '613번 도전' },
+    ],
     kicker: 'PUZZLTHINK ORIGINAL', title: '퍼즐의 탑', lead: '100층, 31가지 게임. 한 층에 한 판, 힌트 없이 실력만으로.',
     my: '내 최고 층', rank: '랭킹', climbing: '오르는 사람', climbers: (n: number) => `${n}명`, none: '아직 오르지 않았어요', limit: '제한',
     go: (n: number) => `${n}층 도전`, signin: '로그인하고 오르기', top: '정상 정복!',
@@ -43,7 +46,10 @@ const COPY = {
     all: '100층 전체 보기', floorN: (n: number) => `${n}층`,
   },
   en: {
-    speech: { kicker: 'FLOOR 100 · THE FIRST CLEAR', title: "Read 킬러's words and secrets", sub: 'The story of 454 attempts and the top of the tower' },
+    summits: [
+      { href: '/devlog/killer-tower-100#key-speech', kicker: 'FLOOR 100 · FIRST', title: "킬러's words and secrets", sub: '454 tries' },
+      { href: '/devlog/muna-tower-100', kicker: 'FLOOR 100 · SECOND', title: "무나's climb", sub: '613 tries' },
+    ],
     kicker: 'PUZZLTHINK ORIGINAL', title: 'Puzzle Tower', lead: '100 floors, 31 games. One game per floor, no hints, skill only.',
     my: 'My best floor', rank: 'Rank', climbing: 'Climbing', climbers: (n: number) => `${n}`, none: 'Not started yet', limit: 'Limit',
     go: (n: number) => `Climb ${n}F`, signin: 'Sign in to climb', top: 'Summit reached!',
@@ -145,18 +151,23 @@ export default function TowerHub() {
           </div>
         </div>
 
-        {/* the first player to clear floor 100: their 소감 and the record of the climb (devlog killer-tower-100) */}
-        <Link href="/devlog/killer-tower-100#key-speech" data-testid="tower-speech-banner"
-          className="group relative mt-6 flex items-center gap-3.5 overflow-hidden rounded-2xl bg-[linear-gradient(100deg,rgba(245,196,81,.22),rgba(143,124,255,.14)_55%,rgba(255,255,255,.04))] px-4 py-3.5 ring-1 ring-[#f5c451]/40 transition hover:ring-[#f5c451]/70 sm:px-5">
-          <span aria-hidden className="pointer-events-none absolute -right-6 -top-10 h-28 w-28 rounded-full bg-[radial-gradient(closest-side,rgba(245,196,81,.35),transparent)]" />
-          <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(180deg,#fff1c2,#f5b83d)] text-[#2a1903] shadow-[0_6px_18px_-6px_#f5b83d]"><Crown size={20} /></span>
-          <span className="relative min-w-0 flex-1">
-            <span className="block text-[10.5px] font-black tracking-[0.22em] text-[#f5c451]">{c.speech.kicker}</span>
-            <span className="mt-0.5 block break-keep text-[16px] font-black leading-snug text-[#fff6d6]">{c.speech.title}</span>
-            <span className="mt-0.5 block break-keep text-[12.5px] text-white/55">{c.speech.sub}</span>
-          </span>
-          <ChevronRight size={20} className="relative shrink-0 text-[#ffe9a8] transition group-hover:translate-x-0.5" />
-        </Link>
+        {/* the players who cleared floor 100, in order: the column about each climb (devlog killer-tower-100, muna-tower-100) */}
+        <div className="mt-6 grid gap-2 sm:grid-cols-2" data-testid="tower-climber-banners">
+          {c.summits.map((b, i) => (
+            <Link key={b.href} href={b.href}
+              className="group relative flex min-w-0 items-center gap-3 overflow-hidden rounded-2xl bg-[linear-gradient(100deg,rgba(245,196,81,.2),rgba(143,124,255,.14)_55%,rgba(255,255,255,.04))] px-3.5 py-2.5 ring-1 ring-[#f5c451]/40 transition hover:ring-[#f5c451]/70">
+              <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(180deg,#fff1c2,#f5b83d)] text-[#2a1903]">
+                <Crown size={15} />
+                <span aria-hidden className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#1a1f58] font-mono text-[9px] font-black text-[#ffe9a8] ring-1 ring-[#f5c451]/70">{i + 1}</span>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[10.5px] font-black tracking-[0.08em] text-[#f5c451]">{b.kicker}<span className="font-bold tracking-normal text-white/50"> · {b.sub}</span></span>
+                <span className="block truncate text-[14.5px] font-black leading-snug text-[#fff6d6]">{b.title}</span>
+              </span>
+              <ChevronRight size={17} className="shrink-0 text-[#ffe9a8] transition group-hover:translate-x-0.5" />
+            </Link>
+          ))}
+        </div>
 
         {/* the next floor and the way in */}
         {next && (
