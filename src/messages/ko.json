@@ -6765,7 +6765,7 @@
     "fogConfirmCross": "✕ 확정하기",
     "fogConfirmCancel": "취소",
     "fogConfirmHint": "누른 곳은 미리 보기만 돼요 · 한 번 더 누르거나 여기서 확정",
-    "err_blocked": "지역대전 참여가 제한된 계정이에요.",
+    "err_blocked": "지역대전 참여가 제한된 계정이에요. 이의가 있으면 contact@puzzlthink.com으로 알려 주세요.",
     "gameLightup": "라이트업",
     "gameNonogram": "노노그램",
     "gameSnug": "퍼즐 스너그",
