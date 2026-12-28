@@ -5,12 +5,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { SONGS, previewUrl, type Song } from '@/lib/stage/songs';
-import StageCover from './StageCover';
+import StageCover, { StageBy } from './StageCover';
 
 export default function StageShelf({ song, onPick, nameOf }: { song: Song; onPick: (s: Song) => void; nameOf: (s: Song) => string }) {
   const t = useTranslations('PuzzleStage'), box = useRef<HTMLUListElement>(null), audio = useRef<HTMLAudioElement | null>(null), [on, setOn] = useState(false);
-  const now = SONGS.indexOf(song), pick = useRef(onPick), first = useRef(now);
-  useEffect(() => { pick.current = onPick; });
+  const now = SONGS.indexOf(song), pick = useRef(onPick), here = useRef(now);
+  useEffect(() => { pick.current = onPick; here.current = now; });
 
   // 손가락을 따라 기울기와 크기가 바뀌어요. 매 프레임이라 React 를 거치지 않아요
   const pose = useCallback(() => {
@@ -31,8 +31,9 @@ export default function StageShelf({ song, onPick, nameOf }: { song: Song; onPic
     const el = box.current!; let raf = 0, timer = 0;
     const settle = () => pick.current(SONGS[pose()]);
     const scroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(pose); window.clearTimeout(timer); timer = window.setTimeout(settle, 110); };
-    go(first.current, false); pose();
-    const ro = new ResizeObserver(() => { go(pose(), false); pose(); }); ro.observe(el);
+    go(here.current, false); pose();
+    // 화면 크기가 바뀌면 (돌리기, 주소창) 고른 음반을 다시 가운데로. 바뀐 자리에서 가까운 음반을 고르면 엉뚱한 음반이 돼요
+    const ro = new ResizeObserver(() => { go(here.current, false); pose(); }); ro.observe(el);
     el.addEventListener('scroll', scroll, { passive: true });
     return () => { cancelAnimationFrame(raf); window.clearTimeout(timer); ro.disconnect(); el.removeEventListener('scroll', scroll); };
   }, [go, pose]);
@@ -47,13 +48,13 @@ export default function StageShelf({ song, onPick, nameOf }: { song: Song; onPic
   return (
     <div className="relative -mb-9" onKeyDown={(e) => { const by = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (by && SONGS[now + by]) { e.preventDefault(); go(now + by); } }}>
       <ul ref={box} aria-label={t('shelf')} className="relative flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-14 pt-5 [--w:min(56vw,38dvh,270px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ paddingInline: 'calc(50% - var(--w) / 2)' }}>
-        {SONGS.map((s, i) => { const here = i === now; return (
+        {SONGS.map((s, i) => { const mid = i === now; return (
           <li key={s.id} className="relative w-(--w) shrink-0 snap-center">
             <div className="relative will-change-transform">
-              <div aria-hidden className="absolute inset-[3%]"><div className={`h-full w-full rounded-full bg-[repeating-radial-gradient(circle,#2b2b2e_0_3px,#161618_3px_6px)] ${here && on ? 'animate-[spin_4s_linear_infinite] motion-reduce:animate-none' : ''}`}><i className="absolute inset-[33%] rounded-full" style={{ background: `conic-gradient(${s.art.main}, ${s.art.neon}, ${s.art.main})` }} /></div></div>
-              <button type="button" aria-label={here ? t(on ? 'previewOff' : 'previewOn', { name: nameOf(s) }) : nameOf(s)} aria-pressed={here ? on : undefined} onClick={() => (here ? toggle() : go(i))} className="relative block w-full overflow-hidden rounded-2xl shadow-[0_16px_34px_rgba(40,20,60,.3)]">
-                <StageCover song={s} className="block w-full" />
-                <span aria-hidden className={`absolute bottom-3 right-3 flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-opacity ${here ? '' : 'opacity-0'}`}>{here && on ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="translate-x-[1px]" />}</span>
+              <div aria-hidden className="absolute inset-[3%]"><div className={`h-full w-full rounded-full bg-[repeating-radial-gradient(circle,#2b2b2e_0_3px,#161618_3px_6px)] ${mid && on ? 'animate-[spin_4s_linear_infinite] motion-reduce:animate-none' : ''}`}><i className="absolute inset-[33%] rounded-full" style={{ background: `conic-gradient(${s.art.main}, ${s.art.neon}, ${s.art.main})` }} /></div></div>
+              <button type="button" aria-label={mid ? t(on ? 'previewOff' : 'previewOn', { name: nameOf(s) }) : nameOf(s)} aria-pressed={mid ? on : undefined} onClick={() => (mid ? toggle() : go(i))} className="relative block w-full overflow-hidden rounded-2xl shadow-[0_16px_34px_rgba(40,20,60,.3)]">
+                <StageCover song={s} className="block w-full" /><StageBy song={s} />
+                <span aria-hidden className={`absolute bottom-3 right-3 flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-opacity ${mid ? '' : 'opacity-0'}`}>{mid && on ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="translate-x-[1px]" />}</span>
               </button>
             </div>
           </li>); })}

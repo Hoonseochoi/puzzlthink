@@ -25,11 +25,13 @@ const LABEL: Record<SocialChannel, { ko: string; en: string }> = { x: { ko: 'X',
  * `text` defaults to the game-play line ("{게임} 한 판 할래요?"); `url` is a page on this site.
  * `kakao` puts 「카카오톡」 first in the same row, three equal columns (a game's result screen; owner, 12/26).
  */
-export default function SocialShareButtons({ url, text, game, className = '', buttonClassName = '', inline = false, kakao = false }: {
+export default function SocialShareButtons({ url, text, game, className = '', buttonClassName = '', inline = false, kakao = false, imageUrl }: {
   url: string; text?: string; game?: string; className?: string; buttonClassName?: string;
   /** Two loose buttons (for a flex row of pills) instead of a two-column grid. */
   inline?: boolean;
   kakao?: boolean;
+  /** The KakaoTalk card's picture, where the page's own og:image is not the one to show (one screen of many). */
+  imageUrl?: string;
 }) {
   const en = useLocale() === 'en';
   const pathGame = useGameName();
@@ -41,6 +43,6 @@ export default function SocialShareButtons({ url, text, game, className = '', bu
     <button type="button" onClick={() => go('x')} className={btn} data-social-share="x"><XMark />{LABEL.x[en ? 'en' : 'ko']}</button>
     <button type="button" onClick={() => go('threads')} className={btn} data-social-share="threads"><ThreadsMark />{LABEL.threads[en ? 'en' : 'ko']}</button>
   </>);
-  if (kakao) return <div className={`grid grid-cols-3 gap-2 ${className}`}><KakaoPlayButton url={url} text={text} game={game} className={`${fit} ${buttonClassName}`} />{buttons}</div>;
+  if (kakao) return <div className={`grid grid-cols-3 gap-2 ${className}`}><KakaoPlayButton url={url} text={text} game={game} imageUrl={imageUrl} className={`${fit} ${buttonClassName}`} />{buttons}</div>;
   return inline ? buttons : <div className={`grid grid-cols-2 gap-2 ${className}`}>{buttons}</div>;
 }
