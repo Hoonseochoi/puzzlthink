@@ -9,7 +9,7 @@
 // migration (see 20280101005000_stage_icons.sql). scripts/stage/check.ts says so if one is missing.
 // This file is drawn all over the site, so it must not import songs.ts (every chart would come with it).
 export const STAGE_GRADE_TIERS = ['debut', '5b', '5a', '5s'] as const;
-export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy'] as const;
+export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit'] as const;
 export const STAGE_TIERS = [...STAGE_GRADE_TIERS, ...STAGE_ALBUM_TIERS] as const;
 export type StageTier = (typeof STAGE_TIERS)[number];
 export const isStageTier = (s: string): s is StageTier => (STAGE_TIERS as readonly string[]).includes(s);
@@ -20,6 +20,7 @@ type Ramp = readonly [string, string, string];
 const RAMPS: Record<StageTier, Ramp> = {
   debut: ['#d9ffe9', '#35c98e', '#0b6148'], '5b': ['#ffd2bd', '#ff7a4d', '#a3300f'], '5a': ['#c8f0ff', '#2f8cff', '#0b2f9c'], '5s': ['#fffbe0', '#ffc93c', '#b06400'],
   'orange-summer': ['#ffe9a0', '#ff9a3d', '#d4451a'], 'velocity-of-hammer': ['#7d7a9c', '#2b2840', '#0a0812'], 'our-galaxy': ['#f6ecff', '#b89bff', '#5a3ac0'],
+  'puzzle-panic': ['#ffb3ba', '#f0263f', '#7d0418'], 'kings-gambit': ['#e6f5ff', '#3f8fe0', '#0c2a66'],
 };
 const n = (v: number) => Math.round(v * 10) / 10;
 const star = (x: number, y: number, r: number, thin = 0.24) => `M${x} ${n(y - r)} L${n(x + r * thin)} ${n(y - r * thin)} L${n(x + r)} ${y} L${n(x + r * thin)} ${n(y + r * thin)} L${x} ${n(y + r)} L${n(x - r * thin)} ${n(y + r * thin)} L${n(x - r)} ${y} L${n(x - r * thin)} ${n(y - r * thin)} Z`;
@@ -123,6 +124,34 @@ export function StageIconStone({ id, name, size, tier }: { id: string; name: str
           {/* the felt hammer of a piano, coming down */}
           <g transform="rotate(-28 30 22)"><rect x="26.6" y="-2" width="6.8" height="24" rx="3" fill="#e9c08a" stroke={K} strokeWidth="2" /><path d="M14 18 H46 Q49 34 30 36 Q11 34 14 18 Z" fill="#fff" stroke={K} strokeWidth="2.3" strokeLinejoin="round" /><path d="M16 24 H44" stroke="#ff2fa0" strokeWidth="4.4" /></g>
           <path d="M8 44 L1 40 M9 52 L1 53 M50 13 L55 5 M57 18 L64 12" stroke="#1fe5ee" strokeWidth="3.4" strokeLinecap="round" />
+        </>
+      ) : tier === 'puzzle-panic' ? (
+        <>
+          <Record label="#f0263f" line="#ff5a6e" />
+          <g transform="translate(-6 5)">
+            {stone}{shine(0.75)}
+            {/* a piece has come out of the head: its hole, and the piece in the air */}
+            <path d="M58 25.5 L56 34 Q61 33 62 37 Q62 42 56.6 41.4 L55 49 L63 50 Q62 44.6 67 44.6 Q72 45 70.6 51 L80 52.4 Q80 34 58 25.5 Z" fill="#2a0810" stroke={K} strokeWidth="2.2" strokeLinejoin="round" />
+            <circle cx="36" cy="55" r="8.4" fill="#fff" stroke={K} strokeWidth="2.3" /><circle cx="37" cy="56" r="2.9" fill={K} /><circle cx="60" cy="61" r="6.6" fill="#fff" stroke={K} strokeWidth="2.3" /><circle cx="60.6" cy="61.6" r="2.4" fill={K} />
+            <path d="M34 75 l4.6 -4.4 l4.6 4.4 l4.6 -4.4 l4.6 4.4 l4.6 -4.4 l4.6 4.4" fill="none" stroke={K} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+          <g transform="translate(72 21) rotate(20)"><path d="M-12 -11 H-4 Q-6 -19 1 -19 Q8 -19 6 -11 H13 V-3 Q21 -5 21 2 Q21 9 13 7 V13 H-12 V7 Q-5 8 -5 2 Q-5 -4 -12 -3 Z" fill="#ff8a97" stroke={K} strokeWidth="2.4" strokeLinejoin="round" /><path d="M-8 -7 H-2" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></g>
+          <path d="M8 36 L1 30 M16 26 L11 17 M29 20 L28 11" stroke="#ff5a6e" strokeWidth="3.6" strokeLinecap="round" />
+        </>
+      ) : tier === 'kings-gambit' ? (
+        <>
+          <Record label="#1f9dff" line="#5cc4ff" />
+          <g transform="translate(-6 5)">
+            {stone}
+            {/* a chessboard along the foot */}
+            <clipPath id={`${u}k`}><circle cx={CX} cy={CY} r={R - 1.2} /></clipPath>
+            <g clipPath={`url(#${u}k)`}><rect x="14" y="76" width="72" height="18" fill="#f2f8ff" />{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <rect key={i} x={14 + i * 9} y={i % 2 ? 76 : 84} width="9" height="8" fill="#12203f" />)}<path d="M14 76 H86" stroke={K} strokeWidth="2.2" /></g><circle cx={CX} cy={CY} r={R} fill="none" stroke={K} strokeWidth="2.2" />{shine(0.85)}
+            <path d="M31 50 L43 54 M69 50 L57 54" stroke={K} strokeWidth="3.4" strokeLinecap="round" /><Eyes y={55} gap={11} /><Smile y={71} w={5} />
+            {/* the king's crown of a chess piece, cross on top */}
+            <path d="M27 36 Q21 19 34 20 Q42 21 50 30 Q58 21 66 20 Q79 19 73 36 Q50 26 27 36 Z" fill="#d6e6f7" stroke={K} strokeWidth="2.3" strokeLinejoin="round" /><path d="M28.6 34 Q50 24.6 71.4 34" fill="none" stroke="#1f7fe0" strokeWidth="3" strokeLinecap="round" />
+            <path d="M50 24 V4 M43 10.5 H57" stroke={K} strokeWidth="9" strokeLinecap="round" /><path d="M50 24 V4 M43 10.5 H57" stroke="#eaf6ff" strokeWidth="4.8" strokeLinecap="round" />
+          </g>
+          <path d="M12 26 L20 34 L13 36 L22 47" fill="none" stroke={K} strokeWidth="6.4" strokeLinecap="round" strokeLinejoin="round" transform="translate(-9 -8)" /><path d="M12 26 L20 34 L13 36 L22 47" fill="none" stroke="#5cc4ff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" transform="translate(-9 -8)" />
         </>
       ) : (
         <>
