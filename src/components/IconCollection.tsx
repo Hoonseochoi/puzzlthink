@@ -80,7 +80,7 @@ export default function IconCollection() {
         hardDone: new Set<GameId>(HARD_GAMES.filter((g) => hard.has(g) || hell.has(g))),
         hell: hellGames().filter((g) => hell.has(g.stat)).length, // the games in hell mode now (러시아장기 left at 2W)
         ranked: new Set(ranks.map((x) => x.game)).size,
-        avg: ranks.length ? ranks.reduce((a, x) => a + x.rank, 0) / ranks.length : null,
+        top10: new Set(ranks.filter((x) => x.rank <= 10).map((x) => x.game)).size,
       });
     });
     sb.rpc('my_play_time').then(({ data }) => { if (alive && typeof data === 'number') setPlaySec(data); });

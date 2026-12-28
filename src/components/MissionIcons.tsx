@@ -5,7 +5,7 @@
  *                       greatswords, a spiked platinum crown with a brilliant diamond, a light sweep and a glint.
  * - hm-hell  ALL HELL:  every 매우 어려움 game cleared — an obsidian stone cracked with lava, great horns, an iron
  *                       crown with rubies, a ring of flickering flames.
- * - hm-rank  TOP 10:    ranked in every game with an average rank of 10 or better — a holographic stone, gold
+ * - hm-rank  TOP 10:    10th or better in RANK_MISSION_NEED games with a ranking — a holographic stone, gold
  *                       wings, a turning prism halo, an orbit ring and a jewelled crown.
  * All drawn in a 100×100 box like the stones.
  */

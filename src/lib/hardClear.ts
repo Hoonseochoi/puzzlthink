@@ -95,6 +95,9 @@ export const HARD_GAMES: GameId[] = [
 /** HIDDEN MISSION · ALL HARD: clears needed, out of HARD_GAMES (SQL mission_hard_need): all of them since 12/02. */
 export const HARD_MISSION_NEED = 26;
 
+/** HIDDEN MISSION · TOP 10: games you are 10th or better in, out of every ranking (SQL rank_mission_tick). */
+export const RANK_MISSION_NEED = 30;
+
 export function isHardClear(game: GameId, mode: string, result: string, detail: Record<string, unknown>) {
   // A game won with paid items (망각의 지뢰) certifies nothing (the SQL is_hard_clear says the same).
   if (result !== 'win' || detail.items) return false;

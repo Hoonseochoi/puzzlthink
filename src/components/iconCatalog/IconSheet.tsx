@@ -6,15 +6,15 @@ import { ArrowRight, Check, ChevronDown, Users, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { useBackClose } from '@/hooks/useBackClose';
 import type { GameId } from '@/lib/stats';
-import { CERT_GAMES, HARD_GAMES, HARD_MISSION_NEED } from '@/lib/hardClear';
+import { CERT_GAMES, HARD_GAMES, HARD_MISSION_NEED, RANK_MISSION_NEED } from '@/lib/hardClear';
 import { hellGames } from '@/lib/hell';
 import { openShareEvent } from '@/lib/shareEvent';
 import { getSupabase } from '@/lib/supabase';
 import { Stone } from '../StoneAvatar';
-import { CROWN_GAMES, type CatalogIcon } from './useIconCatalog';
+import { type CatalogIcon } from './useIconCatalog';
 
 /** The signed-in player's way to the HIDDEN MISSION icons. */
-export type MissionProgress = { hardDone: Set<GameId>; hell: number; ranked: number; avg: number | null };
+export type MissionProgress = { hardDone: Set<GameId>; hell: number; ranked: number; top10: number };
 
 const GO = 'flex w-full items-center justify-center gap-1.5 rounded-2xl py-3 text-sm font-black transition active:scale-[.98]';
 const GO_MAIN = `${GO} bg-[#17201e] text-white`;
@@ -34,9 +34,9 @@ function MissionGauge({ icon, mine, progress }: { icon: CatalogIcon; mine: boole
   const lang = useLocale() === 'en' ? 'en' : 'ko';
   const [open, setOpen] = useState(false);
   const m = icon.mission!;
-  const total = m === 'hard' ? HARD_MISSION_NEED : m === 'hell' ? hellGames().length : CROWN_GAMES.length;
-  const n = m === 'hard' ? Math.min(progress.hardDone.size, HARD_MISSION_NEED) : m === 'hell' ? progress.hell : progress.ranked;
-  const words = mine ? t('missionDone') : m === 'rank' && progress.avg !== null ? t('missionAvg', { n, total, avg: progress.avg.toFixed(1) }) : t('missionCount', { n, total });
+  const total = m === 'hard' ? HARD_MISSION_NEED : m === 'hell' ? hellGames().length : RANK_MISSION_NEED;
+  const n = m === 'hard' ? Math.min(progress.hardDone.size, HARD_MISSION_NEED) : m === 'hell' ? progress.hell : Math.min(progress.top10, RANK_MISSION_NEED);
+  const words = mine ? t('missionDone') : m === 'rank' ? t('missionRankCount', { n, total, ranked: progress.ranked }) : t('missionCount', { n, total });
   if (m !== 'hard') return <Gauge part={n / total}>{words}</Gauge>;
   // ALL HARD: the games cleared, and the ones left as links to play them.
   const left = HARD_GAMES.filter((g) => !progress.hardDone.has(g)), cleared = HARD_GAMES.filter((g) => progress.hardDone.has(g));
