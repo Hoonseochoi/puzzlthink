@@ -28,10 +28,10 @@ export const newGames = (games: readonly CatalogGame[], now: number) => {
 export const ICE_SEASON_END = Date.parse('2027-01-01T00:00:00+09:00');
 
 /**
- * 지금 많이 하는 게임 before (or without) home_board(): the order of the last seven days when this was written.
+ * 지금 많이 하는 게임 before (or without) home_board(): the order of the last three full days when this was written (12/25–12/27).
  * The live order comes from the database (home_chart, refreshed every hour).
  */
-const FALLBACK_CHART: readonly GameId[] = ['fogSlither', 'slitherlink', 'threeDoors', 'starbattle', 'colorlink', 'nonogram', 'hiddenWordPlus', 'hiddenWord', 'parking', 'wallgo2', 'colorLinkDuel', 'janggi', 'onestroke', 'hexslither', 'hitStay', 'wallgo', 'heavy13', 'puzzleSnug', 'russianJanggi', 'pointOmok'];
+const FALLBACK_CHART: readonly GameId[] = ['fogSlither', 'slitherlink', 'colorlink', 'starbattle', 'nonogram', 'threeDoors', 'hiddenWord', 'hiddenWordPlus', 'wallgo2', 'colorLinkDuel', 'parking', 'hexslither', 'lightup', 'russianJanggi', 'janggi', 'wallgo', 'hitStay', 'heavy13', 'puzzleSnug', 'blackWhite'];
 
 const CATALOG_ID = new Map(Object.entries(STATS_ID).map(([id, stats]) => [stats as string, id as GameId]));
 /** The games of a page in play order: the chart's first, then the rest in catalogue order. */

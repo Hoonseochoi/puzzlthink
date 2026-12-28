@@ -20,24 +20,24 @@ export interface CatalogGame {
 }
 
 export const GAMES: readonly CatalogGame[] = [
-  // Order set by the owner on 12/22: row 1 안개 슬리더 · 퍼즐 스너그 · 오늘의 주차장, row 2 슬리더링크 · 3개의 문 · 히든 워드 확장판,
-  // then every other game by plays over 12/19–12/21 KST (game_plays_daily; 서재 by ms_runs, 블록쌓기 with 블록 유리).
+  // Order set by the owner on 12/28: the ten most played games of 12/25–12/27 KST in play order (game_plays_daily),
+  // then the newest games, then the rest as they stood (plays over 12/19–12/21; 서재 by ms_runs, 블록쌓기 with 블록 유리).
+  { id: 'fogSlither', href: '/fog-slither', color: '#ffb547', hasGuide: true, original: true }, // new on 12/16
+  { id: 'slitherlink', href: '/slitherlink', color: '#8f7cff', hasGuide: true },
+  { id: 'colorlink', href: '/color-link', color: '#21c2b5', hasGuide: true },
+  { id: 'starbattle', href: '/star-battle', color: '#ffc23d', hasGuide: true },
+  { id: 'nonogram', href: '/nonogram', color: '#3fcf6a', hasGuide: true },
+  { id: 'threeDoors', href: '/three-doors', color: '#ffcf7a', hasGuide: true, original: true }, // new on 12/18
+  { id: 'hiddenWord', href: '/hidden-word', color: '#a8ef70', hasGuide: true },
+  { id: 'hiddenWordPlus', href: '/hidden-word-plus', color: '#b79cff', hasGuide: true },
+  { id: 'wallgo2', href: '/wallgo-2', color: '#e0283a', hasGuide: true, hell: { query: 'mode=two', live: true } },
+  { id: 'colorLinkDuel', href: '/color-link-duel', color: '#7c6cff', hasGuide: true, hell: { live: true } },
   { id: 'oxQuiz', href: '/ox-quiz', color: '#e4203a', hasGuide: true }, // new on 12/28 (OX:실력과운)
   { id: 'puzzleHalf', href: '/puzzle-half', color: '#ff6b57', hasGuide: true, original: true }, // new on 12/27 (퍼즐하프, ORIGINAL)
   { id: 'iceDelivery', href: '/ice-delivery', color: '#ff5a5f', hasGuide: true, original: true }, // new on 12/25 (산타의 빙판 배달, ORIGINAL, Christmas season)
-  { id: 'fogSlither', href: '/fog-slither', color: '#ffb547', hasGuide: true, original: true }, // new on 12/16
   { id: 'puzzleSnug', href: '/puzzle-snug', color: '#b49bff', hasGuide: true, original: true }, // new on 12/22 (퍼즐 스너그, ORIGINAL)
   { id: 'parking', href: '/parking', color: '#ff4fd8', hasGuide: true, original: true }, // new on 12/18 (오늘의 주차장, ORIGINAL)
-  { id: 'slitherlink', href: '/slitherlink', color: '#8f7cff', hasGuide: true },
-  { id: 'threeDoors', href: '/three-doors', color: '#ffcf7a', hasGuide: true, original: true }, // new on 12/18
-  { id: 'hiddenWordPlus', href: '/hidden-word-plus', color: '#b79cff', hasGuide: true },
   { id: 'puzzleCube', href: '/puzzle-cube', color: '#3d8bff', hasGuide: true }, // new on 12/23 (퍼즐띵크 큐브); a classic puzzle, so no ORIGINAL badge
-  { id: 'starbattle', href: '/star-battle', color: '#ffc23d', hasGuide: true },
-  { id: 'nonogram', href: '/nonogram', color: '#3fcf6a', hasGuide: true },
-  { id: 'colorlink', href: '/color-link', color: '#21c2b5', hasGuide: true },
-  { id: 'hiddenWord', href: '/hidden-word', color: '#a8ef70', hasGuide: true },
-  { id: 'wallgo2', href: '/wallgo-2', color: '#e0283a', hasGuide: true, hell: { query: 'mode=two', live: true } },
-  { id: 'colorLinkDuel', href: '/color-link-duel', color: '#7c6cff', hasGuide: true, hell: { live: true } },
   { id: 'onestroke', href: '/one-stroke', color: '#ff8a2b', hasGuide: true },
   { id: 'janggi', href: '/janggi', color: '#e8a33c', hasGuide: true, hell: { live: true } },
   { id: 'hitStay', href: '/hit-stay', color: '#6f7dff', hasGuide: true },
@@ -88,6 +88,6 @@ export const GAMES: readonly CatalogGame[] = [
   { id: 'piggyBank', href: '/piggy-bank', color: '#e0a91c', hasGuide: true },
 ];
 
-/** PUZZLTHINK ORIGINAL: the site's own games, newest first. */
+/** PUZZLTHINK ORIGINAL: the site's own games, in catalogue order. */
 export const ORIGINALS: readonly CatalogGame[] = GAMES.filter((g) => g.original);
 export const isOriginal = (id: GameId) => GAMES.some((g) => g.id === id && g.original);

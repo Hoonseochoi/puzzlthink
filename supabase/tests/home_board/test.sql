@@ -1,4 +1,4 @@
--- home_board / home_chart_refresh (20280101001900). Run through run.sh: one transaction, rolled back.
+-- home_board / home_chart_refresh (20280101001900, 20280101004500). Run through run.sh: one transaction, rolled back.
 create function pg_temp.ok(p_name text, p_ok boolean) returns void language plpgsql as $$
 begin if p_ok is true then raise notice 'PASS %', p_name; else raise exception 'FAIL %', p_name; end if; end $$;
 create function pg_temp.me(p uuid) returns void language sql as $$
@@ -14,11 +14,11 @@ update public.rw_seasons set finalized_at = now() where finalized_at is null;
 delete from public.home_chart;
 select pg_temp.ok('no plays: nothing written', public.home_chart_refresh() = 0);
 insert into public.game_plays_daily (day, game, mode, count) values
-  (public.kst_today(), 'janggi', 'ai', 5), (public.kst_today() - 6, 'janggi', 'friend', 5), (public.kst_today() - 7, 'wallgo', 'ai', 900),
-  (public.kst_today() - 1, 'blockstack', 'solo', 6), (public.kst_today() - 1, 'blockglass', 'solo', 6), (public.kst_today(), 'sudoku', 'solo', 1), (public.kst_today(), 'hexagon', 'solo', 0);
+  (public.kst_today() - 1, 'janggi', 'ai', 5), (public.kst_today() - 3, 'janggi', 'friend', 5), (public.kst_today() - 4, 'wallgo', 'ai', 900), (public.kst_today(), 'wallgo', 'ai', 900),
+  (public.kst_today() - 1, 'blockstack', 'solo', 6), (public.kst_today() - 2, 'blockglass', 'solo', 6), (public.kst_today() - 1, 'sudoku', 'solo', 1), (public.kst_today() - 1, 'hexagon', 'solo', 0);
 select pg_temp.ok('three games in the window', public.home_chart_refresh() = 3);
 select pg_temp.me(null);
-select pg_temp.ok('order over seven days, glass with blockstack, old days and zeros out', public.home_board() -> 'chart' = '["blockstack", "janggi", "sudoku"]'::jsonb);
+select pg_temp.ok('order over three full days, glass with blockstack, today, old days and zeros out', public.home_board() -> 'chart' = '["blockstack", "janggi", "sudoku"]'::jsonb);
 delete from public.game_plays_daily;
 select pg_temp.ok('no plays: the last order stays', public.home_chart_refresh() = 0 and jsonb_array_length(public.home_board() -> 'chart') = 3);
 
