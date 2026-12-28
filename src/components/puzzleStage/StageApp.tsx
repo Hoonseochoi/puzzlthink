@@ -1,7 +1,7 @@
 "use client";
 
 // PUZZLSTAGE: 아래 탭 셋(STAGE · 기록실 · 작업실)과, STAGE 에서 이어지는 15초 연습(처음 한 번, 박자도 맞춰요) → 무대 → 결과. 뒤로 가기는 STAGE 로 돌아가요.
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Outcome } from '@/lib/stage/play';
 import { fallOf, ratingOf } from '@/lib/stage/level';
@@ -23,6 +23,7 @@ import StageTiming from './StageTiming';
 import StageMake from './StageMake';
 import StagePlay from './StagePlay';
 import StageHome from './StageHome';
+import StageClear from './StageClear';
 import StagePopular from './StagePopular';
 import { StageGuest, StageRankCell } from './StageRank';
 import StageRecords, { type RecordsView } from './StageRecords';
@@ -31,6 +32,7 @@ import StageShare from './StageShare';
 import StageStudio from './StageStudio';
 import StageUnlocked from './StageUnlocked';
 import StageTabs, { type Tab } from './StageTabs';
+import { breakReady, prepareBreak } from './stageBreak';
 import { forgetAsked } from './useAsked';
 import { paintOf } from './stagePaint';
 import useStageAccount from './useStageAccount';
@@ -44,7 +46,7 @@ const never = () => () => {};
 const WIDE_PAD = '[@media(min-width:1180px)_and_(pointer:fine)]:pr-[324px]', WIDE_HIDE = '[@media(min-width:1180px)_and_(pointer:fine)]:hidden';
 /** key="side" 를 꼭 붙여요: 화면이 바뀌어도 같은 광고가 남아요. 광고를 켜면 연습에는 없고, 결과에서는 큰 배너에 자리를 내줘요 (한 화면에 하나). */
 function SideAd({ screen = '' }: { screen?: string }) {
-  const dark = screen === 'practice' || screen === 'play', result = screen === 'result';
+  const dark = screen === 'practice' || screen === 'play', result = screen === 'result' || screen === 'clear';
   return (
     <aside className={`fixed inset-y-0 right-0 z-[10000] hidden w-[324px] items-center justify-center ${STAGE_ADS && result ? '' : '[@media(min-width:1180px)_and_(pointer:fine)]:flex'} ${dark ? 'bg-[#07090f]' : 'bg-white/45'}`}>
       {STAGE_ADS && <StageSideAd dark={dark} playing={screen === 'play'} rest={result || screen === 'practice'} />}
@@ -66,7 +68,7 @@ const recordText = (song: Song, diff: Diff, { o, log, touch, lag, drift }: Out) 
 export default function StageApp({ first, make = false, article }: { first?: string; make?: boolean; article?: React.ReactNode }) {
   const t = useTranslations('PuzzleStage'), ts = useTranslations('ShareEvent'), ko = useLocale() !== 'en';
   const ready = useSyncExternalStore(never, () => true, () => false);
-  const [screen, setScreen] = useState<Tab | 'intro' | 'practice' | 'fit' | 'play' | 'result' | 'make'>(make ? 'make' : 'stage');
+  const [screen, setScreen] = useState<Tab | 'intro' | 'practice' | 'fit' | 'play' | 'clear' | 'result' | 'make'>(make ? 'make' : 'stage');
   const [picked, setPicked] = useState<Song | null>(() => songById(first ?? ''));
   const [copied, setCopied] = useState(false);
   const [out, setOut] = useState<{ o: Outcome; /** 이 판으로 새로 열린 것 */ won: Reward[]; best: boolean; fixed: boolean; /** 이 판을 얼마나 옮기면 맞는지 */ drift: number | null; /** 노트마다 어긋난 ms */ log: string; /** 이 판에 쓴 보정값과 기기가 알려 준 소리 지연 (ms) */ touch: number; lag: number; /** 순위: 서버의 답 (손님이면 null) */ sent: Promise<StageTold | null> | null } | null>(null);
@@ -99,9 +101,10 @@ export default function StageApp({ first, make = false, article }: { first?: str
     return mine && user ? mine.then((id) => (id ? stageFinish(id, proof) : null)).then((v) => { forgetAsked(); return v; }) : null;
   };
   useBackClose(screen !== 'stage', home);
+  useEffect(prepareBreak, []);
 
   if (screen === 'practice') return <><StagePlay key="practice" song={PRACTICE} diff="easy" onQuit={home} onSkip={skip} onEnd={(_, __, drift) => { setKnowsPlay(); if (drift !== null && !keep) setTouch(getTouch() + drift); setFit(keep || drift !== null); setScreen('fit'); }} /><SideAd key="side" screen={screen} /></>;
-  if (screen === 'play') return <><StagePlay key="play" song={song} diff={diff} onQuit={home} onBegin={() => { ticket.current = RANK_ON ? stageStart(song, diff) : null; }} onEnd={(o, log, drift, proof) => { count(o); setCopied(false); const won = keepWin(song.id, diff, o.grade); setOut({ o, won, log, drift, sent: send(proof), best: keepBest(KEY, { score: o.score, acc: o.acc, grade: o.grade }), fixed: false, touch: getTouch(), lag: Math.round(outLag() * 1000) }); setScreen('result'); }} /><SideAd key="side" screen={screen} /></>;
+  if (screen === 'play') return <><StagePlay key="play" song={song} diff={diff} onQuit={home} onBegin={() => { ticket.current = RANK_ON ? stageStart(song, diff) : null; }} onEnd={(o, log, drift, proof) => { count(o); setCopied(false); const won = keepWin(song.id, diff, o.grade); setOut({ o, won, log, drift, sent: send(proof), best: keepBest(KEY, { score: o.score, acc: o.acc, grade: o.grade }), fixed: false, touch: getTouch(), lag: Math.round(outLag() * 1000) }); setScreen(breakReady() ? 'clear' : 'result'); }} /><SideAd key="side" screen={screen} /></>;
 
   // 바탕은 고른 음반의 색이에요. 음반마다 한 장씩 겹쳐 두고 흐리기만 바꿔서, 넘길 때 색이 부드럽게 이어져요
   const shell = (body: React.ReactNode, tab?: Tab) => (
@@ -113,6 +116,9 @@ export default function StageApp({ first, make = false, article }: { first?: str
       {tab && <StageTabs tab={tab} onTab={(v) => (v === 'records' ? records('mine') : to(v))} />}
       <SideAd key="side" screen={screen} />
     </>);
+
+  // 기다리는 사이에 다른 화면으로 갔으면 그대로 둬요
+  if (screen === 'clear') return shell(<StageClear song={song} title={`${name} · ${level}`} onDone={() => setScreen((s) => (s === 'clear' ? 'result' : s))} />);
 
   // 튜토리얼이 갑자기 시작되지 않게, 먼저 알려 주고 눌러서 시작해요
   if (screen === 'intro') return shell(
