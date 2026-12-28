@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Pause } from 'lucide-react';
 import { fallOf } from '@/lib/stage/level';
 import type { Outcome } from '@/lib/stage/play';
+import { useBackClose } from '@/hooks/useBackClose';
 import { audioUrl, barSeconds, notesOf, type Diff, type Song } from '@/lib/stage/songs';
 import { audioContext, loadTrack, now, outLag, playTrack, stoneSound, timeOf, unlock } from './stageAudio';
 import { draw, fieldOf, laneAt, type Field, type Fx } from './stageDraw';
@@ -18,7 +19,7 @@ import { getTick, getTouch } from './stageStore';
 const KEYS = ['KeyA', 'KeyS', 'KeyK', 'KeyL'], CAPS = ['A', 'S', 'K', 'L'];
 type Phase = 'loading' | 'play' | 'paused' | 'failed';
 
-export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; diff: Diff; onEnd: (o: Outcome) => void; onQuit: () => void }) {
+export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; diff: Diff; onEnd: (o: Outcome, log: string) => void; onQuit: () => void }) {
   const t = useTranslations('PuzzleStage');
   const [phase, setPhase] = useState<Phase>('loading');
   const canvas = useRef<HTMLCanvasElement>(null), scoreEl = useRef<HTMLSpanElement>(null), accEl = useRef<HTMLSpanElement>(null), doneEl = useRef<HTMLDivElement>(null);
@@ -52,7 +53,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; d
       if (dead || !playing) return;
       const j = judged(now());
       run.update(j); paint();
-      if (j > song.until) { playing = false; stop(); end.current(run.outcome()); return; }
+      if (j > song.until) { playing = false; stop(); end.current(run.outcome(), run.log()); return; }
       raf = requestAnimationFrame(loop);
     };
     const start = (f: number) => {
@@ -102,6 +103,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; d
   }, [song, diff]);
 
   const pause = useCallback(() => ctl.current?.pause(), []);
+  useBackClose(phase === 'play', pause); // 치다가 뒤로 가기를 건드려도 나가지 않고 멈추기만 해요
   return (
     <div className="fixed inset-0 z-[9999] flex select-none [@media(min-width:1180px)_and_(pointer:fine)]:right-[324px] flex-col overflow-hidden text-white [-webkit-touch-callout:none]" style={{ overscrollBehavior: 'none', background: song.art.stage }}>
       {/* 휴대폰: 맨 윗줄은 광고 자리. 누르는 칸에서 가장 멀고, 낮은 화면에서는 무대에 양보해요. 높이는 처음에 잡혀서 치는 중에 무대가 움직이지 않아요 */}

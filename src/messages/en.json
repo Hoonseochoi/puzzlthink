@@ -14515,7 +14515,7 @@
     "howTitle": "How to play",
     "howTap": "Tap a white stone as it reaches the line. Anywhere in the pad below it counts.",
     "howKeys": "On a keyboard: A and S for the left hand, K and L for the right.",
-    "howHold": "Keep a purple stone pressed, and let go at its end.",
+    "howHold": "Keep a purple stone pressed, and let go at its end. Missed the start? Press midway and ride it for a GOOD.",
     "howFever": "A combo of 100 starts the fever: double score for eight bars, until you miss.",
     "made": "Music: AI-generated ({by})",
     "others": "Other PUZZLTHINK games",
@@ -14556,6 +14556,9 @@
     "fix": "Shift it",
     "fixDone": "Shifted. It applies from your next run.",
     "again": "Play again",
-    "toHome": "Home"
+    "toAlbum": "Album",
+    "toShelf": "‹ Albums",
+    "copyRecord": "Copy my record",
+    "copied": "Copied"
   }
 }

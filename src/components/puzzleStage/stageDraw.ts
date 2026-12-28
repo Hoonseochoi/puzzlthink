@@ -170,12 +170,21 @@ export function draw(g: CanvasRenderingContext2D, f: Field, dpr: number, s: Scen
   g.lineWidth = 1.5;
   for (let i = 0; i < 4; i += 1) { g.save(); g.translate(xOf(i, 1), line); lens(g, laneW * 0.47, laneW * 0.21); g.fillStyle = 'rgba(4,6,14,.55)'; g.fill(); g.strokeStyle = s.pressed.includes(i) ? '#ffffff' : 'rgba(255,255,255,.5)'; g.stroke(); g.restore(); }
 
+  // 쌍돌: 같이 치는 두 노트를 줄로 이어요
+  for (let n = 1; n < run.live.length; n += 1) {
+    const a = run.live[n - 1], b = run.live[n];
+    if (b.note.t > t + fall) break;
+    if (!a.note.chord || !b.note.chord || b.note.t - a.note.t > 0.002 || a.head !== null || b.head !== null) continue;
+    const p = at(a.note.t), x1 = xOf(a.note.lane, p.k), x2 = xOf(b.note.lane, p.k);
+    g.globalAlpha = Math.min(1, (1 - (a.note.t - t) / fall) * 7); g.fillStyle = p.y >= front ? GOLD : '#ffffff'; g.fillRect(x1, p.y - 2.5 * p.k, x2 - x1, 5 * p.k); g.globalAlpha = 1;
+  }
   for (let n = run.live.length - 1; n >= 0; n -= 1) {
     const l = run.live[n], note = l.note, end = note.end ?? note.t;
     if (note.t > t + fall || end < t - 0.3) continue;
-    const missed = l.head === 'miss', held = l.finger !== null;
-    if ((l.head !== null && !missed && !held) || (missed && !note.end && t - note.t > 0.25)) continue;
-    const p = at(held ? t : note.t), show = Math.min(1, (1 - (note.t - t) / fall) * 7) * (missed ? 0.25 : 1), gold = p.y >= front, body = gold ? HOT : HOLD;
+    // loose: 머리를 놓쳤거나 중간에 뗀 이음돌. 선에 걸린 채 흐리게 남아서 다시 탈 수 있어요
+    const held = l.finger !== null, loose = !!note.end && l.head !== null && l.tail === null && !held, missed = loose || l.head === 'miss' && !held;
+    if (l.tail !== null || (l.head !== null && !missed && !held) || (missed && !note.end && t - note.t > 0.25)) continue;
+    const p = at(held || loose ? Math.max(t, note.t) : note.t), show = Math.min(1, (1 - (note.t - t) / fall) * 7) * (loose ? 0.5 : missed ? 0.25 : 1), gold = p.y >= front, body = gold ? HOT : HOLD;
     if (note.end) {
       const q = at(Math.min(end, t + fall)), r = laneW * 0.33, a = xOf(note.lane, p.k), b = xOf(note.lane, q.k);
       if (p.y > q.y) {

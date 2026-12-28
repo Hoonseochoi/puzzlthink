@@ -21,4 +21,4 @@ export const setTick = (on: boolean) => write('tick', on ? '1' : '0');
 export type Best = { score: number; acc: number; grade: Grade };
 export function getBest(key: string): Best | null { try { return JSON.parse(read(`best_${key}`) ?? 'null') as Best | null; } catch { return null; } }
 /** 더 높으면 남기고 true. */
-export function keepBest(key: string, b: Best): boolean { const old = getBest(key); if (old && old.score >= b.score) return false; write(`best_${key}`, JSON.stringify(b)); return true; }
+export function keepBest(key: string, b: Best): boolean { const old = getBest(key); if (b.score <= (old?.score ?? 0)) return false; write(`best_${key}`, JSON.stringify(b)); return true; }

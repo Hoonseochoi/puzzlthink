@@ -4,6 +4,7 @@
 //   3. charts/<id>.ts 에 채보를 쓰고 여기 SONGS 에 한 줄 더해요.
 import { compile, type Chart, type Note } from './chart';
 import { orangeSummer } from './charts/orange-summer';
+import { velocityOfHammer } from './charts/velocity-of-hammer';
 
 export const DIFFS = ['easy', 'normal', 'hard'] as const;
 export type Diff = (typeof DIFFS)[number];
@@ -47,6 +48,20 @@ export const SONGS: readonly Song[] = [
     cover: true,
     art: { sky: '#d8effa', paper: '#fff6e6', sand: '#ffe6cf', ink: '#3b1f12', sub: '#7a4f3c', main: '#c94205', cool: '#0b5f85', soft: '#e3f3fb', stage: '#0d1c28', line: '#ff9a3d', neon: '#35c8ff' },
     charts: orangeSummer,
+  },
+  {
+    id: 'velocity-of-hammer',
+    no: 2,
+    ko: { title: 'Velocity of Hammer', genre: '피아노 드럼앤베이스' },
+    en: { title: 'Velocity of Hammer', genre: 'Piano drum and bass' },
+    bpm: 170,
+    offset: 0.0475,
+    until: 176.8,
+    length: 180.27,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#d3f4f6', paper: '#fdf3f9', sand: '#ffdcee', ink: '#1b1420', sub: '#5f4a5c', main: '#c4006e', cool: '#006a78', soft: '#e0f5f7', stage: '#0a0a12', line: '#ff2fa0', neon: '#1fe5ee' },
+    charts: velocityOfHammer,
   },
 ];
 
