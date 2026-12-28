@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { ratingOf } from '@/lib/stage/level';
 import { DIFFS, DIFF_EN, DIFF_KO, SONGS, notesOf, type Diff, type Song } from '@/lib/stage/songs';
-import StageAdSpace from './StageAdSpace';
+import StageAdSpace, { StageHomeAd } from './StageAdSpace';
 import StageRating from './StageRating';
 import StageShelf from './StageShelf';
 import { getBest } from './stageStore';
@@ -38,6 +38,7 @@ export default function StageHome({ song, diff, ready, onSong, onDiff, onPlay, a
         <section className="mt-6 text-left text-[15px] leading-relaxed text-(--sub)"><h2 className="font-black text-(--ink)">{t('howTitle')}</h2>{(['howTap', 'howHold', 'howFlick', 'howSlide', 'howFever'] as const).map((k) => <p key={k} className="mt-1 text-pretty">{t(k)}</p>)}<p className="mt-1 hidden [@media(hover:hover)_and_(pointer:fine)]:block">{t('howKeys')}</p></section>
         <p className="mt-5 text-left text-xs text-(--sub)">{t('made', { by: song.made })}</p>
       </div>
+      <StageHomeAd hide={adHide} />
     </div>
   );
 }
