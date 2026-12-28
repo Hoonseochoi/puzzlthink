@@ -80,7 +80,7 @@ export default function StageHero() {
           <i className="sth-line" />
         </span>
       </span>
-      {/* the three records behind (the newest at the top), the stone in front */}
+      {/* three of the records behind, the stone in front */}
       <span className="absolute left-(--fx) top-(--fy) h-0 w-0 [transform:scale(.86)] sm:[transform:scale(1.1)] lg:[transform:scale(1.46)]">
         <span className="sth-float absolute [animation-delay:-3.2s]"><span className="sth-cover h-[86px] w-[86px]" style={{ left: -41, top: -119, transform: 'rotate(3deg)', ['--g' as string]: '#a48bff' }}><img {...cover('our-galaxy')} alt="" /></span></span>
         <span className="sth-float absolute"><span className="sth-cover h-[88px] w-[88px]" style={{ left: -92, top: -62, transform: 'rotate(-15deg)', ['--g' as string]: '#ff9a3a' }}><img {...cover('orange-summer')} alt="" /></span></span>

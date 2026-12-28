@@ -14,7 +14,7 @@ import { countPromo } from '@/lib/promoEvents';
 import KakaoShareButton from '@/components/ui/KakaoShareButton';
 
 const SEEN_KEY = 'pt_stage_open_popup_v1';
-/** The switch: false keeps the card away (`?stage-popup=1` still shows it). */
+/** The switch: false keeps the card away. */
 const STAGE_POPUP: boolean = true;
 const HREF = '/puzzle-stage' as const;
 const SKIP = ['/recap', '/puzzle-stage', '/missing-study', '/puzzle-crime', '/puzzle-mansion', '/puzzle-contest',
@@ -26,15 +26,14 @@ export default function StageLaunchPopup() {
   const skip = isGamePath(pathname) || SKIP.some((p) => pathname === p || pathname.startsWith(`${p}/`)) || pathname.endsWith('/guide');
 
   useEffect(() => {
-    const peek = new URLSearchParams(window.location.search).get('stage-popup') === '1';
-    if (skip || (!peek && (!STAGE_POPUP || launchPopupFirst()))) return;
-    try { if (!peek && localStorage.getItem(SEEN_KEY)) return; } catch { return; }
+    if (skip || !STAGE_POPUP || launchPopupFirst()) return;
+    try { if (localStorage.getItem(SEEN_KEY)) return; } catch { return; }
     let tries = 0;
     const id = window.setInterval(() => {
       // another card is open (thank-you, nickname, app install): try again in a moment, give up after ~40 s
       if (document.querySelector('[role="dialog"][aria-modal="true"]')) { if (++tries > 26) window.clearInterval(id); return; }
       window.clearInterval(id);
-      try { if (!peek) localStorage.setItem(SEEN_KEY, '1'); } catch { /* optional */ }
+      try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* optional */ }
       markAnnounced();
       setShow(true);
     }, 1500);
