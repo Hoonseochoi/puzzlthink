@@ -18,7 +18,7 @@ export const dynamic = 'force-static';
 
 const SHOW_GAMES: GameId[] = ['wallgo', 'wallgo2', 'hitStay', 'heavy13', 'hiddenWord', 'nemoCount', 'equationTower', 'equationSignal', 'colorLinkDuel', 'cardJanggi', 'pointOmok', 'gradation', 'russianRoulette', 'piggyBank', 'sniperHoldem', 'blindGomoku', 'hexagon', 'nineMensMorris', 'gyulhap', 'monorail', 'blackWhite', 'indianPoker', 'janggi'];
 const PUZZLES: GameId[] = ['slitherlink', 'hexslither', 'nonogram', 'starbattle', 'binairo', 'kenken', 'kakuro', 'hitori', 'nurikabe', 'masyu', 'lightup'];
-const ARTICLE_PICKS = ['solved-games', 'zero-sum', 'perfect-information', 'n-in-a-row', 'morris-family', 'gomoku-renju', 'number-puzzles', 'what-to-play'];
+const ARTICLE_PICKS = ['browser-rhythm-games', '4-key-rhythm-game', 'rhythm-game-sync', 'rhythm-game-terms', 'solved-games', 'zero-sum', 'perfect-information', 'n-in-a-row', 'morris-family', 'gomoku-renju', 'number-puzzles', 'what-to-play'];
 const THEORY_PICKS = ['nash-equilibrium', 'prisoners-dilemma', 'monty-hall-problem', 'tit-for-tat', 'dominant-strategy'];
 
 export async function GET() {

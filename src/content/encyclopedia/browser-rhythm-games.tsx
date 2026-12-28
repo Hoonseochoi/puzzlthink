@@ -28,6 +28,7 @@ const article: WikiArticle = {
     { title: 'DJMAX RESPECT V', site: 'Steam', url: 'https://store.steampowered.com/app/960170/' },
     { title: 'EZ2ON REBOOT : R', site: 'Steam', url: 'https://store.steampowered.com/app/1477590/' },
     { title: 'Bemuse user guide', site: 'Bemuse', url: 'https://bemuse.ninja/project/docs/user-guide' },
+    { title: 'Bemuse (README)', site: 'GitHub', url: 'https://github.com/bemusic/bemuse' },
     { title: 'あそびかた (하는 법, 일본어)', site: 'Sparebeat', url: 'https://sparebeat.com/howto' },
     { title: "Friday Night Funkin'", site: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Friday_Night_Funkin%27' },
     { title: 'osu!', site: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Osu!' },
@@ -57,7 +58,7 @@ const article: WikiArticle = {
         { type: 'list', items: [
           '**퍼즐스테이지**는 음반마다 쉬움 · 중간 · 어려움이 있고, 로그인하면 순위에 올라가요. 노래는 AI로 만들었어요. 하는 법은 [퍼즐스테이지 공략](/puzzle-stage/guide)에 있어요.',
           '**Bemuse**는 누구나 코드를 볼 수 있는 오픈 소스 게임이에요. 휴대폰은 iOS 사파리와 안드로이드 크롬에서 돼요. 가지고 있는 BMS 폴더를 화면에 끌어다 놓으면 그 곡도 칠 수 있어요.',
-          '**Sparebeat**는 일본어 사이트예요. 노트 속도와 타이밍을 시작 화면에서 바로 바꿀 수 있어요.',
+          '**Sparebeat**는 일본어 사이트예요. PC에서는 화살표 키로 노트 속도를 바꾸고, 타이밍은 시작 화면에서 맞춰요.',
           '**Friday Night Funkin\'**은 2020년 게임 만들기 대회에서 시작했어요. 웹 버전은 Newgrounds와 itch.io에 있어요.',
         ] },
         { type: 'callout', tone: 'tip', title: '고르기 전에 하나만', text: '웹 리듬게임은 기기마다 소리가 나오는 때가 달라요. 싱크를 맞추는 설정이 있는지부터 보세요. 위의 게임 중 소리가 안 맞는 것이 있다면 게임을 바꾸기 전에 싱크부터 맞춰 보세요.' },
@@ -130,7 +131,7 @@ const article: WikiArticle = {
         { type: 'list', items: [
           '**PUZZLSTAGE** has Easy, Normal and Hard for every song, and a ranking if you sign in. The songs are AI-made. The [guide](/puzzle-stage/guide) covers the four note types.',
           '**Bemuse** is open source. On phones it supports iOS Safari and Android Chrome. Drop a folder of BMS files on the window and you can play those too.',
-          '**Sparebeat** is a Japanese site. It lets you change note speed and timing on the start screen.',
+          '**Sparebeat** is a Japanese site. On a computer the arrow keys change the note speed, and the start screen has a timing setting.',
           '**Friday Night Funkin\'** began as a game jam entry in 2020. The web version is on Newgrounds and itch.io.',
         ] },
         { type: 'callout', tone: 'tip', title: 'Check one thing first', text: 'Every device plays sound a little late, and the delay changes with your headphones. Look for a timing or offset setting before you decide that a game feels bad.' },

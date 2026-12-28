@@ -51,11 +51,11 @@ const article: WikiArticle = {
       { id: 'bluetooth', title: '블루투스 이어폰은 왜 늦어요?', lead: '소리를 줄여 담고, 보내고, 다시 푸는 일을 매번 하기 때문이에요.', blocks: [
         { type: 'p', text: '유선은 전기 신호가 줄을 타고 바로 가요. 블루투스는 소리를 압축해서 무선으로 보내고, 이어폰이 받아서 풀어요. 끊기지 않게 조금 모아 뒀다가 트는 시간도 들어가요. 영상 앱은 화면을 일부러 늦춰서 이 차이를 감춰요. 리듬게임은 손이 언제 올지 미리 알 수 없어서 감출 수가 없어요.' },
         { type: 'table', fit: true, head: ['잰 것', '결과', '잰 곳'], rows: [
-          ['안드로이드폰 네 대의 블루투스 평균', '약 244ms ~ 484ms', 'SoundGuys'],
+          ['안드로이드폰의 블루투스 (기기별 평균)', '244 · 250 · 484ms', 'SoundGuys'],
           ['같은 시험을 코덱별로', 'SBC 308 · aptX 316 · AAC 369ms', 'SoundGuys'],
           ['에어팟 1세대 · 2세대 · 프로', '274 · 178 · 144ms', 'Stephen Coyle (2019)'],
           ['아이패드 스피커와 에어팟 프로 2', '83ms와 126ms', 'Stephen Coyle (2022)'],
-        ], caption: '화면을 누른 때부터 소리가 날 때까지 잰 값이라 기기 자체의 지연도 들어 있어요. 재는 방법이 달라서 표의 줄끼리 견주면 안 돼요.' },
+        ], caption: '화면을 누른 때부터 소리가 날 때까지 잰 값이라 기기 자체의 지연도 들어 있어요. 재는 방법이 달라서 표의 줄끼리 견주면 안 돼요. SoundGuys의 값은 2019년 무렵 휴대폰으로 잰 것이라, 요즘 휴대폰은 더 빠를 수 있어요.' },
         { type: 'p', text: '이 숫자를 판정 폭과 나란히 놓으면 까닭이 보여요. 퍼즐스테이지에서 GOOD으로 봐 주는 폭은 앞뒤로 130ms예요. 소리가 150ms 늦는 이어폰을 맞추지 않고 쓰면, 귀에는 딱 맞게 친 노트가 전부 MISS예요.' },
         { type: 'p', text: '맞춰도 남는 문제가 하나 있어요. SoundGuys의 시험에서 한 휴대폰은 같은 조건인데도 가장 빠를 때와 늦을 때가 평균 47ms 벌어졌어요. 오프셋은 늘 똑같이 늦는 것만 고쳐요. **그때그때 달라지는 지연은 오프셋으로 못 고쳐요.** 블루투스에서 GREAT는 나오는데 PERFECT가 안 이어진다면 이쪽일 수 있어요.' },
       ] },
@@ -120,11 +120,11 @@ const article: WikiArticle = {
       { id: 'bluetooth', title: 'How late are Bluetooth headphones?', lead: 'Late enough to turn a clean run into misses if you skip calibration.', blocks: [
         { type: 'p', text: 'A cable carries the signal straight through. Bluetooth compresses the sound, sends it, unpacks it and keeps a little in reserve so that it does not cut out. Video apps hide this by holding the picture back. A rhythm game cannot, because it does not know when you will press.' },
         { type: 'table', fit: true, head: ['What was measured', 'Result', 'Tested by'], rows: [
-          ['Bluetooth on four Android phones, average per phone', 'about 244 to 484 ms', 'SoundGuys'],
+          ['Bluetooth on Android phones, average per phone', '244, 250 and 484 ms', 'SoundGuys'],
           ['The same test by codec', 'SBC 308, aptX 316, AAC 369 ms', 'SoundGuys'],
           ['AirPods 1, AirPods 2, AirPods Pro', '274, 178, 144 ms', 'Stephen Coyle (2019)'],
           ['iPad speaker against AirPods Pro 2', '83 ms and 126 ms', 'Stephen Coyle (2022)'],
-        ], caption: 'These run from touching the screen to hearing a sound, so the device\'s own delay is included. The methods differ: do not compare one row with another.' },
+        ], caption: 'These run from touching the screen to hearing a sound, so the device\'s own delay is included. The methods differ: do not compare one row with another. The SoundGuys phones date from around 2019, and newer ones may be faster.' },
         { type: 'p', text: 'Put those next to a timing window. PUZZLSTAGE accepts a GOOD up to 130 ms either side of the note. With uncalibrated earbuds that are 150 ms late, every note you play exactly on the beat you hear is a MISS.' },
         { type: 'p', text: 'One problem survives calibration. In the SoundGuys test, one phone swung by an average of 47 ms between its fastest and slowest delay under the same conditions. An offset fixes a constant delay. **It cannot fix a delay that keeps changing.** If you get plenty of GREATs on Bluetooth but cannot string PERFECTs together, this may be why.' },
       ] },
