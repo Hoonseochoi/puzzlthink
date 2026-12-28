@@ -2,7 +2,7 @@
 //
 // 1. 난이도마다 지키는 틀 (RULES): 초 단위라서 빠른 곡과 느린 곡에 똑같이 걸려요. 줄은 셋 다 네 줄이에요.
 //      쉬움    한 번에 하나씩, 큰 박에만. 노트 사이가 0.3초보다 좁지 않아요.
-//      중간    반 박까지. 노트 사이 0.166초까지 (180 BPM의 반 박), 동시에 두 개는 드물게.
+//      중간    반 박까지. 노트 사이 0.163초까지 (184 BPM의 반 박), 동시에 두 개는 드물게.
 //      어려움  곡에 들리는 소리를 가득. 노트 사이 0.083초까지 (180 BPM의 16분), 동시에 두 개도 나와요.
 //    셋 다 엄지 두 개로 칠 수 있어야 해요: 왼쪽 두 줄은 왼손, 오른쪽 두 줄은 오른손. 한 손이 다음 노트까지 쉬는 시간(hand)을 지키고, 누르고 있는 손으로는 다른 것을 치지 않아요.
 //    튕김돌과 흐름돌은 쉬움에 없고, 중간에는 드물게, 어려움에 제대로 나와요. 손가락이 옆으로 가 버리는 노트라 다음까지 더 쉬어야 해요 (REST).
@@ -21,7 +21,7 @@ const WINDOW_S = 8;
 export const RULES: Record<Diff, { gap: number; hand: number; perSecond: [number, number]; chords: number; moves: number; beats: number; floor: number }> = {
   /** gap 가장 좁은 사이(초) · hand 한 손이 이어 치는 가장 좁은 사이(초) · perSecond 1초에 몇 개 · chords 동시치기 비율의 위쪽 끝 · moves 튕김돌과 흐름돌을 더한 비율의 위쪽 끝 · beats 몇 박에 걸쳐 내려오나 · floor 아무리 빨라도 이 시간(초) */
   easy: { gap: 0.3, hand: 0.3, perSecond: [0.9, 1.9], chords: 0, moves: 0, beats: 4.4, floor: 1.5 },
-  normal: { gap: 0.166, hand: 0.166, perSecond: [2, 3.8], chords: 0.1, moves: 0.06, beats: 3.2, floor: 1.1 },
+  normal: { gap: 0.163, hand: 0.163, perSecond: [2, 3.8], chords: 0.1, moves: 0.06, beats: 3.2, floor: 1.1 },
   hard: { gap: 0.083, hand: 0.15, perSecond: [4, 9], chords: 0.35, moves: 0.16, beats: 2.2, floor: 0.85 },
 };
 

@@ -9,6 +9,7 @@ import { orangeSummer } from './charts/orange-summer';
 import { ourGalaxy } from './charts/our-galaxy';
 import { puzzlePanic } from './charts/puzzle-panic';
 import { kingsGambit } from './charts/kings-gambit';
+import { stageNeverEnd } from './charts/stage-never-end';
 import { PRACTICE_BARS, practice } from './charts/practice';
 import { velocityOfHammer } from './charts/velocity-of-hammer';
 
@@ -117,6 +118,20 @@ export const SONGS: readonly Song[] = [
     cover: true,
     art: { sky: '#dbe8f6', paper: '#f6fafe', sand: '#d3e9ff', ink: '#0d1626', sub: '#475469', main: '#0b62c4', cool: '#33507e', soft: '#e8eff8', stage: '#05080f', line: '#1f9dff', neon: '#5cc4ff' },
     charts: kingsGambit,
+  },
+  {
+    id: 'stage-never-end',
+    no: 6,
+    ko: { title: 'Stage Never End', genre: '걸스 록 밴드' },
+    en: { title: 'Stage Never End', genre: 'Girls’ band rock' },
+    bpm: 184,
+    offset: 0.0659,
+    until: 149.9,
+    length: 152.29,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#ebdcf7', paper: '#fdf5fb', sand: '#ffdcf0', ink: '#1c1230', sub: '#5d4b74', main: '#b0148c', cool: '#5b3bb0', soft: '#f0e8fb', stage: '#0b0716', line: '#ff4fc8', neon: '#a66bff' },
+    charts: stageNeverEnd,
   },
 ];
 
