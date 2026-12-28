@@ -50,7 +50,7 @@ export default async function GamesPage({ params }: { params: Promise<{ locale: 
         <SideStickyAd clear tone="light" />
         <header className="mx-auto max-w-2xl text-center">
           <p className="text-[10px] font-black tracking-[0.2em] text-black/45">{t('eyebrow')}</p>
-          <h1 className="mt-3 text-4xl font-black tracking-[-0.05em] sm:text-5xl">{t('title')}</h1>
+          <h1 className="mt-3 break-keep text-balance text-4xl font-black tracking-[-0.05em] sm:text-5xl">{t('title')}</h1>
           <p className="mt-4 break-keep text-sm leading-7 text-black/55 sm:text-base">{t('intro')}</p>
           <Link href="/game-list" className="mt-3 inline-flex items-center gap-1 text-sm font-extrabold text-black/60 underline-offset-2 hover:text-black hover:underline">{t('listLink')}<ArrowRight size={14} /></Link>
         </header>
