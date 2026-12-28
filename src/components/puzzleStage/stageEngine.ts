@@ -126,7 +126,7 @@ export class Run {
         const over = t - l.note.end, here = this.across(l);
         // 흐름돌을 끝에서 뗐으면 손을 바꾸는 중일 수 있으니 잠깐 기다려요. 안 넘어오면 끝까지 누른 만큼만 (GOOD)
         if (l.finger === null) { if (l.note.toLane === undefined || t - l.off > SWAP_S) this.endHold(l, l.note.toLane !== undefined && l.off >= l.note.end - TAIL_EARLY ? 'good' : 'miss', t); }
-        else if (here) this.endHold(l, over <= CROSS_OK ? 'perfect' : 'great', t);
+        else if (here) this.endHold(l, l.note.toLane === undefined || over <= CROSS_OK ? 'perfect' : 'great', t); // 그냥 이음돌은 화면이 끊겨도 PERFECT
         else if (over > CROSS_LATE) this.endHold(l, 'good', t);
       }
       while (this.from[lane] < list.length && this.finished(list[this.from[lane]])) this.from[lane] += 1;
