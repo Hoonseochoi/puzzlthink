@@ -59,7 +59,8 @@ export function scoreOf(judge: Judge, combo: number, fever: boolean): number {
 export type Outcome = {
   score: number; acc: number; grade: Grade; tally: Tally; maxCombo: number; /** judged in all: every note, and the tail of every hold */ notes: number;
   /** median of how far off the hits were, ms (negative = early): what the stage offers to correct */ off: number;
-  /** how many of the hits were early / late (좋아 and 아슬 only), to tell the player to shift their timing */
+  /** the plain average of the same, ms (negative = early) */ avg: number;
+  /** how many of the hits were early / late (GREAT and GOOD only), to tell the player to shift their timing */
   fast: number; slow: number;
   /** every note hit, no miss */ full: boolean;
   /** every note PERFECT */ allPerfect: boolean;

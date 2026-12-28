@@ -80,7 +80,7 @@ export class Run {
     const { acc, tally } = this, sorted = [...this.offs].sort((a, b) => a - b);
     return {
       score: this.score, acc, grade: gradeOf(acc), tally: { ...tally }, maxCombo: this.maxCombo, notes: this.total,
-      off: sorted.length ? sorted[sorted.length >> 1] : 0, fast: this.fast, slow: this.slow,
+      off: sorted.length ? sorted[sorted.length >> 1] : 0, avg: sorted.length ? sorted.reduce((a, b) => a + b, 0) / sorted.length : 0, fast: this.fast, slow: this.slow,
       full: tally.miss === 0, allPerfect: tally.perfect === this.total, fevers: this.fevers,
     };
   }

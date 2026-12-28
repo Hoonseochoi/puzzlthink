@@ -10,7 +10,7 @@ import { audioUrl, barSeconds, notesOf, type Diff, type Song } from '@/lib/stage
 import { audioContext, loadTrack, now, outLag, playTrack, stoneSound, timeOf, unlock } from './stageAudio';
 import { draw, fieldOf, laneAt, type Field, type Fx } from './stageDraw';
 import { Run } from './stageEngine';
-import { ScreenTopAd } from '@/components/PlayExtraAds';
+import StageAdSpace from './StageAdSpace';
 import StageCover from './StageCover';
 import { getTick, getTouch } from './stageStore';
 
@@ -105,7 +105,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; d
   return (
     <div className="fixed inset-0 z-[9999] flex select-none [@media(min-width:1180px)_and_(pointer:fine)]:right-[324px] flex-col overflow-hidden text-white [-webkit-touch-callout:none]" style={{ overscrollBehavior: 'none', background: song.art.stage }}>
       {/* 휴대폰: 맨 윗줄은 광고 자리. 누르는 칸에서 가장 멀고, 낮은 화면에서는 무대에 양보해요. 높이는 처음에 잡혀서 치는 중에 무대가 움직이지 않아요 */}
-      <ScreenTopAd tall={false} min={700} className="relative z-10 mt-[env(safe-area-inset-top)]" />
+      <StageAdSpace dark size="h-[50px] w-[320px] max-w-full" className="relative z-10 mt-[env(safe-area-inset-top)] hidden h-[76px] shrink-0 [@media(max-width:767px)_and_(min-height:700px)]:flex" />
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <StageCover song={song} size="bg" className="pointer-events-none absolute left-1/2 top-1/2 h-full min-h-[100vw] w-auto max-w-none -translate-x-1/2 -translate-y-1/2" />
         <div aria-hidden className="pointer-events-none absolute inset-0 hidden bg-black/45 sm:block" />
