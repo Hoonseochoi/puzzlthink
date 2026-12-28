@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import { Clock3, Flag, Layers, Volume2, VolumeX } from 'lucide-react';
+import { Clock3, Eye, Flag, Layers, Volume2, VolumeX } from 'lucide-react';
 import {
   type LogStep, type TsoSeat, N_CELLS, OPENING, TSO_PLY_LIMIT, TSO_STONES, inOpening, moveTargets, movableFrom, other, placeTargets,
 } from '@/lib/threeStoryOmok';
@@ -51,6 +51,8 @@ export default function TsoTable({ room, mySeat, onAction, t, rooms = false }: {
   const [selected, setSelected] = useState<number | null>(null);
   const [pending, setPending] = useState<number | null>(null);
   const [confirmResign, setConfirmResign] = useState(false);
+  /** The order choice of this round number is folded away, so the board of the round that just ended shows (a 1-star review, 12/28: the next round's screen covered how the last one ended). */
+  const [peekAt, setPeekAt] = useState<string | null>(null);
   const [now, setNow] = useState(0);
   const [sound, setSound] = useState(true);
   useEffect(() => { const id = window.setTimeout(() => setSound(tsoSoundOn()), 0); return () => window.clearTimeout(id); }, []);
@@ -111,7 +113,9 @@ export default function TsoTable({ room, mySeat, onAction, t, rooms = false }: {
         : opening ? t.hintOpening(myLeftInOpening)
           : g.supply[me] === 0 ? t.hintNoStones : t.hintTurn;
   const lastRound = m.rounds[m.rounds.length - 1];
-  const showEnd = (m.phase === 'between' || m.phase === 'finished') && lastRound;
+  const chooseKey = `${m.gid}:${m.rounds.length}`;
+  const peek = m.phase === 'choose' && !!lastRound && peekAt === chooseKey;
+  const showEnd = (m.phase === 'between' || m.phase === 'finished' || peek) && lastRound;
   const roundNo = m.phase === 'play' || m.phase === 'choose' ? m.rounds.length + 1 : m.rounds.length;
   const firstSeat = g.first;
   const view: TsoSeat = me ?? 0;
@@ -135,7 +139,7 @@ export default function TsoTable({ room, mySeat, onAction, t, rooms = false }: {
           onCell={myTurn ? tap : undefined}
           label={t.title}
         />
-        {m.phase === 'choose' && (
+        {m.phase === 'choose' && !peek && (
           <div className="absolute inset-0 flex items-center justify-center rounded-[16px] bg-black/55 p-3 backdrop-blur-[2px]" data-testid="tso-choose">
             <div className="w-full max-w-[340px] rounded-[14px] border border-(--accent)/50 bg-[#15131c]/95 p-4 text-center shadow-[0_0_40px_rgba(245,184,61,.25)]">
               <p className="text-base font-black text-white">{t.chooseTitle(m.rounds.length + 1)}</p>
@@ -149,6 +153,18 @@ export default function TsoTable({ room, mySeat, onAction, t, rooms = false }: {
                 </>
               ) : <p className="mt-2 text-[13px] text-white/60">{t.chooseOpp(tsoName(room, m.chooser, mySeat, t))}</p>}
               <p className="mt-3 break-keep text-[11px] leading-4 text-white/45">{t.chooseNote}</p>
+              {lastRound && <button type="button" onClick={() => setPeekAt(chooseKey)} className={`${BTN} mt-3 w-full py-2.5`} data-testid="tso-peek"><Eye size={14} />{t.peekLast}</button>}
+            </div>
+          </div>
+        )}
+        {peek && lastRound && (
+          <div className="pointer-events-none absolute inset-x-0 top-2 flex justify-center px-3" data-testid="tso-peek-bar">
+            <div className="pointer-events-auto rounded-[14px] border border-(--accent)/60 bg-[#15131c]/95 px-4 py-2.5 text-center shadow-[0_0_30px_rgba(245,184,61,.3)]">
+              <p className="text-[13px] font-black text-white">
+                {t.round(m.rounds.length)} · {lastRound.winner === null ? t.roundDraw : lastRound.winner === me ? t.youWin : me !== null ? t.youLose : t.roundWin(tsoName(room, lastRound.winner, mySeat, t))}
+                <span className="ml-2 text-[12px] font-bold text-(--accent)">{t.ending[lastRound.ending]}</span>
+              </p>
+              <button type="button" onClick={() => setPeekAt(null)} className={`${BTN_ACCENT} mt-1.5 px-3 py-1.5`} data-testid="tso-peek-back">{t.peekBack(m.rounds.length + 1)}</button>
             </div>
           </div>
         )}

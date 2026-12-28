@@ -135,7 +135,7 @@ export default function HalfRun({ t, mode, music, onClose, onPractice }: { t: Ha
   return (
     <HalfScreen label={t('title')}>
       <div className="mx-auto flex h-full max-w-[620px] flex-col pb-[max(14px,env(safe-area-inset-bottom))] pt-[max(8px,env(safe-area-inset-top))]">
-        <ScreenTopAd className="mb-1.5" />
+        <ScreenTopAd className="mb-1.5" min={700} />
         <div className="flex items-center gap-2 px-3">
           <Dot label={t('close')} onClick={leave}><X size={19} /></Dot>
           <div className="min-w-0 flex-1 text-center">

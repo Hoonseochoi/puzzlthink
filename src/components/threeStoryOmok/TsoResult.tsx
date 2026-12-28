@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from 'react';
-import { X } from 'lucide-react';
+import { Eye, X } from 'lucide-react';
 import { type TsoSeat, other } from '@/lib/threeStoryOmok';
 import type { TsoRoom } from '@/lib/threeStoryOmokRoom';
 import { reportGame } from '@/lib/stats';
@@ -9,7 +9,7 @@ import { type TsoPart, encodeThreeStory, tsoRound } from '@/lib/replay/encode';
 import { takeParts, useMoveLog } from '@/lib/replay/log';
 import { REVEAL_MS } from '@/hooks/useEndReveal';
 import ResultActions from '../ResultActions';
-import { KICKER, MODAL, MODAL_BACKDROP, MODAL_CLOSE, RESULT_PRIMARY, STEEL_TEXT } from '../ui/gameUi';
+import { BTN, KICKER, MODAL, MODAL_BACKDROP, MODAL_CLOSE, RESULT_PRIMARY, STEEL_TEXT } from '../ui/gameUi';
 import type { TsoCopy } from './copy';
 import { StoneIcon } from './TsoStones';
 import { tsoName } from './TsoTable';
@@ -75,6 +75,7 @@ export default function TsoResult({ room, mySeat, t, onAgain, onClose, waitingLa
             </li>
           ))}
         </ol>
+        <button type="button" onClick={onClose} className={`${BTN} mt-3 w-full py-2.5`} data-testid="tso-show-board"><Eye size={14} />{t.showBoard}</button>
         <div className="mt-4">
           <ResultActions won={me === null || m.winner === null ? undefined : m.winner === me} onAgain={onAgain} waitingLabel={waitingLabel} gamePath="/three-story-omok" primaryClass={RESULT_PRIMARY} />
         </div>

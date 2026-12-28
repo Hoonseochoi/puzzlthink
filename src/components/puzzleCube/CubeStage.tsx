@@ -18,6 +18,8 @@ export type CubeCtl = {
   set: (cube: Cube, view?: View) => void;
   /** Turns a layer of the cube itself, as if played. */
   play: (m: Move, quiet?: boolean) => void;
+  /** Turns the face in front a quarter, as the player's own turn (the buttons on a phone, where it otherwise takes two fingers). */
+  front: (q: 1 | -1) => void;
   /** Runs through turns quickly (a scramble or a demonstration), `each` ms apart; resolves when done. */
   run: (ms: Move[], each: number) => Promise<void>;
   view: () => View; setView: (v: View) => void;
@@ -69,7 +71,7 @@ export default function CubeStage({ ref, design, marks = false, sensitivity = 1,
   }, []);
   useEffect(() => { eng.current?.look(design, marks); }, [design, marks]);
   useImperativeHandle(ref, () => ({
-    set: (c, v) => eng.current?.set(c, v), play: (m, q) => eng.current?.play(m, q ? 'page' : 'hand'), run: (ms, each) => eng.current?.run(ms, each) ?? Promise.resolve(),
+    set: (c, v) => eng.current?.set(c, v), play: (m, q) => eng.current?.play(m, q ? 'page' : 'hand'), front: (q) => eng.current?.front(q), run: (ms, each) => eng.current?.run(ms, each) ?? Promise.resolve(),
     view: () => eng.current?.m.view ?? 0, setView: (v) => { eng.current?.m.setView(v); eng.current?.wake(); cb.current.onLook?.(v); },
     look: (face, q) => { eng.current?.hands.look(face, q); eng.current?.wake(); },
     cube: () => eng.current?.m.cube.slice() ?? solvedCube(),
@@ -190,6 +192,12 @@ class Engine {
 
   set(c: Cube, v?: View) { this.runs++; this.hands.drop(); this.m.reset(c, v); this.party = 0; this.wake(); }
   play(move: Move, by: 'hand' | 'page') { this.hands.makeWay(Math.floor(move / 3)); this.playing = by; this.m.play(move, by); this.playing = 'hand'; this.wake(); }
+  front(q: 1 | -1) {
+    if (!this.hands.layers) return;
+    wakeCubeSound();
+    this.play(mv(faceInView(this.m.view, 2), q), 'hand');
+    this.input(performance.now());
+  }
   async run(ms: Move[], each: number) {
     const id = ++this.runs;
     for (const m of ms) { if (id !== this.runs) return; this.play(m, 'page'); await new Promise((r) => setTimeout(r, each)); }

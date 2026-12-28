@@ -21,8 +21,10 @@ const ROW = 38;
  * The ads beside and above a game while it is played (owner, 12/27). PlayAreaAd and DockGameAd render it, so every game
  * that has a play-area ad has these too; a game page never places it by hand.
  * - `side` (desktop): the window's empty right margin.
- * - `top` (phones): a 320x50 banner (320x100 on a tall screen, unless `tall` is false) as the page's first row, above the game's header. It scrolls away with the page:
- *   AdSense allows sticky or fixed ads on desktop only, so never pin it on a phone.
+ * - `top` (phones): a banner as the page's first row, above the game's header: 320x100 on a tall screen (unless `tall` is
+ *   false), else 320x50, and the 50px one only in a game with room to spare (owner, 12/29: the whole game and the banner
+ *   fit on the first screen; see playRoom). It scrolls away with the page: AdSense allows sticky or fixed ads on desktop
+ *   only, so never pin it on a phone.
  * Both step aside while a result shows its own ad (ResultAd); the top banner's row stays, so the page doesn't jump.
  * `bar` is the colour behind the banner: that of the game's own header, so the row doesn't look cut off from the page.
  * A game played on a screen of its own over the page (퍼즐하프, OX) puts a ScreenTopAd in that screen instead.
@@ -56,24 +58,96 @@ export function ScreenTopAd({ tone = 'dark', tall = true, min = 600, className =
   );
 }
 
+/** Where a game ends on the page (PlayAreaAd and DockGameAd leave this hidden mark as their first node). `desktop`: the
+ *  copy of a pair that phones don't show. `tight`: a panel is fixed over the phone screen. `dock`: the controls sit in a
+ *  bar fixed to the bottom, and the element before the mark is the game's shell. */
+export function PlayEnd({ kind = 'all' }: { kind?: 'all' | 'mobile' | 'desktop' | 'tight' | 'dock' }) {
+  return <i hidden data-play-end={kind} />;
+}
+
+const seen = (el: Element) => { const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1 ? r : null; };
+/** The bottom (viewport px) of what a dock game shows above its dock: its lowest board, card or button. */
+function shellContentBottom(shell: Element, vh: number): number {
+  let bottom = shell.getBoundingClientRect().top;
+  shell.querySelectorAll<HTMLElement>('button, a, input, canvas, svg, img, [data-focus-board], [class*="border"]').forEach((el) => {
+    if (el.closest('[data-focus-dock], [aria-hidden="true"], [data-ad-box], .play-ad')) return;
+    const r = seen(el);
+    if (!r || r.height > vh * 0.9 || r.bottom <= bottom) return; // not hidden things, nor full-screen layers
+    bottom = r.bottom;
+  });
+  return bottom;
+}
+/**
+ * How many px stay free under the game on a phone's first screen, with the page at its top and no banner above it.
+ * Null: it cannot be told, or the game is tight by its layout. The 50px banner goes only where this is at least its row.
+ */
+function playRoom(rowShown: number): number | null {
+  const vh = window.innerHeight, y = window.scrollY;
+  const pad = parseFloat(getComputedStyle(document.body).paddingBottom) || 0; // 전체 모드's bar, an open room chat
+  let room: number | null = null;
+  for (const mark of document.querySelectorAll<HTMLElement>('[data-play-end]')) {
+    const kind = mark.dataset.playEnd;
+    if (kind === 'desktop') continue;
+    if (kind === 'tight') return null;
+    let before = mark.previousElementSibling, r = before && seen(before);
+    while (before && !r) { before = before.previousElementSibling; r = before && seen(before); }
+    let end: number, limit = vh - pad;
+    if (kind === 'dock') {
+      if (!before) return null;
+      end = shellContentBottom(before, vh) + y;
+      document.querySelectorAll<HTMLElement>('[data-focus-dock]').forEach((dock) => {
+        const d = dock.getBoundingClientRect();
+        if (d.height > 0 && d.top >= vh / 2 && getComputedStyle(dock).position === 'fixed') limit = Math.min(limit, d.top);
+      });
+    } else end = (r ? r.bottom : (mark.parentElement?.getBoundingClientRect().top ?? vh)) + y;
+    const free = limit - (end - rowShown);
+    room = room === null ? free : Math.min(room, free);
+  }
+  return room;
+}
+/** A game's height must change by this much (a lobby turning into a board) before the small banner is decided again:
+ *  it never comes or goes over a hint line or a browser bar sliding away. */
+const REDECIDE = 100;
+
 function PlayTopAd({ tone, paused, tall, bar }: { tone: 'light' | 'dark'; paused: boolean; tall: boolean; bar?: string }) {
   const [host, setHost] = useState<HTMLElement | null>(null);
   const [big, setBig] = useState(false); // picked once, when the game opens: a browser bar sliding away never resizes it
+  const [fits, setFits] = useState(false); // the 50px banner: only while the game has room for it
   useEffect(() => {
     const el = document.createElement('div');
     el.dataset.playTopAd = '';
     document.body.prepend(el);
     const isBig = tall && window.innerHeight >= TALL_FROM;
-    document.documentElement.dataset.playTop = isBig ? 'tall' : ''; // notices at the top of the screen move below it (globals.css)
+    const mark = (on: boolean) => { if (on) document.documentElement.dataset.playTop = isBig ? 'tall' : ''; else delete document.documentElement.dataset.playTop; }; // notices at the top of the screen move below it (globals.css)
     /* eslint-disable react-hooks/set-state-in-effect -- the row lives outside the game's own tree */
     setBig(isBig); setHost(el);
     /* eslint-enable react-hooks/set-state-in-effect */
+    let timer = 0, tree: MutationObserver | null = null;
+    if (isBig) mark(true);
+    else if (window.innerWidth < 768) {
+      const row = 50 + ROW;
+      let shown = false, at: number | null = null;
+      const check = () => {
+        timer = 0;
+        const rowNow = shown ? Math.round(el.getBoundingClientRect().height) : 0; // 0 while Google has sent no ad
+        const room = playRoom(rowNow);
+        if (room !== null && at !== null && Math.abs(room - at) < REDECIDE) return;
+        at = room;
+        const ok = room !== null && room >= row;
+        if (ok !== shown) { shown = ok; setFits(ok); mark(ok); }
+      };
+      const schedule = () => { if (!timer) timer = window.setTimeout(check, 700); };
+      check(); schedule();
+      tree = new MutationObserver(schedule);
+      tree.observe(document.body, { childList: true, subtree: true });
+    }
     return () => {
+      window.clearTimeout(timer); tree?.disconnect();
       el.remove();
       if (!document.querySelector('[data-play-top-ad]')) delete document.documentElement.dataset.playTop;
     };
   }, [tall]);
-  if (!host) return null;
+  if (!host || (!big && !fits)) return null;
   // z-[6]: over a game's own full-window background, under its header menus, dialogs and notices.
   return createPortal(
     <div data-play-hide="ads" data-tall={big || undefined} className={`play-ad relative z-[6] overflow-hidden pt-1.5 md:hidden [@media(max-height:500px)]:hidden ${paused ? '' : '[&:not(:has([data-ad-box]))]:hidden'} `}

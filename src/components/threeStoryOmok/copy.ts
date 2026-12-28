@@ -32,6 +32,7 @@ const ko = {
   chooseYou: (first: boolean): string => (first ? '동전을 던져 내가 순서를 정해요.' : '지난 라운드에서 졌으니 내가 순서를 정해요.'),
   chooseOpp: (n: string) => `${n}이(가) 순서를 정하는 중…`,
   goFirst: '선공 (먼저 두기)', goSecond: '후공 (나중에 두기)',
+  peekLast: '끝난 판 다시 보기', peekBack: (n: number) => `${n}라운드 순서 정하기로`, showBoard: '끝난 판 보기',
   chooseNote: '기본 배치는 선 1 → 후 2 → 선 2 → 후 1. 그다음 선공부터 한 수씩 번갈아 둬요.',
   // Round end
   roundWin: (who: string) => `${who} 승리`, roundDraw: '무승부',
@@ -101,6 +102,7 @@ const en: TsoCopy = {
   chooseYou: (first) => (first ? 'The coin toss lets you choose the order.' : 'You lost the last round, so you choose.'),
   chooseOpp: (n) => `${n} is choosing the order…`,
   goFirst: 'Go first', goSecond: 'Go second',
+  peekLast: 'See the finished board', peekBack: (n) => `Back to round ${n}'s order`, showBoard: 'See the board',
   chooseNote: 'Opening: first 1 → second 2 → first 2 → second 1, then one action each, first player first.',
   roundWin: (who) => `${who} wins`, roundDraw: 'Draw',
   you2: 'You', youWin: 'Round won!', youLose: 'Round lost',

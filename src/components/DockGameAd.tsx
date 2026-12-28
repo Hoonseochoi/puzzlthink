@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from 'react';
 import AdSlot from '@/components/AdSlot';
-import PlayExtraAds from '@/components/PlayExtraAds';
+import PlayExtraAds, { PlayEnd } from '@/components/PlayExtraAds';
 
 /** Google asks for ads at least 150px from game content and controls. */
 const CLEAR = 150;
@@ -64,6 +64,7 @@ export default function DockGameAd() {
   }, []);
 
   return <>
+    <PlayEnd kind="dock" />
     <PlayExtraAds tall={false} />
     <div style={{ '--dock-ad-pad': `${pad}px` } as CSSProperties}>
       <AdSlot placement="inline" tone="dark" keepInFocus

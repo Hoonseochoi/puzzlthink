@@ -2,7 +2,7 @@
 
 import AdSlot from '@/components/AdSlot';
 import { useResultAdShown } from '@/components/ResultAd';
-import PlayExtraAds, { PlayBottomAd } from '@/components/PlayExtraAds';
+import PlayExtraAds, { PlayBottomAd, PlayEnd } from '@/components/PlayExtraAds';
 
 /**
  * The one display ad under a game's play area (the board and its controls), before whatever follows it
@@ -52,6 +52,7 @@ export default function PlayAreaAd({ tone = 'dark', grid = false, only, side = t
   ].filter(Boolean).join(' ');
   // One element shape with and without a result: PlayExtraAds must stay mounted (its phone row holds the page's top).
   return <>
+    <PlayEnd kind={!bottom ? 'tight' : only ?? 'all'} />
     {!resultAd && bottom && only !== 'desktop' && <PlayBottomAd tone={tone} className={className} />}
     {!resultAd && <AdSlot placement="inline" tone={tone} keepInFocus className={place} />}
     <PlayExtraAds tone={tone} side={side && only !== 'mobile'} top={only !== 'desktop'} tall={bottom} bar={bar} />

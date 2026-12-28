@@ -13280,6 +13280,8 @@
     "challenge": "Challenge",
     "practice": "Practice",
     "tutorial": "Tutorial",
+    "frontCcw": "Turn the front counterclockwise",
+    "frontCw": "Turn the front clockwise",
     "stageLabel": "A 3×3 cube you can turn",
     "noGL": "This browser cannot draw the 3D cube. Please open the page in another browser.",
     "leave": "Leave",
@@ -13494,7 +13496,7 @@
       "centre": "Middle: whole cube"
     },
     "helpTouchLead": "Swipe a block you see on the front and its layer turns; swipe the block right in the middle and the whole cube turns. Swiping beside the cube turns the layer on that side. For the front and back, swipe the middle block to bring them to the side first. A flick up from the bottom middle brings the bottom to the front.",
-    "helpTwist": "Once you are used to it: turn left and right (or top and bottom) at the same time with two thumbs. Two fingers twisted in the middle turn the front directly. Drag a layer back to where it was to cancel.",
+    "helpTwist": "Once you are used to it: turn left and right (or top and bottom) at the same time with two thumbs. The two buttons in the bottom corners turn the front; so do two fingers twisted in the middle. Drag a layer back to where it was to cancel.",
     "helpKeys": "Keyboard and mouse",
     "face": {
       "U": "Up (top)",

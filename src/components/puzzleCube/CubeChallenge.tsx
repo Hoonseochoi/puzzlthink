@@ -20,7 +20,7 @@ import { beatUrl, cubeDayLabel, cubeDayShort, nextKstMidnight, spanText } from '
 import { CubeKakaoButton } from './CubeShare';
 import GuideNudge from '@/components/GuideNudge';
 import CubeStage, { type CubeCtl } from './CubeStage';
-import { Brand, CubeScreen, Dot, Sheet, useShort } from './CubeScreen';
+import { Brand, CubeScreen, Dot, FrontTurn, Sheet, useShort } from './CubeScreen';
 import { tune } from './cubeSound';
 
 type Phase = 'dealing' | 'look' | 'run' | 'sending' | 'done' | 'closed';
@@ -175,6 +175,7 @@ export default function CubeChallenge({ t, settings, onClose, onPractice, onPrac
           {phase === 'sending' && !resend && !sheet && <p className="mt-3 flex items-center justify-center gap-2 text-[13px] font-bold opacity-70"><Loader2 size={15} className="animate-spin" />{t('checking')}</p>}
         </div>
         <Brand className={`absolute bottom-[max(14px,calc(env(safe-area-inset-bottom)-18px))] ${short ? 'left-[max(16px,env(safe-area-inset-left))]' : 'inset-x-0'}`} />
+        {phase === 'run' && <FrontTurn onTurn={(q) => ctl.current?.front(q)} ccw={t('frontCcw')} cw={t('frontCw')} />}
       </CubeStage>
 
       {leaving && (
