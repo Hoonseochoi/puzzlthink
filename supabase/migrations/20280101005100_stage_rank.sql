@@ -75,7 +75,7 @@ create or replace function public.stage_cfg(p_key text) returns numeric language
   select c.value from public.stage_config c where c.key = p_key
 $$;
 create or replace function public.stage_is_open() returns boolean language sql stable security definer set search_path = public as $$
-  select count(*) = 9 and coalesce(bool_or(c.key = 'open' and c.value = 1), false) from public.stage_config c
+  select count(*) >= 9 and coalesce(bool_or(c.key = 'open' and c.value = 1), false) from public.stage_config c
 $$;
 
 create or replace function public.stage_load_chart(p_song text, p_diff text, p_ver text, p_stones int, p_bar int, p_starts int, p_ends int, p_at int[], p_lane int[], p_kind int[], p_fin int[], p_dest int[]) returns text
