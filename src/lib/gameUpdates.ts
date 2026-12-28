@@ -37,8 +37,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/29', icon: Music2,
-        ko: { title: '새 음반 「Stage Never End」가 나왔어요', desc: '드럼과 기타가 끝까지 달리는 184 BPM 걸스 록 밴드 곡이에요. 쉬움 · 중간 · 어려움 모두 칠 수 있어요.' },
-        en: { title: 'New album: “Stage Never End”', desc: 'A 184 BPM girls’ band rock song where the drums and guitars never let up. Play it in Easy, Normal and Hard.' },
+        ko: { title: '새 음반 「Stage Never End」가 나왔어요', desc: '드럼과 기타가 끝까지 달리는 184 BPM 걸스 록 밴드 곡이에요. 쉬움 · 중간 · 어려움 모두 칠 수 있고, 어려움에서 A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
+        en: { title: 'New album: “Stage Never End”', desc: 'A 184 BPM girls’ band rock song where the drums and guitars never let up. Play it in Easy, Normal and Hard; an A or better on Hard opens its own icon and stage skin.' },
       },
       {
         date: '12/29', icon: Play,
