@@ -4,12 +4,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import { RATING_MAX } from '@/lib/stage/level';
 import { reaches, songOfSkin, type Need, type Reward, type Slot, type Win } from '@/lib/stage/rewards';
 import { songById, type Song } from '@/lib/stage/songs';
+import { stageIconNameKey, type StageTier } from './StageIcons';
 
 const KEY = { skin: 'rwSkin', note: 'rwNote', pad: 'rwPad', icon: 'rwIcon' } as const satisfies Record<Slot, string>;
 export function useRewardText() {
-  const t = useTranslations('PuzzleStage'), ko = useLocale() !== 'en', title = (s: Song | null) => (s ? (ko ? s.ko.title : s.en.title) : '');
+  const t = useTranslations('PuzzleStage'), ti = useTranslations('Icons'), ko = useLocale() !== 'en', title = (s: Song | null) => (s ? (ko ? s.ko.title : s.en.title) : '');
   const slot = (s: Slot) => t(KEY[s]);
-  const name = (r: Pick<Reward, 'slot' | 'id'>) => { const s = r.slot === 'skin' ? songOfSkin(r.id) : null; return s ? t('rwSkinSong', { song: title(s) }) : t(`${KEY[r.slot]}_${r.id}`); };
+  const name = (r: Pick<Reward, 'slot' | 'id'>) => { if (r.slot === 'icon') return ti(stageIconNameKey(r.id.slice(3) as StageTier)); const s = r.slot === 'skin' ? songOfSkin(r.id) : null; return s ? t('rwSkinSong', { song: title(s) }) : t(`${KEY[r.slot]}_${r.id}`); };
   const how = (need: Need | undefined, wins: readonly Win[] = []) => {
     if (!need) return t('rwFree');
     const grade = need.grade === 'S' ? 'S' : t('rwOrMore', { grade: need.grade });

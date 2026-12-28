@@ -19,7 +19,7 @@ const K = '#120f1c', CX = 50, CY = 57, R = 34, GOLD = '#ffd45e', RED = '#e4203a'
 type Ramp = readonly [string, string, string];
 const RAMPS: Record<StageTier, Ramp> = {
   debut: ['#d9ffe9', '#35c98e', '#0b6148'], '5b': ['#ffd2bd', '#ff7a4d', '#a3300f'], '5a': ['#c8f0ff', '#2f8cff', '#0b2f9c'], '5s': ['#fffbe0', '#ffc93c', '#b06400'],
-  'orange-summer': ['#ffe9a0', '#ff9a3d', '#d4451a'], 'velocity-of-hammer': ['#5a5870', '#1d1b2a', '#050409'], 'our-galaxy': ['#f6ecff', '#b89bff', '#5a3ac0'],
+  'orange-summer': ['#ffe9a0', '#ff9a3d', '#d4451a'], 'velocity-of-hammer': ['#7d7a9c', '#2b2840', '#0a0812'], 'our-galaxy': ['#f6ecff', '#b89bff', '#5a3ac0'],
 };
 const n = (v: number) => Math.round(v * 10) / 10;
 const star = (x: number, y: number, r: number, thin = 0.24) => `M${x} ${n(y - r)} L${n(x + r * thin)} ${n(y - r * thin)} L${n(x + r)} ${y} L${n(x + r * thin)} ${n(y + r * thin)} L${x} ${n(y + r)} L${n(x - r * thin)} ${n(y + r * thin)} L${n(x - r)} ${y} L${n(x - r * thin)} ${n(y - r * thin)} Z`;
@@ -110,8 +110,10 @@ export function StageIconStone({ id, name, size, tier }: { id: string; name: str
       ) : tier === 'velocity-of-hammer' ? (
         <>
           <Record label="#ff2fa0" line="#1fe5ee" />
+          {/* a light rim, or the black body is lost on a dark page */}
+          <circle cx="67" cy="38" r="31.8" fill="none" stroke="#1fe5ee" strokeWidth="2.4" />
           <g transform="translate(-6 5)">
-            {stone}
+            <circle cx={CX} cy={CY + 1.5} r={R + 4} fill="#f3f0ff" />{stone}
             {shine(0.45)}
             <path d="M30 49 L45 55 L44 61 Q35 63 30 49 Z" fill="#1fe5ee" /><path d="M70 49 L55 55 L56 61 Q65 63 70 49 Z" fill="#ff2fa0" /><path d="M42 74 H58" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
             {/* piano keys along the foot of the stone */}

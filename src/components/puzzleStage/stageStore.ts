@@ -52,12 +52,16 @@ const topOf = (key: string): Grade | null => { const v = read(`top_${key}`) as G
 let account: readonly Win[] = [];
 /** 계정에 남은 최고 등급들 (순위가 생기면 서버에서 받아 와요). */
 export const setAccountWins = (wins: readonly Win[]) => { account = wins; };
+/** 계정에 남은 보상의 이름표들. 아이콘은 이것으로만 가진 것으로 봐요 (이 기기의 기록으로는 정하지 않아요). */
+let earned: ReadonlySet<string> = new Set();
+export const setAccountRewards = (keys: readonly string[]) => { earned = new Set(keys); };
+export const hasReward = (r: Pick<Reward, 'slot' | 'id'>, opened: ReadonlySet<string>) => (r.slot === 'icon' ? earned : opened).has(keyOf(r));
 /** 무대마다 가장 높은 등급. 점수가 낮아도 등급이 더 높은 판이 있을 수 있어서 최고 기록과 따로 남겨요. */
 export function getWins(): Win[] {
   const here = SONGS.flatMap((s) => DIFFS.flatMap((diff): Win[] => { const key = `${s.id}:${diff}`, best = getBest(key)?.grade, top = topOf(key), grade = best && top ? (reaches(top, best) ? top : best) : top ?? best; return grade ? [{ song: s.id, diff, grade }] : []; }));
   return [...here, ...account];
 }
-export const getOpened = () => new Set([...listOf('open').filter((v) => typeof v === 'string'), ...openedBy(getWins())]);
+export const getOpened = () => new Set([...listOf('open').filter((v) => typeof v === 'string'), ...earned, ...openedBy(getWins())]);
 /** 한 판의 등급을 남기고, 이 판으로 새로 열린 것을 돌려줘요. 최고 기록을 고치기 전에 불러요. */
 export function keepWin(song: string, diff: Diff, grade: Grade): Reward[] {
   const key = `${song}:${diff}`, before = getOpened(), top = topOf(key);
