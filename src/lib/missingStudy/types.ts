@@ -108,6 +108,9 @@ export type Clue = {
   moment?: string;
   /** For a deduction card: the two cards it was made from. */
   from?: [string, string];
+  /** EP.3: which bundle of the evidence box this card sits in. The bundles are the case's own parts (where a thing was,
+   *  what it belongs to), never a lock id: 27 cards in one list read as a spreadsheet. Sent with the card, never public. */
+  group?: string;
   /** Moments this card puts on the 타임라인 tab. */
   timeline?: TimelineEvent[];
   // ── EP.2's evidence box (bible 18-5) ──

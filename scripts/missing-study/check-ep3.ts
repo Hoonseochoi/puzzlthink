@@ -486,5 +486,29 @@ const cardAt = new Map<string, string>();
     : `플레이어가 막·ACT를 보게 돼요 — ${leaks.slice(0, 4).map((t) => `「${t.slice(0, 40)}」`).join(' / ')}`);
 }
 
+// ── 12 · 증거함의 묶음과 합쳐서 나온 한 장 ───────────────────────────────────────────────────────────────────────
+// 묶음이 없는 카드는 증거함에서 갈 곳이 없어요 (「그 방」으로 떨어지니 눈에 안 띄게 틀립니다). 그리고 쌍마다
+// 합쳐서 나온 카드가 꼭 한 장 있어야 해요 — 없으면 합치고도 손에 쥐는 게 없어요.
+{
+  const cards: { id: string; group?: string; from?: unknown; at?: string; side?: boolean; lock: string }[] = [];
+  for (const [lock, r] of Object.entries(SECRET.reveals as Record<string, { clues?: typeof cards }>)) {
+    for (const c of r?.clues ?? []) cards.push({ ...c, lock });
+  }
+  const nogroup = cards.filter((c) => !c.group).map((c) => c.id);
+  ok(nogroup.length === 0, `증거 ${cards.length}장 모두 묶음이 있어요${list(nogroup)}`);
+
+  const dup = cards.map((c) => c.id).filter((x, i, a) => a.indexOf(x) !== i);
+  ok(dup.length === 0, `같은 카드가 두 군데서 나오지 않아요${list(dup)}`);
+
+  const pairLocks = LOCKS.filter((l) => l.kind === 'pair').map((l) => l.id);
+  const made = new Map(cards.filter((c) => c.from).map((c) => [c.lock, c]));
+  const without = pairLocks.filter((id) => !made.has(id));
+  ok(without.length === 0, `쌍 ${pairLocks.length}개마다 합쳐서 나온 카드가 한 장씩 있어요${list(without)}`);
+
+  // 합친 카드는 자리에 놓이지 않아야 바로 증거함에 들어가요 (at이 있으면 어느 방에서 또 찾아야 해요).
+  const misplaced = [...made.values()].filter((c) => c.at || c.side).map((c) => c.id);
+  ok(misplaced.length === 0, `합친 카드는 바로 증거함에 들어가요${list(misplaced)}`);
+}
+
 console.log(bad ? `\n${bad} BAD — ${dir}` : `\nall ok — ${dir}`);
 process.exit(bad ? 1 : 0);
