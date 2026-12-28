@@ -4,6 +4,7 @@
 //   3. charts/<id>.ts 에 채보를 쓰고 여기 SONGS 에 한 줄 더해요.
 import { compile, type Chart, type Note } from './chart';
 import { orangeSummer } from './charts/orange-summer';
+import { PRACTICE_BARS, practice } from './charts/practice';
 import { velocityOfHammer } from './charts/velocity-of-hammer';
 
 export const DIFFS = ['easy', 'normal', 'hard'] as const;
@@ -20,6 +21,8 @@ export type Song = {
   bpm: number;
   /** 첫 마디 첫 박이 몇 초에 오는지 (파일 첫 샘플 기준) */
   offset: number;
+  /** 곡의 중간부터 틀 때, 몇 초부터인지 (연습만 써요) */
+  from?: number;
   /** 소리가 끝나는 때 (초): 결과 화면이 여기서 떠요 */
   until: number;
   /** 파일 전체 길이 (초) */
@@ -73,10 +76,17 @@ export const audioUrl = (song: Song) => `/audio/puzzle-stage/${song.id}.m4a`;
 /** Notes of one album at one difficulty, compiled once. No chart yet = an empty list. */
 const cache = new Map<string, Note[]>();
 export function notesOf(song: Song, diff: Diff): Note[] {
-  const key = `${song.id}:${diff}`, chart = song.charts[diff];
+  const key = `${song.id}:${song.from ?? 0}:${diff}`, chart = song.charts[diff];
   let n = cache.get(key);
   if (!n) { n = chart ? compile(chart, song.bpm, song.offset) : []; cache.set(key, n); }
   return n;
 }
 /** One bar, in seconds (the fever lasts a number of bars). */
 export const barSeconds = (song: Song) => (60 / song.bpm) * 4;
+
+/** 몇 마디가 몇 초에 시작하는지. */
+const barAt = (song: Song, bar: number) => song.offset + (bar - 1) * barSeconds(song);
+/** 15초 연습: 01번 곡의 후렴 한 토막. 선반에는 없고, 난이도는 쉬움 하나예요. */
+export const PRACTICE: Song = { ...SONGS[0], from: barAt(SONGS[0], PRACTICE_BARS.first - 1.5), until: barAt(SONGS[0], PRACTICE_BARS.after) + 0.2, charts: { easy: practice } };
+/** 연습에서 지금 알려 줄 것: 치기 → 누르고 있기 → 섞어 치기. 노트가 보이기 시작할 때(두 마디 앞의 절반쯤) 바꿔요. */
+export const practiceStep = (t: number): 0 | 1 | 2 => (t >= barAt(PRACTICE, PRACTICE_BARS.mix - 0.5) ? 2 : t >= barAt(PRACTICE, PRACTICE_BARS.hold - 0.9) ? 1 : 0);

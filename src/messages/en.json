@@ -14553,6 +14553,16 @@
     "timingHint": "On time but marked late? Press +. Marked early? Press −. It can change with your earphones.",
     "buzzOn": "Vibration on",
     "buzzOff": "Vibration off",
-    "fixNone": "Your timing is right on. Nothing to adjust."
+    "fixNone": "Your timing is right on. Nothing to adjust.",
+    "skip": "Skip",
+    "tut0": "Press the lane as the stone meets the line",
+    "tut1": "Keep long stones pressed to the end",
+    "tut2": "Now play along with the song",
+    "practice": "Set it with a 15-second practice",
+    "fitDone": "Timing set",
+    "fitDoneSub": "We matched the timing to how you just played on this device.",
+    "fitNone": "We could not read your timing",
+    "fitNoneSub": "Hit a few more stones and we can. You can also just start.",
+    "fitAgain": "Practice again"
   }
 }

@@ -99,9 +99,9 @@ export class Run {
     };
   }
 
-  /** 이 판을 통째로 얼마나 옮기면 노트와 가장 잘 맞는지 (ms, 늦게 쳤으면 양수). 알 수 없으면 null.
+  /** 이 판을 통째로 얼마나 옮기면 노트와 가장 잘 맞는지 (ms, 늦게 쳤으면 양수). 알 수 없으면 null. `least`는 적어도 이만큼은 맞아야 믿는 수.
    *  블루투스 이어폰처럼 많이 늦으면 맞은 노트가 거의 없어서, 맞은 것만 보지 않고 친 것 전부를 노트에 대 봐요. */
-  drift(): number | null {
+  drift(least = 20): number | null {
     const near = (p: { lane: number; t: number }, shift: number) => {
       let d = Infinity;
       for (const l of this.lanes[p.lane]) { const v = p.t - shift - l.note.t; if (Math.abs(v) < Math.abs(d)) d = v; if (v < -1) break; }
@@ -111,7 +111,7 @@ export class Run {
     let shift = 0, most = fit(0);
     // 멀리 옮길수록 더 뚜렷하게 나아져야 해요: 박이 고른 곳에서 옆 노트에 잘못 맞는 걸 막아요
     for (let ms = 10; ms <= 400; ms += 10) for (const s of [ms, -ms]) if (s >= -200) { const n = fit(s / 1000); if (n > most * (ms > 120 && Math.abs(shift) <= 0.12 ? 1.25 : 1)) { shift = s / 1000; most = n; } }
-    if (most < 20 || most < this.presses.length * 0.45) return null;
+    if (most < least || most < this.presses.length * 0.45) return null;
     const rest = this.presses.map((p) => near(p, shift)).filter((d) => Math.abs(d) <= 0.07).sort((a, b) => a - b);
     return (shift + rest[rest.length >> 1]) * 1000;
   }

@@ -7,7 +7,7 @@ import { Pause } from 'lucide-react';
 import { fallOf } from '@/lib/stage/level';
 import type { Outcome } from '@/lib/stage/play';
 import { useBackClose } from '@/hooks/useBackClose';
-import { audioUrl, barSeconds, notesOf, type Diff, type Song } from '@/lib/stage/songs';
+import { audioUrl, barSeconds, notesOf, practiceStep, type Diff, type Song } from '@/lib/stage/songs';
 import { audioContext, loadTrack, now, outLag, playTrack, stoneSound, timeOf, unlock } from './stageAudio';
 import { draw, fieldOf, laneAt, type Field, type Fx } from './stageDraw';
 import { Run } from './stageEngine';
@@ -19,9 +19,12 @@ import { canBuzz, getBuzz, getTick, getTouch } from './stageStore';
 const KEYS = ['KeyA', 'KeyS', 'KeyK', 'KeyL'], CAPS = ['A', 'S', 'K', 'L'];
 type Phase = 'loading' | 'play' | 'paused' | 'failed';
 
-export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; diff: Diff; onEnd: (o: Outcome, log: string, drift: number | null) => void; onQuit: () => void }) {
+/** `onSkip`이 있으면 15초 연습이에요: 점수 대신 건너뛰기와 짧은 안내가 나와요. */
+export default function StagePlay({ song, diff, onEnd, onQuit, onSkip }: { onSkip?: () => void; song: Song; diff: Diff; onEnd: (o: Outcome, log: string, drift: number | null) => void; onQuit: () => void }) {
   const t = useTranslations('PuzzleStage');
   const [phase, setPhase] = useState<Phase>('loading');
+  const [step, setStep] = useState(0);
+  const practice = !!onSkip;
   const canvas = useRef<HTMLCanvasElement>(null), scoreEl = useRef<HTMLSpanElement>(null), accEl = useRef<HTMLSpanElement>(null), doneEl = useRef<HTMLDivElement>(null);
   const ctl = useRef<{ start: (from: number) => void; pause: () => void; resume: () => void } | null>(null);
   const end = useRef(onEnd);
@@ -30,7 +33,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; d
   useEffect(() => {
     const el = canvas.current!, g = el.getContext('2d')!, bar = barSeconds(song), beat = bar / 4, touch = getTouch() / 1000, fall = fallOf(song.bpm, diff), tick = getTick(), buzz = canBuzz() && getBuzz();
     const keys = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? CAPS : null, fx: Fx[] = [], fingers = new Map<number, number>();
-    const run = new Run(notesOf(song, diff), bar, (h) => { fx.push({ lane: h.lane, judge: h.judge, at: performance.now() }); if (fx.length > 14) fx.shift(); });
+    const run = new Run(notesOf(song, diff), bar, (h) => { if (practice && h.judge === 'miss') return; /* 아직 박자를 재는 중이라 놓침은 안 보여 줘요 */ fx.push({ lane: h.lane, judge: h.judge, at: performance.now() }); if (fx.length > 14) fx.shift(); });
     let field: Field = fieldOf(1, 1), dpr = 1, raf = 0, dead = false, playing = false, at = 0, from = 0, stop = () => {}, buffer: AudioBuffer | null = null;
 
     // 곡의 몇 초인지: 귀에 들리는 곳 / 판정에 쓰는 곳. 소리 지연을 알려 주지 않는 브라우저는 잰 지연이 유난히 클 때(블루투스) 그만큼 그림도 늦춰요.
@@ -47,13 +50,14 @@ export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; d
       draw(g, field, dpr, { run, t: s, fall, beat, offset: song.offset, tint: song.art, pressed: [...fingers.values()], fx, keys });
       if (scoreEl.current) scoreEl.current.textContent = run.score.toLocaleString('en-US');
       if (accEl.current) accEl.current.textContent = `${(Math.floor(run.acc * 10000) / 100).toFixed(2)}%`;
-      if (doneEl.current) doneEl.current.style.transform = `scaleX(${Math.min(1, Math.max(0, s / song.until))})`;
+      if (doneEl.current) doneEl.current.style.transform = `scaleX(${Math.min(1, Math.max(0, (s - (song.from ?? 0)) / (song.until - (song.from ?? 0))))})`;
     };
     const loop = () => {
       if (dead || !playing) return;
       const j = judged(now());
       run.update(j); paint();
-      if (j > song.until) { playing = false; stop(); end.current(run.outcome(), run.log(), run.drift()); return; }
+      if (practice) setStep(practiceStep(j));
+      if (j > song.until) { playing = false; stop(); end.current(run.outcome(), run.log(), run.drift(practice ? 12 : 20)); return; }
       raf = requestAnimationFrame(loop);
     };
     const start = (f: number) => {
@@ -64,7 +68,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; d
     const pause = () => {
       if (!playing) return;
       const j = judged(now());
-      playing = false; stop(); run.forgive(j); fingers.clear(); from = Math.max(0, j); setPhase('paused');
+      playing = false; stop(); run.forgive(j); fingers.clear(); from = Math.max(song.from ?? 0, j); setPhase('paused');
     };
     // 한 마디 앞에서 이어져요: 박을 다시 탈 시간이에요. 이미 친 노트는 다시 안 나와요.
     const resume = () => { void unlock().then((ok) => { if (ok && !playing) start(from - bar); }); };
@@ -93,7 +97,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; d
     window.addEventListener('keydown', keyDown); window.addEventListener('keyup', keyUp); window.addEventListener('blur', pause);
     document.addEventListener('visibilitychange', away); window.addEventListener('pagehide', pause); ctx?.addEventListener('statechange', cut);
 
-    loadTrack(audioUrl(song)).then((b) => { buffer = b; if (dead) return; if (document.hidden) setPhase('paused'); else start(0); }).catch(() => { if (!dead) setPhase('failed'); });
+    loadTrack(audioUrl(song)).then((b) => { buffer = b; if (dead) return; if (document.hidden) setPhase('paused'); else start(song.from ?? 0); }).catch(() => { if (!dead) setPhase('failed'); });
     return () => {
       dead = true; playing = false; stop(); cancelAnimationFrame(raf); ro.disconnect(); ctl.current = null;
       el.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
@@ -101,7 +105,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; d
       window.removeEventListener('keydown', keyDown); window.removeEventListener('keyup', keyUp); window.removeEventListener('blur', pause);
       document.removeEventListener('visibilitychange', away); window.removeEventListener('pagehide', pause); ctx?.removeEventListener('statechange', cut);
     };
-  }, [song, diff]);
+  }, [song, diff, practice]);
 
   const pause = useCallback(() => ctl.current?.pause(), []);
   useBackClose(phase === 'play', pause); // 치다가 뒤로 가기를 건드려도 나가지 않고 멈추기만 해요
@@ -117,9 +121,11 @@ export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; d
           <div className="h-[3px] bg-white/15"><div ref={doneEl} className="h-full origin-left" style={{ transform: 'scaleX(0)', background: song.art.neon }} /></div>
           <div className="mx-auto flex max-w-[480px] items-start justify-between px-3 pt-2.5">
             <button type="button" onClick={pause} aria-label={t('pause')} className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/35"><Pause size={18} fill="currentColor" /></button>
-            <div className="text-right italic tabular-nums"><span ref={scoreEl} className="block text-[26px] font-black leading-none">0</span><span ref={accEl} className="mt-1 block text-xs font-bold text-white/70">100.00%</span></div>
+            {practice && <button type="button" onClick={onSkip} className="pointer-events-auto h-11 rounded-full border border-white/25 bg-black/35 px-4 text-sm font-black">{t('skip')}</button>}
+            <div className={`text-right italic tabular-nums ${practice ? 'hidden' : ''}`}><span ref={scoreEl} className="block text-[26px] font-black leading-none">0</span><span ref={accEl} className="mt-1 block text-xs font-bold text-white/70">100.00%</span></div>
           </div>
         </div>
+        {practice && phase === 'play' && <p className="pointer-events-none absolute inset-x-0 top-[15%] z-10 break-keep px-6 text-center text-lg font-black leading-snug [text-shadow:0_2px_8px_#000]">{t(step === 0 ? 'tut0' : step === 1 ? 'tut1' : 'tut2')}<span className="mt-1 hidden text-sm font-bold [@media(hover:hover)_and_(pointer:fine)]:block">{t('howKeys')}</span></p>}
         {phase !== 'play' && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/75 px-8 text-center">
             <p className="mb-2 text-xl font-black">{t(phase === 'loading' ? 'loading' : phase === 'failed' ? 'failed' : 'paused')}</p>
