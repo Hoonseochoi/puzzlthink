@@ -52,10 +52,8 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
   const events = useHomeEvents(races);
   const [at, setAt] = useState(0);
   const [ready, setReady] = useState(false);
-  // 퍼즐스테이지's card before its opening: only for a browser that asks (?stage-banner=1)
-  const [stagePeek, setStagePeek] = useState(false);
   const row = useRef<HTMLDivElement>(null);
-  useEffect(() => { const id = window.setTimeout(() => { setReady(true); setStagePeek(new URLSearchParams(window.location.search).has('stage-banner')); }, 0); return () => window.clearTimeout(id); }, []);
+  useEffect(() => { const id = window.setTimeout(() => setReady(true), 0); return () => window.clearTimeout(id); }, []);
   // 퍼즐하프's card: today's first three (owner 12/27), once somebody has finished the day
   const [halfTop, setHalfTop] = useState<HalfTop[]>([]);
   useEffect(() => { let alive = true; halfTop3().then((rows) => { if (alive) setHalfTop(rows); }); return () => { alive = false; }; }, []);
@@ -112,8 +110,8 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
     ) : !ny && glance ? <span className="truncate text-[12px] font-black text-white/80">{t('regionEmpty')}</span> : undefined,
     art: <><RegionArtStyle /><RegionArt id="rwhero" shape="square" newYear={ny} className="absolute -bottom-4 -right-[30px] h-[196px] w-[196px] overflow-visible sm:-right-1 sm:h-[256px] sm:w-[256px] lg:-bottom-3 lg:right-3 lg:h-[350px] lg:w-[350px] xl:right-16 xl:h-[356px] xl:w-[356px]" /></>,
   });
-  // 퍼즐스테이지 (owner 12/28): in front of everything once it opens
-  if (STAGE_BANNER || stagePeek) {
+  // 퍼즐스테이지 (owner 12/28): in front of everything
+  if (STAGE_BANNER) {
     const s = stageHeroText(locale === 'en');
     cards.unshift({ key: 'stage', href: STAGE_HREF, icon: <Music size={13} strokeWidth={3} />, ...s, bg: STAGE_BG, accent: '#ffe45c', ink: '#2a0850', ctaBg: STAGE_CTA, titleClass: 'sth-title', decor: null, art: <StageHero /> });
   }

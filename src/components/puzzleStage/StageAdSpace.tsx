@@ -6,10 +6,10 @@ import { useLocale } from 'next-intl';
 import AdSlot from '@/components/AdSlot';
 import ResultAd from '@/components/ResultAd';
 
-/** 스위치: 정식 공개 때 true 로 바꾸고 배포하면 실제 광고가 나와요. false 면 점선 칸만 보이고 광고는 안 불러요. */
-export const STAGE_ADS: boolean = false;
+/** 스위치: true 면 실제 광고가 나와요. false 로 바꾸고 배포하면 점선 칸만 보이고 광고는 안 불러요. */
+export const STAGE_ADS: boolean = true;
 
-/** 시험판의 점선 칸. 광고를 켜면 모두 사라져요. 휴대폰 무대 맨 위 칸은 실제 광고가 없어서 그만큼 무대가 넓어져요. */
+/** 광고를 껐을 때의 점선 칸. 광고를 켜면 모두 사라져요. 휴대폰 무대 맨 위 칸은 실제 광고가 없어서 그만큼 무대가 넓어져요. */
 export default function StageAdSpace({ size, dark = false, className = '' }: { size: string; dark?: boolean; className?: string }) {
   const ko = useLocale() !== 'en';
   if (STAGE_ADS) return null;

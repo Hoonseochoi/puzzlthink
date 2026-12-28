@@ -32,6 +32,16 @@ const dateKey = (d: string) => `${d < '11' ? 1 : 0}/${d}`;
 const newestFirst = (a: GameUpdate, b: GameUpdate) => dateKey(b.date).localeCompare(dateKey(a.date));
 
 export const GAME_UPDATES: Record<string, GameUpdateLog> = {
+  'puzzle-stage': {
+    name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
+    items: [
+      {
+        date: '12/29', icon: Music2,
+        ko: { title: '퍼즐스테이지가 열렸어요', desc: '노래에 맞춰 바둑알을 치고, 누르고, 튕기는 리듬게임이에요. 음반마다 쉬움 · 중간 · 어려움이 있고, 잘 칠수록 작업실에 무대 스킨과 노트가 열려요. 로그인하고 치면 순위에도 올라가요. 여러분이 만든 노래도 받아요.' },
+        en: { title: 'PUZZLSTAGE is open', desc: 'A rhythm game where you tap, hold and flick go stones to the music. Every album comes in Easy, Normal and Hard, and playing well opens stage skins and notes in the Studio. Play signed in to join the rankings, and send in a song of your own, too.' },
+      },
+    ],
+  },
   ox_quiz: {
     name: { ko: 'OX:실력과운', en: 'OX: Skill & Luck' },
     items: [
@@ -2238,8 +2248,15 @@ for (const [key, look] of Object.entries(GALAXY_LOOK)) {
   }, ...log.items].sort(newestFirst);
 }
 
+// 퍼즐스테이지 opened after the notes above that go to every game (full screen, reviews, the guide button): its list
+// ends with its own opening note.
+{
+  const log = GAME_UPDATES['puzzle-stage'], opened = log.items.findIndex((i) => i.ko.title === '퍼즐스테이지가 열렸어요');
+  if (opened >= 0) log.items = log.items.slice(0, opened + 1);
+}
+
 // Catalog ids are camelCase, update logs are keyed by the records id (snake_case): 'colorLinkDuel' → 'color_link_duel'.
-const LOG_KEY: Record<string, string> = { blackWhite2: 'black_white_2', nineMensMorris: 'nine_mens_morris' };
+const LOG_KEY: Record<string, string> = { puzzleStage: 'puzzle-stage', blackWhite2: 'black_white_2', nineMensMorris: 'nine_mens_morris' };
 export const updateLogKey = (catalogId: string) => LOG_KEY[catalogId] ?? catalogId.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 /** Whether a game (catalog id) has update notes. */
 export const hasGameUpdates = (catalogId: string) => !!GAME_UPDATES[updateLogKey(catalogId)]?.items.length;

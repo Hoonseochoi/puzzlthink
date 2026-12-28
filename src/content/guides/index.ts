@@ -49,6 +49,7 @@ import threeDoors from './three-doors';
 import kakuro from './kakuro';
 import parking from './parking';
 import oxQuiz from './ox-quiz';
+import puzzleStage from './puzzle-stage';
 import puzzleHalf from './puzzle-half';
 import puzzleCube from './puzzle-cube';
 import puzzleSnug from './puzzle-snug';
@@ -85,6 +86,7 @@ const REGISTRY: Partial<Record<GameId, GameGuide | null>> = {
   threeDoors,
   kakuro,
   parking,
+  puzzleStage,
   oxQuiz,
   puzzleHalf,
   puzzleCube,

@@ -14,10 +14,10 @@ import { countPromo } from '@/lib/promoEvents';
 import KakaoShareButton from '@/components/ui/KakaoShareButton';
 
 const SEEN_KEY = 'pt_stage_open_popup_v1';
-/** The opening release turns this on and points HREF at /puzzle-stage. Until then only `?stage-popup=1` shows the card. */
-const STAGE_POPUP = false;
-const HREF = '/puzzlstage' as const;
-const SKIP = ['/recap', '/puzzle-stage', '/puzzlstage', '/missing-study', '/puzzle-crime', '/puzzle-mansion', '/puzzle-contest',
+/** The switch: false keeps the card away (`?stage-popup=1` still shows it). */
+const STAGE_POPUP: boolean = true;
+const HREF = '/puzzle-stage' as const;
+const SKIP = ['/recap', '/puzzle-stage', '/missing-study', '/puzzle-crime', '/puzzle-mansion', '/puzzle-contest',
   '/devlog', '/guides', '/game-theory', '/lab', '/job', '/board-games', '/survival-games', '/about', '/contact', '/privacy-policy', '/terms', '/notifications'];
 
 export default function StageLaunchPopup() {

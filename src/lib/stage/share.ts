@@ -2,8 +2,8 @@
 import { DIFF_EN, DIFF_KO, songById, type Diff, type Song } from './songs';
 import type { Outcome } from './play';
 
-/** 지금은 시험판 주소. 정식으로 열 때 '/puzzle-stage' 로 바꾸고 app 폴더도 함께 옮겨요. */
-export const STAGE_PATH = '/puzzlstage';
+/** 시험판 주소 /puzzlstage 로 온 링크는 src/proxy.ts 가 물음표 뒤까지 그대로 여기로 옮겨 줘요. */
+export const STAGE_PATH = '/puzzle-stage';
 /** ?song=<음반 id> 로 열면 그 음반이 가운데에 와요. ?make=1 은 곡 신청 안내예요. 이름이나 계정은 주소에 넣지 않아요. */
 export const SONG_PARAM = 'song', MAKE_PARAM = 'make';
 export const STAGE_MAIL = 'contact@puzzlthink.com';

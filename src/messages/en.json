@@ -164,6 +164,7 @@
     "gameSearchPopular": "Most played now",
     "gameSearchClose": "Close",
     "signInShort": "Sign in",
+    "puzzleStage": "PUZZLSTAGE",
     "oxQuiz": "OX: Skill & Luck"
   },
   "BlindGomoku": {
@@ -548,6 +549,8 @@
     "puzzleCubeMeta": "Daily cube · Guided practice · 3×3",
     "iceDeliveryDescription": "Push Santa and he slides all the way. Deliver a present to every house: 33 houses a day, the fastest delivery owns each one, and Space Santa under the Milky Way.",
     "iceDeliveryMeta": "33 a day · Space Santa · Practice",
+    "puzzleStageDescription": "A free rhythm game: tap, hold and flick go stones to the music. Nothing to install, on a phone or a computer.",
+    "puzzleStageMeta": "1 player · 3 minutes a song · 3 levels",
     "oxQuizDescription": "Twenty questions a day, ten seconds each. From common knowledge to facts too odd to believe. One miss and it is over.",
     "oxQuizMeta": "20 a day · daily ranking · solo accuracy"
   },
@@ -3337,6 +3340,22 @@
           "The ranking adds the points of the houses you own (1, or 3 for Space Santa). The server replays your pushes and keeps the time itself."
         ],
         "origin": "A PUZZLTHINK Christmas original built on the ice-sliding puzzle genre. Every map's fewest pushes is proved by a solver."
+      },
+      "puzzleStage": {
+        "tagline": "A free rhythm game in your browser: go stones fall to the music and you tap, hold, flick and slide them. Nothing to install. Fingers on a phone, keys on a computer.",
+        "hook": "<b>Tap</b> as the stone meets the line. A 100 combo starts fever.",
+        "players": "1 player",
+        "pace": "About 3 minutes a song",
+        "level": "Easy · Normal · Hard",
+        "solo": "Pick an album and start (no sign-in)",
+        "rules": [
+          "Stones fall in four lanes. Press the lane as the stone meets the line; anywhere below the line counts.",
+          "Hold a purple stone to its end, then let go. A stone with an arrow is pressed and flicked that way.",
+          "Keep holding a green stone and follow it to the next lane. On a keyboard the keys are A, S and K, L.",
+          "The closer, the better: PERFECT, GREAT, GOOD, or MISS. An S grade starts at 95% accuracy.",
+          "A 100 combo starts eight bars of fever. Points are doubled, and a miss ends it."
+        ],
+        "origin": "Made by PUZZLTHINK, with go stones for notes. The songs are AI-generated (Google Gemini)."
       },
       "oxQuiz": {
         "tagline": "A true-or-false quiz with ten seconds a question and twenty questions a day. It starts with common knowledge, moves on to facts too odd to believe, and ends in pure luck. One miss and it is over.",
@@ -12455,6 +12474,7 @@
     "showDevil": "Devil's Plan",
     "showGenius": "The Genius",
     "showSociety": "Society Game",
+    "newHook_puzzleStage": "Tap the beat. 100 combo, fever",
     "newHook_oxQuiz": "O or X in ten seconds. One miss and out"
   },
   "TabBar": {
@@ -14159,7 +14179,11 @@
       "radiant": "Cut a HELL shape in Solo at 50.0 : 50.0"
     },
     "dailyRanking": "Today's Halves ranking",
-    "tab": {"today": "Today", "total": "All-time", "days": "Past days"},
+    "tab": {
+      "today": "Today",
+      "total": "All-time",
+      "days": "Past days"
+    },
     "ptsN": "{n, plural, one {# pt} other {# pts}}",
     "plusPts": "+{n}",
     "winsN": "{n, plural, one {# win} other {# wins}}",
@@ -14480,7 +14504,11 @@
       "solo": "50 right answers in solo"
     },
     "dailyRanking": "Daily ranking",
-    "tab": {"today": "Today", "total": "All-time", "days": "Past days"},
+    "tab": {
+      "today": "Today",
+      "total": "All-time",
+      "days": "Past days"
+    },
     "ptsN": "{n, plural, one {# pt} other {# pts}}",
     "plusPts": "+{n}",
     "winsN": "{n, plural, one {# win} other {# wins}}",
@@ -14535,7 +14563,6 @@
     }
   },
   "PuzzleStage": {
-    "trial": "Trial",
     "notes": "{n} notes",
     "best": "My best {grade} · {score} · {acc}",
     "pick": "Choose a difficulty",

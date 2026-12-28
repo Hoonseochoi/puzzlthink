@@ -157,6 +157,7 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
   // 오늘의 큐브 opens the lobby (no query: a shared ?beat= stays): a daily try is spent once the cube is shown, and the lobby says so first
   // OX:실력과운: twenty questions a day and 솔로 (the server asks, times and judges: ox_*, src/lib/oxApi.ts), and practice in the page.
   // 퍼즐하프: ten cuts a day and 솔로, every shape in random order (each cut measured on the server: half_*, src/lib/halfApi.ts), and practice in the page.
+  puzzleStage: { path: '/puzzle-stage', solo: true, ai: [{ label: 'msPlay' }], rooms: [] }, // no GameGate: the page opens on the albums
   oxQuiz: { path: '/ox-quiz', solo: true, ai: [{ label: 'oxDaily' }, { label: 'oxSolo', query: 'mode=solo' }, { label: 'oxPractice', query: 'mode=practice' }], rooms: [] },
   puzzleHalf: { path: '/puzzle-half', solo: true, ai: [{ label: 'halfDaily' }, { label: 'halfSolo', query: 'mode=solo' }, { label: 'halfPractice', query: 'mode=practice' }], rooms: [] },
   puzzleCube: { path: '/puzzle-cube', solo: true, ai: [{ label: 'cubeChallenge' }, { label: 'cubePractice', query: 'mode=practice' }, { label: 'cubeTutorial', query: 'mode=tutorial' }], rooms: [] },

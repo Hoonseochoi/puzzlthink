@@ -32,6 +32,7 @@ import { KakuroPreview } from './kakuro/KakuroArt';
 import { ParkingPreview } from './parking/ParkingArt';
 import { HalfPreview } from './puzzleHalf/HalfArt';
 import { OxPreview } from './oxQuiz/OxShowcase';
+import StagePreview from './puzzleStage/StagePreview';
 import { CubePreview } from './puzzleCube/CubeShowcase';
 import { SnugPreview } from './puzzleSnug/SnugShowcase';
 import { IcePreview } from './iceDelivery/IceShowcase';
@@ -235,6 +236,7 @@ export function GamePreview({ id }: { id: GameId }) {
     case 'kenken': return <KenKenPreview />;
     case 'lightup': return <LightUpPreview />;
     case 'kakuro': return <KakuroPreview />;
+    case 'puzzleStage': return <StagePreview />;
     case 'oxQuiz': return <OxPreview />;
     case 'puzzleHalf': return <HalfPreview />;
     case 'puzzleCube': return <CubePreview />;

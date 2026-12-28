@@ -22,7 +22,6 @@ export default function StageHome({ song, diff, ready, onSong, onDiff, onPlay, o
         {/* eslint-disable-next-line @next/next/no-img-element -- 게임 아이콘 */}
         <img src="/puzzle-stage/mark.webp" alt="" width={44} height={44} className="h-11 w-11 drop-shadow-[0_4px_10px_rgba(90,26,156,.35)]" />
         <h1 className="text-[27px] font-black italic leading-none tracking-tight">PUZZL<span className="text-[#6a22b8]">STAGE</span></h1>
-        <span className="rounded-full bg-[#6a22b8] px-2 py-1 text-[11px] font-bold leading-none text-white">{t('trial')}</span>
       </header>
       <StageShelf key={ready ? 'saved' : 'first'} song={song} onPick={onSong} nameOf={(s) => nameOf(s, ko)} />
       <div className="mx-auto max-w-md px-5 text-center">

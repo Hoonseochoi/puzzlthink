@@ -486,6 +486,11 @@ const LOOKS: Record<GameId, Look> = {
     body: ['#ffb4b0', '#d4202c', '#4c0408'], metal: 'gold', gem: '#9fe3ff', glow: '#ff7a7e',
     pat: () => <path d="M20 84 C34 90 66 90 80 84" fill="none" stroke="#ffd23e" strokeOpacity=".8" strokeWidth="2.4" strokeLinecap="round" />,
   },
+  // 퍼즐스테이지: never given (its icons are st-*); kept for the type.
+  puzzle_stage: {
+    body: ['#d9b3ff', '#6a22b8', '#1a0638'], metal: 'gold', gem: '#ff5cae', glow: '#a13bd6',
+    pat: () => <path d="M34 74 V90 M45 68 V92 M56 72 V90 M67 66 V88" stroke="#ffd45e" strokeOpacity=".85" strokeWidth="4" strokeLinecap="round" />,
+  },
   // OX:실력과운: never given (its day's 1st gets ox-first: oxQuiz/OxIcons); kept for the type.
   ox_quiz: {
     body: ['#ffb3bd', '#8f1d3a', '#12071c'], metal: 'gold', gem: '#2f57ff', glow: '#e4203a',

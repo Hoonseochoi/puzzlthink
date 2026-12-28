@@ -1,13 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
 // 퍼즐스테이지's card in the home hero (owner 12/28: 「완전 찬란하고 완전 화려하게」): a lit stage with rainbow rays, sweeping
-// spotlights, an equalizer, both album covers, the purple stone and notes running down a neon road. Motion is CSS only
+// spotlights, an equalizer, three album covers, the purple stone and notes running down a neon road. Motion is CSS only
 // (transform/opacity, plus the title's own sheen) and stops under reduced motion. Nothing random: safe on the server.
 //
-// STAGE_BANNER is the switch: off until the game opens for everybody. While it is off, the home shows the card only to a
-// browser that asks for it (/?stage-banner=1), so it can be looked at on the real page.
-export const STAGE_BANNER = false;
-/** Where the card goes. The trial lives at /puzzlstage; the official address takes over when the game opens. */
-export const STAGE_HREF = '/puzzlstage' as const;
+// STAGE_BANNER is the switch: false takes the card off the home.
+export const STAGE_BANNER: boolean = true;
+/** The game's page: STAGE_PATH (src/lib/stage/share.ts), written again here because that file brings every chart along. */
+export const STAGE_HREF = '/puzzle-stage' as const;
 
 export const stageHeroText = (en: boolean) => en
   ? { tag: 'BIG ORIGINAL', title: 'PUZZLSTAGE', sub: 'A rhythm game: tap the stones to the beat', subLong: 'Tap, hold and flick the stones to the beat. Hit a 100 combo and the whole stage bursts into fever.', cta: 'Play now' }
@@ -30,7 +29,7 @@ const CONFETTI: [number, string, number, number, number][] = [
   [44, '#ffe45c', 5.2, 0, 20], [52, '#ff5cae', 4.4, 1.7, 70], [58, '#37e6ff', 6, 3.1, 130], [64, '#8dff6a', 4.9, .8, 40], [70, '#fff', 5.6, 2.4, 95], [76, '#ffb03a', 4.6, 3.6, 10], [82, '#b98bff', 5.4, 1.2, 60], [88, '#ffe45c', 4.8, 2.9, 150], [93, '#ff5cae', 5.8, .4, 35], [97, '#37e6ff', 5, 2, 110], [36, '#b98bff', 6.2, 4.2, 80], [28, '#ff5cae', 6.6, 2.6, 25],
 ];
 const CSS = `
-.sth{--fx:77%;--fy:47%}@media (min-width:1024px){.sth{--fx:79%}}
+.sth{--fx:77%;--fy:47%}@media (min-width:1024px){.sth{--fx:79%;--fy:56%}}
 .sth-rays{position:absolute;left:var(--fx);top:var(--fy);width:1100px;height:1100px;margin:-550px 0 0 -550px;opacity:.78;mix-blend-mode:screen;background:repeating-conic-gradient(#ff3fa4 0 5deg,transparent 5deg 15deg,#ffcf3f 15deg 20deg,transparent 20deg 30deg,#37e6ff 30deg 35deg,transparent 35deg 45deg,#a06bff 45deg 50deg,transparent 50deg 60deg);-webkit-mask-image:radial-gradient(closest-side,#000 6%,rgba(0,0,0,.5) 34%,transparent 74%);mask-image:radial-gradient(closest-side,#000 6%,rgba(0,0,0,.5) 34%,transparent 74%);animation:sth-spin 46s linear infinite}
 @keyframes sth-spin{to{transform:rotate(360deg)}}
 .sth-beam{position:absolute;top:-8%;width:74px;height:130%;transform-origin:50% 0;mix-blend-mode:screen;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:.8;animation:sth-sway 5.6s ease-in-out infinite alternate}
@@ -81,10 +80,11 @@ export default function StageHero() {
           <i className="sth-line" />
         </span>
       </span>
-      {/* the two records behind, the stone in front */}
-      <span className="absolute left-[77%] top-[47%] lg:left-[79%] h-0 w-0 [transform:scale(.86)] sm:[transform:scale(1.15)] lg:[transform:scale(1.68)]">
-        <span className="sth-float absolute"><span className="sth-cover h-[88px] w-[88px]" style={{ left: -80, top: -80, transform: 'rotate(-13deg)', ['--g' as string]: '#ff9a3a' }}><img {...cover('orange-summer')} alt="" /></span></span>
-        <span className="sth-float absolute [animation-delay:-2.1s]"><span className="sth-cover h-[88px] w-[88px]" style={{ left: -6, top: -84, transform: 'rotate(12deg)', ['--g' as string]: '#37e6ff' }}><img {...cover('velocity-of-hammer')} alt="" /></span></span>
+      {/* the three records behind (the newest at the top), the stone in front */}
+      <span className="absolute left-(--fx) top-(--fy) h-0 w-0 [transform:scale(.86)] sm:[transform:scale(1.1)] lg:[transform:scale(1.46)]">
+        <span className="sth-float absolute [animation-delay:-3.2s]"><span className="sth-cover h-[86px] w-[86px]" style={{ left: -41, top: -119, transform: 'rotate(3deg)', ['--g' as string]: '#a48bff' }}><img {...cover('our-galaxy')} alt="" /></span></span>
+        <span className="sth-float absolute"><span className="sth-cover h-[88px] w-[88px]" style={{ left: -92, top: -62, transform: 'rotate(-15deg)', ['--g' as string]: '#ff9a3a' }}><img {...cover('orange-summer')} alt="" /></span></span>
+        <span className="sth-float absolute [animation-delay:-2.1s]"><span className="sth-cover h-[88px] w-[88px]" style={{ left: 6, top: -64, transform: 'rotate(14deg)', ['--g' as string]: '#37e6ff' }}><img {...cover('velocity-of-hammer')} alt="" /></span></span>
         <span className="absolute" style={{ left: -42, top: -28, width: 84, height: 84 }}>
           <span className="sth-ring" /><span className="sth-ring [animation-delay:-1.2s]" /><span className="sth-halo" />
           <img src="/puzzle-stage/mark.webp" alt="" className="sth-beat relative h-full w-full drop-shadow-[0_6px_14px_rgba(20,0,60,.7)]" />

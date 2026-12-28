@@ -14,7 +14,9 @@ import { stageFinish, stageStart, type StageTold } from '@/lib/stageApi';
 import { useBackClose } from '@/hooks/useBackClose';
 import { useAuth } from '@/components/AuthProvider';
 import { MomentCard } from '@/components/MomentShare';
+import GameReviews from '@/components/reviews/GameReviews';
 import { copyText } from '@/lib/kakaoShare';
+import { reportGame } from '@/lib/stats';
 import { outLag, unlock } from './stageAudio';
 import StageAdSpace, { STAGE_ADS, StageResultAd, StageSideAd } from './StageAdSpace';
 import StageTiming from './StageTiming';
@@ -58,8 +60,8 @@ const recordText = (song: Song, diff: Diff, { o, log, touch, lag, drift }: Out) 
   log,
 ].join('\n');
 
-/** first: 공유 링크로 온 음반 · make: 곡 신청 안내로 바로 온 링크 */
-export default function StageApp({ first, make = false }: { first?: string; make?: boolean }) {
+/** first: 공유 링크로 온 음반 · make: 곡 신청 안내로 바로 온 링크 · article: STAGE 탭 맨 아래의 공략 글 (서버가 그려요) */
+export default function StageApp({ first, make = false, article }: { first?: string; make?: boolean; article?: React.ReactNode }) {
   const t = useTranslations('PuzzleStage'), ts = useTranslations('ShareEvent'), ko = useLocale() !== 'en';
   const ready = useSyncExternalStore(never, () => true, () => false);
   const [screen, setScreen] = useState<Tab | 'intro' | 'practice' | 'fit' | 'play' | 'result' | 'make'>(make ? 'make' : 'stage');
@@ -84,10 +86,12 @@ export default function StageApp({ first, make = false }: { first?: string; make
   const drill = () => { void unlock(); setKeep(false); setScreen('practice'); };
   const to = (s: Tab) => { setScreen(s); window.scrollTo(0, 0); };
   const home = () => to('stage');
+  /** 다른 게임처럼 판 하나를 적어요: 플레이 수, 내 기록, 별점을 쓸 자격. 브라우저가 보내는 값이라 순위에는 쓰지 않아요. */
+  const count = (o: Outcome) => { void reportGame(`stage-${crypto.randomUUID()}`, 'puzzle_stage', 'solo', o.grade === 'D' ? 'loss' : 'win', { kind: song.id, level: diff, rank: o.grade, score: o.score }); };
   useBackClose(screen !== 'stage', home);
 
   if (screen === 'practice') return <><StagePlay key="practice" song={PRACTICE} diff="easy" onQuit={home} onSkip={skip} onEnd={(_, __, drift) => { setKnowsPlay(); if (drift !== null && !keep) setTouch(getTouch() + drift); setFit(keep || drift !== null); setScreen('fit'); }} /><SideAd key="side" screen={screen} /></>;
-  if (screen === 'play') return <><StagePlay key="play" song={song} diff={diff} onQuit={home} onBegin={() => { ticket.current = RANK_ON && user ? stageStart(song, diff) : null; }} onEnd={(o, log, drift, proof) => { setCopied(false); const won = keepWin(song.id, diff, o.grade); setOut({ o, won, log, drift, sent: ticket.current?.then((id) => (id ? stageFinish(id, proof) : null)) ?? null, best: keepBest(KEY, { score: o.score, acc: o.acc, grade: o.grade }), fixed: false, touch: getTouch(), lag: Math.round(outLag() * 1000) }); setScreen('result'); }} /><SideAd key="side" screen={screen} /></>;
+  if (screen === 'play') return <><StagePlay key="play" song={song} diff={diff} onQuit={home} onBegin={() => { ticket.current = RANK_ON && user ? stageStart(song, diff) : null; }} onEnd={(o, log, drift, proof) => { count(o); setCopied(false); const won = keepWin(song.id, diff, o.grade); setOut({ o, won, log, drift, sent: ticket.current?.then((id) => (id ? stageFinish(id, proof) : null)) ?? null, best: keepBest(KEY, { score: o.score, acc: o.acc, grade: o.grade }), fixed: false, touch: getTouch(), lag: Math.round(outLag() * 1000) }); setScreen('result'); }} /><SideAd key="side" screen={screen} /></>;
 
   // 바탕은 고른 음반의 색이에요. 음반마다 한 장씩 겹쳐 두고 흐리기만 바꿔서, 넘길 때 색이 부드럽게 이어져요
   const shell = (body: React.ReactNode, tab?: Tab) => (
@@ -152,16 +156,20 @@ export default function StageApp({ first, make = false }: { first?: string; make
           <div className="flex justify-between border-b border-(--paper) px-4 py-2.5"><dt>{t('maxCombo')}</dt><dd className="tabular-nums">{o.maxCombo}</dd></div>
           <div className="flex justify-between px-4 py-2.5"><dt>{t('fastSlow')}</dt><dd className="tabular-nums">{o.fast} / {o.slow}</dd></div>
         </dl>
-        {/* 시험판: 손맛이 이상할 때 이 화면 한 장이면 까닭을 찾을 수 있게 */}
+        {/* 손맛이 이상할 때 이 화면 한 장이면 까닭을 찾을 수 있게 */}
         <dl className="mt-3 overflow-hidden rounded-2xl bg-white/70 text-left text-sm font-bold text-(--sub)">
           {[[t('avgOff'), t(avg < 0 ? 'msFast' : avg > 0 ? 'msSlow' : 'msEven', { ms: Math.abs(avg) })], [t('calValue'), `${out.touch}ms`], [t('noteSpeed'), t('seconds', { n: fallOf(song.bpm, diff).toFixed(2) })], [t('soundLag'), `${out.lag}ms`]].map(([k, v]) => <div key={k} className="flex justify-between px-4 py-1.5"><dt>{k}</dt><dd className="tabular-nums">{v}</dd></div>)}
         </dl>
         <button type="button" onClick={() => { void copyText(recordText(song, diff, out)).then(setCopied); }} className="mt-3 h-11 w-full rounded-xl bg-(--soft) text-sm font-black text-(--cool)">{t(copied ? 'copied' : 'copyRecord')}</button>
+        <GameReviews game="puzzle_stage" tone="light" className="mt-5" />
       </div>);
   }
 
   if (screen === 'make') return shell(<StageMake onBack={home} />);
   if (screen === 'records') return shell(<StageRecords song={song} diff={diff} onOpen={(s, d) => { pickSong(s); setDiff(d); home(); }} />, 'records');
   if (screen === 'studio') return shell(<StageStudio song={song} onPractice={drill} onChange={() => redraw((n) => n + 1)} />, 'studio');
-  return shell(<StageHome song={song} diff={diff} ready={ready} onSong={pickSong} onDiff={(d) => { setDiff(d); redraw((n) => n + 1); }} onPlay={go} onMake={() => { setScreen('make'); window.scrollTo(0, 0); }} adHide={WIDE_HIDE} />, 'stage');
+  return shell(<><StageHome song={song} diff={diff} ready={ready} onSong={pickSong} onDiff={(d) => { setDiff(d); redraw((n) => n + 1); }} onPlay={go} onMake={() => { setScreen('make'); window.scrollTo(0, 0); }} adHide={WIDE_HIDE} />
+    <GameReviews game="puzzle_stage" place="page" tone="light" className="mx-auto mb-12 w-[calc(100%-40px)] max-w-[448px]" />
+    {article && <div className="mx-auto mt-10 w-full max-w-5xl overflow-hidden [--accent:#c9a2ff] sm:w-[calc(100%-40px)] sm:rounded-[28px]">{article}</div>}
+  </>, 'stage');
 }

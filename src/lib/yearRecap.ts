@@ -54,7 +54,7 @@ export function recapGame(id: string): { game: CatalogGame; label: string; href:
   const game = GAMES.find((g) => g.id === key);
   return game ? { game, label: glass ? 'blockglass' : game.id, href: glass ? '/block-stack-glass' : game.href, slug: game.href.slice(1) } : null;
 }
-export const recapLook = (d: RecapData): RecapLook => { const g = d.top && recapGame(d.top.game); return g ? GENRE[g.game.id] : 'guest'; };
+export const recapLook = (d: RecapData): RecapLook => { const g = d.top && recapGame(d.top.game); const genre = g ? GENRE[g.game.id] : 'guest'; return genre === 'rhythm' ? 'brain' : genre; };
 
 /** 48.7초 · 1:10 · 1:02:03, cut (never rounded up to a better or worse second than was played). */
 export function recapTime(ms: number, en: boolean): string {
@@ -109,7 +109,7 @@ export function cardText(d: RecapData | null, en: boolean, name: (key: string) =
   if (d.games > 1) facts.push({ label: c.games, value: c.gamesV(n(d.games)) });
   return {
     look, title: c.title, hero: n(d.plays), unit: c.unit, caption: en && d.plays === 1 ? 'game played on PUZZLTHINK this year' : c.caption, ribbon: c.look[look],
-    topLabel: c.top, topName: top ? name(top.label) : '', topCount: c.count(n(d.top?.plays ?? 0)), facts: facts.slice(0, 3), next: c.next, art: top ? `/api/thumb/${en ? 'en' : 'ko'}/tile/game~${top.slug}` : null,
+    topLabel: c.top, topName: top ? name(top.label) : '', topCount: c.count(n(d.top?.plays ?? 0)), facts: facts.slice(0, 3), next: c.next, art: !top ? null : top.slug === 'puzzle-stage' ? '/puzzle-stage/mark.webp' : `/api/thumb/${en ? 'en' : 'ko'}/tile/game~${top.slug}`,
   };
 }
 
