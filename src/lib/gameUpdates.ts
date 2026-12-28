@@ -36,6 +36,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: 'OX:실력과운', en: 'OX: Skill & Luck' },
     items: [
       {
+        date: '12/28', icon: Sparkles,
+        ko: { title: '솔로에 새 문제 302개가 들어왔어요', desc: '솔로 문제가 142개에서 444개로 늘었어요. 다 풀었던 분도 이어서 풀 수 있어요.' },
+        en: { title: '302 new questions in solo', desc: 'Solo has grown from 142 questions to 444. If you had finished them all, you can carry on from where you were.' },
+      },
+      {
         date: '12/28', icon: Music2,
         ko: { title: '배경음악이 생겼어요', desc: '문제가 나오면 10초에 맞춰 점점 조여 오는 음악이, 첫 화면과 정답 화면에는 잔잔한 음악이 흘러요. 위쪽 음표 버튼으로 끄고 켤 수 있고, 한 번 끄면 배경음악이 있는 다른 게임에서도 꺼져 있어요. 음악: AI 생성 (Google Gemini)' },
         en: { title: 'Background music', desc: 'A piece that tightens with the ten seconds while a question runs, and a calm one on the start screen and the answer cards. The note button at the top turns it off or on, and off stays off in the other games with music. Music: AI-generated (Google Gemini)' },
