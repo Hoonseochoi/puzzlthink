@@ -59,6 +59,8 @@ const MET_KINDS = new Set(['digits', 'pattern', 'look', 'word', 'zoom', 'filter'
 /** The hand puzzles drawn by PlateLock3, from a board the server sends (Ep3Reveal.plates). */
 const PLATE_KINDS = new Set<LockSpec['kind']>(['sudoku', 'logic', 'lightup', 'kenken']);
 const PEOPLE: CharId[] = CHARACTERS3.filter((c) => c.suspect || c.id === 'dogyeom').map((c) => c.id);
+/** How far a tie has opened. A later reveal may move it up this list, never back down. */
+const TIE_RANK: Record<Tie3['state'], number> = { surface: 0, unknown: 1, suspect: 2, known: 3, cleared: 4 };
 /** The people the suspect board lists, victim included, in the cast's own order. */
 const SUSPECTS3 = CHARACTERS3.filter((c) => c.suspect);
 /** The plates of the cabinet, top to bottom. They are pressed in any order: each is its own lock. */
@@ -183,7 +185,13 @@ function Desk({ onExit }: { onExit: () => void }) {
       for (const p of e.places ?? []) places.set(p.id, p);
       if (e.brief) brief = e.brief;
       for (const k of e.links ?? []) links.set(k.id, k);
-      for (const t of e.ties ?? []) ties.set(t.id, t);
+      // a tie only ever opens further. The folding runs in LOCKS3 order, not the order they were played, so a step
+      // that merely says 「뭔가 있다」 can sit after the one that opened the tie — without this, finding more would
+      // close a line the player had already earned.
+      for (const t of e.ties ?? []) {
+        const had = ties.get(t.id);
+        ties.set(t.id, had && TIE_RANK[had.state] > TIE_RANK[t.state] ? had : t);
+      }
       for (const o of e.outside ?? []) outside.set(o.id, o);
     }
     return { ...out, suspects, devices: [...devices.values()], places: [...places.values()], answers, links: [...links.values()], ties: [...ties.values()], outside: [...outside.values()], brief };
@@ -549,7 +557,10 @@ function Desk({ onExit }: { onExit: () => void }) {
   if (!st) return <Shell onExit={leave} {...exitAsk}><Center title="불을 켜는 중…" body="" /></Shell>;
 
   if (!save.letter) return <Shell onExit={leave} {...exitAsk}><Intro onDone={() => setSave((p) => ({ ...p, letter: true }))} /></Shell>;
-  if (ep3.brief && (!save.brief || briefOpen)) return <Shell onExit={leave} {...exitAsk}>
+  // The case is told on the way in. 「brief」 is kept per browser, so someone coming back used to land straight on the
+  // floor plan with no idea why they were walking around (owner, 12/28). It is shown again while the night has
+  // barely started; past that they know the case, and the people tab keeps it one tap away.
+  if (ep3.brief && (!save.brief || briefOpen || solved.size <= 1)) return <Shell onExit={leave} {...exitAsk}>
     <Brief3 brief={ep3.brief} people={SUSPECTS3} onClose={() => { setBriefOpen(false); setSave((p) => ({ ...p, brief: true })); }} /></Shell>;
   if (st.finished && result) {
     if (ending === 'play') return <div className="ms-root fixed inset-0 z-[95] bg-black text-white"><style>{MS_CSS}</style><EndingPlayer result={result} onDone={() => setEnding('result')} /></div>;
