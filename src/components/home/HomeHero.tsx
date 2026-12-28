@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, ChevronLeft, ChevronRight, Scissors, Search, Swords } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Music, Scissors, Search, Swords } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { type Glance, NY27_END, NY27_FROM, teamName, teamOf, teamShort } from '@/lib/regionWar';
 import { type HalfTop, halfTop3 } from '@/lib/halfApi';
@@ -19,9 +19,10 @@ import { useHomeEvents } from './homeData';
 import { homeClick } from './homeClick';
 import HomeMansionSlides from './HomeMansionSlides';
 import { useTimeLeft } from './dailyEntries';
+import StageHero, { STAGE_BANNER, STAGE_BG, STAGE_CTA, STAGE_HREF, stageHeroText } from './StageHero';
 
-type Href = '/puzzle-half' | '/region-war' | '/puzzle-tower' | '/puzzle-mansion' | '/proposition-go' | '/hell' | '/records';
-type Card = { key: string; href: Href; hash?: string; icon: ReactNode; tag: string; title: string; sub: string; subLong?: string; leader?: ReactNode; cta: string; bg: string; accent: string; ink: string; decor: ReactNode; art: ReactNode };
+type Href = typeof STAGE_HREF | '/puzzle-half' | '/region-war' | '/puzzle-tower' | '/puzzle-mansion' | '/proposition-go' | '/hell' | '/records';
+type Card = { key: string; href: Href; hash?: string; icon: ReactNode; tag: string; title: string; sub: string; subLong?: string; leader?: ReactNode; cta: string; bg: string; accent: string; ink: string; decor: ReactNode; art: ReactNode; ctaBg?: string; titleClass?: string };
 
 const STONES = ['#ff5c77', null, '#5ff0ff', null, '#ffd36e', null, '#9b7bff', '#5ff0ff', null];
 /** 명제 바둑's board: a few coloured stones with their eyes. */
@@ -51,8 +52,10 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
   const events = useHomeEvents(races);
   const [at, setAt] = useState(0);
   const [ready, setReady] = useState(false);
+  // 퍼즐스테이지's card before its opening: only for a browser that asks (?stage-banner=1)
+  const [stagePeek, setStagePeek] = useState(false);
   const row = useRef<HTMLDivElement>(null);
-  useEffect(() => { const id = window.setTimeout(() => setReady(true), 0); return () => window.clearTimeout(id); }, []);
+  useEffect(() => { const id = window.setTimeout(() => { setReady(true); setStagePeek(new URLSearchParams(window.location.search).has('stage-banner')); }, 0); return () => window.clearTimeout(id); }, []);
   // 퍼즐하프's card: today's first three (owner 12/27), once somebody has finished the day
   const [halfTop, setHalfTop] = useState<HalfTop[]>([]);
   useEffect(() => { let alive = true; halfTop3().then((rows) => { if (alive) setHalfTop(rows); }); return () => { alive = false; }; }, []);
@@ -109,6 +112,11 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
     ) : !ny && glance ? <span className="truncate text-[12px] font-black text-white/80">{t('regionEmpty')}</span> : undefined,
     art: <><RegionArtStyle /><RegionArt id="rwhero" shape="square" newYear={ny} className="absolute -bottom-4 -right-[30px] h-[196px] w-[196px] overflow-visible sm:-right-1 sm:h-[256px] sm:w-[256px] lg:-bottom-3 lg:right-3 lg:h-[350px] lg:w-[350px] xl:right-16 xl:h-[356px] xl:w-[356px]" /></>,
   });
+  // 퍼즐스테이지 (owner 12/28): in front of everything once it opens
+  if (STAGE_BANNER || stagePeek) {
+    const s = stageHeroText(locale === 'en');
+    cards.unshift({ key: 'stage', href: STAGE_HREF, icon: <Music size={13} strokeWidth={3} />, ...s, bg: STAGE_BG, accent: '#ffe45c', ink: '#2a0850', ctaBg: STAGE_CTA, titleClass: 'sth-title', decor: null, art: <StageHero /> });
+  }
   const PODIUM = 'absolute right-3 top-1/2 -translate-y-1/2 sm:right-8 sm:[zoom:1.25] lg:right-6 xl:right-10 xl:[zoom:1.75]';
   // The stored HTML can be days old, and these cards change by the week and the day: they come with the browser.
   for (const e of ready ? events : []) {
@@ -136,11 +144,11 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
             {(i === 0 || ready) && c.art}
             <span className="absolute inset-y-0 left-0 flex w-[60%] flex-col items-start p-[18px] lg:w-[58%] lg:p-9">
               <span className="flex max-w-full items-center gap-1.5 rounded-full bg-black/30 px-2.5 py-[5px] text-[10.5px] font-black leading-none tracking-[0.02em] lg:text-[12px]" style={{ color: c.accent }}><span className="shrink-0">{c.icon}</span><span className="truncate">{c.tag}</span></span>
-              <b className={`mt-2.5 line-clamp-2 break-keep text-[24px] font-black leading-[1.12] tracking-[-0.06em] [text-shadow:0_2px_14px_rgba(0,0,0,.35)] lg:mt-4 sm:text-[30px] lg:text-[36px] ${locale === 'ko' ? 'xl:text-[44px]' : ''}`}>{c.title}</b>
+              <b className={`mt-2.5 line-clamp-2 break-keep text-[24px] font-black leading-[1.12] tracking-[-0.06em] ${c.titleClass ?? '[text-shadow:0_2px_14px_rgba(0,0,0,.35)]'} lg:mt-4 sm:text-[30px] lg:text-[36px] ${locale === 'ko' ? 'xl:text-[44px]' : ''}`}>{c.title}</b>
               {c.leader ? <span className="mt-1.5 flex w-full min-w-0 lg:mt-3 lg:[zoom:1.2]">{c.leader}</span>
                 : <span className="mt-1.5 line-clamp-2 break-keep text-[12.5px] font-bold leading-[17px] text-white/80 xl:hidden lg:text-[14px] lg:leading-5">{c.sub}</span>}
               <span className="mt-3 hidden max-w-[440px] break-keep text-[15px] font-bold leading-[23px] text-white/80 xl:line-clamp-2">{c.subLong ?? c.sub}</span>
-              <span className="mt-auto inline-flex h-[42px] max-w-full items-center max-[359px]:max-w-none gap-1.5 rounded-full px-[18px] text-[14px] font-black tracking-[-0.03em] shadow-[0_8px_20px_rgba(0,0,0,.28)] transition group-hover:gap-2.5 lg:h-[52px] lg:px-7 lg:text-[16.5px]" style={{ background: c.accent, color: c.ink }}><span className="truncate">{c.cta}</span><ArrowRight size={16} strokeWidth={2.8} className="shrink-0" /></span>
+              <span className="mt-auto inline-flex h-[42px] max-w-full items-center max-[359px]:max-w-none gap-1.5 rounded-full px-[18px] text-[14px] font-black tracking-[-0.03em] shadow-[0_8px_20px_rgba(0,0,0,.28)] transition group-hover:gap-2.5 lg:h-[52px] lg:px-7 lg:text-[16.5px]" style={{ background: c.ctaBg ?? c.accent, color: c.ink }}><span className="truncate">{c.cta}</span><ArrowRight size={16} strokeWidth={2.8} className="shrink-0" /></span>
             </span>
           </Link>
         ))}

@@ -13,7 +13,7 @@ import { useBackClose } from '@/hooks/useBackClose';
 import { MomentCard } from '@/components/MomentShare';
 import { copyText } from '@/lib/kakaoShare';
 import { outLag, unlock } from './stageAudio';
-import StageAdSpace from './StageAdSpace';
+import StageAdSpace, { STAGE_ADS, StageResultAd, StageSideAd } from './StageAdSpace';
 import StageTiming from './StageTiming';
 import StageCover, { StageBy } from './StageCover';
 import StageMake from './StageMake';
@@ -34,9 +34,12 @@ const never = () => () => {};
 
 /** PC: 화면 오른쪽 한 줄은 어느 화면에서든 광고 자리예요 (오너 12/28). 화면이 바뀌어도 그대로 있어서 정식 때 광고를 다시 부르지 않고, 레일과는 150px 넘게 떨어져요. */
 const WIDE_PAD = '[@media(min-width:1180px)_and_(pointer:fine)]:pr-[324px]', WIDE_HIDE = '[@media(min-width:1180px)_and_(pointer:fine)]:hidden';
-function SideAd({ dark }: { dark: boolean }) {
+/** key="side" 를 꼭 붙여요: 화면이 바뀌어도 같은 광고가 남아요. 광고를 켜면 연습에는 없고, 결과에서는 큰 배너에 자리를 내줘요 (한 화면에 하나). */
+function SideAd({ screen = '' }: { screen?: string }) {
+  const dark = screen === 'practice' || screen === 'play', result = screen === 'result';
   return (
-    <aside className={`fixed inset-y-0 right-0 z-[10000] hidden w-[324px] items-center justify-center [@media(min-width:1180px)_and_(pointer:fine)]:flex ${dark ? 'bg-[#07090f]' : 'bg-white/45'}`}>
+    <aside className={`fixed inset-y-0 right-0 z-[10000] hidden w-[324px] items-center justify-center ${STAGE_ADS && result ? '' : '[@media(min-width:1180px)_and_(pointer:fine)]:flex'} ${dark ? 'bg-[#07090f]' : 'bg-white/45'}`}>
+      {STAGE_ADS && <StageSideAd dark={dark} playing={screen === 'play'} rest={result || screen === 'practice'} />}
       <StageAdSpace dark={dark} size="w-[300px] h-[250px] [@media(min-height:680px)]:h-[600px]" className="flex" />
     </aside>
   );
@@ -78,8 +81,8 @@ export default function StageApp({ first, make = false }: { first?: string; make
   const home = () => to('stage');
   useBackClose(screen !== 'stage', home);
 
-  if (screen === 'practice') return <><StagePlay key="practice" song={PRACTICE} diff="easy" onQuit={home} onSkip={skip} onEnd={(_, __, drift) => { setKnowsPlay(); if (drift !== null && !keep) setTouch(getTouch() + drift); setFit(keep || drift !== null); setScreen('fit'); }} /><SideAd dark /></>;
-  if (screen === 'play') return <><StagePlay key="play" song={song} diff={diff} onQuit={home} onEnd={(o, log, drift) => { setCopied(false); const won = keepWin(song.id, diff, o.grade); setOut({ o, won, log, drift, best: keepBest(KEY, { score: o.score, acc: o.acc, grade: o.grade }), fixed: false, touch: getTouch(), lag: Math.round(outLag() * 1000) }); setScreen('result'); }} /><SideAd dark /></>;
+  if (screen === 'practice') return <><StagePlay key="practice" song={PRACTICE} diff="easy" onQuit={home} onSkip={skip} onEnd={(_, __, drift) => { setKnowsPlay(); if (drift !== null && !keep) setTouch(getTouch() + drift); setFit(keep || drift !== null); setScreen('fit'); }} /><SideAd key="side" screen={screen} /></>;
+  if (screen === 'play') return <><StagePlay key="play" song={song} diff={diff} onQuit={home} onEnd={(o, log, drift) => { setCopied(false); const won = keepWin(song.id, diff, o.grade); setOut({ o, won, log, drift, best: keepBest(KEY, { score: o.score, acc: o.acc, grade: o.grade }), fixed: false, touch: getTouch(), lag: Math.round(outLag() * 1000) }); setScreen('result'); }} /><SideAd key="side" screen={screen} /></>;
 
   // 바탕은 고른 음반의 색이에요. 음반마다 한 장씩 겹쳐 두고 흐리기만 바꿔서, 넘길 때 색이 부드럽게 이어져요
   const shell = (body: React.ReactNode, tab?: Tab) => (
@@ -89,7 +92,7 @@ export default function StageApp({ first, make = false }: { first?: string; make
         {body}
       </main>
       {tab && <StageTabs tab={tab} onTab={to} />}
-      <SideAd dark={false} />
+      <SideAd key="side" screen={screen} />
     </>);
 
   // 튜토리얼이 갑자기 시작되지 않게, 먼저 알려 주고 눌러서 시작해요
@@ -124,6 +127,7 @@ export default function StageApp({ first, make = false }: { first?: string; make
         <p className="mt-3 text-8xl font-black leading-none text-(--main)">{o.grade}</p>
         <p className="mt-3 text-3xl font-black tabular-nums">{o.score.toLocaleString('en-US')}</p>
         <p className="mt-1 font-bold tabular-nums text-(--sub)">{pct(o.acc)}{out.best && <span className="ml-2 text-(--main)">{t('newBest')}</span>}</p>
+        <StageResultAd />
         <StageAdSpace size="h-[250px] w-[min(300px,calc(100vw-24px))]" className={`mt-4 flex pb-4 ${WIDE_HIDE}`} />
         <div className="mt-1 flex gap-2.5 [@media(min-width:1180px)_and_(pointer:fine)]:mt-5"><button type="button" onClick={go} className="h-14 flex-1 rounded-2xl bg-(--main) text-lg font-black text-white">{t('again')}</button><button type="button" onClick={home} className="h-14 flex-1 rounded-2xl bg-white text-lg font-black text-(--cool) shadow-sm">{t('toStage')}</button></div>
         {out.won.length > 0 && <StageUnlocked items={out.won} song={song} onStudio={() => to('studio')} />}
