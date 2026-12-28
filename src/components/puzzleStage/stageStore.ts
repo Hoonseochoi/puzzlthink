@@ -21,6 +21,10 @@ export const hasTouch = () => read('touch') !== null;
 export function getDiff(): Diff { const v = read('diff') as Diff; return DIFFS.includes(v) ? v : 'normal'; }
 export const setDiff = (d: Diff) => write('diff', d);
 
+/** 마지막으로 고른 음반 */
+export const getSong = () => read('song');
+export const setSong = (id: string) => write('song', id);
+
 export const getTick = () => read('tick') !== '0';
 export const setTick = (on: boolean) => write('tick', on ? '1' : '0');
 

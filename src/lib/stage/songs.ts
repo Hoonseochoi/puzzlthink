@@ -1,7 +1,8 @@
-// 퍼즐스테이지의 음반 선반. 곡은 오너가 계속 만들어 주시니, 음반 한 장을 더하는 건 이 세 가지면 끝이에요.
+// 퍼즐스테이지의 음반 선반. 곡은 오너가 계속 만들어 주시니, 음반 한 장을 더하는 건 이 네 가지면 끝이에요.
 //   1. public/audio/puzzle-stage/<id>.m4a 에 곡을 넣고
 //   2. node scripts/stage/cover.mjs <자켓 원본.png> <id> 로 자켓을 뽑고
-//   3. charts/<id>.ts 에 채보를 쓰고 여기 SONGS 에 한 줄 더해요.
+//   3. node scripts/stage/preview.mjs <id> <시작 초> <길이 초> 로 미리듣기를 자르고 (후렴의 마디 첫 박부터)
+//   4. charts/<id>.ts 에 채보를 쓰고 여기 SONGS 에 한 줄 더해요.
 import { compile, type Chart, type Note } from './chart';
 import { orangeSummer } from './charts/orange-summer';
 import { PRACTICE_BARS, practice } from './charts/practice';
@@ -71,6 +72,8 @@ export const SONGS: readonly Song[] = [
 export const songById = (id: string) => SONGS.find((s) => s.id === id) ?? null;
 /** m 640 · s 240 · bg 무대 바닥 */
 export const coverUrl = (song: Song, size: 'm' | 's' | 'bg') => `/puzzle-stage/${song.id}${size === 'm' ? '' : `-${size}`}.webp`;
+/** 첫 화면에서 들려주는 20초 토막 */
+export const previewUrl = (song: Song) => `/audio/puzzle-stage/${song.id}-p.m4a`;
 export const audioUrl = (song: Song) => `/audio/puzzle-stage/${song.id}.m4a`;
 
 /** Notes of one album at one difficulty, compiled once. No chart yet = an empty list. */
