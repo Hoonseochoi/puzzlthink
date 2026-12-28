@@ -1,6 +1,7 @@
 // 무대 그림. 한 프레임을 통째로 다시 그려요. 노트가 멀리서 달려오는 원근 레일이고, 번짐이 들어가는 것(레일·노트·불빛)은 미리 그려 두고 찍어요 (휴대폰에서 매번 번짐을 그리면 느려요).
 // 치는 중에는 읽을 글을 두지 않아요: 숫자와 판정 한 마디뿐이고, 피버까지 얼마나 남았는지는 양쪽 레일이 차오르는 걸로 보여요.
 // 피버의 화려함은 레일 바깥에만 둬요 (폭죽, 무지개 테두리). 노트가 내려오는 안쪽은 오히려 더 어둡고 조용해야 치기 편해요 (오너 12/28).
+import { snap, type Grid } from '@/lib/stage/chart';
 import { FEVER_BARS, FEVER_COMBO, type Judge } from '@/lib/stage/play';
 import type { Note, NoteKind } from '@/lib/stage/chart';
 import type { Run } from './stageEngine';
@@ -104,7 +105,7 @@ export function laneOf(n: Note, time: number): number {
 /** 둥근 불빛 한 덩이 (더하기로 겹쳐 찍어요). */
 const light = (color: string) => sheet(`light:${color}`, 128, 128, 1, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, `${color}ff`); r.addColorStop(0.3, `${color}77`); r.addColorStop(1, `${color}00`); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
 
-type Scene = { run: Run; /** 곡의 몇 초 */ t: number; /** 노트가 맨 위에서 판정선까지 오는 시간 (초) */ fall: number; beat: number; offset: number; tint: Tint; pressed: readonly number[]; fx: readonly Fx[]; /** 키보드로 칠 때만: 칸에 적는 글자 */ keys: readonly string[] | null };
+type Scene = { run: Run; /** 곡의 몇 초 */ t: number; /** 노트가 맨 위에서 판정선까지 오는 시간 (초) */ fall: number; beat: number; offset: number; /** 소리가 붙는 격자 (있는 곡만) */ grid?: Grid; tint: Tint; pressed: readonly number[]; fx: readonly Fx[]; /** 키보드로 칠 때만: 칸에 적는 글자 */ keys: readonly string[] | null };
 
 const SPARK = ['#ffd45e', '#ff7ab8', '#7df0ff', '#b79bff', '#9dffb0'];
 /** 폭죽: 박마다 왼쪽과 오른쪽에서 번갈아, 마디 첫 박에는 양쪽에서 팡 터져요. 레일보다 먼저 그려서 안쪽으로는 넘어오지 않아요. */
@@ -163,7 +164,7 @@ export function draw(g: CanvasRenderingContext2D, f: Field, dpr: number, s: Scen
 
   // 박 줄과 레일 옆 불빛이 같이 달려와요
   for (let k = Math.ceil((t - s.offset) / s.beat); ; k += 1) {
-    const time = s.offset + k * s.beat, z = (time - t) / fall;
+    const time = snap(s.offset + k * s.beat, s.grid), z = (time - t) / fall;
     if (z > 1) break;
     const p = at(time), first = k % 4 === 0, near = 1 - z;
     g.fillStyle = `rgba(255,255,255,${(first ? 0.34 : 0.1) * near})`; g.fillRect(cx - half * p.k, p.y - p.k, half * 2 * p.k, (first ? 2 : 1) * p.k);

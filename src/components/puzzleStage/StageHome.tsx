@@ -23,7 +23,7 @@ export default function StageHome({ song, diff, ready, onSong, onDiff, onPlay, a
       <StageShelf key={ready ? 'saved' : 'first'} song={song} onPick={onSong} nameOf={(s) => nameOf(s, ko)} />
       <div className="mx-auto max-w-md px-5 text-center">
         <h2 className="text-[22px] font-black leading-tight">{nameOf(song, ko)}</h2>
-        <p className="mt-0.5 text-[13px] font-bold text-(--sub)">{ko ? song.ko.genre : song.en.genre} · {song.bpm} BPM · {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</p>
+        <p className="mt-0.5 text-[13px] font-bold text-(--sub)">{ko ? song.ko.genre : song.en.genre} · {Math.round(song.bpm)} BPM · {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</p>
         <div aria-hidden className="mt-2 flex justify-center gap-1.5">{SONGS.map((s) => <i key={s.id} className={`h-1.5 rounded-full transition-all ${s === song ? 'w-5 bg-(--main)' : 'w-1.5 bg-black/20'}`} />)}</div>
         <div role="radiogroup" aria-label={t('pick')} className="mt-3 grid grid-cols-3 gap-2">
           {DIFFS.map((d) => { const n = ratingOf(notesOf(song, d)), on = d === diff, b = ready ? getBest(`${song.id}:${d}`) : null; return (

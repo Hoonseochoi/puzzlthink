@@ -47,7 +47,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit, onSkip }: { onSki
     };
     const paint = () => {
       const c = now(), s = seen(c);
-      draw(g, field, dpr, { run, t: s, fall, beat, offset: song.offset, tint: song.art, pressed: [...fingers.values()], fx, keys });
+      draw(g, field, dpr, { run, t: s, fall, beat, offset: song.offset, grid: song.grid, tint: song.art, pressed: [...fingers.values()], fx, keys });
       if (scoreEl.current) scoreEl.current.textContent = run.score.toLocaleString('en-US');
       if (accEl.current) accEl.current.textContent = `${(Math.floor(run.acc * 10000) / 100).toFixed(2)}%`;
       if (doneEl.current) doneEl.current.style.transform = `scaleX(${Math.min(1, Math.max(0, (s - (song.from ?? 0)) / (song.until - (song.from ?? 0))))})`;
