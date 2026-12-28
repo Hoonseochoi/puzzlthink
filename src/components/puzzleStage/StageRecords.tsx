@@ -1,18 +1,29 @@
 'use client';
-// 기록실: 이 브라우저에 남은 내 최고 기록. 순위가 열리면 여기에 붙어요.
+// 기록실: 이 브라우저에 남은 내 최고 기록과, 순위가 켜져 있으면 음반별·종합 순위.
+import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { RANK_ON } from '@/lib/stage/rank';
 import { DIFFS, DIFF_EN, DIFF_KO, SONGS, type Diff, type Song } from '@/lib/stage/songs';
 import StageCover from './StageCover';
 import { nameOf } from './StageHome';
+import { StageAlbumRanking, StageTotalRanking } from './StageRank';
 import { getBest } from './stageStore';
 
-export default function StageRecords({ onOpen }: { onOpen: (s: Song, d: Diff) => void }) {
-  const t = useTranslations('PuzzleStage'), ko = useLocale() !== 'en';
+const VIEWS = ['mine', 'album', 'total'] as const;
+export default function StageRecords({ song, diff, onOpen }: { song: Song; diff: Diff; onOpen: (s: Song, d: Diff) => void }) {
+  const t = useTranslations('PuzzleStage'), ko = useLocale() !== 'en', [view, setView] = useState<(typeof VIEWS)[number]>('mine'), [at, setAt] = useState({ song, diff });
   const all = SONGS.flatMap((s) => DIFFS.map((d) => getBest(`${s.id}:${d}`))), done = all.filter((b) => b !== null), sum = done.reduce((n, b) => n + b.score, 0);
   return (
     <div className="mx-auto w-full max-w-md px-5 pb-8 pt-7">
       <h1 className="text-[26px] font-black">{t('records')}</h1>
-      <p className="mt-1 text-[15px] text-(--sub)">{t('recordsLead')}</p>
+      {RANK_ON && (
+        <div role="tablist" aria-label={t('records')} className="mt-3 grid grid-cols-3 gap-1 rounded-2xl bg-white/70 p-1 shadow-sm">
+          {VIEWS.map((v) => <button key={v} type="button" role="tab" aria-selected={v === view} onClick={() => setView(v)} className={`h-11 rounded-xl text-sm font-black ${v === view ? 'bg-[#6a22b8] text-white' : 'text-(--sub)'}`}>{t(`view_${v}`)}</button>)}
+        </div>)}
+      {view === 'album' && <StageAlbumRanking song={at.song} diff={at.diff} onPick={(s, d) => setAt({ song: s, diff: d })} />}
+      {view === 'total' && <StageTotalRanking />}
+      {view === 'mine' && <>
+      <p className={`${RANK_ON ? 'mt-3' : 'mt-1'} text-[15px] text-(--sub)`}>{t('recordsLead')}</p>
       <dl className="mt-4 grid grid-cols-2 gap-2.5 text-center">
         <div className="rounded-2xl bg-white py-3 shadow-sm"><dt className="text-xs font-bold text-(--sub)">{t('sumScore')}</dt><dd className="mt-0.5 text-xl font-black tabular-nums">{sum.toLocaleString('en-US')}</dd></div>
         <div className="rounded-2xl bg-white py-3 shadow-sm"><dt className="text-xs font-bold text-(--sub)">{t('doneStages')}</dt><dd className="mt-0.5 text-xl font-black tabular-nums">{done.length} / {all.length}</dd></div>
@@ -28,6 +39,7 @@ export default function StageRecords({ onOpen }: { onOpen: (s: Song, d: Diff) =>
               </button></li>); })}
           </ul>
         </section>))}
+      </>}
     </div>
   );
 }

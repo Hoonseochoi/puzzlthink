@@ -1,15 +1,18 @@
 "use client";
 
 // PUZZLSTAGE: 아래 탭 셋(STAGE · 기록실 · 작업실)과, STAGE 에서 이어지는 15초 연습(처음 한 번, 박자도 맞춰요) → 무대 → 결과. 뒤로 가기는 STAGE 로 돌아가요.
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Judge, Outcome } from '@/lib/stage/play';
 import { fallOf, ratingOf } from '@/lib/stage/level';
+import { RANK_ON } from '@/lib/stage/rank';
 import { STAGE_PATH, albumPath, pctText as pct, previewImage, resultText } from '@/lib/stage/share';
 import { drawStageCard } from '@/lib/stage/shareCard';
 import type { Reward } from '@/lib/stage/rewards';
 import { DIFF_EN, DIFF_KO, PRACTICE, SONGS, hasMoves, notesOf, songById, type Diff, type Song } from '@/lib/stage/songs';
+import { stageFinish, stageMine, stageStart, type StageTold } from '@/lib/stageApi';
 import { useBackClose } from '@/hooks/useBackClose';
+import { useAuth } from '@/components/AuthProvider';
 import { MomentCard } from '@/components/MomentShare';
 import { copyText } from '@/lib/kakaoShare';
 import { outLag, unlock } from './stageAudio';
@@ -19,12 +22,13 @@ import StageCover, { StageBy } from './StageCover';
 import StageMake from './StageMake';
 import StagePlay from './StagePlay';
 import StageHome from './StageHome';
+import { StageGuest, StageRankLine } from './StageRank';
 import StageRecords from './StageRecords';
 import StageShare from './StageShare';
 import StageStudio from './StageStudio';
 import StageUnlocked from './StageUnlocked';
 import StageTabs, { type Tab } from './StageTabs';
-import { getDiff, getSong, getTouch, hasTouch, keepBest, keepWin, knowsPlay, setDiff, setKnowsPlay, setSong, setTouch } from './stageStore';
+import { getDiff, getSong, getTouch, hasTouch, keepBest, keepWin, knowsPlay, setAccountWins, setDiff, setKnowsPlay, setSong, setTouch } from './stageStore';
 
 /** 어긋난 가운뎃값이 이보다 크면 고쳐 주겠다고 물어요 (ms). */
 const WORTH_FIXING = 12;
@@ -61,12 +65,16 @@ export default function StageApp({ first, make = false }: { first?: string; make
   const [screen, setScreen] = useState<Tab | 'intro' | 'practice' | 'fit' | 'play' | 'result' | 'make'>(make ? 'make' : 'stage');
   const [picked, setPicked] = useState<Song | null>(() => songById(first ?? ''));
   const [copied, setCopied] = useState(false);
-  const [out, setOut] = useState<{ o: Outcome; /** 이 판으로 새로 열린 것 */ won: Reward[]; best: boolean; fixed: boolean; /** 이 판을 얼마나 옮기면 맞는지 */ drift: number | null; /** 노트마다 어긋난 ms */ log: string; /** 이 판에 쓴 보정값과 기기가 알려 준 소리 지연 (ms) */ touch: number; lag: number } | null>(null);
+  const [out, setOut] = useState<{ o: Outcome; /** 이 판으로 새로 열린 것 */ won: Reward[]; best: boolean; fixed: boolean; /** 이 판을 얼마나 옮기면 맞는지 */ drift: number | null; /** 노트마다 어긋난 ms */ log: string; /** 이 판에 쓴 보정값과 기기가 알려 준 소리 지연 (ms) */ touch: number; lag: number; /** 순위: 서버의 답 (손님이면 null) */ sent: Promise<StageTold | null> | null } | null>(null);
+  const [, redraw] = useState(0);
+  const { user } = useAuth(), ticket = useRef<Promise<string | null> | null>(null);
+  const uid = user?.id;
+  // 다른 기기에서 세운 등급도 작업실에서 열리게, 서버가 확인한 내 등급을 받아 와요
+  useEffect(() => { let on = true; if (RANK_ON && uid) void stageMine().then((w) => { if (on && w) { setAccountWins(w); redraw((n) => n + 1); } }); return () => { on = false; }; }, [uid]);
   /** 연습에서 박자를 쟀는지 */
   const [fit, setFit] = useState(false);
   /** 새 돌만 익히는 연습: 맞춰 둔 박자는 그대로 둬요 */
   const [keep, setKeep] = useState(false);
-  const [, redraw] = useState(0);
   const song = picked ?? (ready ? songById(getSong() ?? '') : null) ?? SONGS[0];
   const pickSong = (s: Song) => { setSong(s.id); setPicked(s); };
   const diff = ready ? getDiff() : 'normal', KEY = `${song.id}:${diff}`;
@@ -81,7 +89,7 @@ export default function StageApp({ first, make = false }: { first?: string; make
   useBackClose(screen !== 'stage', home);
 
   if (screen === 'practice') return <><StagePlay key="practice" song={PRACTICE} diff="easy" onQuit={home} onSkip={skip} onEnd={(_, __, drift) => { setKnowsPlay(); if (drift !== null && !keep) setTouch(getTouch() + drift); setFit(keep || drift !== null); setScreen('fit'); }} /><SideAd key="side" screen={screen} /></>;
-  if (screen === 'play') return <><StagePlay key="play" song={song} diff={diff} onQuit={home} onEnd={(o, log, drift) => { setCopied(false); const won = keepWin(song.id, diff, o.grade); setOut({ o, won, log, drift, best: keepBest(KEY, { score: o.score, acc: o.acc, grade: o.grade }), fixed: false, touch: getTouch(), lag: Math.round(outLag() * 1000) }); setScreen('result'); }} /><SideAd key="side" screen={screen} /></>;
+  if (screen === 'play') return <><StagePlay key="play" song={song} diff={diff} onQuit={home} onBegin={() => { ticket.current = RANK_ON && user ? stageStart(song, diff) : null; }} onEnd={(o, log, drift, proof) => { setCopied(false); const won = keepWin(song.id, diff, o.grade); setOut({ o, won, log, drift, sent: ticket.current?.then((id) => (id ? stageFinish(id, proof) : null)) ?? null, best: keepBest(KEY, { score: o.score, acc: o.acc, grade: o.grade }), fixed: false, touch: getTouch(), lag: Math.round(outLag() * 1000) }); setScreen('result'); }} /><SideAd key="side" screen={screen} /></>;
 
   // 바탕은 고른 음반의 색이에요. 음반마다 한 장씩 겹쳐 두고 흐리기만 바꿔서, 넘길 때 색이 부드럽게 이어져요
   const shell = (body: React.ReactNode, tab?: Tab) => (
@@ -126,9 +134,11 @@ export default function StageApp({ first, make = false }: { first?: string; make
         <p className="mt-3 text-8xl font-black leading-none text-(--main)">{o.grade}</p>
         <p className="mt-3 text-3xl font-black tabular-nums">{o.score.toLocaleString('en-US')}</p>
         <p className="mt-1 font-bold tabular-nums text-(--sub)">{pct(o.acc)}{out.best && <span className="ml-2 text-(--main)">{t('newBest')}</span>}</p>
+        {RANK_ON && <StageRankLine sent={out.sent} />}
         <StageResultAd />
         <StageAdSpace size="h-[250px] w-[min(300px,calc(100vw-24px))]" className={`mt-4 flex pb-4 ${WIDE_HIDE}`} />
         <div className="mt-1 flex gap-2.5 [@media(min-width:1180px)_and_(pointer:fine)]:mt-5"><button type="button" onClick={go} className="h-14 flex-1 rounded-2xl bg-(--main) text-lg font-black text-white">{t('again')}</button><button type="button" onClick={home} className="h-14 flex-1 rounded-2xl bg-white text-lg font-black text-(--cool) shadow-sm">{t('toStage')}</button></div>
+        {RANK_ON && !user && <StageGuest className="mt-4" />}
         {out.won.length > 0 && <StageUnlocked items={out.won} song={song} onStudio={() => to('studio')} />}
         <StageShare className="mt-4" url={albumPath(song, !ko)} text={resultText(song, diff, o, !ko)} image={previewImage(song)} fileName={`puzzlstage-${song.id}.png`}
           picture={() => drawStageCard(song, { title: name, level, rating: ratingOf(notesOf(song, diff)), grade: o.grade, score: o.score.toLocaleString('en-US'), acc: pct(o.acc), combo: `${t('maxCombo')} ${o.maxCombo}`, full: o.tally.miss === 0, url: `puzzlthink.com${STAGE_PATH}` }, getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif')} />
@@ -153,7 +163,7 @@ export default function StageApp({ first, make = false }: { first?: string; make
   }
 
   if (screen === 'make') return shell(<StageMake onBack={home} />);
-  if (screen === 'records') return shell(<StageRecords onOpen={(s, d) => { pickSong(s); setDiff(d); home(); }} />, 'records');
+  if (screen === 'records') return shell(<StageRecords song={song} diff={diff} onOpen={(s, d) => { pickSong(s); setDiff(d); home(); }} />, 'records');
   if (screen === 'studio') return shell(<StageStudio song={song} onPractice={drill} onChange={() => redraw((n) => n + 1)} />, 'studio');
   return shell(<StageHome song={song} diff={diff} ready={ready} onSong={pickSong} onDiff={(d) => { setDiff(d); redraw((n) => n + 1); }} onPlay={go} onMake={() => { setScreen('make'); window.scrollTo(0, 0); }} adHide={WIDE_HIDE} />, 'stage');
 }
