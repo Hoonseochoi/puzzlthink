@@ -70,15 +70,6 @@ export function playTrack(buffer: AudioBuffer, at: number, from: number): () => 
   src.start(at, from);
   return () => { try { g.gain.setTargetAtTime(0, c.currentTime, 0.015); src.stop(c.currentTime + 0.1); } catch { /* 이미 끝났어요 */ } };
 }
-
-/** 박자 맞추기와 카운트의 똑 소리. */
-export function click(at: number, high = false): () => void {
-  const c = audioContext()!, o = c.createOscillator(), g = c.createGain();
-  o.type = 'square'; o.frequency.value = high ? 1760 : 1175;
-  g.gain.setValueAtTime(0.3, at); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.05);
-  o.connect(g).connect(c.destination); o.start(at); o.stop(at + 0.06);
-  return () => { try { o.stop(); } catch { /* 이미 끝났어요 */ } };
-}
 /** 돌 놓는 소리: 노트를 맞춘 순간. */
 export function stoneSound() {
   const c = audioContext();

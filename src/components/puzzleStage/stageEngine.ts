@@ -22,6 +22,7 @@ export class Run {
   private readonly lanes: Live[][] = [[], [], [], []];
   private readonly from = [0, 0, 0, 0];
   private readonly offs: number[] = [];
+  private readonly presses: { lane: number; t: number }[] = [];
   private fast = 0; private slow = 0;
 
   constructor(notes: readonly Note[], private readonly barSec: number, private readonly onHit: (h: Hit) => void) {
@@ -38,6 +39,7 @@ export class Run {
   /** `lane`을 쳤어요. 맞은 노트가 있거나 지나가던 이음돌에 올라타면 true. */
   down(lane: number, t: number, finger: number): boolean {
     this.update(t);
+    this.presses.push({ lane, t });
     let best: Live | null = null, near = MISS + 1e-6;
     for (let k = this.from[lane]; k < this.lanes[lane].length; k += 1) {
       const l = this.lanes[lane][k], d = Math.abs(t - l.note.t);
@@ -95,6 +97,23 @@ export class Run {
       off: sorted.length ? sorted[sorted.length >> 1] : 0, avg: sorted.length ? sorted.reduce((a, b) => a + b, 0) / sorted.length : 0, fast: this.fast, slow: this.slow,
       full: tally.miss === 0, allPerfect: tally.perfect === this.total, fevers: this.fevers,
     };
+  }
+
+  /** 이 판을 통째로 얼마나 옮기면 노트와 가장 잘 맞는지 (ms, 늦게 쳤으면 양수). 알 수 없으면 null.
+   *  블루투스 이어폰처럼 많이 늦으면 맞은 노트가 거의 없어서, 맞은 것만 보지 않고 친 것 전부를 노트에 대 봐요. */
+  drift(): number | null {
+    const near = (p: { lane: number; t: number }, shift: number) => {
+      let d = Infinity;
+      for (const l of this.lanes[p.lane]) { const v = p.t - shift - l.note.t; if (Math.abs(v) < Math.abs(d)) d = v; if (v < -1) break; }
+      return d;
+    };
+    const fit = (shift: number) => this.presses.reduce((n, p) => n + (Math.abs(near(p, shift)) <= 0.04 ? 1 : 0), 0);
+    let shift = 0, most = fit(0);
+    // 멀리 옮길수록 더 뚜렷하게 나아져야 해요: 박이 고른 곳에서 옆 노트에 잘못 맞는 걸 막아요
+    for (let ms = 10; ms <= 400; ms += 10) for (const s of [ms, -ms]) if (s >= -200) { const n = fit(s / 1000); if (n > most * (ms > 120 && Math.abs(shift) <= 0.12 ? 1.25 : 1)) { shift = s / 1000; most = n; } }
+    if (most < 20 || most < this.presses.length * 0.45) return null;
+    const rest = this.presses.map((p) => near(p, shift)).filter((d) => Math.abs(d) <= 0.07).sort((a, b) => a - b);
+    return (shift + rest[rest.length >> 1]) * 1000;
   }
 
   /** 노트마다 몇 ms 어긋났는지 차례로: x 는 놓침. 이음돌은 끝까지 누르면 _, 중간부터 타면 ~, 끝을 놓치면 ! 를 붙여요. */

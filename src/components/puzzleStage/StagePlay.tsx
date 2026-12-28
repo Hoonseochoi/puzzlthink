@@ -13,13 +13,13 @@ import { draw, fieldOf, laneAt, type Field, type Fx } from './stageDraw';
 import { Run } from './stageEngine';
 import StageAdSpace from './StageAdSpace';
 import StageCover from './StageCover';
-import { getTick, getTouch } from './stageStore';
+import { canBuzz, getBuzz, getTick, getTouch } from './stageStore';
 
 /** 왼손 두 개, 오른손 두 개. 손이 어깨너비로 벌어지게 떨어뜨렸어요. 글자가 아니라 자리(code)로 봐서 한글 자판이어도 그대로 돼요. */
 const KEYS = ['KeyA', 'KeyS', 'KeyK', 'KeyL'], CAPS = ['A', 'S', 'K', 'L'];
 type Phase = 'loading' | 'play' | 'paused' | 'failed';
 
-export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; diff: Diff; onEnd: (o: Outcome, log: string) => void; onQuit: () => void }) {
+export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; diff: Diff; onEnd: (o: Outcome, log: string, drift: number | null) => void; onQuit: () => void }) {
   const t = useTranslations('PuzzleStage');
   const [phase, setPhase] = useState<Phase>('loading');
   const canvas = useRef<HTMLCanvasElement>(null), scoreEl = useRef<HTMLSpanElement>(null), accEl = useRef<HTMLSpanElement>(null), doneEl = useRef<HTMLDivElement>(null);
@@ -28,7 +28,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; d
   useEffect(() => { end.current = onEnd; });
 
   useEffect(() => {
-    const el = canvas.current!, g = el.getContext('2d')!, bar = barSeconds(song), beat = bar / 4, touch = (getTouch() ?? 0) / 1000, fall = fallOf(song.bpm, diff), tick = getTick();
+    const el = canvas.current!, g = el.getContext('2d')!, bar = barSeconds(song), beat = bar / 4, touch = getTouch() / 1000, fall = fallOf(song.bpm, diff), tick = getTick(), buzz = canBuzz() && getBuzz();
     const keys = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? CAPS : null, fx: Fx[] = [], fingers = new Map<number, number>();
     const run = new Run(notesOf(song, diff), bar, (h) => { fx.push({ lane: h.lane, judge: h.judge, at: performance.now() }); if (fx.length > 14) fx.shift(); });
     let field: Field = fieldOf(1, 1), dpr = 1, raf = 0, dead = false, playing = false, at = 0, from = 0, stop = () => {}, buffer: AudioBuffer | null = null;
@@ -53,7 +53,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; d
       if (dead || !playing) return;
       const j = judged(now());
       run.update(j); paint();
-      if (j > song.until) { playing = false; stop(); end.current(run.outcome(), run.log()); return; }
+      if (j > song.until) { playing = false; stop(); end.current(run.outcome(), run.log(), run.drift()); return; }
       raf = requestAnimationFrame(loop);
     };
     const start = (f: number) => {
@@ -76,6 +76,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; d
       fingers.set(finger, l);
       const j = judged(timeOf(e));
       if (run.down(l, j, finger) && tick) stoneSound();
+      if (buzz) navigator.vibrate(12);
     };
     const lift = (finger: number, e: { timeStamp: number }) => { if (fingers.delete(finger) && playing) run.up(finger, judged(timeOf(e))); };
     const down = (e: PointerEvent) => { if (e.pointerType === 'mouse' && e.button) return; e.preventDefault(); press(e.pointerId, lane(e), e); };

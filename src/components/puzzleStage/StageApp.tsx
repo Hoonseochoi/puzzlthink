@@ -1,6 +1,6 @@
 "use client";
 
-// 퍼즐스테이지: 음반 선반 → 음반(난이도 고르기) → 박자 맞추기(처음 한 번) → 무대 → 결과. 뒤로 가기는 한 칸씩 돌아가요.
+// 퍼즐스테이지: 음반 선반 → 음반(난이도 고르기) → 무대 → 결과(박자를 옮길지 물어요). 뒤로 가기는 한 칸씩 돌아가요.
 import { useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Judge, Outcome } from '@/lib/stage/play';
@@ -10,11 +10,11 @@ import { useBackClose } from '@/hooks/useBackClose';
 import { copyText } from '@/lib/kakaoShare';
 import { outLag, unlock } from './stageAudio';
 import StageAdSpace from './StageAdSpace';
-import StageCalibrate from './StageCalibrate';
+import StageTiming from './StageTiming';
 import StageCover from './StageCover';
 import StagePlay from './StagePlay';
 import StageRating from './StageRating';
-import { getBest, getDiff, getTick, getTouch, keepBest, setDiff, setTick, setTouch } from './stageStore';
+import { canBuzz, getBest, getBuzz, setBuzz, getDiff, getTick, getTouch, keepBest, setDiff, setTick, setTouch } from './stageStore';
 
 /** 어긋난 가운뎃값이 이보다 크면 고쳐 주겠다고 물어요 (ms). */
 const WORTH_FIXING = 12;
@@ -33,11 +33,11 @@ function SideAd({ dark }: { dark: boolean }) {
   );
 }
 
-type Out = { o: Outcome; log: string; touch: number; lag: number };
+type Out = { o: Outcome; log: string; touch: number; lag: number; drift: number | null };
 /** 붙여 넣으면 어디서 어긋났는지 다시 볼 수 있는 글 한 덩이. 이름이나 계정은 안 들어가요. */
-const recordText = (song: Song, diff: Diff, { o, log, touch, lag }: Out) => [
+const recordText = (song: Song, diff: Diff, { o, log, touch, lag, drift }: Out) => [
   `퍼즐스테이지 기록 1 | ${song.id} ${diff} ${notesOf(song, diff).length}`,
-  `${o.grade} ${o.score} ${pct(o.acc)} | P${o.tally.perfect} G${o.tally.great} O${o.tally.good} M${o.tally.miss} | 콤보 ${o.maxCombo} | 평균 ${Math.round(o.avg)}ms 가운데 ${Math.round(o.off)}ms`,
+  `${o.grade} ${o.score} ${pct(o.acc)} | P${o.tally.perfect} G${o.tally.great} O${o.tally.good} M${o.tally.miss} | 콤보 ${o.maxCombo} | 평균 ${Math.round(o.avg)}ms 전체 ${drift === null ? '모름' : `${Math.round(drift)}ms`}`,
   `보정 ${touch}ms 소리 ${lag}ms | ${window.innerWidth}x${window.innerHeight} | ${navigator.userAgent}`,
   log,
 ].join('\n');
@@ -45,29 +45,27 @@ const recordText = (song: Song, diff: Diff, { o, log, touch, lag }: Out) => [
 export default function StageApp() {
   const t = useTranslations('PuzzleStage'), ko = useLocale() !== 'en';
   const ready = useSyncExternalStore(never, () => true, () => false);
-  const [screen, setScreen] = useState<'shelf' | 'album' | 'cal' | 'play' | 'result'>('shelf');
+  const [screen, setScreen] = useState<'shelf' | 'album' | 'play' | 'result'>('shelf');
   const [song, setSong] = useState<Song>(SONGS[0]);
   const [copied, setCopied] = useState(false);
-  const [thenPlay, setThenPlay] = useState(false);
-  const [out, setOut] = useState<{ o: Outcome; best: boolean; fixed: boolean; /** 노트마다 어긋난 ms */ log: string; /** 이 판에 쓴 보정값과 기기가 알려 준 소리 지연 (ms) */ touch: number; lag: number } | null>(null);
+  const [out, setOut] = useState<{ o: Outcome; best: boolean; fixed: boolean; /** 이 판을 얼마나 옮기면 맞는지 */ drift: number | null; /** 노트마다 어긋난 ms */ log: string; /** 이 판에 쓴 보정값과 기기가 알려 준 소리 지연 (ms) */ touch: number; lag: number } | null>(null);
   const [, redraw] = useState(0);
   const diff = ready ? getDiff() : 'normal', KEY = `${song.id}:${diff}`;
   const name = ko ? song.ko.title : song.en.title, level = ko ? DIFF_KO[diff] : DIFF_EN[diff];
 
   // 무대로 가는 버튼은 모두 여기로: 누른 순간에 소리를 열어요.
-  const go = () => { void unlock(); if (getTouch() === null) { setThenPlay(true); setScreen('cal'); } else setScreen('play'); };
+  const go = () => { void unlock(); setScreen('play'); };
   const to = (s: 'shelf' | 'album') => { setScreen(s); window.scrollTo(0, 0); };
   const home = () => to('album'), shelf = () => to('shelf');
   useBackClose(screen !== 'shelf', shelf);
-  useBackClose(screen === 'cal' || screen === 'play' || screen === 'result', home);
+  useBackClose(screen === 'play' || screen === 'result', home);
 
-  if (screen === 'play') return <><StagePlay song={song} diff={diff} onQuit={home} onEnd={(o, log) => { setCopied(false); setOut({ o, log, best: keepBest(KEY, { score: o.score, acc: o.acc, grade: o.grade }), fixed: false, touch: getTouch() ?? 0, lag: Math.round(outLag() * 1000) }); setScreen('result'); }} /><SideAd dark /></>;
+  if (screen === 'play') return <><StagePlay song={song} diff={diff} onQuit={home} onEnd={(o, log, drift) => { setCopied(false); setOut({ o, log, drift, best: keepBest(KEY, { score: o.score, acc: o.acc, grade: o.grade }), fixed: false, touch: getTouch(), lag: Math.round(outLag() * 1000) }); setScreen('result'); }} /><SideAd dark /></>;
 
   const shell = (body: React.ReactNode) => <><main className={`min-h-[100dvh] break-keep bg-gradient-to-b from-(--sky) via-(--paper) to-(--sand) text-(--ink) ${WIDE_PAD}`} style={paintOf(screen === 'shelf' ? SONGS[0] : song)}>{body}</main><SideAd dark={false} /></>;
-  if (screen === 'cal') return shell(<StageCalibrate onCancel={home} onDone={() => { if (thenPlay) { void unlock(); setThenPlay(false); setScreen('play'); } else home(); }} />);
 
   if (screen === 'result' && out) {
-    const { o } = out, rows: [Judge, string][] = [['perfect', '#12805a'], ['great', '#1f63b8'], ['good', '#9a6a00'], ['miss', '#c22b55']], off = Math.round(o.off), avg = Math.round(o.avg);
+    const { o } = out, rows: [Judge, string][] = [['perfect', '#12805a'], ['great', '#1f63b8'], ['good', '#9a6a00'], ['miss', '#c22b55']], off = out.drift === null ? null : Math.round(out.drift), avg = off ?? Math.round(o.avg);
     const label = { perfect: t('jPerfect'), great: t('jGreat'), good: t('jGood'), miss: t('jMiss') };
     return shell(
       <div className="mx-auto w-full max-w-md px-5 pb-10 pt-8 text-center">
@@ -78,7 +76,13 @@ export default function StageApp() {
         <p className="mt-1 font-bold tabular-nums text-(--sub)">{pct(o.acc)}{out.best && <span className="ml-2 text-(--main)">{t('newBest')}</span>}</p>
         <StageAdSpace size="h-[250px] w-[min(300px,calc(100vw-24px))]" className={`mt-4 flex pb-4 ${WIDE_HIDE}`} />
         <div className="mt-1 flex gap-2.5 [@media(min-width:1180px)_and_(pointer:fine)]:mt-5"><button type="button" onClick={go} className="h-14 flex-1 rounded-2xl bg-(--main) text-lg font-black text-white">{t('again')}</button><button type="button" onClick={home} className="h-14 flex-1 rounded-2xl bg-white text-lg font-black text-(--cool) shadow-sm">{t('toAlbum')}</button></div>
-        <dl className="mt-5 overflow-hidden rounded-2xl bg-white text-left font-bold shadow-sm">
+        <section className="mt-5 rounded-2xl bg-white p-3 text-left shadow-sm">
+          {out.fixed ? <p className="px-1.5 pb-2.5 text-[15px] font-bold">{t('fixDone')}</p>
+            : off !== null && Math.abs(off) >= WORTH_FIXING ? <div className="pb-2.5"><p className="px-1.5 text-[15px] font-bold leading-relaxed">{t(off < 0 ? 'fixFast' : 'fixSlow', { ms: Math.abs(off) })}</p><button type="button" onClick={() => { setTouch(out.touch + off); setOut({ ...out, fixed: true }); }} className="mt-2 h-12 w-full rounded-xl bg-(--cool) font-black text-white">{t('fix')}</button></div>
+              : off !== null && <p className="px-1.5 pb-2.5 text-[15px] font-bold">{t('fixNone')}</p>}
+          <StageTiming value={getTouch()} onChange={() => redraw((n) => n + 1)} />
+        </section>
+        <dl className="mt-3 overflow-hidden rounded-2xl bg-white text-left font-bold shadow-sm">
           {rows.map(([j, c]) => <div key={j} className="flex justify-between border-b border-(--paper) px-4 py-2.5"><dt style={{ color: c }}>{label[j]}</dt><dd className="tabular-nums">{o.tally[j]}</dd></div>)}
           <div className="flex justify-between border-b border-(--paper) px-4 py-2.5"><dt>{t('maxCombo')}</dt><dd className="tabular-nums">{o.maxCombo}</dd></div>
           <div className="flex justify-between px-4 py-2.5"><dt>{t('fastSlow')}</dt><dd className="tabular-nums">{o.fast} / {o.slow}</dd></div>
@@ -88,11 +92,6 @@ export default function StageApp() {
           {[[t('avgOff'), t(avg < 0 ? 'msFast' : avg > 0 ? 'msSlow' : 'msEven', { ms: Math.abs(avg) })], [t('calValue'), `${out.touch}ms`], [t('noteSpeed'), t('seconds', { n: fallOf(song.bpm, diff).toFixed(2) })], [t('soundLag'), `${out.lag}ms`]].map(([k, v]) => <div key={k} className="flex justify-between px-4 py-1.5"><dt>{k}</dt><dd className="tabular-nums">{v}</dd></div>)}
         </dl>
         <button type="button" onClick={() => { void copyText(recordText(song, diff, out)).then(setCopied); }} className="mt-3 h-11 w-full rounded-xl bg-(--soft) text-sm font-black text-(--cool)">{t(copied ? 'copied' : 'copyRecord')}</button>
-        {o.fast + o.slow + o.tally.perfect >= 50 && Math.abs(off) >= WORTH_FIXING && (
-          <div className="mt-3 rounded-2xl bg-(--soft) px-4 py-3 text-left text-sm leading-relaxed">
-            {out.fixed ? t('fixDone') : <><p>{t(off < 0 ? 'fixFast' : 'fixSlow', { ms: Math.abs(off) })}</p><button type="button" onClick={() => { setTouch((getTouch() ?? 0) + off); setOut({ ...out, fixed: true }); }} className="mt-2 h-11 w-full rounded-xl bg-(--cool) font-black text-white">{t('fix')}</button></>}
-          </div>
-        )}
       </div>);
   }
 
@@ -118,7 +117,7 @@ export default function StageApp() {
       <a href={ko ? '/ko' : '/en'} className="mt-6 inline-flex h-11 items-center text-sm font-bold text-(--sub) underline underline-offset-4">{t('others')}</a>
     </div>);
 
-  const best = ready ? getBest(KEY) : null, tick = ready ? getTick() : true, touch = ready ? getTouch() : null;
+  const best = ready ? getBest(KEY) : null, tick = ready ? getTick() : true, buzz = ready ? getBuzz() : true;
   return shell(
     <div className="mx-auto w-full max-w-md px-5 pb-10 pt-6">
       <button type="button" onClick={shelf} className="-ml-2 h-11 px-2 text-sm font-bold text-(--sub)">{t('toShelf')}</button>
@@ -138,9 +137,10 @@ export default function StageApp() {
         </div>
         <button type="button" onClick={go} className="mt-2 h-14 w-full rounded-2xl bg-(--main) text-lg font-black text-white">{t('play')}</button>
         <div className="mt-2.5 flex gap-2.5 text-sm font-bold text-(--cool)">
-          <button type="button" onClick={() => { setThenPlay(false); setScreen('cal'); }} className="h-11 flex-1 rounded-xl bg-(--soft)">{touch === null ? t('cal') : t('calNow', { ms: touch })}</button>
           <button type="button" aria-pressed={tick} onClick={() => { setTick(!tick); redraw((n) => n + 1); }} className="h-11 flex-1 rounded-xl bg-(--soft)">{t(tick ? 'tickOn' : 'tickOff')}</button>
+          {ready && canBuzz() && <button type="button" aria-pressed={buzz} onClick={() => { setBuzz(!buzz); if (!buzz) navigator.vibrate(12); redraw((n) => n + 1); }} className="h-11 flex-1 rounded-xl bg-(--soft)">{t(buzz ? 'buzzOn' : 'buzzOff')}</button>}
         </div>
+        <StageTiming value={ready ? getTouch() : 0} onChange={() => redraw((n) => n + 1)} className="mt-2.5" />
       </section>
       <StageAdSpace size="h-[100px] w-[320px] max-w-full" className={`mt-6 flex ${WIDE_HIDE}`} />
       <section className="mt-5 text-[15px] leading-relaxed text-(--sub)"><h2 className="font-black text-(--ink)">{t('howTitle')}</h2><p className="mt-1 text-pretty">{t('howTap')}</p><p>{t('howHold')}</p><p className="hidden [@media(hover:hover)_and_(pointer:fine)]:block">{t('howKeys')}</p><p>{t('howFever')}</p></section>
