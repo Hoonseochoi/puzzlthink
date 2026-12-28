@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Check, ChevronLeft, Copy, Disc3, Mail, ShieldAlert, Users } from 'lucide-react';
 import { copyText } from '@/lib/kakaoShare';
 import { STAGE_MAIL, makePath, previewImage } from '@/lib/stage/share';
+import ComposerStone from './ComposerIcon';
 import StageShare from './StageShare';
 
 const PROMPTS = ['1', '2', '3'] as const;
@@ -36,7 +37,7 @@ export default function StageMake({ onBack }: { onBack: () => void }) {
 
       <h2 className={h2}>{t('makeGift')}</h2>
       <ul className={`${card} space-y-3`}>
-        {([['makeGift1', <Disc3 key="i" size={20} />], ['makeGift2', <Users key="i" size={20} />], ['makeGift3', <span key="i" className="text-lg font-black leading-none">♪</span>]] as const).map(([k, icon]) => <li key={k} className="flex items-center gap-3 font-bold"><span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-(--soft) text-(--cool)">{icon}</span>{t(k)}</li>)}
+        {([['makeGift1', <Disc3 key="i" size={20} />], ['makeGift2', <Users key="i" size={20} />], ['makeGift3', <ComposerStone key="i" id="gift" name="" size={44} />]] as const).map(([k, icon]) => <li key={k} className="flex items-center gap-3 font-bold"><span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-(--soft) text-(--cool)">{icon}</span>{t(k)}</li>)}
       </ul>
 
       <h2 className={h2}>{t('makeHow')}</h2>

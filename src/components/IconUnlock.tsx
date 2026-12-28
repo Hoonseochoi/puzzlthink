@@ -53,6 +53,7 @@ function weight(ref: IconRef | null): number {
     case 'mission': return 1000 + (ref.mission === 'rank' ? 3 : ref.mission === 'hell' ? 2 : 1);
     case 'tester': return ref.tier === 'founder' ? 960 : ref.tier === '14d' ? 955 : 950;
     case 'event': return ref.event === 'shareA' ? 990 : 1100; // 공유 이벤트: S (우수 게시글) above HIDDEN MISSION, A right below it
+    case 'composer': return 945; // their own song is in PUZZLSTAGE: given by hand, one member at a time
     case 'app': return 940; // the Play app's welcome gift, right below the tester icons
     case 'piece': case 'hell': case 'open': return 900 - ref.place;
     case 'crown': return ref.game === 'blockglass' ? 880 : ref.game === 'three_doors' ? 860 : 850; // the crystal and lucky crowns above the other #1 crowns
@@ -243,6 +244,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         {heroRef?.kind === 'parking' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`pkLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'event' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`evLine_${heroRef.event}`)}</p>}
         {heroRef?.kind === 'app' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t('appLine')}</p>}
+        {heroRef?.kind === 'composer' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t('composerLine')}</p>}
         {heroRef?.kind === 'ox' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`oxLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'half' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`hfLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'cube' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`cbLine_${heroRef.tier}`)}</p>}

@@ -7,12 +7,13 @@ import type { Judge, Outcome } from '@/lib/stage/play';
 import { fallOf, ratingOf } from '@/lib/stage/level';
 import { STAGE_PATH, albumPath, pctText as pct, previewImage, resultText } from '@/lib/stage/share';
 import { drawStageCard } from '@/lib/stage/shareCard';
+import type { Reward } from '@/lib/stage/rewards';
 import { DIFF_EN, DIFF_KO, PRACTICE, SONGS, hasMoves, notesOf, songById, type Diff, type Song } from '@/lib/stage/songs';
 import { useBackClose } from '@/hooks/useBackClose';
 import { MomentCard } from '@/components/MomentShare';
 import { copyText } from '@/lib/kakaoShare';
 import { outLag, unlock } from './stageAudio';
-import StageAdSpace from './StageAdSpace';
+import StageAdSpace, { STAGE_ADS, StageResultAd, StageSideAd } from './StageAdSpace';
 import StageTiming from './StageTiming';
 import StageCover, { StageBy } from './StageCover';
 import StageMake from './StageMake';
@@ -21,8 +22,9 @@ import StageHome from './StageHome';
 import StageRecords from './StageRecords';
 import StageShare from './StageShare';
 import StageStudio from './StageStudio';
+import StageUnlocked from './StageUnlocked';
 import StageTabs, { type Tab } from './StageTabs';
-import { getDiff, getSong, getTouch, hasTouch, keepBest, knowsPlay, setDiff, setKnowsPlay, setSong, setTouch } from './stageStore';
+import { getDiff, getSong, getTouch, hasTouch, keepBest, keepWin, knowsPlay, setDiff, setKnowsPlay, setSong, setTouch } from './stageStore';
 
 /** 어긋난 가운뎃값이 이보다 크면 고쳐 주겠다고 물어요 (ms). */
 const WORTH_FIXING = 12;
@@ -32,9 +34,12 @@ const never = () => () => {};
 
 /** PC: 화면 오른쪽 한 줄은 어느 화면에서든 광고 자리예요 (오너 12/28). 화면이 바뀌어도 그대로 있어서 정식 때 광고를 다시 부르지 않고, 레일과는 150px 넘게 떨어져요. */
 const WIDE_PAD = '[@media(min-width:1180px)_and_(pointer:fine)]:pr-[324px]', WIDE_HIDE = '[@media(min-width:1180px)_and_(pointer:fine)]:hidden';
-function SideAd({ dark }: { dark: boolean }) {
+/** key="side" 를 꼭 붙여요: 화면이 바뀌어도 같은 광고가 남아요. 광고를 켜면 연습에는 없고, 결과에서는 큰 배너에 자리를 내줘요 (한 화면에 하나). */
+function SideAd({ screen = '' }: { screen?: string }) {
+  const dark = screen === 'practice' || screen === 'play', result = screen === 'result';
   return (
-    <aside className={`fixed inset-y-0 right-0 z-[10000] hidden w-[324px] items-center justify-center [@media(min-width:1180px)_and_(pointer:fine)]:flex ${dark ? 'bg-[#07090f]' : 'bg-white/45'}`}>
+    <aside className={`fixed inset-y-0 right-0 z-[10000] hidden w-[324px] items-center justify-center ${STAGE_ADS && result ? '' : '[@media(min-width:1180px)_and_(pointer:fine)]:flex'} ${dark ? 'bg-[#07090f]' : 'bg-white/45'}`}>
+      {STAGE_ADS && <StageSideAd dark={dark} playing={screen === 'play'} rest={result || screen === 'practice'} />}
       <StageAdSpace dark={dark} size="w-[300px] h-[250px] [@media(min-height:680px)]:h-[600px]" className="flex" />
     </aside>
   );
@@ -56,7 +61,7 @@ export default function StageApp({ first, make = false }: { first?: string; make
   const [screen, setScreen] = useState<Tab | 'intro' | 'practice' | 'fit' | 'play' | 'result' | 'make'>(make ? 'make' : 'stage');
   const [picked, setPicked] = useState<Song | null>(() => songById(first ?? ''));
   const [copied, setCopied] = useState(false);
-  const [out, setOut] = useState<{ o: Outcome; best: boolean; fixed: boolean; /** 이 판을 얼마나 옮기면 맞는지 */ drift: number | null; /** 노트마다 어긋난 ms */ log: string; /** 이 판에 쓴 보정값과 기기가 알려 준 소리 지연 (ms) */ touch: number; lag: number } | null>(null);
+  const [out, setOut] = useState<{ o: Outcome; /** 이 판으로 새로 열린 것 */ won: Reward[]; best: boolean; fixed: boolean; /** 이 판을 얼마나 옮기면 맞는지 */ drift: number | null; /** 노트마다 어긋난 ms */ log: string; /** 이 판에 쓴 보정값과 기기가 알려 준 소리 지연 (ms) */ touch: number; lag: number } | null>(null);
   /** 연습에서 박자를 쟀는지 */
   const [fit, setFit] = useState(false);
   /** 새 돌만 익히는 연습: 맞춰 둔 박자는 그대로 둬요 */
@@ -75,8 +80,8 @@ export default function StageApp({ first, make = false }: { first?: string; make
   const home = () => to('stage');
   useBackClose(screen !== 'stage', home);
 
-  if (screen === 'practice') return <><StagePlay key="practice" song={PRACTICE} diff="easy" onQuit={home} onSkip={skip} onEnd={(_, __, drift) => { setKnowsPlay(); if (drift !== null && !keep) setTouch(getTouch() + drift); setFit(keep || drift !== null); setScreen('fit'); }} /><SideAd dark /></>;
-  if (screen === 'play') return <><StagePlay key="play" song={song} diff={diff} onQuit={home} onEnd={(o, log, drift) => { setCopied(false); setOut({ o, log, drift, best: keepBest(KEY, { score: o.score, acc: o.acc, grade: o.grade }), fixed: false, touch: getTouch(), lag: Math.round(outLag() * 1000) }); setScreen('result'); }} /><SideAd dark /></>;
+  if (screen === 'practice') return <><StagePlay key="practice" song={PRACTICE} diff="easy" onQuit={home} onSkip={skip} onEnd={(_, __, drift) => { setKnowsPlay(); if (drift !== null && !keep) setTouch(getTouch() + drift); setFit(keep || drift !== null); setScreen('fit'); }} /><SideAd key="side" screen={screen} /></>;
+  if (screen === 'play') return <><StagePlay key="play" song={song} diff={diff} onQuit={home} onEnd={(o, log, drift) => { setCopied(false); const won = keepWin(song.id, diff, o.grade); setOut({ o, won, log, drift, best: keepBest(KEY, { score: o.score, acc: o.acc, grade: o.grade }), fixed: false, touch: getTouch(), lag: Math.round(outLag() * 1000) }); setScreen('result'); }} /><SideAd key="side" screen={screen} /></>;
 
   // 바탕은 고른 음반의 색이에요. 음반마다 한 장씩 겹쳐 두고 흐리기만 바꿔서, 넘길 때 색이 부드럽게 이어져요
   const shell = (body: React.ReactNode, tab?: Tab) => (
@@ -86,7 +91,7 @@ export default function StageApp({ first, make = false }: { first?: string; make
         {body}
       </main>
       {tab && <StageTabs tab={tab} onTab={to} />}
-      <SideAd dark={false} />
+      <SideAd key="side" screen={screen} />
     </>);
 
   // 튜토리얼이 갑자기 시작되지 않게, 먼저 알려 주고 눌러서 시작해요
@@ -121,9 +126,10 @@ export default function StageApp({ first, make = false }: { first?: string; make
         <p className="mt-3 text-8xl font-black leading-none text-(--main)">{o.grade}</p>
         <p className="mt-3 text-3xl font-black tabular-nums">{o.score.toLocaleString('en-US')}</p>
         <p className="mt-1 font-bold tabular-nums text-(--sub)">{pct(o.acc)}{out.best && <span className="ml-2 text-(--main)">{t('newBest')}</span>}</p>
+        <StageResultAd />
         <StageAdSpace size="h-[250px] w-[min(300px,calc(100vw-24px))]" className={`mt-4 flex pb-4 ${WIDE_HIDE}`} />
         <div className="mt-1 flex gap-2.5 [@media(min-width:1180px)_and_(pointer:fine)]:mt-5"><button type="button" onClick={go} className="h-14 flex-1 rounded-2xl bg-(--main) text-lg font-black text-white">{t('again')}</button><button type="button" onClick={home} className="h-14 flex-1 rounded-2xl bg-white text-lg font-black text-(--cool) shadow-sm">{t('toStage')}</button></div>
-        {/* 새로 열린 스킨·아이콘 카드가 생기면 이 자리 (단추 바로 아래, 공유 위) */}
+        {out.won.length > 0 && <StageUnlocked items={out.won} song={song} onStudio={() => to('studio')} />}
         <StageShare className="mt-4" url={albumPath(song, !ko)} text={resultText(song, diff, o, !ko)} image={previewImage(song)} fileName={`puzzlstage-${song.id}.png`}
           picture={() => drawStageCard(song, { title: name, level, rating: ratingOf(notesOf(song, diff)), grade: o.grade, score: o.score.toLocaleString('en-US'), acc: pct(o.acc), combo: `${t('maxCombo')} ${o.maxCombo}`, full: o.tally.miss === 0, url: `puzzlthink.com${STAGE_PATH}` }, getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif')} />
         {out.best && <MomentCard className="mt-3 bg-(--ink)" moment={{ kind: 'record', game: 'puzzlstage', url: albumPath(song, !ko), text: ts('momentRecord', { game: `PUZZLSTAGE ${name}`, score: `${level} ${o.grade} ${o.score.toLocaleString('en-US')}` }) }} />}
@@ -148,6 +154,6 @@ export default function StageApp({ first, make = false }: { first?: string; make
 
   if (screen === 'make') return shell(<StageMake onBack={home} />);
   if (screen === 'records') return shell(<StageRecords onOpen={(s, d) => { pickSong(s); setDiff(d); home(); }} />, 'records');
-  if (screen === 'studio') return shell(<StageStudio onPractice={drill} onChange={() => redraw((n) => n + 1)} />, 'studio');
+  if (screen === 'studio') return shell(<StageStudio song={song} onPractice={drill} onChange={() => redraw((n) => n + 1)} />, 'studio');
   return shell(<StageHome song={song} diff={diff} ready={ready} onSong={pickSong} onDiff={(d) => { setDiff(d); redraw((n) => n + 1); }} onPlay={go} onMake={() => { setScreen('make'); window.scrollTo(0, 0); }} adHide={WIDE_HIDE} />, 'stage');
 }

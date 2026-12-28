@@ -6,7 +6,7 @@ import { ChevronRight, Share2 } from 'lucide-react';
 import { ratingOf } from '@/lib/stage/level';
 import { DIFFS, DIFF_EN, DIFF_KO, SONGS, notesOf, type Diff, type Song } from '@/lib/stage/songs';
 import { albumPath, previewImage } from '@/lib/stage/share';
-import StageAdSpace from './StageAdSpace';
+import StageAdSpace, { StageHomeAd } from './StageAdSpace';
 import StageRating from './StageRating';
 import StageShare from './StageShare';
 import StageShelf from './StageShelf';
@@ -49,6 +49,7 @@ export default function StageHome({ song, diff, ready, onSong, onDiff, onPlay, o
         <section className="mt-6 text-left text-[15px] leading-relaxed text-(--sub)"><h2 className="font-black text-(--ink)">{t('howTitle')}</h2>{(['howTap', 'howHold', 'howFlick', 'howSlide', 'howFever'] as const).map((k) => <p key={k} className="mt-1 text-pretty">{t(k)}</p>)}<p className="mt-1 hidden [@media(hover:hover)_and_(pointer:fine)]:block">{t('howKeys')}</p></section>
         <p className="mt-5 text-left text-xs text-(--sub)">{t('made', { by: song.made })}{song.by && ` · ${t('madeBy', { name: song.by })}`}</p>
       </div>
+      <StageHomeAd hide={adHide} />
     </div>
   );
 }

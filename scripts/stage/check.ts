@@ -1,6 +1,11 @@
 // 퍼즐스테이지 채보 검사: 난이도의 틀을 지키는지 보고, 곡끼리 비교하는 표를 찍어요.
 //   npx tsx scripts/stage/check.ts
 import { fallOf, hands, measure, ruleBreaks } from '../../src/lib/stage/level';
+import { readFileSync } from 'node:fs';
+import { isNoteId } from '../../src/components/puzzleStage/stageNotes';
+import { isPadId } from '../../src/components/puzzleStage/stagePads';
+import { isSkinId } from '../../src/components/puzzleStage/stageSkins';
+import { REWARDS, keyOf, songOfSkin, tableBreaks } from '../../src/lib/stage/rewards';
 import { DIFFS, DIFF_KO, PRACTICE, SONGS, notesOf } from '../../src/lib/stage/songs';
 
 let bad = 0;
@@ -19,4 +24,12 @@ for (const song of SONGS) {
 }
 const stuck = hands(notesOf(PRACTICE, 'easy')).stuck;
 if (stuck.length) { bad += 1; console.log(`\n15초 연습: 엄지 두 개로 못 치는 노트가 ${stuck.length}개예요`); }
+// 보상마다 그림이 있고, 두 말로 이름이 있는지
+const drawn = { skin: isSkinId, note: isNoteId, pad: isPadId }, PRE = { skin: 'rwSkin', note: 'rwNote', pad: 'rwPad' };
+const words = (['ko', 'en'] as const).map((l) => (JSON.parse(readFileSync(`src/messages/${l}.json`, 'utf8')) as { PuzzleStage: Record<string, string> }).PuzzleStage);
+for (const r of REWARDS) if (r.slot !== 'icon') {
+  if (!drawn[r.slot](r.id)) { bad += 1; console.log(`\n보상표: ${keyOf(r)} 그림이 없어요`); }
+  const key = songOfSkin(r.id) ? 'rwSkinSong' : `${PRE[r.slot]}_${r.id}`; if (words.some((w) => !w[key])) { bad += 1; console.log(`\n보상표: ${key} 이름이 없어요`); }
+}
+for (const w of tableBreaks()) { bad += 1; console.log(`\n보상표: ${w}`); }
 process.exit(bad ? 1 : 0);
