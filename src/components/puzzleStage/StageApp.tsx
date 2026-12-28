@@ -3,7 +3,7 @@
 // PUZZLSTAGE: 아래 탭 셋(STAGE · 기록실 · 작업실)과, STAGE 에서 이어지는 15초 연습(처음 한 번, 박자도 맞춰요) → 무대 → 결과. 뒤로 가기는 STAGE 로 돌아가요.
 import { useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import type { Judge, Outcome } from '@/lib/stage/play';
+import type { Outcome } from '@/lib/stage/play';
 import { fallOf, ratingOf } from '@/lib/stage/level';
 import { STAGE_PATH, albumPath, pctText as pct, previewImage, resultText } from '@/lib/stage/share';
 import { drawStageCard } from '@/lib/stage/shareCard';
@@ -15,11 +15,11 @@ import { copyText } from '@/lib/kakaoShare';
 import { outLag, unlock } from './stageAudio';
 import StageAdSpace, { STAGE_ADS, StageResultAd, StageSideAd } from './StageAdSpace';
 import StageTiming from './StageTiming';
-import StageCover, { StageBy } from './StageCover';
 import StageMake from './StageMake';
 import StagePlay from './StagePlay';
 import StageHome from './StageHome';
 import StageRecords from './StageRecords';
+import StageScore from './StageScore';
 import StageShare from './StageShare';
 import StageStudio from './StageStudio';
 import StageUnlocked from './StageUnlocked';
@@ -117,15 +117,10 @@ export default function StageApp({ first, make = false }: { first?: string; make
     </div>);
 
   if (screen === 'result' && out) {
-    const { o } = out, rows: [Judge, string][] = [['perfect', '#12805a'], ['great', '#1f63b8'], ['good', '#9a6a00'], ['miss', '#c22b55']], off = out.drift === null ? null : Math.round(out.drift), avg = off ?? Math.round(o.avg);
-    const label = { perfect: t('jPerfect'), great: t('jGreat'), good: t('jGood'), miss: t('jMiss') };
+    const { o } = out, off = out.drift === null ? null : Math.round(out.drift), avg = off ?? Math.round(o.avg);
     return shell(
-      <div className="mx-auto w-full max-w-md px-5 pb-10 pt-8 text-center">
-        <div className="relative mx-auto w-28 overflow-hidden rounded-xl shadow-lg"><StageCover song={song} className="block w-full" /><StageBy song={song} small /></div>
-        <p className="mt-3 text-sm font-bold text-(--sub)">{name} · {level}</p>
-        <p className="mt-3 text-8xl font-black leading-none text-(--main)">{o.grade}</p>
-        <p className="mt-3 text-3xl font-black tabular-nums">{o.score.toLocaleString('en-US')}</p>
-        <p className="mt-1 font-bold tabular-nums text-(--sub)">{pct(o.acc)}{out.best && <span className="ml-2 text-(--main)">{t('newBest')}</span>}</p>
+      <div className="mx-auto w-full max-w-md px-5 pb-10 pt-5 text-center">
+        <StageScore song={song} title={`${name} · ${level}`} o={o} best={out.best} />
         <StageResultAd />
         <StageAdSpace size="h-[250px] w-[min(300px,calc(100vw-24px))]" className={`mt-4 flex pb-4 ${WIDE_HIDE}`} />
         <div className="mt-1 flex gap-2.5 [@media(min-width:1180px)_and_(pointer:fine)]:mt-5"><button type="button" onClick={go} className="h-14 flex-1 rounded-2xl bg-(--main) text-lg font-black text-white">{t('again')}</button><button type="button" onClick={home} className="h-14 flex-1 rounded-2xl bg-white text-lg font-black text-(--cool) shadow-sm">{t('toStage')}</button></div>
@@ -139,14 +134,9 @@ export default function StageApp({ first, make = false }: { first?: string; make
               : off !== null && <p className="px-1.5 pb-2.5 text-[15px] font-bold">{t('fixNone')}</p>}
           <StageTiming value={getTouch()} onChange={() => redraw((n) => n + 1)} />
         </section>
-        <dl className="mt-3 overflow-hidden rounded-2xl bg-white text-left font-bold shadow-sm">
-          {rows.map(([j, c]) => <div key={j} className="flex justify-between border-b border-(--paper) px-4 py-2.5"><dt style={{ color: c }}>{label[j]}</dt><dd className="tabular-nums">{o.tally[j]}</dd></div>)}
-          <div className="flex justify-between border-b border-(--paper) px-4 py-2.5"><dt>{t('maxCombo')}</dt><dd className="tabular-nums">{o.maxCombo}</dd></div>
-          <div className="flex justify-between px-4 py-2.5"><dt>{t('fastSlow')}</dt><dd className="tabular-nums">{o.fast} / {o.slow}</dd></div>
-        </dl>
         {/* 시험판: 손맛이 이상할 때 이 화면 한 장이면 까닭을 찾을 수 있게 */}
         <dl className="mt-3 overflow-hidden rounded-2xl bg-white/70 text-left text-sm font-bold text-(--sub)">
-          {[[t('avgOff'), t(avg < 0 ? 'msFast' : avg > 0 ? 'msSlow' : 'msEven', { ms: Math.abs(avg) })], [t('calValue'), `${out.touch}ms`], [t('noteSpeed'), t('seconds', { n: fallOf(song.bpm, diff).toFixed(2) })], [t('soundLag'), `${out.lag}ms`]].map(([k, v]) => <div key={k} className="flex justify-between px-4 py-1.5"><dt>{k}</dt><dd className="tabular-nums">{v}</dd></div>)}
+          {[[t('fastSlow'), `${o.fast} / ${o.slow}`], [t('avgOff'), t(avg < 0 ? 'msFast' : avg > 0 ? 'msSlow' : 'msEven', { ms: Math.abs(avg) })], [t('calValue'), `${out.touch}ms`], [t('noteSpeed'), t('seconds', { n: fallOf(song.bpm, diff).toFixed(2) })], [t('soundLag'), `${out.lag}ms`]].map(([k, v]) => <div key={k} className="flex justify-between px-4 py-1.5"><dt>{k}</dt><dd className="tabular-nums">{v}</dd></div>)}
         </dl>
         <button type="button" onClick={() => { void copyText(recordText(song, diff, out)).then(setCopied); }} className="mt-3 h-11 w-full rounded-xl bg-(--soft) text-sm font-black text-(--cool)">{t(copied ? 'copied' : 'copyRecord')}</button>
       </div>);
