@@ -8,16 +8,18 @@ import { STAGE_PATH, albumPath, makePath, previewImage, readStageQuery } from '@
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
+// Words people type (Google suggestions, 2026-12-28): 「웹 리듬게임 (사이트, 4키)」 「리듬게임 사이트」 「4키 리듬게임」 「키보드 리듬게임 사이트」 / "browser rhythm games 4 keys", "online rhythm games mobile".
+// They lead the title: Google often drops what stands before a dash.
 const SEO = {
   ko: {
-    title: '퍼즐스테이지(PUZZLSTAGE) — 무료 리듬게임, 설치 없이 바로 하는 웹 음악게임',
-    description: '노래에 맞춰 바둑알을 치는 무료 리듬게임. 설치도 가입도 없이 휴대폰은 손가락으로, PC는 키보드로 바로 해요. 톡 치고, 길게 누르고, 튕기고, 따라가는 네 가지 돌과 쉬움 · 중간 · 어려움 세 난이도, 100콤보 피버, 15초 튜토리얼이 있어요.',
-    keywords: ['리듬게임', '무료 리듬게임', '웹 리듬게임', '온라인 리듬게임', '모바일 리듬게임', '리듬게임 추천', '음악게임', 'PC 리듬게임', '건반 리듬게임', '퍼즐스테이지', 'PUZZLSTAGE'],
+    title: '웹 리듬게임 퍼즐스테이지 | 설치 없이 무료, PC·모바일 4키 리듬게임 사이트',
+    description: '설치도 가입도 없이 브라우저에서 바로 하는 무료 4키 리듬게임. PC는 키보드 A·S·K·L, 휴대폰은 손가락으로 쳐요. 쉬움·중간·어려움 세 난이도, 100콤보 피버, 이어폰 싱크 맞추기, 곡별 랭킹이 있는 퍼즐스테이지(PUZZLSTAGE)예요.',
+    keywords: ['웹 리듬게임', '리듬게임 사이트', '4키 리듬게임', '웹 리듬게임 4키', '무료 리듬게임', '키보드 리듬게임', '온라인 리듬게임', '모바일 웹 리듬게임', 'PC 리듬게임', '무설치 리듬게임', '리듬게임', '음악 게임', '퍼즐스테이지', 'PUZZLSTAGE'],
   },
   en: {
-    title: 'PUZZLSTAGE — Free Online Rhythm Game, Play in Your Browser',
-    description: 'A free rhythm game that runs in your browser, with nothing to install and no sign-up. Tap, hold, flick and slide go stones to the music with your fingers on a phone or four keys on a computer. Easy, Normal and Hard charts, 100-combo fever and a 15-second tutorial.',
-    keywords: ['rhythm game', 'free online rhythm game', 'browser rhythm game', 'free rhythm game', 'music game online', 'rhythm game no download', 'mobile rhythm game', '4 key rhythm game', 'PUZZLSTAGE'],
+    title: 'Free Online Rhythm Game in Your Browser, 4 Keys, PC & Mobile | PUZZLSTAGE',
+    description: 'Play a free 4 key rhythm game right in your browser: no download, no sign-up. Use A, S, K and L on a computer or your fingers on a phone. Easy, Normal and Hard charts, 100-combo fever, timing offset calibration and song rankings.',
+    keywords: ['browser rhythm game', 'free online rhythm game', '4 key rhythm game', 'online rhythm game 4k', 'rhythm game no download', 'rhythm game website', 'mobile browser rhythm game', 'music game online', 'rhythm game', 'PUZZLSTAGE'],
   },
 };
 

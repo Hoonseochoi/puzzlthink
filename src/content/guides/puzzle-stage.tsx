@@ -17,9 +17,9 @@ const guide: GameGuide = {
     },
     title: '퍼즐스테이지 공략: 박자 맞추기부터 S등급까지',
     lead: '손이 빠른 것보다, 박자가 내 기기에 맞는 것이 먼저예요.',
-    gamePageTitle: '퍼즐스테이지 — 설치 없이 바로 하는 무료 리듬게임',
+    gamePageTitle: '퍼즐스테이지: 설치 없이 바로 하는 무료 웹 리듬게임',
     intro: [
-      '퍼즐스테이지(PUZZLSTAGE)는 **노래에 맞춰 내려오는 바둑알을 치는 무료 리듬게임**이에요. 설치도 가입도 없이 브라우저에서 바로 시작해요. 휴대폰은 손가락으로, PC는 키보드 네 개로 쳐요.',
+      '퍼즐스테이지(PUZZLSTAGE)는 **노래에 맞춰 내려오는 바둑알을 치는 무료 4키 리듬게임**이에요. 설치도 가입도 없이 브라우저에서 바로 시작해요. 휴대폰은 손가락으로, PC는 키보드 네 개로 쳐요.',
       '한 곡은 2~3분이고, 음반마다 쉬움 · 중간 · 어려움 세 가지 무대가 있어요. 중간에 틀려도 노래가 끝날 때까지 칠 수 있으니 편하게 시작해 보세요.',
       '이 글은 처음 치는 분이 가장 많이 막히는 「박자가 안 맞는 느낌」부터 풀고, 그다음에 등급과 점수를 올리는 법으로 넘어가요.',
     ],
@@ -114,6 +114,7 @@ const guide: GameGuide = {
     ],
     faq: [
       { q: '설치하거나 가입해야 하나요?', a: '아니요. 휴대폰과 PC의 브라우저에서 바로 할 수 있고, 로그인하지 않아도 모든 음반과 난이도를 칠 수 있어요. 무료예요.' },
+      { q: '몇 키 리듬게임인가요? 키보드로도 할 수 있나요?', a: '네 줄짜리 4키 리듬게임이에요. PC에서는 키보드 A · S · K · L로 치고, 휴대폰에서는 같은 네 줄을 손가락으로 쳐요.' },
       { q: '블루투스 이어폰으로 해도 되나요?', a: '할 수 있어요. 다만 소리가 늦게 들리니 15초 튜토리얼로 박자를 먼저 맞춰 주세요. 그래도 들쭉날쭉하면 유선 이어폰이나 스피커가 나아요.' },
       { q: '노트가 내려오는 속도를 바꿀 수 있나요?', a: '따로 고르는 버튼은 없어요. 난이도와 노래의 빠르기에 맞춰 정해져 있어요. 빠르게 느껴지면 한 단계 쉬운 난이도로 해 보세요. 돌이 더 천천히 내려와요.' },
       { q: '중간에 많이 틀리면 게임이 끝나나요?', a: '아니요. 몇 개를 놓쳐도 노래가 끝날 때까지 칠 수 있어요. 콤보만 0부터 다시 시작해요.' },
@@ -131,7 +132,7 @@ const guide: GameGuide = {
     },
     title: 'PUZZLSTAGE guide: from timing to an S grade',
     lead: 'Fast hands come second. First, make the beat match your device.',
-    gamePageTitle: 'PUZZLSTAGE — a free rhythm game in your browser',
+    gamePageTitle: 'PUZZLSTAGE: a free 4 key rhythm game in your browser',
     intro: [
       'PUZZLSTAGE is a **free rhythm game in which go stones fall to the music and you hit them on the beat**. It runs in the browser with nothing to install and no sign-up: fingers on a phone, four keys on a computer.',
       'A song lasts two to three minutes, and every album has three stages, Easy, Normal and Hard. You play to the end of the song however much you miss, so there is nothing to be afraid of.',
@@ -228,6 +229,7 @@ const guide: GameGuide = {
     ],
     faq: [
       { q: 'Do I need to install anything or sign up?', a: 'No. It runs in the browser on phones and computers, and every album and difficulty is open without signing in. It is free.' },
+      { q: 'How many keys does it use? Can I play on a keyboard?', a: 'It is a 4 key rhythm game with four lanes. On a computer you play with A, S, K and L; on a phone you tap the same four lanes with your fingers.' },
       { q: 'Can I use Bluetooth earphones?', a: 'Yes, but the sound arrives late, so set the timing with the 15-second tutorial first. If it still feels uneven, wired earphones or the speaker work better.' },
       { q: 'Can I change how fast the notes fall?', a: 'There is no separate setting. The speed comes from the difficulty and the tempo of the song. If it feels too fast, go one level easier and the stones fall more slowly.' },
       { q: 'Does the game stop if I miss a lot?', a: 'No. You always play to the end of the song. Only the combo goes back to zero.' },
