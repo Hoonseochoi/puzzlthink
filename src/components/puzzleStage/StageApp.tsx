@@ -73,7 +73,7 @@ export default function StageApp({ first, make = false }: { first?: string; make
   /** 새 돌만 익히는 연습: 맞춰 둔 박자는 그대로 둬요 */
   const [keep, setKeep] = useState(false);
   const song = picked ?? (ready ? songById(getSong() ?? '') : null) ?? SONGS[0];
-  useStageAccount(() => redraw((n) => n + 1));
+  useStageAccount(screen === 'studio', () => redraw((n) => n + 1));
   const pickSong = (s: Song) => { setSong(s.id); setPicked(s); };
   const diff = ready ? getDiff() : 'normal', KEY = `${song.id}:${diff}`;
   const name = ko ? song.ko.title : song.en.title, level = ko ? DIFF_KO[diff] : DIFF_EN[diff];
