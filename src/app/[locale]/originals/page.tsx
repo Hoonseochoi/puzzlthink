@@ -1,10 +1,11 @@
 // /originals: the PUZZLTHINK ORIGINAL tab (the phone tab bar's ORIGINAL) — games whose rules PUZZLTHINK made itself.
-// Top: 퍼즐의 탑 (the 100-floor climb), then the featured series 퍼즐 크라임 (mobile-web escape / deduction; its play button is supporters-first, see PuzzleCrimePlay).
+// Top: 퍼즐스테이지 (the rhythm game), 퍼즐의 탑 (the 100-floor climb), then the featured series 퍼즐 크라임 (mobile-web escape / deduction; its play button is supporters-first, see PuzzleCrimePlay).
 // Below: every other original as a card grid, then what "original" means and the way to every game's description (/games).
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BookOpen, ChevronRight, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import StageBanner from '@/components/home/StageBanner';
 import AdBand from '@/components/AdBand';
 import SideStickyAd from '@/components/SideStickyAd';
 import JsonLd from '@/components/JsonLd';
@@ -23,7 +24,7 @@ import { SITE_URL, breadcrumbJsonLd, pageMetadata, thumbImages } from '@/lib/seo
 const COPY = {
   ko: {
     metaTitle: 'PUZZLTHINK ORIGINAL — 퍼즐 크라임 방탈출과 PUZZLTHINK가 직접 만든 게임',
-    metaDescription: 'PUZZLTHINK가 규칙부터 직접 만든 오리지널 게임. 크라임씬·언록에서 영감받은 모바일 웹 방탈출 「퍼즐 크라임」, 히든 워드: 라이어, 명제 바둑, 뒤집기 오목, 마방진 스왑.',
+    metaDescription: 'PUZZLTHINK가 규칙부터 직접 만든 오리지널 게임. 바둑알 리듬게임 「퍼즐스테이지」, 크라임씬·언록에서 영감받은 모바일 웹 방탈출 「퍼즐 크라임」, 히든 워드: 라이어, 명제 바둑, 뒤집기 오목, 마방진 스왑.',
     keywords: ['PUZZLTHINK 오리지널', '퍼즐 크라임', '모바일 방탈출', '창작 보드게임', '창작 퍼즐', '명제 바둑', '뒤집기 오목'],
     title: 'PUZZLTHINK ORIGINAL',
     lead: '어디서도 본 적 없는 게임을, 여기서 처음.',
@@ -42,7 +43,7 @@ const COPY = {
   },
   en: {
     metaTitle: 'PUZZLTHINK ORIGINAL — Puzzle Crime escape games and games PUZZLTHINK made itself',
-    metaDescription: 'Games whose rules PUZZLTHINK made: Puzzle Crime, a mobile-web escape room inspired by Crime Scene and Unlock!, plus Hidden Word: Liar, Proposition Go, Flip Omok and Magic Square Swap.',
+    metaDescription: 'Games whose rules PUZZLTHINK made: PUZZLSTAGE, a go-stone rhythm game; Puzzle Crime, a mobile-web escape room inspired by Crime Scene and Unlock!, plus Hidden Word: Liar, Proposition Go, Flip Omok and Magic Square Swap.',
     keywords: ['PUZZLTHINK original', 'Puzzle Crime', 'mobile escape room', 'original board game', 'original puzzle', 'Proposition Go', 'Flip Omok'],
     title: 'PUZZLTHINK ORIGINAL',
     lead: 'Games you have not seen anywhere else, first played here.',
@@ -100,8 +101,11 @@ export default async function OriginalsPage({ params }: { params: Promise<{ loca
           <p className="mt-2 break-keep text-[15px] font-black text-white/75">{c.lead}</p>
         </header>
 
-        {/* NEW: 퍼즐의 탑, the 100-floor climb through the catalogue */}
-        <TowerBanner className="mt-6" dark />
+        {/* NEW: 퍼즐스테이지, the rhythm game (owner 12/28: at the very top) */}
+        <StageBanner className="mt-6" />
+
+        {/* 퍼즐의 탑, the 100-floor climb through the catalogue */}
+        <TowerBanner className="mt-4" dark />
 
         {/* EVENT: 퍼즐띵크 지역대전, three originals on one weekly map */}
         <PtRegionBanner locale={locale} className="mt-4" />

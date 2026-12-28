@@ -45,6 +45,7 @@ import HomeHero from './HomeHero';
 import HomeNow, { useRooms } from './HomeNow';
 import HomeProof from './HomeProof';
 import HomeSeasonSlot from './HomeSeasonSlot';
+import StageBanner from './StageBanner';
 import { ChartTile, GameArt, GameTile, MORE, PAD, SectionHead, Shelf } from './HomeTiles';
 import { useHomeBoard } from './useHomeBoard';
 
@@ -288,8 +289,10 @@ export default function HomeToday({ shows, lab }: { shows: ShowCounts; lab: LabP
         {/* PUZZLTHINK ORIGINAL */}
         <section className={`order-1 mt-8 bg-[linear-gradient(180deg,#22124f,#130a2e)] pb-6 pt-5 text-white lg:order-none lg:col-span-2 lg:mt-12 lg:rounded-[30px] lg:px-7 lg:pb-7 lg:pt-6 ${LATER}`}>
           <SectionHead dark title={<span className="tracking-[-0.03em]">{t('originals')}</span>} note={<span className="max-sm:hidden">{t('originalsLead')}</span>} action={<Link href="/originals" onClick={() => homeClick('original', 'all')} className={`${MORE} text-[#c9b6ff] hover:text-white`}>{t('originalsAll')}<ChevronRight size={14} /></Link>} />
-          <CrimeCard className="mx-4 mt-3 sm:mx-6 lg:hidden" />
+          <StageBanner from="original" className="mx-4 mt-3 sm:mx-6 lg:mx-0" />
           <Shelf label={t('originals')} className="mt-3">
+            {/* 퍼즐스테이지 first (owner 12/28) */}
+            {originals.filter((g) => g.id === 'puzzleStage').map((g) => <GameTile key={g.id} game={g} section="original" dark isNew={isNewGame(g.id, now)} sub={genre(g.id)} />)}
             <li className="w-[112px] shrink-0 snap-start sm:w-[136px] lg:w-[168px]">
               <Link href="/puzzle-tower" onClick={() => homeClick('original', 'puzzle-tower')} className="group block transition active:scale-[.97]">
                 <span className="relative block aspect-square overflow-hidden rounded-[24px] ring-1 ring-[#f5c451]/40 transition duration-300 group-hover:-translate-y-1" style={{ background: TOWER_SKIN.bg }}><TowerThumb /></span>
@@ -297,8 +300,9 @@ export default function HomeToday({ shows, lab }: { shows: ShowCounts; lab: LabP
                 <span className="block truncate text-[11px] font-bold leading-4 text-white/60 lg:text-[12.5px]">{t('towerHook')}</span>
               </Link>
             </li>
-            {originals.map((g) => <GameTile key={g.id} game={g} section="original" dark isNew={isNewGame(g.id, now)} sub={genre(g.id)} />)}
+            {originals.filter((g) => g.id !== 'puzzleStage').map((g) => <GameTile key={g.id} game={g} section="original" dark isNew={isNewGame(g.id, now)} sub={genre(g.id)} />)}
           </Shelf>
+          <CrimeCard className="mx-4 mt-5 sm:mx-6 lg:hidden" />
         </section>
 
         <section className={`order-2 lg:order-none lg:col-span-2 ${SEC} ${LATER}`}>

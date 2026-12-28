@@ -41,6 +41,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
         en: { title: 'New album: “Stage Never End”', desc: 'A 184 BPM girls’ band rock song where the drums and guitars never let up. Play it in Easy, Normal and Hard.' },
       },
       {
+        date: '12/29', icon: Play,
+        ko: { title: '인기차트에서 바로 미리 들어요', desc: '인기차트에서 앨범아트를 누르면 그 노래를 미리 들을 수 있어요. 옆의 제목을 누르면 STAGE에서 그 음반이 나와요.' },
+        en: { title: 'Listen right in the Chart', desc: 'Tap an album cover in the Chart to hear a preview. Tap the title next to it to open that album on STAGE.' },
+      },
+      {
         date: '12/29', icon: Music2,
         ko: { title: '퍼즐스테이지가 열렸어요', desc: '노래에 맞춰 바둑알을 치고, 누르고, 튕기는 리듬게임이에요. 음반마다 쉬움 · 중간 · 어려움이 있고, 잘 칠수록 작업실에 무대 스킨과 노트가 열려요. 로그인하고 치면 순위에도 올라가요. 여러분이 만든 노래도 받아요.' },
         en: { title: 'PUZZLSTAGE is open', desc: 'A rhythm game where you tap, hold and flick go stones to the music. Every album comes in Easy, Normal and Hard, and playing well opens stage skins and notes in the Studio. Play signed in to join the rankings, and send in a song of your own, too.' },

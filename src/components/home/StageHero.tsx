@@ -29,7 +29,7 @@ const CONFETTI: [number, string, number, number, number][] = [
   [44, '#ffe45c', 5.2, 0, 20], [52, '#ff5cae', 4.4, 1.7, 70], [58, '#37e6ff', 6, 3.1, 130], [64, '#8dff6a', 4.9, .8, 40], [70, '#fff', 5.6, 2.4, 95], [76, '#ffb03a', 4.6, 3.6, 10], [82, '#b98bff', 5.4, 1.2, 60], [88, '#ffe45c', 4.8, 2.9, 150], [93, '#ff5cae', 5.8, .4, 35], [97, '#37e6ff', 5, 2, 110], [36, '#b98bff', 6.2, 4.2, 80], [28, '#ff5cae', 6.6, 2.6, 25],
 ];
 const CSS = `
-.sth{--fx:77%;--fy:47%}@media (min-width:1024px){.sth{--fx:79%;--fy:56%}}
+.sth{--fx:77%;--fy:47%}@media (min-width:1024px){.sth{--fx:79%;--fy:56%}}.sth.sth-band{--fx:78%;--fy:57%}
 .sth-rays{position:absolute;left:var(--fx);top:var(--fy);width:1100px;height:1100px;margin:-550px 0 0 -550px;opacity:.78;mix-blend-mode:screen;background:repeating-conic-gradient(#ff3fa4 0 5deg,transparent 5deg 15deg,#ffcf3f 15deg 20deg,transparent 20deg 30deg,#37e6ff 30deg 35deg,transparent 35deg 45deg,#a06bff 45deg 50deg,transparent 50deg 60deg);-webkit-mask-image:radial-gradient(closest-side,#000 6%,rgba(0,0,0,.5) 34%,transparent 74%);mask-image:radial-gradient(closest-side,#000 6%,rgba(0,0,0,.5) 34%,transparent 74%);animation:sth-spin 46s linear infinite}
 @keyframes sth-spin{to{transform:rotate(360deg)}}
 .sth-beam{position:absolute;top:-8%;width:74px;height:130%;transform-origin:50% 0;mix-blend-mode:screen;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:.8;animation:sth-sway 5.6s ease-in-out infinite alternate}
@@ -63,10 +63,10 @@ const CSS = `
 
 const cover = (id: string) => ({ src: `/puzzle-stage/${id}-s.webp`, srcSet: `/puzzle-stage/${id}-s.webp 240w, /puzzle-stage/${id}.webp 640w`, sizes: '(min-width: 1024px) 210px, 104px' });
 
-/** The whole card's picture, edge to edge, under the text. */
-export default function StageHero() {
+/** The whole card's picture, edge to edge, under the text. `band`: the lower banner (StageBanner), one size at every width. */
+export default function StageHero({ band = false }: { band?: boolean }) {
   return (
-    <span aria-hidden className="sth absolute inset-0 overflow-hidden rounded-[inherit]">
+    <span aria-hidden className={`sth absolute inset-0 overflow-hidden rounded-[inherit] ${band ? 'sth-band' : ''}`}>
       <style href="stage-hero" precedence="low">{CSS}</style>
       <span className="sth-rays" />
       <span className="sth-eq">{BARS.map((h, i) => <i key={i} style={{ height: `${h}%`, background: `linear-gradient(180deg, hsl(${(185 + i * 9) % 360} 100% 68%), hsl(${(270 + i * 6) % 360} 95% 55% / .18))`, animationDelay: `${-((i * 37) % 11) / 10}s`, animationDuration: `${0.7 + ((i * 13) % 7) / 10}s` }} />)}</span>
@@ -74,14 +74,14 @@ export default function StageHero() {
         <span key={left} className="sth-beam" style={{ left, background: `linear-gradient(180deg, ${c}, ${c}00 82%)`, animationDelay: `${d}s`, ['--a' as string]: a, ['--b' as string]: b }} />
       ))}
       {/* the road and the notes on it */}
-      <span className="absolute inset-0 origin-[77%_100%] lg:origin-[79%_100%] lg:[transform:scale(1.65)]">
+      <span className={`absolute inset-0 ${band ? '' : 'origin-[77%_100%] lg:origin-[79%_100%] lg:[transform:scale(1.65)]'}`}>
         <span className="sth-road">
           {NOTES.map(([lane, c, dur, at]) => <i key={`${lane}-${at}`} className="sth-note" style={{ left: lane * 61 + 7, background: `radial-gradient(circle at 36% 30%, #fff, ${c} 42%, ${c} 70%, #2a0850)`, boxShadow: `0 0 20px 4px ${c}`, animationDuration: `${dur}s`, animationDelay: `${at - dur}s` }} />)}
           <i className="sth-line" />
         </span>
       </span>
       {/* three of the records behind, the stone in front */}
-      <span className="absolute left-(--fx) top-(--fy) h-0 w-0 [transform:scale(.86)] sm:[transform:scale(1.1)] lg:[transform:scale(1.46)]">
+      <span className={`absolute left-(--fx) top-(--fy) h-0 w-0 [transform:scale(.86)] ${band ? 'sm:[transform:scale(1.02)]' : 'sm:[transform:scale(1.1)] lg:[transform:scale(1.46)]'}`}>
         <span className="sth-float absolute [animation-delay:-3.2s]"><span className="sth-cover h-[86px] w-[86px]" style={{ left: -41, top: -119, transform: 'rotate(3deg)', ['--g' as string]: '#a48bff' }}><img {...cover('our-galaxy')} alt="" /></span></span>
         <span className="sth-float absolute"><span className="sth-cover h-[88px] w-[88px]" style={{ left: -92, top: -62, transform: 'rotate(-15deg)', ['--g' as string]: '#ff9a3a' }}><img {...cover('orange-summer')} alt="" /></span></span>
         <span className="sth-float absolute [animation-delay:-2.1s]"><span className="sth-cover h-[88px] w-[88px]" style={{ left: 6, top: -64, transform: 'rotate(14deg)', ['--g' as string]: '#37e6ff' }}><img {...cover('velocity-of-hammer')} alt="" /></span></span>
