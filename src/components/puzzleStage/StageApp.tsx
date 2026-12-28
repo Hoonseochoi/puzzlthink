@@ -4,27 +4,33 @@
 import { useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Judge, Outcome } from '@/lib/stage/play';
-import { fallOf } from '@/lib/stage/level';
+import { fallOf, ratingOf } from '@/lib/stage/level';
+import { STAGE_PATH, albumPath, pctText as pct, previewImage, resultText } from '@/lib/stage/share';
+import { drawStageCard } from '@/lib/stage/shareCard';
+import type { Reward } from '@/lib/stage/rewards';
 import { DIFF_EN, DIFF_KO, PRACTICE, SONGS, hasMoves, notesOf, songById, type Diff, type Song } from '@/lib/stage/songs';
 import { useBackClose } from '@/hooks/useBackClose';
+import { MomentCard } from '@/components/MomentShare';
 import { copyText } from '@/lib/kakaoShare';
 import { outLag, unlock } from './stageAudio';
 import StageAdSpace from './StageAdSpace';
 import StageTiming from './StageTiming';
-import StageCover from './StageCover';
+import StageCover, { StageBy } from './StageCover';
+import StageMake from './StageMake';
 import StagePlay from './StagePlay';
 import StageHome from './StageHome';
 import StageRecords from './StageRecords';
+import StageShare from './StageShare';
 import StageStudio from './StageStudio';
+import StageUnlocked from './StageUnlocked';
 import StageTabs, { type Tab } from './StageTabs';
-import { getDiff, getSong, getTouch, hasTouch, keepBest, knowsPlay, setDiff, setKnowsPlay, setSong, setTouch } from './stageStore';
+import { getDiff, getSong, getTouch, hasTouch, keepBest, keepWin, knowsPlay, setDiff, setKnowsPlay, setSong, setTouch } from './stageStore';
 
 /** 어긋난 가운뎃값이 이보다 크면 고쳐 주겠다고 물어요 (ms). */
 const WORTH_FIXING = 12;
 /** 밝은 화면의 색은 음반에서 와요. */
 const paintOf = (song: Song) => Object.fromEntries(Object.entries(song.art).map(([k, v]) => [`--${k}`, v])) as React.CSSProperties;
 const never = () => () => {};
-const pct = (acc: number) => `${(Math.floor(acc * 10000) / 100).toFixed(2)}%`;
 
 /** PC: 화면 오른쪽 한 줄은 어느 화면에서든 광고 자리예요 (오너 12/28). 화면이 바뀌어도 그대로 있어서 정식 때 광고를 다시 부르지 않고, 레일과는 150px 넘게 떨어져요. */
 const WIDE_PAD = '[@media(min-width:1180px)_and_(pointer:fine)]:pr-[324px]', WIDE_HIDE = '[@media(min-width:1180px)_and_(pointer:fine)]:hidden';
@@ -45,13 +51,14 @@ const recordText = (song: Song, diff: Diff, { o, log, touch, lag, drift }: Out) 
   log,
 ].join('\n');
 
-export default function StageApp() {
-  const t = useTranslations('PuzzleStage'), ko = useLocale() !== 'en';
+/** first: 공유 링크로 온 음반 · make: 곡 신청 안내로 바로 온 링크 */
+export default function StageApp({ first, make = false }: { first?: string; make?: boolean }) {
+  const t = useTranslations('PuzzleStage'), ts = useTranslations('ShareEvent'), ko = useLocale() !== 'en';
   const ready = useSyncExternalStore(never, () => true, () => false);
-  const [screen, setScreen] = useState<Tab | 'practice' | 'fit' | 'play' | 'result'>('stage');
-  const [picked, setPicked] = useState<Song | null>(null);
+  const [screen, setScreen] = useState<Tab | 'intro' | 'practice' | 'fit' | 'play' | 'result' | 'make'>(make ? 'make' : 'stage');
+  const [picked, setPicked] = useState<Song | null>(() => songById(first ?? ''));
   const [copied, setCopied] = useState(false);
-  const [out, setOut] = useState<{ o: Outcome; best: boolean; fixed: boolean; /** 이 판을 얼마나 옮기면 맞는지 */ drift: number | null; /** 노트마다 어긋난 ms */ log: string; /** 이 판에 쓴 보정값과 기기가 알려 준 소리 지연 (ms) */ touch: number; lag: number } | null>(null);
+  const [out, setOut] = useState<{ o: Outcome; /** 이 판으로 새로 열린 것 */ won: Reward[]; best: boolean; fixed: boolean; /** 이 판을 얼마나 옮기면 맞는지 */ drift: number | null; /** 노트마다 어긋난 ms */ log: string; /** 이 판에 쓴 보정값과 기기가 알려 준 소리 지연 (ms) */ touch: number; lag: number } | null>(null);
   /** 연습에서 박자를 쟀는지 */
   const [fit, setFit] = useState(false);
   /** 새 돌만 익히는 연습: 맞춰 둔 박자는 그대로 둬요 */
@@ -63,14 +70,15 @@ export default function StageApp() {
   const name = ko ? song.ko.title : song.en.title, level = ko ? DIFF_KO[diff] : DIFF_EN[diff];
 
   // 무대로 가는 버튼은 모두 여기로: 누른 순간에 소리를 열어요.
-  const go = () => { void unlock(); const known = knowsPlay(hasMoves(song, diff)); if (!known) setKeep(hasTouch()); setScreen(known ? 'play' : 'practice'); };
+  const go = () => { void unlock(); const known = knowsPlay(hasMoves(song, diff)); if (!known) setKeep(hasTouch()); setScreen(known ? 'play' : 'intro'); window.scrollTo(0, 0); };
+  const skip = () => { setKnowsPlay(); void unlock(); setScreen('play'); };
   const drill = () => { void unlock(); setKeep(false); setScreen('practice'); };
   const to = (s: Tab) => { setScreen(s); window.scrollTo(0, 0); };
   const home = () => to('stage');
   useBackClose(screen !== 'stage', home);
 
-  if (screen === 'practice') return <><StagePlay key="practice" song={PRACTICE} diff="easy" onQuit={home} onSkip={() => { setKnowsPlay(); void unlock(); setScreen('play'); }} onEnd={(_, __, drift) => { setKnowsPlay(); if (drift !== null && !keep) setTouch(getTouch() + drift); setFit(keep || drift !== null); setScreen('fit'); }} /><SideAd dark /></>;
-  if (screen === 'play') return <><StagePlay key="play" song={song} diff={diff} onQuit={home} onEnd={(o, log, drift) => { setCopied(false); setOut({ o, log, drift, best: keepBest(KEY, { score: o.score, acc: o.acc, grade: o.grade }), fixed: false, touch: getTouch(), lag: Math.round(outLag() * 1000) }); setScreen('result'); }} /><SideAd dark /></>;
+  if (screen === 'practice') return <><StagePlay key="practice" song={PRACTICE} diff="easy" onQuit={home} onSkip={skip} onEnd={(_, __, drift) => { setKnowsPlay(); if (drift !== null && !keep) setTouch(getTouch() + drift); setFit(keep || drift !== null); setScreen('fit'); }} /><SideAd dark /></>;
+  if (screen === 'play') return <><StagePlay key="play" song={song} diff={diff} onQuit={home} onEnd={(o, log, drift) => { setCopied(false); const won = keepWin(song.id, diff, o.grade); setOut({ o, won, log, drift, best: keepBest(KEY, { score: o.score, acc: o.acc, grade: o.grade }), fixed: false, touch: getTouch(), lag: Math.round(outLag() * 1000) }); setScreen('result'); }} /><SideAd dark /></>;
 
   // 바탕은 고른 음반의 색이에요. 음반마다 한 장씩 겹쳐 두고 흐리기만 바꿔서, 넘길 때 색이 부드럽게 이어져요
   const shell = (body: React.ReactNode, tab?: Tab) => (
@@ -83,8 +91,21 @@ export default function StageApp() {
       <SideAd dark={false} />
     </>);
 
+  // 튜토리얼이 갑자기 시작되지 않게, 먼저 알려 주고 눌러서 시작해요
+  if (screen === 'intro') return shell(
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col items-center justify-center px-5 py-10 text-center">
+      {/* eslint-disable-next-line @next/next/no-img-element -- 게임 아이콘 */}
+      <img src="/puzzle-stage/mark.webp" alt="" width={96} height={96} className="h-24 w-24 drop-shadow-[0_8px_18px_rgba(90,26,156,.35)]" />
+      <p className="mt-5 rounded-full bg-[#6a22b8] px-3.5 py-1.5 text-sm font-black text-white">{t('tutorial')}</p>
+      <h1 className="mt-3 text-2xl font-black">{t(keep ? 'introNew' : 'introTitle')}</h1>
+      <p className="mt-2 text-pretty text-[15px] leading-relaxed text-(--sub)">{t(keep ? 'introNewSub' : 'introSub', { name })}</p>
+      <button type="button" onClick={() => { void unlock(); setScreen('practice'); }} className="mt-6 h-14 w-full rounded-2xl bg-(--main) text-lg font-black text-white">{t('introStart')}</button>
+      <button type="button" onClick={skip} className="mt-2.5 h-14 w-full rounded-2xl bg-white text-lg font-black text-(--cool) shadow-sm">{t('introSkip')}</button>
+    </div>);
+
   if (screen === 'fit') return shell(
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col justify-center px-5 py-10 text-center">
+      <p className="mx-auto mb-3 rounded-full bg-[#6a22b8] px-3.5 py-1.5 text-sm font-black text-white">{t('tutorialDone')}</p>
       <h1 className="text-2xl font-black">{t(keep ? 'fitKeep' : fit ? 'fitDone' : 'fitNone')}</h1>
       <p className="mt-2 text-[15px] leading-relaxed text-(--sub)">{t(keep ? 'fitKeepSub' : fit ? 'fitDoneSub' : 'fitNoneSub')}</p>
       <StageTiming value={getTouch()} onChange={() => redraw((n) => n + 1)} className="mt-6" />
@@ -97,13 +118,17 @@ export default function StageApp() {
     const label = { perfect: t('jPerfect'), great: t('jGreat'), good: t('jGood'), miss: t('jMiss') };
     return shell(
       <div className="mx-auto w-full max-w-md px-5 pb-10 pt-8 text-center">
-        <StageCover song={song} className="mx-auto block w-28 rounded-xl shadow-lg" />
+        <div className="relative mx-auto w-28 overflow-hidden rounded-xl shadow-lg"><StageCover song={song} className="block w-full" /><StageBy song={song} small /></div>
         <p className="mt-3 text-sm font-bold text-(--sub)">{name} · {level}</p>
         <p className="mt-3 text-8xl font-black leading-none text-(--main)">{o.grade}</p>
         <p className="mt-3 text-3xl font-black tabular-nums">{o.score.toLocaleString('en-US')}</p>
         <p className="mt-1 font-bold tabular-nums text-(--sub)">{pct(o.acc)}{out.best && <span className="ml-2 text-(--main)">{t('newBest')}</span>}</p>
         <StageAdSpace size="h-[250px] w-[min(300px,calc(100vw-24px))]" className={`mt-4 flex pb-4 ${WIDE_HIDE}`} />
         <div className="mt-1 flex gap-2.5 [@media(min-width:1180px)_and_(pointer:fine)]:mt-5"><button type="button" onClick={go} className="h-14 flex-1 rounded-2xl bg-(--main) text-lg font-black text-white">{t('again')}</button><button type="button" onClick={home} className="h-14 flex-1 rounded-2xl bg-white text-lg font-black text-(--cool) shadow-sm">{t('toStage')}</button></div>
+        {out.won.length > 0 && <StageUnlocked items={out.won} song={song} onStudio={() => to('studio')} />}
+        <StageShare className="mt-4" url={albumPath(song, !ko)} text={resultText(song, diff, o, !ko)} image={previewImage(song)} fileName={`puzzlstage-${song.id}.png`}
+          picture={() => drawStageCard(song, { title: name, level, rating: ratingOf(notesOf(song, diff)), grade: o.grade, score: o.score.toLocaleString('en-US'), acc: pct(o.acc), combo: `${t('maxCombo')} ${o.maxCombo}`, full: o.tally.miss === 0, url: `puzzlthink.com${STAGE_PATH}` }, getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif')} />
+        {out.best && <MomentCard className="mt-3 bg-(--ink)" moment={{ kind: 'record', game: 'puzzlstage', url: albumPath(song, !ko), text: ts('momentRecord', { game: `PUZZLSTAGE ${name}`, score: `${level} ${o.grade} ${o.score.toLocaleString('en-US')}` }) }} />}
         <section className="mt-5 rounded-2xl bg-white p-3 text-left shadow-sm">
           {out.fixed ? <p className="px-1.5 pb-2.5 text-[15px] font-bold">{t('fixDone')}</p>
             : off !== null && Math.abs(off) >= WORTH_FIXING ? <div className="pb-2.5"><p className="px-1.5 text-[15px] font-bold leading-relaxed">{t(off < 0 ? 'fixFast' : 'fixSlow', { ms: Math.abs(off) })}</p><button type="button" onClick={() => { setTouch(out.touch + off); setOut({ ...out, fixed: true }); }} className="mt-2 h-12 w-full rounded-xl bg-(--cool) font-black text-white">{t('fix')}</button></div>
@@ -123,7 +148,8 @@ export default function StageApp() {
       </div>);
   }
 
+  if (screen === 'make') return shell(<StageMake onBack={home} />);
   if (screen === 'records') return shell(<StageRecords onOpen={(s, d) => { pickSong(s); setDiff(d); home(); }} />, 'records');
-  if (screen === 'studio') return shell(<StageStudio onPractice={drill} onChange={() => redraw((n) => n + 1)} />, 'studio');
-  return shell(<StageHome song={song} diff={diff} ready={ready} onSong={pickSong} onDiff={(d) => { setDiff(d); redraw((n) => n + 1); }} onPlay={go} adHide={WIDE_HIDE} />, 'stage');
+  if (screen === 'studio') return shell(<StageStudio song={song} onPractice={drill} onChange={() => redraw((n) => n + 1)} />, 'studio');
+  return shell(<StageHome song={song} diff={diff} ready={ready} onSong={pickSong} onDiff={(d) => { setDiff(d); redraw((n) => n + 1); }} onPlay={go} onMake={() => { setScreen('make'); window.scrollTo(0, 0); }} adHide={WIDE_HIDE} />, 'stage');
 }

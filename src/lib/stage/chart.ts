@@ -41,10 +41,15 @@ const MIN_TAIL = 0.06;
 
 type Raw = { t: number; lane: number; kind: NoteKind; end?: number; toLane?: number; dir?: -1 | 1 };
 
+/** Some tracks play their notes on a slightly different 16th grid than the one their bars follow (03번 음반: 174 BPM bars, notes on a 170 BPM grid). `at` is where that grid starts, in seconds. */
+export type Grid = { bpm: number; at: number };
+/** The moment a written slot is really heard: the nearest line of the track's own grid. */
+export const snap = (t: number, grid?: Grid) => (grid ? grid.at + Math.round((t - grid.at) / (15 / grid.bpm)) * (15 / grid.bpm) : t);
+
 /** Turns a chart's blocks into notes, in time order. `offset` is the first bar's downbeat, `bpm` the song's tempo. */
-export function compile(chart: Chart, bpm: number, offset: number): Note[] {
+export function compile(chart: Chart, bpm: number, offset: number, grid?: Grid): Note[] {
   const beat = 60 / bpm, six = beat / 4;
-  const timeOf = (bar: number, slot: number) => offset + (bar - 1) * beat * 4 + slot * six;
+  const timeOf = (bar: number, slot: number) => snap(offset + (bar - 1) * beat * 4 + slot * six, grid);
   const out: Raw[] = [];
   const holdOpen: (number | null)[] = [null, null, null, null];
   const slideOpen: { t: number; lane: number }[] = [];

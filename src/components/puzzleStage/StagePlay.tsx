@@ -9,11 +9,11 @@ import type { Outcome } from '@/lib/stage/play';
 import { useBackClose } from '@/hooks/useBackClose';
 import { audioUrl, barSeconds, notesOf, practiceStep, type Diff, type Song } from '@/lib/stage/songs';
 import { audioContext, loadTrack, now, outLag, playTrack, stoneSound, timeOf, unlock } from './stageAudio';
-import { draw, fieldOf, laneAt, type Field, type Fx } from './stageDraw';
+import { PLAIN, draw, fieldOf, laneAt, warm, type Field, type Fx } from './stageDraw';
 import { Run } from './stageEngine';
 import StageAdSpace from './StageAdSpace';
 import StageCover from './StageCover';
-import { canBuzz, getBuzz, getTick, getTouch } from './stageStore';
+import { canBuzz, getBuzz, getLook, getTick, getTouch } from './stageStore';
 
 /** 왼손 두 개, 오른손 두 개. 손이 어깨너비로 벌어지게 떨어뜨렸어요. 글자가 아니라 자리(code)로 봐서 한글 자판이어도 그대로 돼요. */
 const KEYS = ['KeyA', 'KeyS', 'KeyK', 'KeyL'], CAPS = ['A', 'S', 'K', 'L'];
@@ -31,7 +31,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit, onSkip }: { onSki
   useEffect(() => { end.current = onEnd; });
 
   useEffect(() => {
-    const el = canvas.current!, g = el.getContext('2d')!, bar = barSeconds(song), beat = bar / 4, touch = getTouch() / 1000, fall = fallOf(song.bpm, diff), tick = getTick(), buzz = canBuzz() && getBuzz();
+    const el = canvas.current!, g = el.getContext('2d')!, bar = barSeconds(song), beat = bar / 4, touch = getTouch() / 1000, fall = fallOf(song.bpm, diff), tick = getTick(), buzz = canBuzz() && getBuzz(), look = practice ? PLAIN : getLook(); // 튜토리얼은 글과 그림이 맞게 늘 기본으로
     const keys = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? CAPS : null, fx: Fx[] = [], fingers = new Map<number, number>(), downAt = new Map<number, number>();
     const run = new Run(notesOf(song, diff), bar, (h) => { if (practice && h.judge === 'miss') return; /* 아직 박자를 재는 중이라 놓침은 안 보여 줘요 */ fx.push({ lane: h.lane, judge: h.judge, at: performance.now(), dir: h.dir }); if (fx.length > 14) fx.shift(); });
     let field: Field = fieldOf(1, 1), dpr = 1, raf = 0, dead = false, playing = false, at = 0, from = 0, stop = () => {}, buffer: AudioBuffer | null = null;
@@ -43,11 +43,11 @@ export default function StagePlay({ song, diff, onEnd, onQuit, onSkip }: { onSki
 
     const size = () => {
       const b = el.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
-      el.width = Math.round(b.width * dpr); el.height = Math.round(b.height * dpr); field = fieldOf(b.width, b.height);
+      el.width = Math.round(b.width * dpr); el.height = Math.round(b.height * dpr); field = fieldOf(b.width, b.height); warm(field, dpr, song.art, look);
     };
     const paint = () => {
       const c = now(), s = seen(c);
-      draw(g, field, dpr, { run, t: s, fall, beat, offset: song.offset, tint: song.art, pressed: [...fingers.values()], fx, keys });
+      draw(g, field, dpr, { run, t: s, fall, beat, offset: song.offset, grid: song.grid, tint: song.art, look, pressed: [...fingers.values()], fx, keys });
       if (scoreEl.current) scoreEl.current.textContent = run.score.toLocaleString('en-US');
       if (accEl.current) accEl.current.textContent = `${(Math.floor(run.acc * 10000) / 100).toFixed(2)}%`;
       if (doneEl.current) doneEl.current.style.transform = `scaleX(${Math.min(1, Math.max(0, (s - (song.from ?? 0)) / (song.until - (song.from ?? 0))))})`;
@@ -123,11 +123,12 @@ export default function StagePlay({ song, diff, onEnd, onQuit, onSkip }: { onSki
           <div className="h-[3px] bg-white/15"><div ref={doneEl} className="h-full origin-left" style={{ transform: 'scaleX(0)', background: song.art.neon }} /></div>
           <div className="mx-auto flex max-w-[480px] items-start justify-between px-3 pt-2.5">
             <button type="button" onClick={pause} aria-label={t('pause')} className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/35"><Pause size={18} fill="currentColor" /></button>
+            {practice && <p className="flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[15px] font-black text-[#6a22b8]">{t('tutorial')}<span className="text-xs tabular-nums text-[#6a22b8]/70">{step + 1}/5</span></p>}
             {practice && <button type="button" onClick={onSkip} className="pointer-events-auto h-11 rounded-full border border-white/25 bg-black/35 px-4 text-sm font-black">{t('skip')}</button>}
             <div className={`text-right italic tabular-nums ${practice ? 'hidden' : ''}`}><span ref={scoreEl} className="block text-[26px] font-black leading-none">0</span><span ref={accEl} className="mt-1 block text-xs font-bold text-white/70">100.00%</span></div>
           </div>
         </div>
-        {practice && phase === 'play' && <p className="pointer-events-none absolute inset-x-0 top-[15%] z-10 break-keep px-6 text-center text-lg font-black leading-snug [text-shadow:0_2px_8px_#000]">{t((['tut0', 'tut1', 'tutFlick', 'tutSlide', 'tut2'] as const)[step])}<span className="mt-1 hidden text-sm font-bold [@media(hover:hover)_and_(pointer:fine)]:block">{t('howKeys')}</span></p>}
+        {practice && phase === 'play' && <p className="pointer-events-none absolute inset-x-0 top-[15%] z-10 whitespace-pre-line break-keep px-6 text-center text-lg font-black leading-snug [text-shadow:0_2px_8px_#000]">{t((['tut0', 'tut1', 'tutFlick', 'tutSlide', 'tut2'] as const)[step])}<span className="mt-1 hidden text-sm font-bold [@media(hover:hover)_and_(pointer:fine)]:block">{t('howKeys')}</span></p>}
         {phase !== 'play' && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/75 px-8 text-center">
             <p className="mb-2 text-xl font-black">{t(phase === 'loading' ? 'loading' : phase === 'failed' ? 'failed' : 'paused')}</p>

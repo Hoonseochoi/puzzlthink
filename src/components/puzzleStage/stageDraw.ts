@@ -1,115 +1,75 @@
 // 무대 그림. 한 프레임을 통째로 다시 그려요. 노트가 멀리서 달려오는 원근 레일이고, 번짐이 들어가는 것(레일·노트·불빛)은 미리 그려 두고 찍어요 (휴대폰에서 매번 번짐을 그리면 느려요).
 // 치는 중에는 읽을 글을 두지 않아요: 숫자와 판정 한 마디뿐이고, 피버까지 얼마나 남았는지는 양쪽 레일이 차오르는 걸로 보여요.
 // 피버의 화려함은 레일 바깥에만 둬요 (폭죽, 무지개 테두리). 노트가 내려오는 안쪽은 오히려 더 어둡고 조용해야 치기 편해요 (오너 12/28).
+// 무엇으로 그릴지(스킨 · 노트 · 노트패드)는 look 으로 받아요. 자리와 크기는 look 과 상관없이 늘 같아요.
+import { snap, type Grid } from '@/lib/stage/chart';
 import { FEVER_BARS, FEVER_COMBO, type Judge } from '@/lib/stage/play';
-import type { Note, NoteKind } from '@/lib/stage/chart';
+import type { Note } from '@/lib/stage/chart';
 import type { Run } from './stageEngine';
+import { TOP, type Field, type Tint, fade, fieldOf, heightAt, lens, light, scaleAt, sheet, widthAt } from './stageSheet';
+import { FLOW, HOLD, HOT, type NoteId, arrows, flickHi, flickRim, noteSheet } from './stageNotes';
+import { PADS, type PadDesign, type PadId, type PadInk, neonBar } from './stagePads';
+import { type Skin, skinOf, sparkSheet } from './stageSkins';
 
+export { fieldOf, type Field };
+/** 고른 꾸미기 한 벌. */
+export type Look = { skin: string; note: NoteId; pad: PadId };
+export const PLAIN: Look = { skin: 'album', note: 'stone', pad: 'glass' };
 export type Fx = { lane: number; judge: Judge; at: number; /** 튕김돌을 민 쪽 */ dir?: -1 | 1 };
-export type Field = { w: number; h: number; x: number; laneW: number; line: number };
-export type Tint = { line: string; neon: string };
 const WORD: Record<Judge, string> = { perfect: 'PERFECT', great: 'GREAT', good: 'GOOD', miss: 'MISS' };
 const GLOW: Record<Judge, string> = { perfect: '#fff3b0', great: '#7dffc6', good: '#7cc7ff', miss: '#ff5c7a' };
-const GOLD = '#ffd45e', HOLD = '#c26bff', HOT = '#ff3d9a', PARTY = '#8f5bff', FLICK = '#ff4747', FLOW = '#2fe08a';
+const GOLD = '#ffd45e';
+const inkOf = (skin: Skin, tint: Tint, fever: boolean): PadInk => ({ neon: fever ? skin.party : tint.neon, line: fever ? GOLD : tint.line, hit: fever ? '#c9a8ff' : tint.neon, fever });
 /** 피버가 터지고 레일이 아래에서 위로 다 바뀌기까지 (초). */
 const SWEEP = 0.55;
-/** 원근의 세기: 맨 위 레일 폭이 판정선 폭의 1/(1+DEEP). */
-const DEEP = 1.25;
 const FONT = 'system-ui, -apple-system, sans-serif';
 
-export function fieldOf(w: number, h: number): Field {
-  const width = Math.min(w - 20, 480), x = (w - width) / 2;
-  return { w, h, x, laneW: width / 4, line: Math.round(h * 0.78) };
-}
-/** 높이 y에서 레일이 판정선보다 몇 배 넓은지. */
-const widthAt = (f: Field, y: number) => ((y / f.line) * DEEP + 1) / (1 + DEEP);
 /** 화면의 이 자리는 몇 번 줄인지. 눈에 보이는 칸과 똑같이 갈려요: 판정선 아래 칸은 바닥까지 전부, 위쪽도 줄을 따라 받아요. 레일 밖은 가까운 줄이에요. */
 export const laneAt = (f: Field, x: number, y: number) => Math.min(3, Math.max(0, Math.floor((x - f.w / 2) / (f.laneW * widthAt(f, y)) + 2)));
 
-/** 깊이 z (0 판정선, 1 맨 위) → 크기와 높이. */
-const scaleAt = (z: number) => 1 / (1 + DEEP * Math.max(-0.35, z));
-const heightAt = (f: Field, s: number) => f.line * (((1 + DEEP) * s - 1) / DEEP);
-
-const sheets = new Map<string, HTMLCanvasElement>();
-function sheet(key: string, w: number, h: number, dpr: number, paint: (g: CanvasRenderingContext2D) => void): HTMLCanvasElement {
-  const k = `${key}:${w}:${h}:${dpr}`, old = sheets.get(k);
-  if (old) return old;
-  if (sheets.size > 24) sheets.clear();
-  const c = document.createElement('canvas'); c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr);
-  const g = c.getContext('2d')!; g.scale(dpr, dpr); paint(g); sheets.set(k, c);
-  return c;
-}
-
-/** 레일 바닥, 양쪽 네온, 판정선. 크기나 색이 바뀔 때만 다시 그려요. */
-function rail(f: Field, dpr: number, tint: Tint, fever: boolean) {
-  return sheet(`rail:${fever}:${tint.line}:${tint.neon}:${f.line}`, f.w, f.h, dpr, (g) => {
-    const cx = f.w / 2, half = f.laneW * 2, top = 1 / (1 + DEEP), foot = widthAt(f, f.h), side = (s: number, k: number) => cx + half * s * k;
-    const path = () => { g.beginPath(); g.moveTo(side(top, -1), 0); g.lineTo(side(top, 1), 0); g.lineTo(side(foot, 1), f.h); g.lineTo(side(foot, -1), f.h); g.closePath(); };
-    const floor = g.createLinearGradient(0, 0, 0, f.h);
-    floor.addColorStop(0, `rgba(4,6,14,${fever ? 0.78 : 0.35})`); floor.addColorStop(0.35, `rgba(4,6,14,${fever ? 0.88 : 0.72})`); floor.addColorStop(1, `rgba(4,6,14,${fever ? 0.94 : 0.9})`);
-    path(); g.fillStyle = floor; g.fill();
-    const warm = g.createLinearGradient(0, f.line * 0.45, 0, f.line);
-    warm.addColorStop(0, `${fever ? PARTY : tint.neon}00`); warm.addColorStop(1, fever ? `${PARTY}2e` : `${tint.neon}38`);
-    path(); g.fillStyle = warm; g.fill();
+/** 스킨의 뒤 그림, 레일 바닥, 양쪽 네온, 누르는 칸, 판정선까지 한 장. 화면만 한 그림은 매 프레임 이 한 장만 찍어요 (두 장이면 느린 휴대폰에서 프레임이 떨어져요). 크기나 색이나 꾸미기가 바뀔 때만 다시 그려요. */
+function rail(f: Field, dpr: number, tint: Tint, fever: boolean, look: Look, skin: Skin) {
+  const ink = inkOf(skin, tint, fever);
+  return sheet(`rail:${look.skin}:${look.pad}:${fever}:${tint.line}:${tint.neon}:${f.line}`, f.w, f.h, dpr, (g) => {
+    const cx = f.w / 2, half = f.laneW * 2, foot = widthAt(f, f.h), pad: PadDesign = PADS[look.pad], side = (s: number, k: number) => cx + half * s * k, rgb = skin.floor ?? '4,6,14', warm = fever ? skin.party : tint.neon;
+    skin.back?.(g, f, fever); g.globalAlpha = 1;
+    const path = () => { g.beginPath(); g.moveTo(side(TOP, -1), 0); g.lineTo(side(TOP, 1), 0); g.lineTo(side(foot, 1), f.h); g.lineTo(side(foot, -1), f.h); g.closePath(); };
+    // 뒤 그림이 화려한 스킨은 맨 위부터 더 어둡게 받쳐요
+    path(); g.fillStyle = fade(g, 0, f.h, [[0, `rgba(${rgb},${skin.back ? (fever ? 0.86 : 0.66) : fever ? 0.78 : 0.35})`], [0.35, `rgba(${rgb},${skin.back ? (fever ? 0.9 : 0.82) : fever ? 0.88 : 0.72})`], [1, `rgba(${rgb},${fever ? 0.94 : 0.9})`]]); g.fill();
+    path(); g.fillStyle = fade(g, f.line * 0.45, f.line, [[0, `${warm}00`], [1, `${warm}${fever ? '2e' : '38'}`]]); g.fill();
+    if (skin.inlay) { g.save(); path(); g.clip(); skin.inlay(g, f); g.restore(); }
     // 줄 사이: 위로 갈수록 사라져요
-    const thin = g.createLinearGradient(0, 0, 0, f.line); thin.addColorStop(0, 'rgba(255,255,255,0)'); thin.addColorStop(1, 'rgba(255,255,255,.26)');
-    g.strokeStyle = thin; g.lineWidth = 1; g.beginPath();
-    for (const k of [-0.5, 0, 0.5]) { g.moveTo(side(top, k), 0); g.lineTo(side(foot, k), f.h); }
+    g.strokeStyle = fade(g, 0, f.line, [[0, 'rgba(255,255,255,0)'], [1, 'rgba(255,255,255,.26)']]); g.lineWidth = 1; g.beginPath();
+    for (const k of [-0.5, 0, 0.5]) { g.moveTo(side(TOP, k), 0); g.lineTo(side(foot, k), f.h); }
     g.stroke();
-    // 누르는 칸: 판정선 아래 전부
-    const pad = g.createLinearGradient(0, f.line, 0, f.h); pad.addColorStop(0, `${fever ? PARTY : tint.neon}${fever ? '6b' : '4d'}`); pad.addColorStop(1, `${fever ? PARTY : tint.neon}${fever ? '2b' : '14'}`);
-    for (let i = -2; i < 2; i += 1) { g.beginPath(); g.moveTo(cx + (i * f.laneW + 3), f.line + 6); g.lineTo(cx + ((i + 1) * f.laneW - 3), f.line + 6); g.lineTo(cx + ((i + 1) * f.laneW * foot - 3), f.h); g.lineTo(cx + (i * f.laneW * foot + 3), f.h); g.closePath(); g.fillStyle = pad; g.fill(); g.strokeStyle = 'rgba(255,255,255,.2)'; g.stroke(); }
+    pad.cells(g, f, ink);
     // 양쪽 네온
-    const edge = g.createLinearGradient(0, 0, 0, f.h); edge.addColorStop(0, `${tint.neon}00`); edge.addColorStop(0.3, `${tint.neon}aa`); edge.addColorStop(1, tint.neon);
-    g.strokeStyle = edge; g.shadowColor = tint.neon; g.shadowBlur = 14 * dpr; g.lineWidth = 2;
-    for (const k of [-1, 1]) { g.beginPath(); g.moveTo(side(top, k), 0); g.lineTo(side(foot, k), f.h); g.stroke(); }
-    // 판정선: 가운데가 하얗게 타고 양옆이 색으로 번져요
-    const c = fever ? GOLD : tint.line, bar = g.createLinearGradient(side(1, -1), 0, side(1, 1), 0);
-    bar.addColorStop(0, c); bar.addColorStop(0.5, '#ffffff'); bar.addColorStop(1, c);
-    g.shadowColor = c; g.shadowBlur = 20 * dpr; g.fillStyle = bar;
-    for (let i = 0; i < 2; i += 1) g.fillRect(side(1, -1), f.line - 2, half * 2, 4);
+    g.strokeStyle = fade(g, 0, f.h, [[0, `${tint.neon}00`], [0.3, `${tint.neon}aa`], [1, tint.neon]]); g.shadowColor = tint.neon; g.shadowBlur = 14 * dpr; g.lineWidth = 2;
+    for (const k of [-1, 1]) { g.beginPath(); g.moveTo(side(TOP, k), 0); g.lineTo(side(foot, k), f.h); g.stroke(); }
+    g.shadowBlur = 0;
+    (pad.bar ?? neonBar)(g, f, ink, dpr);
   });
 }
 
-/** 노트: 옆에서 본 바둑돌. 납작한 렌즈 모양에 네온 테두리예요. */
-function lens(g: CanvasRenderingContext2D, rx: number, ry: number) { g.beginPath(); g.moveTo(-rx, 0); g.bezierCurveTo(-rx * 0.86, -ry * 1.32, rx * 0.86, -ry * 1.32, rx, 0); g.bezierCurveTo(rx * 0.86, ry * 1.32, -rx * 0.86, ry * 1.32, -rx, 0); g.closePath(); }
-const PAD = 18;
-function stone(kind: NoteKind, laneW: number, dpr: number, neon: string, fever: boolean) {
-  const rx = laneW * 0.47, ry = laneW * 0.21, w = rx * 2 + PAD * 2, h = ry * 2 + PAD * 2, rim = kind === 'flick' ? FLICK : kind === 'slide' ? FLOW : kind === 'tap' ? (fever ? '#ffb01f' : neon) : fever ? HOT : HOLD;
-  return sheet(`${kind}:${rim}`, w, h, dpr, (g) => {
-    g.translate(w / 2, h / 2); g.lineJoin = 'round';
-    g.shadowColor = rim; g.shadowBlur = 13 * dpr; g.fillStyle = rim; lens(g, rx, ry); g.fill(); g.fill(); g.shadowBlur = 0;
-    const body = g.createLinearGradient(0, -ry, 0, ry);
-    if (kind === 'flick') { body.addColorStop(0, '#ff8a7a'); body.addColorStop(1, '#e01f2d'); } else if (kind === 'slide') { body.addColorStop(0, '#e2fff0'); body.addColorStop(0.5, '#8df5bf'); body.addColorStop(1, '#12b368'); } else if (fever) { body.addColorStop(0, '#ffffff'); body.addColorStop(0.6, kind === 'tap' ? '#fffbe8' : '#ffd0e6'); body.addColorStop(1, kind === 'tap' ? '#ffdf85' : '#ff4fa3'); } else if (kind === 'tap') { body.addColorStop(0, '#ffffff'); body.addColorStop(0.5, '#ffffff'); body.addColorStop(1, '#cfe6f5'); } else { body.addColorStop(0, '#f7e4ff'); body.addColorStop(0.5, '#dc9bff'); body.addColorStop(1, '#a13df0'); }
-    g.fillStyle = body; lens(g, rx - 3.5, ry - 3); g.fill();
-    if (kind === 'flick') return;
-    g.fillStyle = rim; g.globalAlpha = kind === 'tap' ? 0.9 : 1; if (kind !== 'tap') g.fillStyle = '#ffffff'; lens(g, rx * 0.4, ry * 0.16); g.fill();
-  });
+/** 곡이 시작되기 전에: 피버 때 처음 쓰는 그림까지 다 만들어 둬요. 안 하면 피버가 터지는 순간에 멈칫해요. */
+export function warm(f: Field, dpr: number, song: Tint, look: Look) {
+  if (f.laneW <= 0) return; // 화면이 닫히는 순간에는 크기가 0으로 와요
+  const skin = skinOf(look.skin), tint = skin.tint ?? song;
+  for (const fever of [false, true]) { rail(f, dpr, tint, fever, look, skin); for (const k of ['tap', 'hold', 'slide', 'left', 'right'] as const) noteSheet(look.note, k, f.laneW, dpr, tint.neon, fever); }
+  for (const c of skin.spark) { light(c); if (skin.shape !== 'line') sparkSheet(skin.shape, c); }
 }
-/** 튕김돌의 화살표 두 개: 돌 위에 하얗게 얹혀요. */
-function arrows(g: CanvasRenderingContext2D, x: number, y: number, k: number, laneW: number, dir: number, beat: number) {
-  g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#ffffff';
-  for (let i = 0; i < 3; i += 1) {
-    const a = laneW * k * (-0.2 + i * 0.24 + beat * 0.05) * dir, up = laneW * k * 0.115, out = laneW * k * 0.11 * dir;
-    g.globalAlpha *= i === 2 ? 0.75 : 1; g.lineWidth = Math.max(2, laneW * 0.06 * k); g.beginPath(); g.moveTo(x + a, y - up); g.lineTo(x + a + out, y); g.lineTo(x + a, y + up); g.stroke();
-  }
-  g.lineCap = 'butt';
-}
+
 /** 흐름돌이 `time`에 어느 줄 위에 있는지 (줄 사이는 소수). 가운데에서 빠르게 넘어가요. */
 export function laneOf(n: Note, time: number): number {
   if (n.toLane === undefined || !n.end) return n.lane;
   const u = Math.min(1, Math.max(0, (time - n.t) / (n.end - n.t))), v = Math.min(1, Math.max(0, (u - 0.25) / 0.6));
   return n.lane + (n.toLane - n.lane) * v * v * (3 - 2 * v);
 }
-/** 둥근 불빛 한 덩이 (더하기로 겹쳐 찍어요). */
-const light = (color: string) => sheet(`light:${color}`, 128, 128, 1, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, `${color}ff`); r.addColorStop(0.3, `${color}77`); r.addColorStop(1, `${color}00`); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+type Scene = { run: Run; /** 곡의 몇 초 */ t: number; /** 노트가 맨 위에서 판정선까지 오는 시간 (초) */ fall: number; beat: number; offset: number; /** 소리가 붙는 격자 (있는 곡만) */ grid?: Grid; tint: Tint; look?: Look; pressed: readonly number[]; fx: readonly Fx[]; /** 키보드로 칠 때만: 칸에 적는 글자 */ keys: readonly string[] | null };
 
-type Scene = { run: Run; /** 곡의 몇 초 */ t: number; /** 노트가 맨 위에서 판정선까지 오는 시간 (초) */ fall: number; beat: number; offset: number; tint: Tint; pressed: readonly number[]; fx: readonly Fx[]; /** 키보드로 칠 때만: 칸에 적는 글자 */ keys: readonly string[] | null };
-
-const SPARK = ['#ffd45e', '#ff7ab8', '#7df0ff', '#b79bff', '#9dffb0'];
 /** 폭죽: 박마다 왼쪽과 오른쪽에서 번갈아, 마디 첫 박에는 양쪽에서 팡 터져요. 레일보다 먼저 그려서 안쪽으로는 넘어오지 않아요. */
-function fireworks(g: CanvasRenderingContext2D, f: Field, t: number, beat: number, offset: number, since: number) {
-  const now = (t - offset) / beat, life = 1 / beat; // 한 발은 1초
+function fireworks(g: CanvasRenderingContext2D, f: Field, t: number, beat: number, offset: number, since: number, skin: Skin) {
+  const SPARK = skin.spark, now = (t - offset) / beat, life = 1 / beat; // 한 발은 1초
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   for (let k = Math.floor(now); k > now - life; k -= 1) {
     if (offset + k * beat < since - beat * 0.5) break;
@@ -122,8 +82,8 @@ function fireworks(g: CanvasRenderingContext2D, f: Field, t: number, beat: numbe
         const count = ring ? 8 : 14, far = r * (ring ? 0.55 : 1), d = far * o, e = far * Math.max(0, o - 0.55 * (1 - a)), fall = r * 0.45 * a * a, color = ring ? c2 : c;
         g.globalAlpha = (1 - a) ** 0.7; g.strokeStyle = color; g.lineWidth = 4.5 * (1 - a) + 1; g.beginPath();
         for (let i = 0; i < count; i += 1) { const q = (i / count) * Math.PI * 2 + n * 3; g.moveTo(x + Math.cos(q) * e, y + Math.sin(q) * e + fall * 0.6); g.lineTo(x + Math.cos(q) * d, y + Math.sin(q) * d + fall); }
-        g.stroke();
-        const z = ring ? 12 : 17, im = light(color);
+        if (skin.shape === 'line') g.stroke();
+        const z = skin.shape === 'line' ? (ring ? 12 : 17) : (ring ? 17 : 24) * (1 - a * 0.4), im = skin.shape === 'line' ? light(color) : sparkSheet(skin.shape, color);
         for (let i = 0; i < count; i += 1) { const q = (i / count) * Math.PI * 2 + n * 3; g.drawImage(im, x + Math.cos(q) * d - z / 2, y + Math.sin(q) * d + fall - z / 2, z, z); }
       }
     }
@@ -131,39 +91,49 @@ function fireworks(g: CanvasRenderingContext2D, f: Field, t: number, beat: numbe
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.lineCap = 'butt';
 }
 
+/** 피버의 양쪽 테두리: 고른 색들이 아래에서 위로 돌아요. */
+function flowing(c: CanvasGradient, colors: readonly string[], t: number) { const n = colors.length, at = (((t * 0.6) % 1) + 1) % 1; for (let i = 0; i < n * 2; i += 1) c.addColorStop((i + at) / (n * 2), colors[i % n]); }
+
 export function draw(g: CanvasRenderingContext2D, f: Field, dpr: number, s: Scene) {
-  const { w, h, line, laneW } = f, { t, run, tint } = s, fever = run.fever(t), { fall } = s, cx = w / 2, half = laneW * 2, real = performance.now();
+  const { w, h, line, laneW } = f, { t, run, look = PLAIN } = s, skin = skinOf(look.skin), tint = skin.tint ?? s.tint, pad: PadDesign = PADS[look.pad], fever = run.fever(t), { fall } = s, cx = w / 2, half = laneW * 2, real = performance.now();
   const pulse = (1 - ((((t - s.offset) / s.beat) % 1) + 1) % 1) ** 2;
   const at = (time: number) => { const k = scaleAt((time - t) / fall); return { k, y: heightAt(f, k) }; };
   const xOf = (lane: number, k: number) => cx + (lane - 1.5) * laneW * k;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, w, h);
+  const { party } = skin, ink = inkOf(skin, tint, fever);
+  const beats = (t - s.offset) / s.beat, moment = { t, beats, pulse, fever };
+  // 피버가 터지면 새 레일이 판정선에서 위로 쓸고 올라가요. 앞머리(front)를 지난 노트부터 금빛으로 바뀌어요
+  const since = fever ? t - (run.feverUntil - FEVER_BARS * s.beat * 4) : 0, swept = Math.min(1, since / SWEEP), front = fever ? line * (1 - swept) ** 1.6 : Infinity;
+  const floor = () => { const cut = Math.min(h, front), put = (on: boolean, y: number, tall: number) => { if (tall > 0) g.drawImage(rail(f, dpr, tint, on, look, skin), 0, y * dpr, w * dpr, tall * dpr, 0, y, w, tall); }; put(false, 0, cut); put(true, cut, h - cut); };
+  // 뒤 그림이 있는 스킨은 바탕을 먼저 깔고, 움직이는 것은 레일 바깥에만 그려요. 없으면 불빛 위에 레일을 덮어요
+  const foot = widthAt(f, h);
+  if (skin.back) { floor(); g.save(); g.beginPath(); for (const e of [-1, 1]) { const x = e < 0 ? 0 : w; g.moveTo(x, 0); g.lineTo(cx + e * half * TOP, 0); g.lineTo(cx + e * half * foot, h); g.lineTo(x, h); g.closePath(); } g.clip(); skin.move?.(g, f, dpr, moment); }
 
   // 레일 끝의 빛: 박마다 숨 쉬어요
   g.globalCompositeOperation = 'lighter';
   const sun = w * 1.15 * (1 + pulse * 0.08);
-  g.globalAlpha = fever ? 0.22 : 0.26 + pulse * 0.2; g.drawImage(light(fever ? PARTY : tint.neon), cx - sun / 2, -sun * 0.5, sun, sun);
+  g.globalAlpha = fever ? 0.22 : 0.26 + pulse * 0.2; g.drawImage(light(fever ? party : tint.neon), cx - sun / 2, -sun * 0.5, sun, sun);
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-  // 피버가 터지면 새 레일이 판정선에서 위로 쓸고 올라가요. 앞머리(front)를 지난 노트부터 금빛으로 바뀌어요
-  const since = fever ? t - (run.feverUntil - FEVER_BARS * s.beat * 4) : 0, swept = Math.min(1, since / SWEEP), front = fever ? line * (1 - swept) ** 1.6 : Infinity;
-  if (fever) fireworks(g, f, t, s.beat, s.offset, run.feverUntil - FEVER_BARS * s.beat * 4);
-  if (!fever || swept < 1) g.drawImage(rail(f, dpr, tint, false), 0, 0, w, h);
+  if (fever) fireworks(g, f, t, s.beat, s.offset, run.feverUntil - FEVER_BARS * s.beat * 4, skin);
+  if (skin.back) g.restore(); else floor();
   if (fever) {
     g.save(); g.beginPath(); g.rect(0, front, w, h - front); g.clip();
-    g.drawImage(rail(f, dpr, tint, true), 0, 0, w, h);
     // 바깥 두 줄만 무지갯빛으로 흘러요
     const flow = g.createLinearGradient(0, 0, 0, h);
-    for (let i = 0; i <= 6; i += 1) flow.addColorStop(i / 6, `hsl(${(((i * 50 - t * 120) % 360) + 360) % 360} 100% 68%)`);
-    const top = 1 / (1 + DEEP), foot = widthAt(f, h);
+    if (skin.edge) flowing(flow, skin.edge, t); else for (let i = 0; i <= 6; i += 1) flow.addColorStop(i / 6, `hsl(${(((i * 50 - t * 120) % 360) + 360) % 360} 100% 68%)`);
     g.strokeStyle = flow;
-    for (const [wide, alpha] of [[10 + pulse * 5, 0.25], [3.5, 1]]) { g.lineWidth = wide; g.globalAlpha = alpha; g.beginPath(); for (const i of [-2, 2]) { g.moveTo(cx + i * laneW * top, 0); g.lineTo(cx + i * laneW * foot, h); } g.stroke(); }
+    for (const [wide, alpha] of [[10 + pulse * 5, 0.25], [3.5, 1]]) { g.lineWidth = wide; g.globalAlpha = alpha; g.beginPath(); for (const i of [-2, 2]) { g.moveTo(cx + i * laneW * TOP, 0); g.lineTo(cx + i * laneW * foot, h); } g.stroke(); }
     g.restore();
     if (swept < 1) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - swept) * 0.6; g.drawImage(light(GOLD), -w * 0.2, front - 30, w * 1.4, 60); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
   }
 
+  skin.trim?.(g, f, dpr, moment);
+  pad.live?.(g, f, ink, { pulse, beats, pressed: s.pressed });
+
   // 박 줄과 레일 옆 불빛이 같이 달려와요
   for (let k = Math.ceil((t - s.offset) / s.beat); ; k += 1) {
-    const time = s.offset + k * s.beat, z = (time - t) / fall;
+    const time = snap(s.offset + k * s.beat, s.grid), z = (time - t) / fall;
     if (z > 1) break;
     const p = at(time), first = k % 4 === 0, near = 1 - z;
     g.fillStyle = `rgba(255,255,255,${(first ? 0.34 : 0.1) * near})`; g.fillRect(cx - half * p.k, p.y - p.k, half * 2 * p.k, (first ? 2 : 1) * p.k);
@@ -182,12 +152,10 @@ export function draw(g: CanvasRenderingContext2D, f: Field, dpr: number, s: Scen
   }
 
   // 누른 줄: 칸이 켜지고, 판정선에서 위로 빛이 솟아요
-  const foot = widthAt(f, h);
   for (const lane of s.pressed) {
-    const up = scaleAt(0.75), y = heightAt(f, up), b = g.createLinearGradient(0, y, 0, line); b.addColorStop(0, `${fever ? PARTY : tint.neon}00`); b.addColorStop(1, `${fever ? PARTY : tint.neon}${fever ? '66' : '88'}`);
-    g.fillStyle = b; g.beginPath(); g.moveTo(cx + (lane - 2) * laneW, line); g.lineTo(cx + (lane - 1) * laneW, line); g.lineTo(cx + (lane - 1) * laneW * up, y); g.lineTo(cx + (lane - 2) * laneW * up, y); g.closePath(); g.fill();
-    const p = g.createLinearGradient(0, line, 0, h); p.addColorStop(0, `${fever ? '#c9a8ff' : tint.neon}cc`); p.addColorStop(1, `${fever ? PARTY : tint.neon}40`);
-    g.fillStyle = p; g.beginPath(); g.moveTo(cx + (lane - 2) * laneW + 3, line + 6); g.lineTo(cx + (lane - 1) * laneW - 3, line + 6); g.lineTo(cx + (lane - 1) * laneW * foot - 3, h); g.lineTo(cx + (lane - 2) * laneW * foot + 3, h); g.closePath(); g.fill();
+    const up = scaleAt(0.75), y = heightAt(f, up);
+    g.fillStyle = fade(g, y, line, [[0, `${ink.neon}00`], [1, `${ink.neon}${fever ? '66' : '88'}`]]); g.beginPath(); g.moveTo(cx + (lane - 2) * laneW, line); g.lineTo(cx + (lane - 1) * laneW, line); g.lineTo(cx + (lane - 1) * laneW * up, y); g.lineTo(cx + (lane - 2) * laneW * up, y); g.closePath(); g.fill();
+    pad.press(g, f, lane, ink);
   }
   if (s.keys) { g.textAlign = 'center'; g.font = `800 20px ${FONT}`; const y = (line + h) / 2 + 14, k = widthAt(f, y); s.keys.forEach((key, i) => { g.fillStyle = s.pressed.includes(i) ? '#ffffff' : 'rgba(255,255,255,.6)'; g.fillText(key, xOf(i, k), y); }); }
 
@@ -217,7 +185,7 @@ export function draw(g: CanvasRenderingContext2D, f: Field, dpr: number, s: Scen
 
   // 치는 자리
   g.lineWidth = 1.5;
-  for (let i = 0; i < 4; i += 1) { g.save(); g.translate(xOf(i, 1), line); lens(g, laneW * 0.47, laneW * 0.21); g.fillStyle = 'rgba(4,6,14,.55)'; g.fill(); g.strokeStyle = s.pressed.includes(i) ? '#ffffff' : 'rgba(255,255,255,.5)'; g.stroke(); g.restore(); }
+  for (let i = 0; i < 4; i += 1) { const on = s.pressed.includes(i); g.save(); g.translate(xOf(i, 1), line); if (pad.spot) pad.spot(g, laneW, on); else { lens(g, laneW * 0.47, laneW * 0.21); g.fillStyle = 'rgba(4,6,14,.55)'; g.fill(); g.strokeStyle = on ? '#ffffff' : 'rgba(255,255,255,.5)'; g.stroke(); } g.restore(); }
 
   // 쌍돌: 같이 치는 두 노트를 줄로 이어요
   for (let n = 1; n < run.live.length; n += 1) {
@@ -253,24 +221,24 @@ export function draw(g: CanvasRenderingContext2D, f: Field, dpr: number, s: Scen
         if (end <= t + fall) { g.fillStyle = gold ? '#ffe9a8' : '#f3d9ff'; g.fillRect(b - r * q.k, q.y - 3 * q.k, r * 2 * q.k, 6 * q.k); }
       }
     }
-    const img = stone(note.kind, laneW, dpr, tint.neon, gold), iw = (img.width / dpr) * p.k, ih = (img.height / dpr) * p.k;
-    g.globalAlpha = show; g.drawImage(img, xOf(head, p.k) - iw / 2, p.y - ih / 2, iw, ih); if (note.dir) arrows(g, xOf(head, p.k), p.y, p.k, laneW, note.dir, pulse); g.globalAlpha = 1;
+    const img = noteSheet(look.note, note.dir ? (note.dir === 1 ? 'right' : 'left') : note.kind === 'flick' ? 'left' : note.kind, laneW, dpr, tint.neon, gold), iw = (img.width / dpr) * p.k, ih = (img.height / dpr) * p.k;
+    g.globalAlpha = show; g.drawImage(img, xOf(head, p.k) - iw / 2, p.y - ih / 2, iw, ih); if (note.dir) arrows(g, look.note, xOf(head, p.k), p.y, p.k, laneW, note.dir, pulse); g.globalAlpha = 1;
   }
 
   // 맞은 자리에서 터지는 빛
   g.globalCompositeOperation = 'lighter';
-  for (const l of run.live) if (l.finger !== null) { const z = laneW * (1.5 + pulse * 0.4); g.globalAlpha = 0.7; g.drawImage(light(l.note.toLane !== undefined ? FLOW : l.note.dir ? FLICK : fever ? HOT : HOLD), xOf(laneOf(l.note, t), 1) - z / 2, line - z / 2, z, z); }
+  for (const l of run.live) if (l.finger !== null) { const z = laneW * (1.5 + pulse * 0.4); g.globalAlpha = 0.7; g.drawImage(light(l.note.toLane !== undefined ? FLOW : l.note.dir ? flickRim(l.note.dir) : fever ? HOT : HOLD), xOf(laneOf(l.note, t), 1) - z / 2, line - z / 2, z, z); }
   for (const e of s.fx) {
     const a = (real - e.at) / 340;
     if (a >= 1 || e.judge === 'miss') continue;
     const x = xOf(e.lane, 1), o = 1 - (1 - a) ** 3, z = laneW * (1.3 + o), up = laneW * 2.6 * (1 - a * 0.3);
     g.globalAlpha = (1 - a) * 0.95; g.drawImage(light(GLOW[e.judge]), x - z / 2, line - z / 2, z, z);
     if (!fever) { g.globalAlpha = (1 - a) * 0.55; g.drawImage(light(GLOW[e.judge]), x - laneW * 0.28, line - up, laneW * 0.56, up * 1.25); }
-    if (e.dir) { const len = laneW * (0.6 + o * 1.1), b = x + e.dir * o * laneW * 0.7, c = g.createLinearGradient(b - e.dir * len, 0, b, 0); c.addColorStop(0, `${FLICK}00`); c.addColorStop(1, '#ffd0c8'); g.globalAlpha = 1 - a; g.fillStyle = c; g.fillRect(Math.min(b, b - e.dir * len), line - 5 * (1 - a) - 1, len, 10 * (1 - a) + 2); }
+    if (e.dir) { const len = laneW * (0.6 + o * 1.1), b = x + e.dir * o * laneW * 0.7, c = g.createLinearGradient(b - e.dir * len, 0, b, 0); c.addColorStop(0, `${flickRim(e.dir)}00`); c.addColorStop(1, flickHi(e.dir)); g.globalAlpha = 1 - a; g.fillStyle = c; g.fillRect(Math.min(b, b - e.dir * len), line - 5 * (1 - a) - 1, len, 10 * (1 - a) + 2); }
     g.globalAlpha = 1 - a; g.strokeStyle = GLOW[e.judge]; g.lineWidth = 3 * (1 - a) + 0.5;
     g.save(); g.translate(x, line); lens(g, laneW * (0.46 + o * 0.34), laneW * (0.19 + o * 0.2)); g.stroke(); g.restore();
     // 피버: 조각이 누르는 칸 쪽으로 팡 튀어요 (내려오는 노트는 가리지 않게 아래로)
-    if (fever) for (let i = 0; i < 9; i += 1) { const q = Math.PI * (0.06 + i * 0.11), d = laneW * (0.35 + o * (0.85 + (i % 3) * 0.3)), z2 = 6 * (1 - a) + 1.5; g.fillStyle = SPARK[(i + e.lane) % SPARK.length]; g.fillRect(x + Math.cos(q) * d - z2 / 2, line + Math.sin(q) * d - z2 / 2, z2, z2); }
+    if (fever) for (let i = 0; i < 9; i += 1) { const q = Math.PI * (0.06 + i * 0.11), d = laneW * (0.35 + o * (0.85 + (i % 3) * 0.3)), z2 = 6 * (1 - a) + 1.5; g.fillStyle = skin.spark[(i + e.lane) % skin.spark.length]; g.fillRect(x + Math.cos(q) * d - z2 / 2, line + Math.sin(q) * d - z2 / 2, z2, z2); }
     if (e.judge === 'perfect') { g.fillStyle = '#ffffff'; for (let i = 0; i < 7; i += 1) { const q = Math.PI * (1.08 + i * 0.14), d = laneW * (0.35 + o * (0.7 + (i % 3) * 0.22)); g.fillRect(x + Math.cos(q) * d - 1.5, line + Math.sin(q) * d - 1.5, 3, 3); } }
   }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';

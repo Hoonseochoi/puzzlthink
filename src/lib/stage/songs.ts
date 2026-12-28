@@ -1,10 +1,12 @@
 // 퍼즐스테이지의 음반 선반. 곡은 오너가 계속 만들어 주시니, 음반 한 장을 더하는 건 이 네 가지면 끝이에요.
 //   1. public/audio/puzzle-stage/<id>.m4a 에 곡을 넣고
 //   2. node scripts/stage/cover.mjs <자켓 원본.png> <id> 로 자켓을 뽑고
+//      이어서 node scripts/stage/og.mjs 로 링크 미리보기 그림을 굽고
 //   3. node scripts/stage/preview.mjs <id> <시작 초> <길이 초> 로 미리듣기를 자르고 (후렴의 마디 첫 박부터)
 //   4. charts/<id>.ts 에 채보를 쓰고 여기 SONGS 에 한 줄 더해요.
-import { compile, type Chart, type Note } from './chart';
+import { compile, type Chart, type Grid, type Note } from './chart';
 import { orangeSummer } from './charts/orange-summer';
+import { ourGalaxy } from './charts/our-galaxy';
 import { PRACTICE_BARS, practice } from './charts/practice';
 import { velocityOfHammer } from './charts/velocity-of-hammer';
 
@@ -22,6 +24,8 @@ export type Song = {
   bpm: number;
   /** 첫 마디 첫 박이 몇 초에 오는지 (파일 첫 샘플 기준) */
   offset: number;
+  /** 소리가 마디와 조금 다른 격자에 붙어 나오는 곡만: 노트와 박자 선을 그 격자의 가장 가까운 칸에 맞춰요 */
+  grid?: Grid;
   /** 곡의 중간부터 틀 때, 몇 초부터인지 (연습만 써요) */
   from?: number;
   /** 소리가 끝나는 때 (초): 결과 화면이 여기서 떠요 */
@@ -30,6 +34,8 @@ export type Song = {
   length: number;
   /** AI 생성 표기 */
   made: string;
+  /** 곡을 보내 주신 분의 퍼즐띵 닉네임. 자켓, 음반 설명, 결과에 나와요. 우리가 만든 곡이면 비워 둬요 */
+  by?: string;
   /** 자켓 그림을 뽑아 뒀는지 (public/puzzle-stage/<id>*.webp). 아직이면 false: 음반 색으로만 채워요 */
   cover: boolean;
   /** 자켓에서 뽑은 색. 밝은 화면: sky·paper·sand 는 위에서 아래로 깔리는 바탕, ink·sub 는 글자, main 은 버튼, cool·soft 는 작은 버튼의 글자와 바탕. 어두운 무대: stage 는 바탕, line 은 치는 선, neon 은 레일과 노트 테두리 (여섯 자리 색으로) */
@@ -67,6 +73,21 @@ export const SONGS: readonly Song[] = [
     art: { sky: '#d3f4f6', paper: '#fdf3f9', sand: '#ffdcee', ink: '#1b1420', sub: '#5f4a5c', main: '#c4006e', cool: '#006a78', soft: '#e0f5f7', stage: '#0a0a12', line: '#ff2fa0', neon: '#1fe5ee' },
     charts: velocityOfHammer,
   },
+  {
+    id: 'our-galaxy',
+    no: 3,
+    ko: { title: 'Our Galaxy', genre: '스페이스 댄스팝' },
+    en: { title: 'Our Galaxy', genre: 'Space dance-pop' },
+    bpm: 174.05,
+    offset: 1.1788,
+    grid: { bpm: 170, at: 0.0547 },
+    until: 178.4,
+    length: 181.63,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#dfe0ff', paper: '#faf3ff', sand: '#ffe3f4', ink: '#1d1440', sub: '#5a4d80', main: '#6d3fd1', cool: '#3a4bb0', soft: '#e8eaff', stage: '#0c0a24', line: '#ff9be6', neon: '#a48bff' },
+    charts: ourGalaxy,
+  },
 ];
 
 export const songById = (id: string) => SONGS.find((s) => s.id === id) ?? null;
@@ -81,7 +102,7 @@ const cache = new Map<string, Note[]>();
 export function notesOf(song: Song, diff: Diff): Note[] {
   const key = `${song.id}:${song.from ?? 0}:${diff}`, chart = song.charts[diff];
   let n = cache.get(key);
-  if (!n) { n = chart ? compile(chart, song.bpm, song.offset) : []; cache.set(key, n); }
+  if (!n) { n = chart ? compile(chart, song.bpm, song.offset, song.grid) : []; cache.set(key, n); }
   return n;
 }
 /** One bar, in seconds (the fever lasts a number of bars). */
