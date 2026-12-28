@@ -7485,7 +7485,15 @@
     "oxDesc_fate": "오늘의 도전에서 16번 문제까지 통과하면 받아요.",
     "oxDesc_king": "오늘의 도전에서 20문제를 모두 통과하면 받아요.",
     "oxDesc_first": "오늘의 도전 하루 순위가 마감될 때 1등이면 받아요.",
-    "oxDesc_solo": "솔로에서 50문제를 맞히면 받아요."
+    "oxDesc_solo": "솔로에서 50문제를 맞히면 받아요.",
+    "rowStage": "PUZZLSTAGE",
+    "stDesc_debut": "돌 2개 이상 채보에서 B 이상을 받으면 받아요.",
+    "stDesc_5b": "돌 5개 채보에서 B 이상을 받으면 받아요.",
+    "stDesc_5a": "돌 5개 채보에서 A 이상을 받으면 받아요.",
+    "stDesc_5s": "돌 5개 채보에서 S를 받으면 받아요.",
+    "stDesc_orange-summer": "「Orange Summer」 어려움에서 A 이상을 받으면 받아요.",
+    "stDesc_velocity-of-hammer": "「Velocity of Hammer」 어려움에서 A 이상을 받으면 받아요.",
+    "stDesc_our-galaxy": "「Our Galaxy」 어려움에서 A 이상을 받으면 받아요."
   },
   "Icons": {
     "crownLostTitle": "{game} 1위를 {name}님께 빼앗겼어요",
@@ -7743,7 +7751,21 @@
     "oxLine_fate": "아는 것이 끝난 곳에서, 눈을 떴다.",
     "oxLine_king": "스무 번의 10초. 한 번도 틀리지 않았다.",
     "oxLine_first": "그날, 가장 멀리 간 사람.",
-    "oxLine_solo": "쓸데없는 지식이 이만큼 쌓였다."
+    "oxLine_solo": "쓸데없는 지식이 이만큼 쌓였다.",
+    "st_debut": "데뷔 무대",
+    "st_5b": "앙코르",
+    "st_5a": "헤드라이너",
+    "st_5s": "전설의 무대",
+    "st_orange-summer": "노을 지는 여름",
+    "st_velocity-of-hammer": "망치의 속도",
+    "st_our-galaxy": "우리의 은하",
+    "stLine_debut": "조명이 켜졌다. 이제 시작이다.",
+    "stLine_5b": "돌 다섯 개를 쳐 내자, 한 곡 더를 외친다.",
+    "stLine_5a": "포스터에서 이름이 제일 크다.",
+    "stLine_5s": "이 무대는 오래 이야기될 거예요.",
+    "stLine_orange-summer": "그 여름의 노을을 끝까지 쳤다.",
+    "stLine_velocity-of-hammer": "건반의 망치보다 빨랐다.",
+    "stLine_our-galaxy": "은하 하나를 손끝으로 건넜다."
   },
   "PuzzleCrimeRanking": {
     "title": "추리 랭킹",
@@ -12555,7 +12577,11 @@
     "line_app": "PUZZLTHINK 앱 친구",
     "line_event": "우수 게시글 아이콘",
     "line_cube": "사흘 동안 가장 빠른 손",
-    "line_half": "HELL 도형을 정확히 반으로 자른 손"
+    "line_half": "HELL 도형을 정확히 반으로 자른 손",
+    "line_stage": "PUZZLSTAGE 어려움 정복",
+    "line_stage_5b": "돌 5개 채보 클리어",
+    "line_stage_5a": "돌 5개 채보 A 등급",
+    "line_stage_5s": "돌 5개 채보 S 등급"
   },
   "FocusMode": {
     "shrink": "축소",
@@ -14684,6 +14710,7 @@
     "rwPad_piano": "건반",
     "rwPad_drum": "드럼 패드",
     "rwPad_wave": "소리 물결",
-    "rwPad_royal": "왕의 단상"
+    "rwPad_royal": "왕의 단상",
+    "rwIconLead": "프로필 아이콘은 계정에 남아요. 순위가 열리면, 로그인하고 친 무대로 받을 수 있어요."
   }
 }

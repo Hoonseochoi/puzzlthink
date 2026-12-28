@@ -14,6 +14,7 @@ import { chNameKey } from './choiceHoldem/ChIcons';
 import { pkNameKey } from './parking/ParkingIcons';
 import { hfNameKey } from './puzzleHalf/HalfIcons';
 import { oxNameKey } from './oxQuiz/OxIcons';
+import { stageIconNameKey } from './puzzleStage/StageIcons';
 import { cbNameKey } from './puzzleCube/CubeIcons';
 import { psNameKey } from './puzzleSnug/SnugIcons';
 import { sdNameKey } from './iceDelivery/IceIcons';
@@ -67,6 +68,7 @@ export function useIconLabel() {
     if (ref.kind === 'curse') return t('td_curse');
     if (ref.kind === 'dev') return t('dev_founder');
     if (ref.kind === 'event') return t(`ev_${ref.event}`);
+    if (ref.kind === 'stage') return t(stageIconNameKey(ref.tier));
     if (ref.kind === 'composer') return t('stage_composer');
     if (ref.kind === 'app') return t('app_welcome');
     if (ref.kind === 'play') return t('playHours', { n: ref.hours });

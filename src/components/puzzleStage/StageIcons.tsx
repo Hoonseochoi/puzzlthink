@@ -1,0 +1,143 @@
+// PUZZLSTAGE profile icons (st-*), same 100×100 stone box as the crowns: go stones with a trait of the game, never medals.
+//   st-debut   a first stage: a mint stone holding a microphone, in a spotlight
+//   st-5b/a/s  B, A, S on a chart of five stones: one performer, bigger each time, the five red stones always with it
+//                b 「앙코르」 a coral stone in headphones · a 「헤드라이너」 an electric blue stone in star shades between speakers
+//                s 「전설의 무대」 a gold stone in crown and headphones on a turning record, equalizer wings of light
+//   st-{음반}  A on an album's hard chart: a stone made of that album, its record sliding out behind it
+// The composer's icon (someone whose song became an album) is not here and keeps the notes, pens and sheet music for itself.
+// A new album: its id in STAGE_ALBUM_TIERS and its colours in RAMPS, a branch in the drawing, its words in the messages (st_, stLine_, stDesc_), a
+// migration (see 20280101005000_stage_icons.sql). scripts/stage/check.ts says so if one is missing.
+// This file is drawn all over the site, so it must not import songs.ts (every chart would come with it).
+export const STAGE_GRADE_TIERS = ['debut', '5b', '5a', '5s'] as const;
+export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy'] as const;
+export const STAGE_TIERS = [...STAGE_GRADE_TIERS, ...STAGE_ALBUM_TIERS] as const;
+export type StageTier = (typeof STAGE_TIERS)[number];
+export const isStageTier = (s: string): s is StageTier => (STAGE_TIERS as readonly string[]).includes(s);
+export const stageIconNameKey = (tier: StageTier) => `st_${tier}` as const;
+
+const K = '#120f1c', CX = 50, CY = 57, R = 34, GOLD = '#ffd45e', RED = '#e4203a';
+type Ramp = readonly [string, string, string];
+const RAMPS: Record<StageTier, Ramp> = {
+  debut: ['#d9ffe9', '#35c98e', '#0b6148'], '5b': ['#ffd2bd', '#ff7a4d', '#a3300f'], '5a': ['#c8f0ff', '#2f8cff', '#0b2f9c'], '5s': ['#fffbe0', '#ffc93c', '#b06400'],
+  'orange-summer': ['#ffe9a0', '#ff9a3d', '#d4451a'], 'velocity-of-hammer': ['#5a5870', '#1d1b2a', '#050409'], 'our-galaxy': ['#f6ecff', '#b89bff', '#5a3ac0'],
+};
+const n = (v: number) => Math.round(v * 10) / 10;
+const star = (x: number, y: number, r: number, thin = 0.24) => `M${x} ${n(y - r)} L${n(x + r * thin)} ${n(y - r * thin)} L${n(x + r)} ${y} L${n(x + r * thin)} ${n(y + r * thin)} L${x} ${n(y + r)} L${n(x - r * thin)} ${n(y + r * thin)} L${n(x - r)} ${y} L${n(x - r * thin)} ${n(y - r * thin)} Z`;
+const five = (x: number, y: number, r: number) => `${Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.46 : r; return `${i ? 'L' : 'M'}${n(x + Math.cos(a) * q)} ${n(y + Math.sin(a) * q)}`; }).join(' ')} Z`;
+const Eyes = ({ c = K, y = 53, gap = 11 }: { c?: string; y?: number; gap?: number }) => <>{[-1, 1].map((s) => <g key={s}><rect x={CX + s * gap - 3.4} y={y} width="6.8" height="12.5" rx="3.4" fill={c} /><circle cx={CX + s * gap - 1} cy={y + 3.6} r="1.5" fill={c === K ? '#fff' : K} /></g>)}</>;
+const Smile = ({ c = K, y = 72, w = 7 }: { c?: string; y?: number; w?: number }) => <path d={`M${CX - w} ${y} Q${CX} ${y + 6} ${CX + w} ${y}`} fill="none" stroke={c} strokeWidth="2.9" strokeLinecap="round" />;
+/** 돌 다섯: the difficulty mark of the game, along the foot of the stone. */
+const FiveStones = ({ lit = RED, rim = K }: { lit?: string; rim?: string }) => <>{[-2, -1, 0, 1, 2].map((i) => { const x = CX + i * 14.4, y = 92 - Math.abs(i) * Math.abs(i) * 1.7; return <g key={i}><circle cx={x} cy={y} r="6.9" fill={lit} stroke={rim} strokeWidth="2" /><path d={`M${n(x - 0.6)} ${n(y - 2.6)} l.8 2.4 M${n(x + 2.8)} ${n(y - 3.2)} l.8 2.4`} stroke="#fff" strokeWidth="1.7" strokeLinecap="round" /></g>; })}</>;
+const Headphones = ({ band, cup, glow }: { band: string; cup: string; glow: string }) => (
+  <>
+    <path d="M15 56 Q14 17 50 17 Q86 17 85 56" fill="none" stroke={K} strokeWidth="9.6" strokeLinecap="round" /><path d="M15 56 Q14 17 50 17 Q86 17 85 56" fill="none" stroke={band} strokeWidth="5.4" strokeLinecap="round" />
+    {[-1, 1].map((s) => <g key={s}><rect x={s < 0 ? 6 : 78} y="45" width="16" height="25" rx="7.6" fill={cup} stroke={K} strokeWidth="2.3" /><rect x={s < 0 ? 10 : 85} y="51" width="5" height="13" rx="2.5" fill={glow} /></g>)}
+  </>);
+/** The album's record, half out of its sleeve behind the stone. */
+const Record = ({ label, line }: { label: string; line: string }) => <g><circle cx="67" cy="38" r="31" fill="#17151f" stroke={K} strokeWidth="2.2" />{[26, 21.5, 17].map((r) => <circle key={r} cx="67" cy="38" r={r} fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="1.2" />)}<path d="M67 38 L88 16 A31 31 0 0 1 97 30 Z" fill="#fff" opacity=".2" /><circle cx="67" cy="38" r="30" fill="none" stroke={line} strokeWidth="1.8" /><circle cx="67" cy="38" r="12.4" fill={label} /></g>;
+
+const CSS = `.st-s-spin{animation:st-s-spin 9s linear infinite;transform-origin:50px 50px;transform-box:view-box}@keyframes st-s-spin{to{transform:rotate(360deg)}}
+.st-s-bar{animation:st-s-bar .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}@keyframes st-s-bar{from{transform:scaleY(.72)}to{transform:scaleY(1.08)}}
+.st-s-glint{animation:st-s-glint 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes st-s-glint{0%,100%{opacity:.3;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.st-s-spin,.st-s-bar,.st-s-glint{animation:none}}`;
+const BARS = [[-46, 22, '#ff5a8a'], [-40, 38, '#ffb03f'], [40, 38, '#4fd8ff'], [46, 22, '#a06bff']] as const;
+
+export function StageIconStone({ id, name, size, tier }: { id: string; name: string; size: number; tier: StageTier }) {
+  const u = `sti${id}`, ramp = RAMPS[tier];
+  const stone = (<><circle cx={CX} cy={CY + 3} r={R} fill={ramp[2]} stroke={K} strokeWidth="2.2" /><circle cx={CX} cy={CY} r={R} fill={`url(#${u}s)`} stroke={K} strokeWidth="2.2" /></>);
+  const shine = (o = 0.8) => <ellipse cx="33" cy="38" rx="8.6" ry="4.2" fill="#fff" opacity={o} transform="rotate(-38 33 38)" />;
+  return (
+    <svg viewBox="0 0 100 100" width={size} height={size} className="block shrink-0 overflow-visible" role="img" aria-label={name}>
+      <defs><radialGradient id={`${u}s`} gradientUnits="userSpaceOnUse" cx="38" cy="40" r="54"><stop offset="0%" stopColor={ramp[0]} /><stop offset="44%" stopColor={ramp[1]} /><stop offset="100%" stopColor={ramp[2]} /></radialGradient></defs>
+      {tier === 'debut' ? (
+        <>
+          <defs><linearGradient id={`${u}l`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#fff3b0" stopOpacity=".95" /><stop offset="100%" stopColor="#ffd45e" stopOpacity=".25" /></linearGradient></defs>
+          <path d="M42 -2 H58 L92 92 H8 Z" fill={`url(#${u}l)`} /><ellipse cx={CX} cy="92" rx="43" ry="7" fill="#ffd45e" stroke={K} strokeWidth="2" />
+          {stone}{shine(0.7)}
+          <Eyes y={47} gap={12} /><path d="M43 67 Q50 79 57 67 Z" fill="#7a1420" stroke={K} strokeWidth="2.4" strokeLinejoin="round" /><circle cx="30.4" cy="64" r="3.9" fill="#ff7a8a" opacity=".75" /><circle cx="66.6" cy="63" r="3.9" fill="#ff7a8a" opacity=".75" />
+          {/* the microphone, held up to the mouth */}
+          <g transform="translate(66 74) rotate(38)"><path d="M-5 5 H5 L3.4 30 H-3.4 Z" fill="#2a3050" stroke={K} strokeWidth="2.2" strokeLinejoin="round" /><rect x="-6.4" y="2.4" width="12.8" height="5" rx="2" fill={GOLD} stroke={K} strokeWidth="2" /><circle cy="-6" r="10" fill="#e8f1ff" stroke={K} strokeWidth="2.3" /><path d="M-8 -9 L6 1 M-4 -14 L9 -4 M8 -9 L-6 1 M4 -14 L-9 -4" stroke="#8fa3c8" strokeWidth="1.5" /></g>
+        </>
+      ) : tier === '5b' ? (
+        <g transform="translate(0 -4)">
+          {stone}{shine()}<Headphones band="#fff3e0" cup="#8a2f12" glow="#ffd45e" />
+          <path d="M33.6 57 Q39 50.4 44.4 57 M55.6 57 Q61 50.4 66.4 57" fill="none" stroke={K} strokeWidth="3.4" strokeLinecap="round" /><path d="M42 66 Q50 78 58 66 Z" fill="#7a1420" stroke={K} strokeWidth="2.4" strokeLinejoin="round" />
+          <g transform="translate(0 6)"><FiveStones /></g>
+        </g>
+      ) : tier === '5a' ? (
+        <g transform="translate(0 -4)">
+          <circle cx={CX} cy={CY - 4} r="48" fill="#35c8ff" opacity=".24" />
+          {[-1, 1].map((s) => <g key={s} transform={s > 0 ? 'translate(100 0) scale(-1 1)' : undefined}><rect x="-3" y="30" width="24" height="54" rx="5" fill="#2a3050" stroke={K} strokeWidth="2.2" /><circle cx="9" cy="43" r="6" fill="#8fe9ff" stroke={K} strokeWidth="2" /><circle cx="9" cy="65" r="9" fill="#8fe9ff" stroke={K} strokeWidth="2" /><circle cx="9" cy="65" r="3.6" fill="#2a3050" /></g>)}
+          {stone}{shine(0.9)}
+          {[-1, 1].map((s) => <path key={s} d={five(CX + s * 14, 55, 14)} fill="#ff4fae" stroke={K} strokeWidth="2.6" strokeLinejoin="round" />)}<path d="M46 53 Q50 51 54 53" fill="none" stroke={K} strokeWidth="3" /><path d="M30 50 l5 -3 M58 50 l5 -3" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+          <Smile y={73} w={7.5} />
+          <path d="M31 28 L29 10 L40 19 L50 4 L60 19 L71 10 L69 28 Q50 21 31 28 Z" fill="#eaf6ff" stroke={K} strokeWidth="2.3" strokeLinejoin="round" /><circle cx={CX} cy="17.6" r="3.4" fill="#35c8ff" stroke={K} strokeWidth="1.6" />
+          <g transform="translate(0 6)"><FiveStones /></g>
+          <path d={star(11, 14, 7)} fill="#fff" stroke="#2f8cff" strokeWidth="1.2" /><path d={star(90, 16, 5.6)} fill="#fff" stroke="#2f8cff" strokeWidth="1.2" />
+        </g>
+      ) : tier === '5s' ? (
+        <>
+          <style>{CSS}</style>
+          <defs>
+            <radialGradient id={`${u}h`}><stop offset="50%" stopColor="#ffe07a" stopOpacity=".9" /><stop offset="100%" stopColor="#ff8a2a" stopOpacity="0" /></radialGradient>
+            <linearGradient id={`${u}c`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#fffbe0" /><stop offset="100%" stopColor="#f0a000" /></linearGradient>
+          </defs>
+          <circle cx={CX} cy={CX} r="60" fill={`url(#${u}h)`} />
+          {BARS.map(([x, h, c]) => <rect key={x} className="st-s-bar" style={{ animationDelay: `${Math.abs(x) * 13 - 900}ms` }} x={CX + x - 2.7} y={CX - h / 2} width="5.4" height={h} rx="2.7" fill={c} stroke={K} strokeWidth="1.5" />)}
+          <g className="st-s-spin"><circle cx={CX} cy={CX} r="42" fill="#1a1426" stroke={GOLD} strokeWidth="2.6" />{[38, 34.6].map((r) => <circle key={r} cx={CX} cy={CX} r={r} fill="none" stroke="#fff" strokeOpacity=".26" strokeWidth="1.2" />)}{[20, 200].map((a) => <path key={a} d="M50 50 L90 41 A41 41 0 0 1 90 59 Z" fill="#fff" opacity=".3" transform={`rotate(${a} 50 50)`} />)}</g>
+          <g transform="translate(50 60) scale(.84) translate(-50 -58)">
+            {stone}{shine(0.95)}
+            <Eyes y={53} gap={11.5} /><circle cx="31.6" cy="69" r="4.2" fill="#ff5a5a" opacity=".6" /><circle cx="68.4" cy="69" r="4.2" fill="#ff5a5a" opacity=".6" /><path d="M42 69 Q50 79 58 69 Z" fill="#7a1420" stroke={K} strokeWidth="2.4" strokeLinejoin="round" />
+            {[-1, 1].map((s) => <g key={s}><rect x={s < 0 ? 8 : 77} y="46" width="15" height="24" rx="7.2" fill={RED} stroke={K} strokeWidth="2.3" /><path d={star(s < 0 ? 15.5 : 84.5, 58, 5.4)} fill="#fff6c8" /></g>)}
+            <path d="M24 38 L18 4 L35 19 L50 -6 L65 19 L82 4 L76 38 Q50 28 24 38 Z" fill={`url(#${u}c)`} stroke={K} strokeWidth="2.4" strokeLinejoin="round" /><path d="M25 33 Q50 23.6 75 33" fill="none" stroke="#fff6c8" strokeWidth="2" />
+            <circle cx="18" cy="3" r="4.2" fill="#4fd8ff" stroke={K} strokeWidth="1.8" /><circle cx="82" cy="3" r="4.2" fill="#ff5a8a" stroke={K} strokeWidth="1.8" /><circle cx={CX} cy="-7" r="5" fill="#fff" stroke={K} strokeWidth="2" /><path d={five(50, 20, 7)} fill={RED} stroke={K} strokeWidth="1.6" strokeLinejoin="round" />
+          </g>
+          <g transform="translate(0 3)"><FiveStones rim="#7a4300" /></g>
+          <path className="st-s-glint" d={star(9, 17, 8)} fill="#fff" /><path className="st-s-glint" style={{ animationDelay: '-1.3s' }} d={star(92, 14, 6.6)} fill="#fff" />
+        </>
+      ) : tier === 'orange-summer' ? (
+        <>
+          <Record label="#ff9a3d" line="#35c8ff" />
+          <g transform="translate(-6 5)">
+            {stone}
+            <clipPath id={`${u}k`}><circle cx={CX} cy={CY} r={R - 1.2} /></clipPath>
+            <g clipPath={`url(#${u}k)`}><path d="M12 72 q6.4 -5 12.7 0 t12.7 0 t12.7 0 t12.7 0 t12.7 0 t12.7 0 V96 H12 Z" fill="#1f9fd6" stroke="#fff" strokeWidth="2.4" /><path d="M20 83 q5 -3.6 10 0 t10 0 t10 0 t10 0 t10 0 t10 0" fill="none" stroke="#bff0ff" strokeWidth="2.2" /></g>
+            <circle cx={CX} cy={CY} r={R} fill="none" stroke={K} strokeWidth="2.2" />{shine(0.9)}
+            <path d="M21 47 H79 L77 53 Q75 65 64 65 Q54 65 52.4 53 H47.6 Q46 65 36 65 Q25 65 23 53 Z" fill="#23151a" stroke={K} strokeWidth="2.2" strokeLinejoin="round" /><path d="M28 52 l7 -1.6 M57 52 l7 -1.6" stroke="#ffd45e" strokeWidth="2.6" strokeLinecap="round" />
+          </g>
+          {[0, 1, 2, 3, 4].map((i) => { const a = Math.PI * (1.02 + i * 0.115); return <path key={i} d={`M${n(44 + Math.cos(a) * 39)} ${n(62 + Math.sin(a) * 39)} L${n(44 + Math.cos(a) * 47)} ${n(62 + Math.sin(a) * 47)}`} stroke="#ff9a3d" strokeWidth="4" strokeLinecap="round" />; })}
+        </>
+      ) : tier === 'velocity-of-hammer' ? (
+        <>
+          <Record label="#ff2fa0" line="#1fe5ee" />
+          <g transform="translate(-6 5)">
+            {stone}
+            {shine(0.45)}
+            <path d="M30 49 L45 55 L44 61 Q35 63 30 49 Z" fill="#1fe5ee" /><path d="M70 49 L55 55 L56 61 Q65 63 70 49 Z" fill="#ff2fa0" /><path d="M42 74 H58" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+            {/* piano keys along the foot of the stone */}
+            <clipPath id={`${u}k`}><circle cx={CX} cy={CY} r={R - 1.2} /></clipPath>
+            <g clipPath={`url(#${u}k)`}><rect x="14" y="80" width="72" height="14" fill="#fff" />{[24, 33, 42, 51, 60, 69, 78].map((x) => <path key={x} d={`M${x} 80 V94`} stroke={K} strokeWidth="1.6" />)}{[24, 33, 51, 60, 69].map((x) => <rect key={x} x={x - 2.6} y="80" width="5.2" height="6" fill={K} />)}</g><circle cx={CX} cy={CY} r={R} fill="none" stroke={K} strokeWidth="2.2" />
+          </g>
+          {/* the felt hammer of a piano, coming down */}
+          <g transform="rotate(-28 30 22)"><rect x="26.6" y="-2" width="6.8" height="24" rx="3" fill="#e9c08a" stroke={K} strokeWidth="2" /><path d="M14 18 H46 Q49 34 30 36 Q11 34 14 18 Z" fill="#fff" stroke={K} strokeWidth="2.3" strokeLinejoin="round" /><path d="M16 24 H44" stroke="#ff2fa0" strokeWidth="4.4" /></g>
+          <path d="M8 44 L1 40 M9 52 L1 53 M50 13 L55 5 M57 18 L64 12" stroke="#1fe5ee" strokeWidth="3.4" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          <Record label="#a48bff" line="#ff9be6" />
+          <g transform="translate(-6 5)">
+            {stone}
+            <clipPath id={`${u}k`}><circle cx={CX} cy={CY} r={R - 1.2} /></clipPath>
+            <g clipPath={`url(#${u}k)`}><path d="M14 80 Q34 62 52 78 T88 70 V98 H14 Z" fill="#3a1f9c" /><path d="M14 86 Q34 70 52 84 T88 78" fill="none" stroke="#ff9be6" strokeWidth="2.8" /><circle cx="33" cy="84" r="1.6" fill="#fff" /><circle cx="60" cy="87" r="1.8" fill="#fff" /><circle cx="70" cy="80" r="1.3" fill="#fff" /></g>
+            <circle cx={CX} cy={CY} r={R} fill="none" stroke={K} strokeWidth="2.2" />{shine(0.95)}
+            <Eyes c="#2a1466" y={51} gap={12} /><circle cx="31" cy="67" r="4" fill="#ff7ad8" opacity=".7" /><circle cx="69" cy="67" r="4" fill="#ff7ad8" opacity=".7" /><Smile c="#2a1466" y={67} w={5} />
+            {/* a tiara of starlight */}
+            <path d="M22 41 Q50 21 78 41" fill="none" stroke={K} strokeWidth="6.4" strokeLinecap="round" /><path d="M22 41 Q50 21 78 41" fill="none" stroke="#e8f4ff" strokeWidth="3" strokeLinecap="round" />
+            <path d={star(50, 20, 17, 0.2)} fill="#fff" stroke={K} strokeWidth="2" strokeLinejoin="round" /><path d={star(50, 20, 8, 0.24)} fill="#9fd8ff" /><path d={star(29, 31, 8, 0.24)} fill="#ffd9f6" stroke={K} strokeWidth="1.6" strokeLinejoin="round" /><path d={star(71, 31, 8, 0.24)} fill="#ffd9f6" stroke={K} strokeWidth="1.6" strokeLinejoin="round" />
+          </g>
+          <path d="M-1 74 Q18 104 88 74" fill="none" stroke={K} strokeWidth="5" strokeLinecap="round" /><path d="M-1 74 Q18 104 88 74" fill="none" stroke="#ff9be6" strokeWidth="2.4" strokeLinecap="round" /><circle cx="88" cy="74" r="4.6" fill="#ffd45e" stroke={K} strokeWidth="1.8" />
+        </>
+      )}
+    </svg>
+  );
+}

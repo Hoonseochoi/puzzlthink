@@ -8,7 +8,7 @@ import { parseIcon } from '../ProfileIcons';
  * - mythic: HIDDEN MISSION (hm-*)
  * - atier:  A tier, right below HIDDEN MISSION — ev-share-a, every verified 공유 이벤트 post (owner, 12/22)
  * - crystal: 블록쌓기 유리 블록's #1 (c-blockglass, the crystal crown), above the other #1 crowns
- * - legend: a game's #1 crown, 「작곡가」 (stage-composer, their own song is in PUZZLSTAGE), 퍼즐하프's 찬란한 반반 (hf-radiant, an exact half of a HELL shape), a 피스 / 블랙피스 / 오픈 대전 / 퍼즐 크라임 ranking podium place (pc-r1…r3)
+ * - legend: a game's #1 crown, 「작곡가」 (stage-composer, their own song is in PUZZLSTAGE), PUZZLSTAGE's S on a five-stone chart (st-5s; its A is epic, B and the albums rare), 퍼즐하프's 찬란한 반반 (hf-radiant, an exact half of a HELL shape), a 피스 / 블랙피스 / 오픈 대전 / 퍼즐 크라임 ranking podium place (pc-r1…r3)
  * - epic:   2048 tiles from 8192, PLAY TESTER founder, 퍼즐 크라임 S grade (pc-s) and ranking top 10 (pc-r10)
  * - rare:   어려움 / 매우 어려움 clears, the other 2048 tiles and tester icons, the Play app's welcome gift (app-welcome), 퍼즐 크라임 TRUE END, A and B grades
  *   (EP.2 「퍼즐 저택」 pm-* the same way, its star box / all endings / full map badges rare too;
@@ -30,6 +30,7 @@ export function rarityOf(stone: string | null | undefined): Rarity | null {
     case 'm2048': return ref.tier >= 8192 ? 'epic' : 'rare';
     case 'tester': return ref.tier === 'founder' ? 'epic' : 'rare';
     case 'event': return ref.event === 'shareA' ? 'atier' : 'sclass';
+    case 'stage': return ref.tier === '5s' ? 'legend' : ref.tier === '5a' ? 'epic' : ref.tier === 'debut' ? null : 'rare';
     case 'composer': return 'legend';
     case 'app': return 'rare';
     case 'detective': return ref.tier === 'r1' || ref.tier === 'r2' || ref.tier === 'r3' ? 'legend' : ref.tier === 's' || ref.tier === 'r10' ? 'epic'
@@ -79,6 +80,7 @@ export function rareLineKey(stone: string | null | undefined): string | null {
     case 'm2048': return ref.tier >= 8192 ? 'line_m2048' : null;
     case 'tester': return ref.tier === 'founder' ? 'line_founder' : null;
     case 'event': return ref.event === 'shareA' ? 'line_eventA' : 'line_event';
+    case 'stage': return ref.tier === 'debut' ? null : ref.tier.startsWith('5') ? `line_stage_${ref.tier}` : 'line_stage';
     case 'composer': return 'line_composer';
     case 'app': return 'line_app';
     default: return null;

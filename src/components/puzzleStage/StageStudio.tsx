@@ -12,6 +12,7 @@ import { Demo } from './stageDemo';
 import type { Look } from './stageDraw';
 import { dropSheets } from './stageSheet';
 import { canBuzz, getBuzz, getLook, getOpened, getTick, getTouch, getWins, setBuzz, setLook, setTick } from './stageStore';
+import { StageIconStone, stageIconNameKey, type StageTier } from './StageIcons';
 import { useRewardText } from './useRewardText';
 
 const SLOTS = ['skin', 'note', 'pad'] as const satisfies readonly Slot[];
@@ -35,7 +36,7 @@ function Preview({ song, look, fever }: { song: Song; look: Look; fever: boolean
 }
 
 export default function StageStudio({ song, onPractice, onChange }: { song: Song; onPractice: () => void; onChange: () => void }) {
-  const t = useTranslations('PuzzleStage'), text = useRewardText(), tick = getTick(), buzz = getBuzz();
+  const t = useTranslations('PuzzleStage'), ti = useTranslations('Icons'), text = useRewardText(), tick = getTick(), buzz = getBuzz();
   const [part, setPart] = useState<Part>('skin'), [fever, setFever] = useState(false);
   /** 잠긴 것을 미리 보는 중이면 그 이름표 */
   const [peek, setPeek] = useState<string | null>(null);
@@ -51,7 +52,8 @@ export default function StageStudio({ song, onPractice, onChange }: { song: Song
     <div className="mx-auto w-full max-w-md px-5 pb-8 pt-7">
       <h1 className="text-[26px] font-black">{t('studio')}</h1>
       <p className="mt-1 text-pretty text-[15px] text-(--sub)">{t('rwLead')}</p>
-      {/* 고르는 동안 계속 보이게 위에 붙어 있어요 */}
+      {/* 고르는 동안에만 무대가 위에 붙어 있어요. 아이콘과 설정으로 내려가면 같이 올라가요 */}
+      <div>
       <div className="sticky top-2 z-20 mt-4 overflow-hidden rounded-2xl shadow-[0_10px_28px_rgba(30,12,60,.35)]" style={{ background: song.art.stage }}>
         <div role="img" aria-label={t('rwPreview')} className="relative h-[min(44dvh,380px)] w-full overflow-hidden">
           <StageCover song={song} size="bg" className="absolute left-1/2 top-1/2 h-auto min-h-full w-full max-w-none -translate-x-1/2 -translate-y-1/2" />
@@ -75,6 +77,13 @@ export default function StageStudio({ song, onPractice, onChange }: { song: Song
               <span className="block px-2 pb-2 pt-1.5"><b className="block text-[13px] font-black leading-tight">{text.name(r)}</b>{!open && <span className="mt-0.5 block text-pretty text-[11.5px] font-bold leading-snug text-(--sub)">{text.how(r.need, wins)}</span>}</span>
             </button>
           </li>); })}
+      </ul>
+      </div>
+      <h2 className="mt-7 text-lg font-black">{t('rwIcon')}</h2>
+      <p className="mt-0.5 text-pretty text-sm leading-relaxed text-(--sub)">{t('rwIconLead')}</p>
+      <ul className="mt-2.5 grid grid-cols-2 gap-2.5">
+        {REWARDS.filter((r) => r.slot === 'icon').map((r) => { const tier = r.id.slice(3) as StageTier, name = ti(stageIconNameKey(tier)); return (
+          <li key={r.id} className="flex flex-col items-center rounded-2xl bg-white px-2 pb-3 pt-4 text-center shadow-sm"><StageIconStone id={`studio-${tier}`} name={name} size={72} tier={tier} /><b className="mt-2 text-[14px] font-black leading-tight">{name}</b><span className="mt-0.5 text-pretty text-[12px] font-bold leading-snug text-(--sub)">{text.how(r.need)}</span></li>); })}
       </ul>
       <h2 className="mt-7 text-lg font-black">{t('rwSettings')}</h2>
       <div className="mt-2.5 flex flex-col gap-2.5">
