@@ -2,14 +2,15 @@
 // 치는 중에는 읽을 글을 두지 않아요: 숫자와 판정 한 마디뿐이고, 피버까지 얼마나 남았는지는 양쪽 레일이 차오르는 걸로 보여요.
 // 피버의 화려함은 레일 바깥에만 둬요 (폭죽, 무지개 테두리). 노트가 내려오는 안쪽은 오히려 더 어둡고 조용해야 치기 편해요 (오너 12/28).
 import { FEVER_BARS, FEVER_COMBO, type Judge } from '@/lib/stage/play';
+import type { Note, NoteKind } from '@/lib/stage/chart';
 import type { Run } from './stageEngine';
 
-export type Fx = { lane: number; judge: Judge; at: number };
+export type Fx = { lane: number; judge: Judge; at: number; /** 튕김돌을 민 쪽 */ dir?: -1 | 1 };
 export type Field = { w: number; h: number; x: number; laneW: number; line: number };
 export type Tint = { line: string; neon: string };
 const WORD: Record<Judge, string> = { perfect: 'PERFECT', great: 'GREAT', good: 'GOOD', miss: 'MISS' };
 const GLOW: Record<Judge, string> = { perfect: '#fff3b0', great: '#7dffc6', good: '#7cc7ff', miss: '#ff5c7a' };
-const GOLD = '#ffd45e', HOLD = '#c26bff', HOT = '#ff3d9a', PARTY = '#8f5bff';
+const GOLD = '#ffd45e', HOLD = '#c26bff', HOT = '#ff3d9a', PARTY = '#8f5bff', FLICK = '#ff4747', FLOW = '#2fe08a';
 /** 피버가 터지고 레일이 아래에서 위로 다 바뀌기까지 (초). */
 const SWEEP = 0.55;
 /** 원근의 세기: 맨 위 레일 폭이 판정선 폭의 1/(1+DEEP). */
@@ -73,16 +74,32 @@ function rail(f: Field, dpr: number, tint: Tint, fever: boolean) {
 /** 노트: 옆에서 본 바둑돌. 납작한 렌즈 모양에 네온 테두리예요. */
 function lens(g: CanvasRenderingContext2D, rx: number, ry: number) { g.beginPath(); g.moveTo(-rx, 0); g.bezierCurveTo(-rx * 0.86, -ry * 1.32, rx * 0.86, -ry * 1.32, rx, 0); g.bezierCurveTo(rx * 0.86, ry * 1.32, -rx * 0.86, ry * 1.32, -rx, 0); g.closePath(); }
 const PAD = 18;
-function stone(kind: 'tap' | 'hold', laneW: number, dpr: number, neon: string, fever: boolean) {
-  const rx = laneW * 0.47, ry = laneW * 0.21, w = rx * 2 + PAD * 2, h = ry * 2 + PAD * 2, rim = kind === 'tap' ? (fever ? '#ffb01f' : neon) : fever ? HOT : HOLD;
+function stone(kind: NoteKind, laneW: number, dpr: number, neon: string, fever: boolean) {
+  const rx = laneW * 0.47, ry = laneW * 0.21, w = rx * 2 + PAD * 2, h = ry * 2 + PAD * 2, rim = kind === 'flick' ? FLICK : kind === 'slide' ? FLOW : kind === 'tap' ? (fever ? '#ffb01f' : neon) : fever ? HOT : HOLD;
   return sheet(`${kind}:${rim}`, w, h, dpr, (g) => {
     g.translate(w / 2, h / 2); g.lineJoin = 'round';
     g.shadowColor = rim; g.shadowBlur = 13 * dpr; g.fillStyle = rim; lens(g, rx, ry); g.fill(); g.fill(); g.shadowBlur = 0;
     const body = g.createLinearGradient(0, -ry, 0, ry);
-    if (fever) { body.addColorStop(0, '#ffffff'); body.addColorStop(0.6, kind === 'tap' ? '#fffbe8' : '#ffd0e6'); body.addColorStop(1, kind === 'tap' ? '#ffdf85' : '#ff4fa3'); } else if (kind === 'tap') { body.addColorStop(0, '#ffffff'); body.addColorStop(0.5, '#ffffff'); body.addColorStop(1, '#cfe6f5'); } else { body.addColorStop(0, '#f7e4ff'); body.addColorStop(0.5, '#dc9bff'); body.addColorStop(1, '#a13df0'); }
+    if (kind === 'flick') { body.addColorStop(0, '#ff8a7a'); body.addColorStop(1, '#e01f2d'); } else if (kind === 'slide') { body.addColorStop(0, '#e2fff0'); body.addColorStop(0.5, '#8df5bf'); body.addColorStop(1, '#12b368'); } else if (fever) { body.addColorStop(0, '#ffffff'); body.addColorStop(0.6, kind === 'tap' ? '#fffbe8' : '#ffd0e6'); body.addColorStop(1, kind === 'tap' ? '#ffdf85' : '#ff4fa3'); } else if (kind === 'tap') { body.addColorStop(0, '#ffffff'); body.addColorStop(0.5, '#ffffff'); body.addColorStop(1, '#cfe6f5'); } else { body.addColorStop(0, '#f7e4ff'); body.addColorStop(0.5, '#dc9bff'); body.addColorStop(1, '#a13df0'); }
     g.fillStyle = body; lens(g, rx - 3.5, ry - 3); g.fill();
-    g.fillStyle = rim; g.globalAlpha = kind === 'tap' ? 0.9 : 1; if (kind === 'hold') g.fillStyle = '#ffffff'; lens(g, rx * 0.4, ry * 0.16); g.fill();
+    if (kind === 'flick') return;
+    g.fillStyle = rim; g.globalAlpha = kind === 'tap' ? 0.9 : 1; if (kind !== 'tap') g.fillStyle = '#ffffff'; lens(g, rx * 0.4, ry * 0.16); g.fill();
   });
+}
+/** 튕김돌의 화살표 두 개: 돌 위에 하얗게 얹혀요. */
+function arrows(g: CanvasRenderingContext2D, x: number, y: number, k: number, laneW: number, dir: number, beat: number) {
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#ffffff';
+  for (let i = 0; i < 3; i += 1) {
+    const a = laneW * k * (-0.2 + i * 0.24 + beat * 0.05) * dir, up = laneW * k * 0.115, out = laneW * k * 0.11 * dir;
+    g.globalAlpha *= i === 2 ? 0.75 : 1; g.lineWidth = Math.max(2, laneW * 0.06 * k); g.beginPath(); g.moveTo(x + a, y - up); g.lineTo(x + a + out, y); g.lineTo(x + a, y + up); g.stroke();
+  }
+  g.lineCap = 'butt';
+}
+/** 흐름돌이 `time`에 어느 줄 위에 있는지 (줄 사이는 소수). 가운데에서 빠르게 넘어가요. */
+export function laneOf(n: Note, time: number): number {
+  if (n.toLane === undefined || !n.end) return n.lane;
+  const u = Math.min(1, Math.max(0, (time - n.t) / (n.end - n.t))), v = Math.min(1, Math.max(0, (u - 0.25) / 0.6));
+  return n.lane + (n.toLane - n.lane) * v * v * (3 - 2 * v);
 }
 /** 둥근 불빛 한 덩이 (더하기로 겹쳐 찍어요). */
 const light = (color: string) => sheet(`light:${color}`, 128, 128, 1, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, `${color}ff`); r.addColorStop(0.3, `${color}77`); r.addColorStop(1, `${color}00`); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
@@ -216,8 +233,18 @@ export function draw(g: CanvasRenderingContext2D, f: Field, dpr: number, s: Scen
     // loose: 머리를 놓쳤거나 중간에 뗀 이음돌. 선에 걸린 채 흐리게 남아서 다시 탈 수 있어요
     const held = l.finger !== null, loose = !!note.end && l.head !== null && l.tail === null && !held, missed = loose || l.head === 'miss' && !held;
     if (l.tail !== null || (l.head !== null && !missed && !held) || (missed && !note.end && t - note.t > 0.25)) continue;
-    const p = at(held || loose ? Math.max(t, note.t) : note.t), show = Math.min(1, (1 - (note.t - t) / fall) * 7) * (loose ? 0.5 : missed ? 0.25 : 1), gold = p.y >= front, body = gold ? HOT : HOLD;
-    if (note.end) {
+    const p = at(held || loose ? Math.max(t, note.t) : note.t), show = Math.min(1, (1 - (note.t - t) / fall) * 7) * (loose ? 0.5 : missed ? 0.25 : 1), gold = p.y >= front, flows = note.toLane !== undefined, body = flows ? FLOW : gold ? HOT : HOLD, head = laneOf(note, held || loose ? t : note.t);
+    if (note.end && flows) {
+      // 흐름돌: 옆 줄로 휘는 띠
+      const from = held || loose ? Math.max(t, note.t) : note.t, to = Math.min(end, t + fall), N = 12, r = laneW * 0.3;
+      if (to > from) {
+        const spots = Array.from({ length: N + 1 }, (_, i) => { const time = from + ((to - from) * i) / N, c = at(time); return { x: xOf(laneOf(note, time), c.k), y: c.y, r: r * c.k }; });
+        const c = g.createLinearGradient(0, spots[N].y, 0, p.y); c.addColorStop(0, `${body}${held ? 'cc' : '66'}`); c.addColorStop(1, held ? '#c9ffe2ee' : `${body}bb`);
+        g.globalAlpha = show; g.fillStyle = c; g.beginPath(); spots.forEach((o, i) => (i ? g.lineTo(o.x - o.r, o.y) : g.moveTo(o.x - o.r, o.y))); for (let i = N; i >= 0; i -= 1) g.lineTo(spots[i].x + spots[i].r, spots[i].y); g.closePath(); g.fill();
+        g.strokeStyle = held ? '#ffffff' : '#c5ffdf'; g.lineWidth = 1.5; g.beginPath(); for (const side of [-1, 1]) spots.forEach((o, i) => (i ? g.lineTo(o.x + side * o.r, o.y) : g.moveTo(o.x + side * o.r, o.y))); g.stroke();
+        if (end <= t + fall) { const o = spots[N]; g.save(); g.translate(o.x, o.y); lens(g, o.r * 1.35, o.r * 0.6); g.fillStyle = '#0b3b25'; g.fill(); g.strokeStyle = '#d9ffe9'; g.lineWidth = 2; g.stroke(); g.restore(); }
+      }
+    } else if (note.end) {
       const q = at(Math.min(end, t + fall)), r = laneW * 0.33, a = xOf(note.lane, p.k), b = xOf(note.lane, q.k);
       if (p.y > q.y) {
         const c = g.createLinearGradient(0, q.y, 0, p.y); c.addColorStop(0, held ? (gold ? '#ffe08acc' : '#f0c9ffcc') : `${body}66`); c.addColorStop(1, held ? (gold ? '#ff7fbcee' : '#e08bffee') : `${body}bb`);
@@ -226,19 +253,20 @@ export function draw(g: CanvasRenderingContext2D, f: Field, dpr: number, s: Scen
         if (end <= t + fall) { g.fillStyle = gold ? '#ffe9a8' : '#f3d9ff'; g.fillRect(b - r * q.k, q.y - 3 * q.k, r * 2 * q.k, 6 * q.k); }
       }
     }
-    const img = stone(note.end ? 'hold' : 'tap', laneW, dpr, tint.neon, gold), iw = (img.width / dpr) * p.k, ih = (img.height / dpr) * p.k;
-    g.globalAlpha = show; g.drawImage(img, xOf(note.lane, p.k) - iw / 2, p.y - ih / 2, iw, ih); g.globalAlpha = 1;
+    const img = stone(note.kind, laneW, dpr, tint.neon, gold), iw = (img.width / dpr) * p.k, ih = (img.height / dpr) * p.k;
+    g.globalAlpha = show; g.drawImage(img, xOf(head, p.k) - iw / 2, p.y - ih / 2, iw, ih); if (note.dir) arrows(g, xOf(head, p.k), p.y, p.k, laneW, note.dir, pulse); g.globalAlpha = 1;
   }
 
   // 맞은 자리에서 터지는 빛
   g.globalCompositeOperation = 'lighter';
-  for (const l of run.live) if (l.finger !== null) { const z = laneW * (1.5 + pulse * 0.4); g.globalAlpha = 0.7; g.drawImage(light(fever ? HOT : HOLD), xOf(l.note.lane, 1) - z / 2, line - z / 2, z, z); }
+  for (const l of run.live) if (l.finger !== null) { const z = laneW * (1.5 + pulse * 0.4); g.globalAlpha = 0.7; g.drawImage(light(l.note.toLane !== undefined ? FLOW : l.note.dir ? FLICK : fever ? HOT : HOLD), xOf(laneOf(l.note, t), 1) - z / 2, line - z / 2, z, z); }
   for (const e of s.fx) {
     const a = (real - e.at) / 340;
     if (a >= 1 || e.judge === 'miss') continue;
     const x = xOf(e.lane, 1), o = 1 - (1 - a) ** 3, z = laneW * (1.3 + o), up = laneW * 2.6 * (1 - a * 0.3);
     g.globalAlpha = (1 - a) * 0.95; g.drawImage(light(GLOW[e.judge]), x - z / 2, line - z / 2, z, z);
     if (!fever) { g.globalAlpha = (1 - a) * 0.55; g.drawImage(light(GLOW[e.judge]), x - laneW * 0.28, line - up, laneW * 0.56, up * 1.25); }
+    if (e.dir) { const len = laneW * (0.6 + o * 1.1), b = x + e.dir * o * laneW * 0.7, c = g.createLinearGradient(b - e.dir * len, 0, b, 0); c.addColorStop(0, `${FLICK}00`); c.addColorStop(1, '#ffd0c8'); g.globalAlpha = 1 - a; g.fillStyle = c; g.fillRect(Math.min(b, b - e.dir * len), line - 5 * (1 - a) - 1, len, 10 * (1 - a) + 2); }
     g.globalAlpha = 1 - a; g.strokeStyle = GLOW[e.judge]; g.lineWidth = 3 * (1 - a) + 0.5;
     g.save(); g.translate(x, line); lens(g, laneW * (0.46 + o * 0.34), laneW * (0.19 + o * 0.2)); g.stroke(); g.restore();
     // 피버: 조각이 누르는 칸 쪽으로 팡 튀어요 (내려오는 노트는 가리지 않게 아래로)

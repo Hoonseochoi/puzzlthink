@@ -88,5 +88,7 @@ export const barSeconds = (song: Song) => (60 / song.bpm) * 4;
 const barAt = (song: Song, bar: number) => song.offset + (bar - 1) * barSeconds(song);
 /** 15초 연습: 01번 곡의 후렴 한 토막. 선반에는 없고, 난이도는 쉬움 하나예요. */
 export const PRACTICE: Song = { ...SONGS[0], from: barAt(SONGS[0], PRACTICE_BARS.first - 1.5), until: barAt(SONGS[0], PRACTICE_BARS.after) + 0.2, charts: { easy: practice } };
-/** 연습에서 지금 알려 줄 것: 치기 → 누르고 있기 → 섞어 치기. 노트가 보이기 시작할 때(두 마디 앞의 절반쯤) 바꿔요. */
-export const practiceStep = (t: number): 0 | 1 | 2 => (t >= barAt(PRACTICE, PRACTICE_BARS.mix - 0.5) ? 2 : t >= barAt(PRACTICE, PRACTICE_BARS.hold - 0.9) ? 1 : 0);
+/** 연습에서 지금 알려 줄 것: 0 치기 · 1 누르고 있기 · 2 튕기기 · 3 옮겨 가기 · 4 섞어 치기. 그 돌이 보이기 시작할 때 바꿔요. */
+export const practiceStep = (t: number) => PRACTICE_BARS.steps.filter((bar) => t >= barAt(PRACTICE, bar - 0.8)).length;
+/** 튕김돌이나 흐름돌이 나오는 채보인지. */
+export const hasMoves = (song: Song, diff: Diff) => notesOf(song, diff).some((n) => n.kind === 'flick' || n.kind === 'slide');

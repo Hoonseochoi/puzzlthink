@@ -32,8 +32,8 @@ export default function StagePlay({ song, diff, onEnd, onQuit, onSkip }: { onSki
 
   useEffect(() => {
     const el = canvas.current!, g = el.getContext('2d')!, bar = barSeconds(song), beat = bar / 4, touch = getTouch() / 1000, fall = fallOf(song.bpm, diff), tick = getTick(), buzz = canBuzz() && getBuzz();
-    const keys = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? CAPS : null, fx: Fx[] = [], fingers = new Map<number, number>();
-    const run = new Run(notesOf(song, diff), bar, (h) => { if (practice && h.judge === 'miss') return; /* 아직 박자를 재는 중이라 놓침은 안 보여 줘요 */ fx.push({ lane: h.lane, judge: h.judge, at: performance.now() }); if (fx.length > 14) fx.shift(); });
+    const keys = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? CAPS : null, fx: Fx[] = [], fingers = new Map<number, number>(), downAt = new Map<number, number>();
+    const run = new Run(notesOf(song, diff), bar, (h) => { if (practice && h.judge === 'miss') return; /* 아직 박자를 재는 중이라 놓침은 안 보여 줘요 */ fx.push({ lane: h.lane, judge: h.judge, at: performance.now(), dir: h.dir }); if (fx.length > 14) fx.shift(); });
     let field: Field = fieldOf(1, 1), dpr = 1, raf = 0, dead = false, playing = false, at = 0, from = 0, stop = () => {}, buffer: AudioBuffer | null = null;
 
     // 곡의 몇 초인지: 귀에 들리는 곳 / 판정에 쓰는 곳. 소리 지연을 알려 주지 않는 브라우저는 잰 지연이 유난히 클 때(블루투스) 그만큼 그림도 늦춰요.
@@ -83,8 +83,10 @@ export default function StagePlay({ song, diff, onEnd, onQuit, onSkip }: { onSki
       if (buzz) navigator.vibrate(12);
     };
     const lift = (finger: number, e: { timeStamp: number }) => { if (fingers.delete(finger) && playing) run.up(finger, judged(timeOf(e))); };
-    const down = (e: PointerEvent) => { if (e.pointerType === 'mouse' && e.button) return; e.preventDefault(); press(e.pointerId, lane(e), e); };
-    const up = (e: PointerEvent) => lift(e.pointerId, e);
+    const down = (e: PointerEvent) => { if (e.pointerType === 'mouse' && e.button) return; e.preventDefault(); downAt.set(e.pointerId, e.clientX); press(e.pointerId, lane(e), e); };
+    // 밀기: 튕김돌은 누른 곳에서 얼마나 옆으로 갔는지, 흐름돌은 지금 어느 줄인지로 봐요
+    const slide = (e: PointerEvent) => { if (!playing || !fingers.has(e.pointerId)) return; const l = lane(e); fingers.set(e.pointerId, l); run.move(e.pointerId, l, (e.clientX - (downAt.get(e.pointerId) ?? e.clientX)) / field.laneW, judged(timeOf(e))); };
+    const up = (e: PointerEvent) => { if (e.type === 'pointerup') slide(e); lift(e.pointerId, e); };
     const keyDown = (e: KeyboardEvent) => { if (e.repeat) return; if (e.code === 'Escape') { pause(); return; } const l = KEYS.indexOf(e.code); if (l >= 0) press(-1 - l, l, e); };
     const keyUp = (e: KeyboardEvent) => { const l = KEYS.indexOf(e.code); if (l >= 0) lift(-1 - l, e); };
     const away = () => { if (document.hidden) pause(); };
@@ -92,7 +94,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit, onSkip }: { onSki
     const ctx = audioContext(), cut = () => { if (ctx && ctx.state !== 'running') pause(); };   // 전화가 오거나 이어폰이 빠졌을 때
 
     const ro = new ResizeObserver(() => { size(); if (!playing) paint(); }); ro.observe(el);
-    el.addEventListener('pointerdown', down); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    el.addEventListener('pointerdown', down); window.addEventListener('pointermove', slide); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     el.addEventListener('touchstart', still, { passive: false }); el.addEventListener('contextmenu', still);
     window.addEventListener('keydown', keyDown); window.addEventListener('keyup', keyUp); window.addEventListener('blur', pause);
     document.addEventListener('visibilitychange', away); window.addEventListener('pagehide', pause); ctx?.addEventListener('statechange', cut);
@@ -100,7 +102,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit, onSkip }: { onSki
     loadTrack(audioUrl(song)).then((b) => { buffer = b; if (dead) return; if (document.hidden) setPhase('paused'); else start(song.from ?? 0); }).catch(() => { if (!dead) setPhase('failed'); });
     return () => {
       dead = true; playing = false; stop(); cancelAnimationFrame(raf); ro.disconnect(); ctl.current = null;
-      el.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      el.removeEventListener('pointerdown', down); window.removeEventListener('pointermove', slide); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
       el.removeEventListener('touchstart', still); el.removeEventListener('contextmenu', still);
       window.removeEventListener('keydown', keyDown); window.removeEventListener('keyup', keyUp); window.removeEventListener('blur', pause);
       document.removeEventListener('visibilitychange', away); window.removeEventListener('pagehide', pause); ctx?.removeEventListener('statechange', cut);
@@ -125,7 +127,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit, onSkip }: { onSki
             <div className={`text-right italic tabular-nums ${practice ? 'hidden' : ''}`}><span ref={scoreEl} className="block text-[26px] font-black leading-none">0</span><span ref={accEl} className="mt-1 block text-xs font-bold text-white/70">100.00%</span></div>
           </div>
         </div>
-        {practice && phase === 'play' && <p className="pointer-events-none absolute inset-x-0 top-[15%] z-10 break-keep px-6 text-center text-lg font-black leading-snug [text-shadow:0_2px_8px_#000]">{t(step === 0 ? 'tut0' : step === 1 ? 'tut1' : 'tut2')}<span className="mt-1 hidden text-sm font-bold [@media(hover:hover)_and_(pointer:fine)]:block">{t('howKeys')}</span></p>}
+        {practice && phase === 'play' && <p className="pointer-events-none absolute inset-x-0 top-[15%] z-10 break-keep px-6 text-center text-lg font-black leading-snug [text-shadow:0_2px_8px_#000]">{t((['tut0', 'tut1', 'tutFlick', 'tutSlide', 'tut2'] as const)[step])}<span className="mt-1 hidden text-sm font-bold [@media(hover:hover)_and_(pointer:fine)]:block">{t('howKeys')}</span></p>}
         {phase !== 'play' && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/75 px-8 text-center">
             <p className="mb-2 text-xl font-black">{t(phase === 'loading' ? 'loading' : phase === 'failed' ? 'failed' : 'paused')}</p>

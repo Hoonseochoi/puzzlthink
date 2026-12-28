@@ -2,16 +2,24 @@
 // 시각은 모두 곡 시각(초)이고, 기기 지연은 부르는 쪽에서 이미 뺀 값이에요.
 // 이음돌은 머리와 꼬리를 따로 봐요: 머리는 치는 순간, 꼬리는 끝까지 누르고 있으면 PERFECT.
 // 머리를 놓쳤거나 중간에 뗐어도 끝나기 전에 다시 누르면 탈 수 있고, 그 꼬리는 GOOD이에요 (오너 12/28). 끝내 안 누르면 MISS.
-// 지금은 돌과 이음돌만 쳐요. 튕김돌·흐름돌은 채보 형식(chart.ts)에만 있어요.
+// 튕김돌은 제때 누르고 화살표 쪽으로 밀어요. 판정은 누른 때로 하고, 안 밀면 GOOD까지만이에요. 키보드는 누르기만 하면 돼요.
+// 흐름돌은 이음돌처럼 누른 채 끝나는 줄까지 옮겨 가요. 끝날 때 그 줄에 있으면 PERFECT, 못 옮기고 누르고만 있었으면 GOOD.
+// 손가락을 밀지 않고 다른 손가락(키)으로 끝나는 줄을 이어 눌러도 옮겨 간 걸로 봐요.
 import type { Note } from '@/lib/stage/chart';
 import { FEVER_BARS, FEVER_COMBO, MISS_MS, WINDOW, accuracyOf, emptyTally, gradeOf, judgeOf, scoreOf, type Judge, type Outcome, type Tally } from '@/lib/stage/play';
 
 const MISS = MISS_MS / 1000;
 /** 이음돌은 끝나기 이만큼 전부터 떼어도 돼요 (초). */
 const TAIL_EARLY = MISS;
+/** 튕김돌: 누르고 나서 이 안에 (초), 줄 폭의 이만큼 밀어야 해요. */
+const SWEEP_S = 0.28, SWEEP_BY = 0.28;
+/** 흐름돌: 끝나고 이만큼까지는 늦게 넘어와도 봐줘요 (초). 앞의 것까지는 PERFECT, 그다음은 GREAT. */
+const CROSS_OK = 0.06, CROSS_LATE = 0.13;
+/** 흐름돌: 손을 바꾸느라 이만큼 떨어진 건 뗀 걸로 안 봐요 (초). */
+const SWAP_S = 0.16;
 
-export type Live = { note: Note; head: Judge | null; tail: Judge | null; /** 누르고 있는 손가락 */ finger: number | null; /** 머리를 친 때 (ms, 빠르면 음수) */ dt: number; /** 중간부터 탔거나 한 번 뗐어요: 꼬리는 GOOD */ late: boolean };
-export type Hit = { lane: number; judge: Judge; /** ms, 빠르면 음수 */ dt: number; tail: boolean };
+export type Live = { note: Note; head: Judge | null; tail: Judge | null; /** 누르고 있는 손가락 */ finger: number | null; /** 머리를 친 때 (ms, 빠르면 음수) */ dt: number; /** 중간부터 탔거나 한 번 뗐어요: 꼬리는 GOOD */ late: boolean; /** 마지막으로 뗀 때와, 그때까지 late 였는지 */ off: number; was: boolean };
+export type Hit = { lane: number; judge: Judge; /** ms, 빠르면 음수 */ dt: number; tail: boolean; /** 튕김돌을 밀어 맞혔을 때 */ dir?: -1 | 1 };
 
 export class Run {
   readonly live: Live[];
@@ -24,9 +32,13 @@ export class Run {
   private readonly offs: number[] = [];
   private readonly presses: { lane: number; t: number }[] = [];
   private fast = 0; private slow = 0;
+  /** 손가락마다 지금 있는 줄 */
+  private readonly where = new Map<number, number>();
+  /** 눌렀지만 아직 밀지 않은 튕김돌 */
+  private readonly swipes: { l: Live; judge: Judge; by: number }[] = [];
 
   constructor(notes: readonly Note[], private readonly barSec: number, private readonly onHit: (h: Hit) => void) {
-    this.live = notes.map((note) => ({ note, head: null, tail: null, finger: null, dt: 0, late: false }));
+    this.live = notes.map((note) => ({ note, head: null, tail: null, finger: null, dt: 0, late: false, off: -9, was: false }));
     for (const l of this.live) this.lanes[l.note.lane].push(l);
     this.total = notes.reduce((n, x) => n + (x.end ? 2 : 1), 0);
   }
@@ -39,12 +51,12 @@ export class Run {
   /** `lane`을 쳤어요. 맞은 노트가 있거나 지나가던 이음돌에 올라타면 true. */
   down(lane: number, t: number, finger: number): boolean {
     this.update(t);
-    this.presses.push({ lane, t });
+    this.presses.push({ lane, t }); this.where.set(finger, lane);
     let best: Live | null = null, near = MISS + 1e-6;
     for (let k = this.from[lane]; k < this.lanes[lane].length; k += 1) {
       const l = this.lanes[lane][k], d = Math.abs(t - l.note.t);
       if (l.note.t > t + MISS) break;
-      if (l.head === null && d < near) { best = l; near = d; }
+      if (l.head === null && l.finger === null && d < near) { best = l; near = d; }
     }
     if (!best) return this.ride(lane, t, finger);
     const dt = (t - best.note.t) * 1000, judge = judgeOf(dt);
@@ -53,38 +65,69 @@ export class Run {
     if (best.note.end) best.finger = finger;
     this.offs.push(dt);
     if (Math.abs(dt) > WINDOW.perfect) { if (dt < 0) this.fast += 1; else this.slow += 1; }
-    this.count(judge, lane, dt, false, t);
+    if (best.note.kind === 'flick' && finger >= 0) { best.finger = finger; this.swipes.push({ l: best, judge, by: t + SWEEP_S }); return true; }
+    this.count(judge, lane, dt, false, t, best.note.dir);
     return true;
   }
 
   up(finger: number, t: number) {
+    this.sweep((s) => s.l.finger === finger, false, t);
     for (const l of this.live) if (l.finger === finger) {
-      if (t >= (l.note.end ?? 0) - TAIL_EARLY) this.endHold(l, true, t);
-      else { l.finger = null; l.late = true; }
+      if (t >= (l.note.end ?? 0) - TAIL_EARLY && this.across(l)) this.endHold(l, 'perfect', t);
+      else { l.finger = null; l.off = t; l.was = l.late; l.late = true; }
+    }
+    this.where.delete(finger);
+  }
+
+  /** 손가락이 움직였어요. `dx`는 누른 곳에서 줄 폭의 몇 배만큼 옆으로 갔는지. */
+  move(finger: number, lane: number, dx: number, t: number) {
+    if (!this.where.has(finger)) return;
+    this.where.set(finger, lane);
+    this.sweep((s) => s.l.finger === finger && dx * (s.l.note.dir ?? 1) >= SWEEP_BY, true, t);
+  }
+
+  /** 기다리던 튕김돌을 마무리해요. */
+  private sweep(which: (s: { l: Live; by: number }) => boolean, done: boolean, t: number) {
+    for (let i = this.swipes.length - 1; i >= 0; i -= 1) {
+      const s = this.swipes[i];
+      if (!which(s)) continue;
+      this.swipes.splice(i, 1); s.l.finger = null; s.l.late = !done; s.l.head = done ? s.judge : 'good';
+      this.count(s.l.head, s.l.note.lane, s.l.dt, false, t, done ? s.l.note.dir : undefined);
     }
   }
 
+  /** 이음돌이거나, 흐름돌의 끝나는 줄까지 옮겨 왔는지. */
+  private across(l: Live) { return l.note.toLane === undefined || (l.finger !== null && this.where.get(l.finger) === l.note.toLane); }
+
   /** 지나가고 있는 이음돌에 중간부터 올라타요. */
   private ride(lane: number, t: number, finger: number): boolean {
-    const l = this.lanes[lane].find((x) => x.note.end && x.head !== null && x.tail === null && x.finger === null && t < x.note.end - TAIL_EARLY);
+    const s = this.live.find((x) => x.note.toLane === lane && x.head !== null && x.tail === null && x.note.t < t && t < x.note.end! + CROSS_LATE);
+    if (s && (s.finger !== null || t - s.off <= SWAP_S)) { if (s.finger === null) s.late = s.was; s.finger = finger; return true; }
+    const l = this.live.find((x) => x.note.end && (x.note.lane === lane || x.note.toLane === lane) && x.head !== null && x.tail === null && x.finger === null && t < x.note.end - TAIL_EARLY);
     if (!l) return false;
     l.finger = finger; l.late = true;
     return true;
   }
 
-  /** 멈췄을 때: 누르고 있던 이음돌은 봐줘요. */
-  forgive(t: number) { for (const l of this.live) if (l.finger !== null) this.endHold(l, true, t); }
+  /** 멈췄을 때: 누르고 있던 돌은 봐줘요. */
+  forgive(t: number) { this.sweep(() => true, true, t); for (const l of this.live) if (l.finger !== null) this.endHold(l, 'perfect', t); this.where.clear(); }
 
   /** 시간이 흘렀어요: 지나간 노트는 놓침, 다 누른 이음돌은 마무리. */
   update(t: number) {
+    this.sweep((s) => t > s.by, false, t);
     for (let lane = 0; lane < 4; lane += 1) {
       const list = this.lanes[lane];
       for (let k = this.from[lane]; k < list.length && list[k].note.t < t; k += 1) {
         const l = list[k];
-        if (l.head === null && t > l.note.t + MISS) {
+        if (l.head === null && l.finger === null && t > l.note.t + MISS) {
           l.head = 'miss'; l.late = true; this.count('miss', lane, 0, false, t);
         }
-        if (l.note.end && l.head !== null && l.tail === null && t >= l.note.end) this.endHold(l, l.finger !== null, t);
+        if (!l.note.end || l.head === null || l.tail !== null || t < l.note.end) continue;
+        const over = t - l.note.end, here = this.across(l);
+        // 흐름돌을 끝에서 뗐으면 손을 바꾸는 중일 수 있으니 잠깐 기다려요. 안 넘어오면 끝까지 누른 만큼만 (GOOD)
+        if (l.finger === null) { if (l.note.toLane === undefined || t - l.off > SWAP_S) this.endHold(l, l.note.toLane !== undefined && l.off >= l.note.end - TAIL_EARLY ? 'good' : 'miss', t); }
+        else if (here) this.endHold(l, over <= CROSS_OK ? 'perfect' : 'great', t);
+        else if (over > CROSS_LATE) this.endHold(l, 'good', t);
       }
       while (this.from[lane] < list.length && this.finished(list[this.from[lane]])) this.from[lane] += 1;
     }
@@ -116,19 +159,19 @@ export class Run {
     return (shift + rest[rest.length >> 1]) * 1000;
   }
 
-  /** 노트마다 몇 ms 어긋났는지 차례로: x 는 놓침. 이음돌은 끝까지 누르면 _, 중간부터 타면 ~, 끝을 놓치면 ! 를 붙여요. */
-  log(): string { return this.live.map((l) => `${l.head === 'miss' || l.head === null ? 'x' : Math.round(l.dt)}${!l.note.end ? '' : l.tail === 'perfect' ? '_' : l.tail === 'good' ? '~' : '!'}`).join(','); }
+  /** 노트마다 몇 ms 어긋났는지 차례로: x 는 놓침. 이음돌은 끝까지 누르면 _, 다 못 옮겼거나 중간부터 타면 ~, 끝을 놓치면 ! 를 붙여요. 튕김돌을 안 밀었으면 ? */
+  log(): string { return this.live.map((l) => `${l.head === 'miss' || l.head === null ? 'x' : Math.round(l.dt)}${!l.note.end ? (l.note.kind === 'flick' && l.late && l.head !== 'miss' ? '?' : '') : l.tail === 'perfect' ? '_' : l.tail === 'miss' || l.tail === null ? '!' : '~'}`).join(','); }
 
   private finished(l: Live) { return l.head !== null && (!l.note.end || l.tail !== null); }
 
-  private endHold(l: Live, kept: boolean, t: number) {
+  private endHold(l: Live, judge: Judge, t: number) {
     l.finger = null;
     if (l.tail !== null) return;
-    l.tail = !kept ? 'miss' : l.late ? 'good' : 'perfect';
-    this.count(l.tail, l.note.lane, 0, true, t);
+    l.tail = judge !== 'miss' && l.late ? 'good' : judge;
+    this.count(l.tail, l.note.toLane ?? l.note.lane, 0, true, t);
   }
 
-  private count(judge: Judge, lane: number, dt: number, tail: boolean, t: number) {
+  private count(judge: Judge, lane: number, dt: number, tail: boolean, t: number, dir?: -1 | 1) {
     this.tally[judge] += 1;
     if (judge === 'miss') { this.combo = 0; this.feverUntil = -Infinity; } else {
       this.combo += 1;
@@ -136,6 +179,6 @@ export class Run {
       if (this.combo % FEVER_COMBO === 0 && !this.fever(t)) { this.feverUntil = t + FEVER_BARS * this.barSec; this.fevers += 1; }
       this.score += scoreOf(judge, this.combo, this.fever(t));
     }
-    this.onHit({ lane, judge, dt, tail });
+    this.onHit({ lane, judge, dt, tail, dir });
   }
 }

@@ -5,7 +5,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Judge, Outcome } from '@/lib/stage/play';
 import { fallOf, ratingOf } from '@/lib/stage/level';
-import { DIFFS, DIFF_EN, DIFF_KO, PRACTICE, SONGS, notesOf, type Diff, type Song } from '@/lib/stage/songs';
+import { DIFFS, DIFF_EN, DIFF_KO, PRACTICE, SONGS, hasMoves, notesOf, type Diff, type Song } from '@/lib/stage/songs';
 import { useBackClose } from '@/hooks/useBackClose';
 import { copyText } from '@/lib/kakaoShare';
 import { outLag, unlock } from './stageAudio';
@@ -14,7 +14,7 @@ import StageTiming from './StageTiming';
 import StageCover from './StageCover';
 import StagePlay from './StagePlay';
 import StageRating from './StageRating';
-import { canBuzz, getBest, getBuzz, setBuzz, getDiff, getTick, getTouch, keepBest, knowsPlay, setKnowsPlay, setDiff, setTick, setTouch } from './stageStore';
+import { canBuzz, getBest, getBuzz, setBuzz, getDiff, getTick, getTouch, hasTouch, keepBest, knowsPlay, setKnowsPlay, setDiff, setTick, setTouch } from './stageStore';
 
 /** 어긋난 가운뎃값이 이보다 크면 고쳐 주겠다고 물어요 (ms). */
 const WORTH_FIXING = 12;
@@ -51,27 +51,29 @@ export default function StageApp() {
   const [out, setOut] = useState<{ o: Outcome; best: boolean; fixed: boolean; /** 이 판을 얼마나 옮기면 맞는지 */ drift: number | null; /** 노트마다 어긋난 ms */ log: string; /** 이 판에 쓴 보정값과 기기가 알려 준 소리 지연 (ms) */ touch: number; lag: number } | null>(null);
   /** 연습에서 박자를 쟀는지 */
   const [fit, setFit] = useState(false);
+  /** 새 돌만 익히는 연습: 맞춰 둔 박자는 그대로 둬요 */
+  const [keep, setKeep] = useState(false);
   const [, redraw] = useState(0);
   const diff = ready ? getDiff() : 'normal', KEY = `${song.id}:${diff}`;
   const name = ko ? song.ko.title : song.en.title, level = ko ? DIFF_KO[diff] : DIFF_EN[diff];
 
   // 무대로 가는 버튼은 모두 여기로: 누른 순간에 소리를 열어요.
-  const go = () => { void unlock(); setScreen(knowsPlay() ? 'play' : 'practice'); };
-  const drill = () => { void unlock(); setScreen('practice'); };
+  const go = () => { void unlock(); const known = knowsPlay(hasMoves(song, diff)); if (!known) setKeep(hasTouch()); setScreen(known ? 'play' : 'practice'); };
+  const drill = () => { void unlock(); setKeep(false); setScreen('practice'); };
   const to = (s: 'shelf' | 'album') => { setScreen(s); window.scrollTo(0, 0); };
   const home = () => to('album'), shelf = () => to('shelf');
   useBackClose(screen !== 'shelf', shelf);
   useBackClose(screen === 'practice' || screen === 'fit' || screen === 'play' || screen === 'result', home);
 
-  if (screen === 'practice') return <><StagePlay key="practice" song={PRACTICE} diff="easy" onQuit={home} onSkip={() => { setKnowsPlay(); void unlock(); setScreen('play'); }} onEnd={(_, __, drift) => { setKnowsPlay(); if (drift !== null) setTouch(getTouch() + drift); setFit(drift !== null); setScreen('fit'); }} /><SideAd dark /></>;
+  if (screen === 'practice') return <><StagePlay key="practice" song={PRACTICE} diff="easy" onQuit={home} onSkip={() => { setKnowsPlay(); void unlock(); setScreen('play'); }} onEnd={(_, __, drift) => { setKnowsPlay(); if (drift !== null && !keep) setTouch(getTouch() + drift); setFit(keep || drift !== null); setScreen('fit'); }} /><SideAd dark /></>;
   if (screen === 'play') return <><StagePlay key="play" song={song} diff={diff} onQuit={home} onEnd={(o, log, drift) => { setCopied(false); setOut({ o, log, drift, best: keepBest(KEY, { score: o.score, acc: o.acc, grade: o.grade }), fixed: false, touch: getTouch(), lag: Math.round(outLag() * 1000) }); setScreen('result'); }} /><SideAd dark /></>;
 
   const shell = (body: React.ReactNode) => <><main className={`min-h-[100dvh] break-keep bg-gradient-to-b from-(--sky) via-(--paper) to-(--sand) text-(--ink) ${WIDE_PAD}`} style={paintOf(screen === 'shelf' ? SONGS[0] : song)}>{body}</main><SideAd dark={false} /></>;
 
   if (screen === 'fit') return shell(
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col justify-center px-5 py-10 text-center">
-      <h1 className="text-2xl font-black">{t(fit ? 'fitDone' : 'fitNone')}</h1>
-      <p className="mt-2 text-[15px] leading-relaxed text-(--sub)">{t(fit ? 'fitDoneSub' : 'fitNoneSub')}</p>
+      <h1 className="text-2xl font-black">{t(keep ? 'fitKeep' : fit ? 'fitDone' : 'fitNone')}</h1>
+      <p className="mt-2 text-[15px] leading-relaxed text-(--sub)">{t(keep ? 'fitKeepSub' : fit ? 'fitDoneSub' : 'fitNoneSub')}</p>
       <StageTiming value={getTouch()} onChange={() => redraw((n) => n + 1)} className="mt-6" />
       <button type="button" onClick={fit ? go : drill} className="mt-3 h-14 w-full rounded-2xl bg-(--main) text-lg font-black text-white">{t(fit ? 'play' : 'fitAgain')}</button>
       <button type="button" onClick={fit ? drill : go} className="mt-2.5 h-14 w-full rounded-2xl bg-white text-lg font-black text-(--cool) shadow-sm">{t(fit ? 'fitAgain' : 'play')}</button>
@@ -156,7 +158,7 @@ export default function StageApp() {
         <StageTiming value={ready ? getTouch() : 0} onPractice={drill} onChange={() => redraw((n) => n + 1)} className="mt-2.5" />
       </section>
       <StageAdSpace size="h-[100px] w-[320px] max-w-full" className={`mt-6 flex ${WIDE_HIDE}`} />
-      <section className="mt-5 text-[15px] leading-relaxed text-(--sub)"><h2 className="font-black text-(--ink)">{t('howTitle')}</h2><p className="mt-1 text-pretty">{t('howTap')}</p><p>{t('howHold')}</p><p className="hidden [@media(hover:hover)_and_(pointer:fine)]:block">{t('howKeys')}</p><p>{t('howFever')}</p></section>
+      <section className="mt-5 text-[15px] leading-relaxed text-(--sub)"><h2 className="font-black text-(--ink)">{t('howTitle')}</h2><p className="mt-1 text-pretty">{t('howTap')}</p><p>{t('howHold')}</p><p>{t('howFlick')}</p><p>{t('howSlide')}</p><p className="hidden [@media(hover:hover)_and_(pointer:fine)]:block">{t('howKeys')}</p><p>{t('howFever')}</p></section>
       <p className="mt-5 text-xs text-(--sub)">{t('made', { by: song.made })}</p>
     </div>);
 }

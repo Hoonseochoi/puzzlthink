@@ -14563,6 +14563,12 @@
     "fitDoneSub": "We matched the timing to how you just played on this device.",
     "fitNone": "We could not read your timing",
     "fitNoneSub": "Hit a few more stones and we can. You can also just start.",
-    "fitAgain": "Practice again"
+    "fitAgain": "Practice again",
+    "tutFlick": "Press a red stone and flick it the way it points",
+    "tutSlide": "Hold a green stone and follow it to the next lane",
+    "howFlick": "Press a red stone and flick it the way it points. On a keyboard, just press.",
+    "howSlide": "Hold a green stone and follow it to the next lane. On a keyboard, press that lane next.",
+    "fitKeep": "You know the new stones",
+    "fitKeepSub": "Your timing is just as you set it."
   }
 }

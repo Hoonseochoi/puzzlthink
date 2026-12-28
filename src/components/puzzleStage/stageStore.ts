@@ -12,9 +12,11 @@ export function getTouch(): number { const v = Number(read('touch') ?? 0); retur
 export const TOUCH_MIN = -100, TOUCH_MAX = 350;
 export const setTouch = (ms: number) => { const v = Math.round(clamp(ms, TOUCH_MIN, TOUCH_MAX)); write('touch', String(v)); return v; };
 
-/** 15초 연습을 했거나 건너뛰었는지. 예전에 박자를 맞춘 사람에게는 다시 묻지 않아요. */
-export const knowsPlay = () => read('practice') !== null || read('touch') !== null;
-export const setKnowsPlay = () => write('practice', '1');
+/** 15초 연습을 했거나 건너뛰었는지. 예전에 하신 분은 새 돌(튕김돌·흐름돌)이 나오는 채보를 처음 열 때만 한 번 더 보여요. */
+export const knowsPlay = (moves: boolean) => read('practice') === '2' || (!moves && (read('practice') !== null || read('touch') !== null));
+export const setKnowsPlay = () => write('practice', '2');
+/** 박자를 한 번이라도 맞췄는지: 새 돌을 익히러 온 연습은 그 값을 건드리지 않아요. */
+export const hasTouch = () => read('touch') !== null;
 
 export function getDiff(): Diff { const v = read('diff') as Diff; return DIFFS.includes(v) ? v : 'normal'; }
 export const setDiff = (d: Diff) => write('diff', d);
