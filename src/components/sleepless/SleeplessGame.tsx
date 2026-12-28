@@ -35,7 +35,7 @@ import { forgetLayer, popLayerThen, pushLayer } from '@/lib/backStack';
 import { SceneView, type SpotState } from './Scene3';
 import { TabBar3, type Tab3 } from './Tabs3';
 import { type Grade3, People3 } from './People3';
-import { Box3, type Fact3, type Slot3 } from './Box3';
+import { Box3, type Slot3 } from './Box3';
 import { Warrant3 } from './Warrant3';
 import GridOverlay3 from './GridOverlay3';
 import PlateLock3 from './PlateLock3';
@@ -59,6 +59,8 @@ const MET_KINDS = new Set(['digits', 'pattern', 'look', 'word', 'zoom', 'filter'
 /** The hand puzzles drawn by PlateLock3, from a board the server sends (Ep3Reveal.plates). */
 const PLATE_KINDS = new Set<LockSpec['kind']>(['sudoku', 'logic', 'lightup', 'kenken']);
 const PEOPLE: CharId[] = CHARACTERS3.filter((c) => c.suspect || c.id === 'dogyeom').map((c) => c.id);
+/** How far a tie has opened. A later reveal may move it up this list, never back down. */
+const TIE_RANK: Record<Tie3['state'], number> = { surface: 0, unknown: 1, suspect: 2, known: 3, cleared: 4 };
 /** The people the suspect board lists, victim included, in the cast's own order. */
 const SUSPECTS3 = CHARACTERS3.filter((c) => c.suspect);
 /** The plates of the cabinet, top to bottom. They are pressed in any order: each is its own lock. */
@@ -104,7 +106,9 @@ function Desk({ onExit }: { onExit: () => void }) {
     const kind = LOCKS3.find((l) => l.id === lock)?.kind;
     if (kind && kind !== 'look' && !e?.cut && (r.clues ?? []).some((c) => !c.side)) setPairShow(lock);
     if (e?.cut) setCuts((p) => [...p, e.cut!]);
-    if (e?.say?.length) setTalk((p) => [...p, ...e.say!]);
+    // a pair's lines belong to the merge scene, which shows them beside the two cards: sending them to the
+    // overlay as well would play the same dialogue twice.
+    if (e?.say?.length && kind !== 'pair') setTalk((p) => [...p, ...e.say!]);
     if (e?.curtain) setCurtain(e.curtain);
     // an alert is news until the next lock is solved; after that it is old and goes
     setNotes(e?.notify ? [e.notify] : []);
@@ -181,7 +185,13 @@ function Desk({ onExit }: { onExit: () => void }) {
       for (const p of e.places ?? []) places.set(p.id, p);
       if (e.brief) brief = e.brief;
       for (const k of e.links ?? []) links.set(k.id, k);
-      for (const t of e.ties ?? []) ties.set(t.id, t);
+      // a tie only ever opens further. The folding runs in LOCKS3 order, not the order they were played, so a step
+      // that merely says 「뭔가 있다」 can sit after the one that opened the tie — without this, finding more would
+      // close a line the player had already earned.
+      for (const t of e.ties ?? []) {
+        const had = ties.get(t.id);
+        ties.set(t.id, had && TIE_RANK[had.state] > TIE_RANK[t.state] ? had : t);
+      }
       for (const o of e.outside ?? []) outside.set(o.id, o);
     }
     return { ...out, suspects, devices: [...devices.values()], places: [...places.values()], answers, links: [...links.values()], ties: [...ties.values()], outside: [...outside.values()], brief };
@@ -512,13 +522,12 @@ function Desk({ onExit }: { onExit: () => void }) {
   const placeNew = (pl: Place3) => (act > 1 && actsOf.place.get(pl.id) === act && !visits.has(placeKey(pl.id))) || (pl.map?.rooms ?? []).some((r) => roomNew(pl.id, r));
 
 
-  // what the pairs made so far showed (their reveals carry the lines), oldest first
-  const facts: Fact3[] = ep3.links.map((l) => ({ id: l.id, text: l.text, cards: l.cards }));
-  // the box: what was found by looking, plus any card a made link names (a run picked up in another browser has
-  // not 'looked' at them here, but a link already shown must never point at a card the box cannot pick)
+  // the box: what was found by looking, plus the two cards any merged card names (a run picked up in another browser
+  // has not 'looked' at them here, but a card already made must never point at a card the box cannot pick)
   const boxCards = (() => {
     const have = new Set(cards.map((c) => c.id));
-    const more = [...new Set(facts.flatMap((f) => f.cards))].filter((id) => !have.has(id)).map((id) => registry.get(id)).filter((c): c is Clue => !!c);
+    const named = cards.flatMap((c) => c.from ?? []);
+    const more = [...new Set(named)].filter((id) => !have.has(id)).map((id) => registry.get(id)).filter((c): c is Clue => !!c);
     return more.length ? [...more, ...cards] : cards;
   })();
   const pairsMade = LOCKS3.filter((l) => l.kind === 'pair' && solved.has(l.id)).length;
@@ -548,7 +557,10 @@ function Desk({ onExit }: { onExit: () => void }) {
   if (!st) return <Shell onExit={leave} {...exitAsk}><Center title="불을 켜는 중…" body="" /></Shell>;
 
   if (!save.letter) return <Shell onExit={leave} {...exitAsk}><Intro onDone={() => setSave((p) => ({ ...p, letter: true }))} /></Shell>;
-  if (ep3.brief && (!save.brief || briefOpen)) return <Shell onExit={leave} {...exitAsk}>
+  // The case is told on the way in. 「brief」 is kept per browser, so someone coming back used to land straight on the
+  // floor plan with no idea why they were walking around (owner, 12/28). It is shown again while the night has
+  // barely started; past that they know the case, and the people tab keeps it one tap away.
+  if (ep3.brief && (!save.brief || briefOpen || solved.size <= 1)) return <Shell onExit={leave} {...exitAsk}>
     <Brief3 brief={ep3.brief} people={SUSPECTS3} onClose={() => { setBriefOpen(false); setSave((p) => ({ ...p, brief: true })); }} /></Shell>;
   if (st.finished && result) {
     if (ending === 'play') return <div className="ms-root fixed inset-0 z-[95] bg-black text-white"><style>{MS_CSS}</style><EndingPlayer result={result} onDone={() => setEnding('result')} /></div>;
@@ -721,7 +733,7 @@ function Desk({ onExit }: { onExit: () => void }) {
       who={who} onWho={setWho} gradeOf={(id) => grades.get(id) ?? null} onAll={() => setTab('box')} onTalk={(w) => setTalkTo(w)} onOpenCard={openCard} onDevice={(id) => openDevice(id, null)}
       onBrief={ep3.brief ? () => { play('tap'); setBriefOpen(true); } : undefined} /></div>);
 
-  const boxTab = lockPanel ?? <div className="absolute inset-0"><Box3 cards={boxCards} fresh={fresh} side={side} facts={facts} cardOf={(id) => registry.get(id)}
+  const boxTab = lockPanel ?? <div className="absolute inset-0"><Box3 cards={boxCards} fresh={fresh} side={side} cardOf={(id) => registry.get(id)}
     made={pairsMade} total={PAIRS_ALL} busy={pairBusy} onOpenCard={openCard} onPair={(a, b) => void makePair(a, b)} slots={slots} more={st.pair_more ?? 0}
     onHint={() => { const t = pairTargets(); if (t.length) { setHintError(null); setHintFor(t[0]); } }}
     warrant={reportFields ? () => { play('open'); setWarrantOpen(true); } : null} /></div>;
@@ -755,20 +767,28 @@ function Desk({ onExit }: { onExit: () => void }) {
       {toast && <div className="ms-fade-up pointer-events-none fixed inset-x-0 bottom-24 z-[99] mx-auto w-fit max-w-[90vw] rounded-full bg-black/85 px-4 py-2.5 text-[13px] font-black text-white ring-1 ring-white/15">{toast}</div>}
 
       {viewer && <ClueViewer clue={viewer} no={found.cards.indexOf(viewer.id) + 1} pinned={save.pins[viewer.id]} onClose={() => setViewer(null)}
+        titleOf={(id) => registry.get(id)?.title ?? id}
         onPin={(w) => setSave((p) => { const pins = { ...p.pins }; if (w) pins[viewer.id] = w; else delete pins[viewer.id]; return { ...p, pins }; })} />}
 
-      {pairShow && (() => {
+      {pairShow && LOCKS3.find((l) => l.id === pairShow)?.kind === 'pair' && (() => {
+        const rv = reveals[pairShow as LockId];
+        const made = (rv?.clues ?? []).find((c) => c.from);
+        const [x, y] = made?.from ?? [];
+        const topic = ep3.steps[pairShow]?.title ?? '합치기';
+        return <PairMerge topic={topic} a={registry.get(x ?? '')} b={registry.get(y ?? '')} made={made}
+          lines={rv?.ep3?.say ?? []} onOpenCard={(c) => { setPairShow(null); openCard(c); }} onClose={() => setPairShow(null)} />;
+      })()}
+      {pairShow && LOCKS3.find((l) => l.id === pairShow)?.kind !== 'pair' && (() => {
         const rv = reveals[pairShow as LockId];
         const texts = [...(rv?.ep3?.links ?? []).map((l) => l.text), ...Object.values(rv?.ep3?.fixes ?? {}).map((f) => f.text)];
-        const isPair = LOCKS3.find((l) => l.id === pairShow)?.kind === 'pair';
         // the cards the case is built on, by name; the background ones only as a count (they wait under 「배경 기록」)
         const got = (rv?.clues ?? []).filter((c) => !c.side);
         const more = (rv?.clues ?? []).length - got.length;
         // a whole phone or laptop opening: a count, not a list (its apps are for looking through one by one)
-        const many = !isPair && got.length > 5;
-        return <div data-pair-result={isPair ? 'pair' : 'lock'} className="fixed inset-0 z-[96] flex items-end justify-center bg-black/60" onClick={() => setPairShow(null)}>
+        const many = got.length > 5;
+        return <div data-pair-result="lock" className="fixed inset-0 z-[96] flex items-end justify-center bg-black/60" onClick={() => setPairShow(null)}>
           <div className="ms-sheet m-3 mb-[max(env(safe-area-inset-bottom),16px)] w-full max-w-[460px] rounded-[22px] bg-[#101c30] p-4 ring-1 ring-[#7fd8ff]/40" onClick={(e) => e.stopPropagation()}>
-            <p className="flex items-center gap-1.5 text-[12px] font-black text-[#7fd8ff]"><Link2 size={14} />{isPair ? '이어졌어요' : '열렸어요 · 안에서 나온 것'}</p>
+            <p className="flex items-center gap-1.5 text-[12px] font-black text-[#7fd8ff]"><Link2 size={14} />열렸어요 · 안에서 나온 것</p>
             {texts.map((t, i) => <p key={i} className="mt-2 break-keep text-[15.5px] font-black leading-snug">{t}</p>)}
             {many && <p className="mt-2 break-keep text-[15.5px] font-black leading-snug">새 증거 {got.length + more}장. 앱을 하나씩 열어 보면 어디서 나왔는지 보여요.</p>}
             {!many && got.length > 0 && <div className="mt-3 grid max-h-[42vh] gap-1.5 overflow-y-auto">{got.map((c) => <button key={c.id} type="button" onClick={() => { setPairShow(null); openCard(c); }}
@@ -922,6 +942,80 @@ function TalkOverlay({ lines, onDone, after, tick }: { lines: Line[]; onDone: ()
           {last && after ? <button type="button" onClick={(e) => { e.stopPropagation(); play('open'); after.onGo(); }} className="ms-press mt-3 flex w-full items-center gap-2 rounded-xl bg-white/10 px-3 py-2.5 text-left">
             <MessageCircle size={16} className="text-[#7fd8ff]" /><span className="min-w-0 flex-1 truncate text-[13.5px] font-black">{after.label}</span><span className="text-[12px] font-black text-white/60">서윤</span><ChevronRight size={16} />
           </button> : <p className="mt-2 flex items-center justify-between text-[11px] font-bold text-white/40"><BackLine onBack={back} /><span>{i + 1}/{lines.length} ▸</span></p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 합치기 (오너 12/28: 「합치면 '이어졌어요'가 휙 지나가 버려서 뭐가 일어났는지 모르겠다」).
+ *  전에는 쌍이 아무 카드도 내놓지 않아서, 글자 몇 줄이 떴다 사라지는 게 전부였어요. 이제 두 장이 나란히 서고,
+ *  수사관과 그 자리에 어울리는 사람의 말이 한 줄씩 흐르고, 말이 끝나면 두 장이 가라앉으면서 그 자리에서 새 카드
+ *  한 장이 올라와요 — 「빈 종이 + 펜 = 글 써진 종이」. 두 장은 없어지지 않고, 결과도 증거함에 남아요.
+ *  아무 데나 누르면 다음 줄, 「건너뛰기」로 말을 한 번에 건너뛰어요. */
+function PairMerge({ topic, a, b, made, lines, onOpenCard, onClose }: {
+  topic: string; a: Clue | undefined; b: Clue | undefined; made: Clue | undefined;
+  lines: Line[]; onOpenCard: (c: Clue) => void; onClose: () => void;
+}) {
+  const { CHAR } = useEpisode();
+  const [i, setI] = useState(0);
+  // 말이 없으면 (옛 판) 바로 합쳐요
+  const [stage, setStage] = useState<'talk' | 'fuse' | 'done'>(lines.length ? 'talk' : 'fuse');
+  const rang = useRef(false);
+  useEffect(() => {
+    if (stage !== 'fuse' || rang.current) return;
+    rang.current = true;
+    play('unlock'); buzz([10, 30, 10]);
+    const t = setTimeout(() => setStage('done'), 620);
+    return () => clearTimeout(t);
+  }, [stage]);
+  const next = () => {
+    if (stage === 'talk') { if (i + 1 < lines.length) { setI(i + 1); play('tap'); } else setStage('fuse'); return; }
+    if (stage === 'done') onClose();
+  };
+  const l = lines[i];
+  const fusing = stage !== 'talk';
+  const mini = (c: Clue | undefined) => (c
+    ? <div className="min-w-0 flex-1 rounded-xl bg-black/30 px-2.5 py-2 ring-1 ring-white/10">
+        <span className="block truncate text-[12.5px] font-black text-white/90">{c.title}</span>
+        <span className="block truncate text-[10.5px] font-bold text-white/45">{c.summary}</span>
+      </div>
+    : <span className="min-w-0 flex-1" />);
+  return (
+    // 한 판에 다 담아요: 뒤의 증거함 목록이 글자 사이로 비쳐 보이면 뭘 읽는지 알 수 없어요
+    <div data-pair-merge className="fixed inset-0 z-[96] flex flex-col justify-end bg-black/80 backdrop-blur-[3px]" onClick={next}>
+      <div className="ms-sheet mx-auto m-3 mb-[max(env(safe-area-inset-bottom),16px)] w-full max-w-[460px] rounded-[22px] bg-[#0c1626] p-3.5 ring-1 ring-[#7fd8ff]/35">
+        <p className="mb-2 flex items-center gap-1.5 px-0.5 text-[12px] font-black text-[#7fd8ff]"><Link2 size={14} />{topic}</p>
+        {/* 왼쪽 ＋ 오른쪽 → 결과. 두 장은 가라앉고 그 자리에 새 카드가 올라와요 */}
+        <div className="relative mb-2">
+          <div className={`flex items-stretch gap-1.5 transition-all duration-500 ${fusing ? 'translate-y-2 scale-[0.97] opacity-0' : 'opacity-100'}`}>
+            {mini(a)}<span className="self-center text-[15px] font-black text-white/40">＋</span>{mini(b)}
+          </div>
+          {stage === 'done' && made && <button type="button" data-made-card={made.id} onClick={(e) => { e.stopPropagation(); onOpenCard(made); }}
+            className="ms-press ms-fade-up absolute inset-0 flex items-center gap-2 rounded-xl bg-[#ffd56a]/15 px-2.5 py-2 text-left ring-1 ring-[#ffd56a]/50">
+            <span className="shrink-0 rounded-full bg-[#ffd56a] px-1.5 py-[1px] text-[9.5px] font-black text-[#1d160f]">새 증거</span>
+            <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-black text-[#ffd56a]">{made.title}</span>
+              <span className="block truncate text-[10.5px] font-bold text-white/50">{made.summary}</span></span>
+            <ChevronRight size={15} className="shrink-0 text-white/40" />
+          </button>}
+        </div>
+        {stage === 'talk' && l && <div key={i} className="ms-fade-up flex items-start gap-3 rounded-2xl bg-white/[0.05] p-3.5 ring-1 ring-white/10">
+          {l.who === 'sys' ? <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10"><NotebookPen size={18} /></span> : <Portrait id={l.who} expr={l.expr} size={44} />}
+          <span className="min-w-0 flex-1">
+            <span className="block text-[11.5px] font-black text-[#7fd8ff]">{l.who === 'sys' ? '수사 수첩' : CHAR[l.who]?.name}</span>
+            <span className="mt-0.5 block break-keep text-[14.5px] font-bold leading-relaxed text-white/95">{l.text}</span>
+            <span className="mt-1.5 block text-right text-[11px] font-bold text-white/35">{i + 1}/{lines.length} ▸</span>
+          </span>
+        </div>}
+        {fusing && <div className="ms-fade-up rounded-2xl bg-white/[0.05] p-3.5 ring-1 ring-white/10">
+          <p className="break-keep text-[14.5px] font-black leading-snug text-white/95">{made ? made.lines?.[0] ?? made.summary : '두 장이 이어졌어요.'}</p>
+          {stage === 'done' && made && <p className="mt-1.5 text-[11.5px] font-bold text-white/45">증거함 「{made.group ?? '합쳐서 알게 된 것'}」에 들어갔어요</p>}
+        </div>}
+        <div className="mt-2 flex gap-2">
+          {stage === 'talk' && lines.length > 1 && <button type="button" data-merge-skip onClick={(e) => { e.stopPropagation(); setStage('fuse'); }}
+            className="ms-press rounded-xl bg-white/[0.08] px-4 py-2.5 text-[13px] font-black text-white/60">건너뛰기</button>}
+          <button type="button" data-merge-go onClick={(e) => { e.stopPropagation(); next(); }}
+            className="ms-press flex-1 rounded-xl bg-[#7fd8ff] py-2.5 text-[13.5px] font-black text-[#0b1220]">{stage === 'done' ? '계속' : '다음'}</button>
         </div>
       </div>
     </div>

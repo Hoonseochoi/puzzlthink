@@ -22,7 +22,7 @@ export function RelationMap3({ people, ties, outside = [] }: { people: CharId[];
   const cast = people as string[];
   // off-stage people show once a tie reaches them, on an inner ring
   const inner = outside.filter((o) => ties.some((t) => t.a === o.id || t.b === o.id));
-  const nameOf = (id: string) => CHAR[id as CharId]?.name ?? outside.find((o) => o.id === id)?.name ?? id;
+  const nameOf = (id: string) => CHAR[id as CharId]?.name ?? outside?.find((o) => o.id === id)?.name ?? id;
   const pos = (id: string) => {
     const i = cast.indexOf(id);
     if (i >= 0) { const a = (Math.PI * 2 * i) / Math.max(cast.length, 1) - Math.PI / 2; return { x: 50 + 38 * Math.cos(a), y: 50 + 38 * Math.sin(a) }; }
@@ -90,6 +90,8 @@ export function People3({ people, ties, outside, cards, fresh, sheets, devices, 
 }) {
   const { CHAR } = useEpisode();
   const about = (id: CharId) => cards.filter((c) => c.about.includes(id));
+  // a tie can reach someone who is not in the cast list (an off-stage name), so fall back the same way the map does
+  const nameOf = (id: string) => CHAR[id as CharId]?.name ?? outside?.find((o) => o.id === id)?.name ?? id;
   if (who) {
     const c = CHAR[who];
     const mine = [...about(who)].reverse();
@@ -103,6 +105,28 @@ export function People3({ people, ties, outside, cards, fresh, sheets, devices, 
           <div className="min-w-0 flex-1"><p className="text-[18px] font-black">{c?.name}</p><p className="text-[12px] font-bold text-white/55">{c?.role}{c?.age ? ` · ${c.age}` : ''}</p></div>
         </div>
         {c?.blurb && <p className="mt-2 break-keep text-[13px] font-bold text-white/70">{c.blurb}</p>}
+
+        {/* 여기까지 알아낸 것 (오너 12/28: 「끊어서 플레이하면 다 잊어버리거든요」). 이 사람에게 걸린 선을
+            드러난 것과 아직 모르는 것으로 나눠 쌓아 둬요. 결론은 여기서도 말하지 않아요 — 조각만 모아 놔요. */}
+        {(() => {
+          const mineTies = ties.filter((t) => t.a === who || t.b === who);
+          const other = (t: Tie3) => (t.a === who ? t.b : t.a);
+          const open = mineTies.filter((t) => t.state === 'known' && t.hidden);
+          const hazy = mineTies.filter((t) => t.state === 'suspect' || t.state === 'unknown');
+          if (!mineTies.length) return null;
+          return <section data-known-so-far className="mt-4 rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10">
+            <p className="text-[12px] font-black text-white/55">여기까지 알아낸 것 <span className="font-mono text-white/35">{open.length}/{mineTies.length}</span></p>
+            {open.map((t) => <div key={t.id} data-known-tie={t.id} className="mt-2 border-l-2 border-[#ff9a9a]/60 pl-2.5">
+              <p className="text-[11.5px] font-black text-[#ff9a9a]">{nameOf(other(t))}</p>
+              <p className="break-keep text-[13px] font-bold leading-snug text-white/85">{t.hidden}</p>
+            </div>)}
+            {!open.length && <p className="mt-1.5 text-[12.5px] font-bold text-white/40">아직 이 사람에 대해 드러난 사이가 없어요.</p>}
+            {hazy.length > 0 && <p className="mt-2.5 flex flex-wrap gap-1 border-t border-white/[0.07] pt-2">
+              {hazy.map((t) => <span key={t.id} data-hazy-tie={t.id} className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[11px] font-bold text-white/45">
+                {nameOf(other(t))} · {t.state === 'suspect' ? '뭔가 있어요' : '?'}</span>)}
+            </p>}
+          </section>;
+        })()}
 
         <p className="mt-4 flex items-center gap-1.5 text-[12px] font-black text-white/55"><MessageSquareQuote size={14} />진술</p>
         {sh ? <button type="button" data-person-talk={who} onClick={() => { play('tap'); onTalk(who); }} className="ms-press mt-1.5 w-full rounded-2xl bg-[#101c30] p-3 text-left ring-1 ring-[#ffd56a]/30">

@@ -486,5 +486,76 @@ const cardAt = new Map<string, string>();
     : `플레이어가 막·ACT를 보게 돼요 — ${leaks.slice(0, 4).map((t) => `「${t.slice(0, 40)}」`).join(' / ')}`);
 }
 
+// ── 12 · 증거함의 묶음과 합쳐서 나온 한 장 ───────────────────────────────────────────────────────────────────────
+// 묶음이 없는 카드는 증거함에서 갈 곳이 없어요 (「그 방」으로 떨어지니 눈에 안 띄게 틀립니다). 그리고 쌍마다
+// 합쳐서 나온 카드가 꼭 한 장 있어야 해요 — 없으면 합치고도 손에 쥐는 게 없어요.
+{
+  const cards: { id: string; group?: string; from?: unknown; at?: string; side?: boolean; lock: string }[] = [];
+  for (const [lock, r] of Object.entries(SECRET.reveals as Record<string, { clues?: typeof cards }>)) {
+    for (const c of r?.clues ?? []) cards.push({ ...c, lock });
+  }
+  const nogroup = cards.filter((c) => !c.group).map((c) => c.id);
+  ok(nogroup.length === 0, `증거 ${cards.length}장 모두 묶음이 있어요${list(nogroup)}`);
+
+  const dup = cards.map((c) => c.id).filter((x, i, a) => a.indexOf(x) !== i);
+  ok(dup.length === 0, `같은 카드가 두 군데서 나오지 않아요${list(dup)}`);
+
+  const pairLocks = LOCKS.filter((l) => l.kind === 'pair').map((l) => l.id);
+  const made = new Map(cards.filter((c) => c.from).map((c) => [c.lock, c]));
+  const without = pairLocks.filter((id) => !made.has(id));
+  ok(without.length === 0, `쌍 ${pairLocks.length}개마다 합쳐서 나온 카드가 한 장씩 있어요${list(without)}`);
+
+  // 합친 카드는 자리에 놓이지 않아야 바로 증거함에 들어가요 (at이 있으면 어느 방에서 또 찾아야 해요).
+  const misplaced = [...made.values()].filter((c) => c.at || c.side).map((c) => c.id);
+  ok(misplaced.length === 0, `합친 카드는 바로 증거함에 들어가요${list(misplaced)}`);
+}
+
+// ── 13 · 사람과 사람 사이 ─────────────────────────────────────────────────────────────────────────────────────────
+// 관계도에 선이 하나도 없으면 얼굴만 동그랗게 놓여 있고 아무 사이도 안 보여요. 선은 끝까지 가면 전부 열려야 하고,
+// 한 번 열린 선이 뒤에서 다시 닫히면 안 돼요 (화면은 LOCKS3 차례로 접어요. 논 차례가 아니에요).
+{
+  const RANK: Record<string, number> = { surface: 0, unknown: 1, suspect: 2, known: 3, cleared: 4 };
+  type T = { id: string; a: string; b: string; state: string; surface?: string; hidden?: string };
+  const now = new Map<string, T>();
+  const downgraded: string[] = [];
+  for (const l of LOCKS) {
+    const ties = ((SECRET.reveals as Record<string, { ep3?: { ties?: T[] } }>)[l.id]?.ep3?.ties) ?? [];
+    for (const t of ties) {
+      const had = now.get(t.id);
+      if (had && RANK[t.state] < RANK[had.state]) { downgraded.push(`${t.id}: ${l.id}에서 되돌아가요`); continue; }
+      now.set(t.id, t);
+    }
+  }
+  const all = [...now.values()];
+  ok(all.length > 0, `관계도에 선이 있어요 (${all.length})`);
+  const shut = all.filter((t) => t.state !== 'known').map((t) => t.id);
+  ok(shut.length === 0, `선은 끝까지 가면 전부 열려요${list(shut)}`);
+  ok(downgraded.length === 0, `열린 선이 뒤에서 닫히지 않아요${list(downgraded)}`);
+  const empty = all.filter((t) => !t.hidden?.trim()).map((t) => t.id);
+  ok(empty.length === 0, `열린 선마다 읽을 것이 있어요${list(empty)}`);
+
+  // 용의자 다섯은 저마다 적어도 두 사람과 얽혀 있어야 해요 — 하나도 없으면 그 사람 이야기가 비어요
+  const thin = ['yoonjae', 'sea', 'siu', 'seoyul', 'rahee']
+    .filter((w) => all.filter((t) => t.a === w || t.b === w).length < 2);
+  ok(thin.length === 0, `다섯 사람 모두 둘 이상과 얽혀 있어요${list(thin)}`);
+}
+
+// ── 14 · 쌍마다 사람이 말을 해요 ──────────────────────────────────────────────────────────────────────────────────
+// 수사관 혼잣말만 있으면 「증거만 들입다 찾는」 느낌이 들어요 (오너 12/28). 쌍마다 사람이 적어도 하나는
+// 입을 열어야 하고, 절반 넘는 쌍에서는 둘 이상이 서로 주고받아야 해요.
+{
+  const pairs = LOCKS.filter((l) => l.kind === 'pair');
+  const lonely: string[] = [];
+  let traded = 0;
+  for (const l of pairs) {
+    const say = ((SECRET.reveals as Record<string, { ep3?: { say?: { who: string }[] } }>)[l.id]?.ep3?.say) ?? [];
+    const folk = new Set(say.map((x) => x.who).filter((w) => w !== 'sys' && w !== 'seoyun'));
+    if (folk.size === 0) lonely.push(l.id);
+    if (folk.size >= 2) traded++;
+  }
+  ok(lonely.length === 0, `쌍마다 사람이 입을 열어요${list(lonely)}`);
+  ok(traded >= Math.ceil(pairs.length / 2), `쌍 ${pairs.length}개 중 ${traded}개에서 둘 이상이 주고받아요`);
+}
+
 console.log(bad ? `\n${bad} BAD — ${dir}` : `\nall ok — ${dir}`);
 process.exit(bad ? 1 : 0);
