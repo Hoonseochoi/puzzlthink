@@ -59,6 +59,8 @@ export default async function SlitherGuidePage({ params }: { params: Promise<{ l
         <h1 className="mt-2 text-4xl font-black tracking-[-0.05em] sm:text-5xl">{c.title}</h1>
         <p className="mt-2 text-lg font-black text-white/80 sm:text-xl">{c.lead}</p>
         <p className="mt-5 break-keep text-[15px] leading-8 text-white/60">{c.intro}</p>
+        {/* Google sends plain 「슬리더링크」 searches to this page: whoever came to play starts here, not at the end. */}
+        <Link href="/slitherlink" className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-[#3b2a9e] hover:brightness-95"><Play size={16} fill="currentColor" />{c.ctaPlay}</Link>
         <div className="mt-5 flex flex-wrap items-center gap-3"><LogicReplayButton game="slitherlink" variant="chip" /><ArticleViews section="guide" slug="slitherlink" locale={locale} /></div>
 
         <ul className="mt-5 flex flex-wrap gap-2 text-[11px] font-bold text-white/60">

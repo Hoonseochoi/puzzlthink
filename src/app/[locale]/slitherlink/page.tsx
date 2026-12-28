@@ -17,11 +17,12 @@ export default async function SlitherlinkPage({ params }: { params: Promise<{ lo
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'Slitherlink' });
+  const tc = await getTranslations({ locale, namespace: 'Common' });
   const g = await getTranslations({ locale, namespace: 'SlitherlinkGuide' });
   const faq = g.raw('faq') as { q: string; a: string }[];
   return <>
     <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-      gameJsonLd({ locale, path: '/slitherlink', name: t('metaTitle'), alternateName: locale === 'en' ? ['Slitherlink', 'Loop the Loop', 'Fences', 'Takegaki'] : ['슬리더링크', 'Slitherlink', '슬리더 링크'], description: t('metaDescription'), genre: ['Puzzle', 'Logic'], players: { min: 1, max: 1 } }),
+      gameJsonLd({ locale, path: '/slitherlink', name: tc('slitherlink'), alternateName: locale === 'en' ? ['Slitherlink', 'Loop the Loop', 'Fences', 'Takegaki'] : ['슬리더링크', 'Slitherlink', '슬리더 링크'], description: t('metaDescription'), genre: ['Puzzle', 'Logic'], players: { min: 1, max: 1 } }),
       faqJsonLd(faq),
       breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: t('title'), path: '/slitherlink' }]),
     ] }} />

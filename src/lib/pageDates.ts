@@ -23,10 +23,17 @@ const EN_REVISED: [date: string, paths: string[]][] = [
       'ultimatum-game', 'bluffing', 'colonel-blotto', 'auctions', 'backward-induction'].map((slug) => `/game-theory/${slug}`),
     ...['classic', 'mini', 'x-sudoku', 'windoku', 'odd-even', 'jigsaw', 'samurai', 'thermo', 'killer', 'arrow', 'sandwich', 'consecutive', 'kropki', 'greater-than'].map((slug) => `/lab/sudoku/${slug}`),
   ]],
+  ['2026-12-28', ['/wallgo-2', '/heavy13', '/slitherlink/guide']],
 ];
+
+/** Korean pages, the same way. */
+const KO_REVISED: [date: string, paths: string[]][] = [
+  ['2026-12-28', ['/games', '/slitherlink', '/slitherlink/guide', '/blind-gomoku', '/binairo']],
+];
+const koRevised = new Map(KO_REVISED.flatMap(([date, paths]) => paths.map((path) => [path, date] as const)));
 const enRevised = new Map(EN_REVISED.flatMap(([date, paths]) => paths.map((path) => [path, date] as const)));
 
 /** The latest of the dates known for a page, as 'YYYY-MM-DD'; undefined when none is known. */
 export function lastChanged(path: string, locale: string, ...dates: (string | undefined)[]): string | undefined {
-  return [...dates, locale === 'en' ? enRevised.get(path) : undefined].filter((d) => d !== undefined).sort().at(-1);
+  return [...dates, (locale === 'en' ? enRevised : koRevised).get(path)].filter((d) => d !== undefined).sort().at(-1);
 }

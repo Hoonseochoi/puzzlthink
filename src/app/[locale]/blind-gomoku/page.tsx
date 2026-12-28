@@ -19,12 +19,13 @@ export default async function BlindGomokuPage({ params }: { params: Promise<{ lo
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'BlindGomoku' });
+  const tc = await getTranslations({ locale, namespace: 'Common' });
   const faq = guideFaq('blindGomoku', locale)!; // the FAQ GameArticle shows below the board
   return <>
     <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-      gameJsonLd({ locale, path: '/blind-gomoku', name: t('metaTitle'), alternateName: ['블라인드 오목', '블라인드오목', 'Blind Gomoku'], description: t('metaDescription'), genre: ['Strategy', 'Board game'], players: { min: 1, max: 2 }, show: 'dp1' }),
+      gameJsonLd({ locale, path: '/blind-gomoku', name: tc('blindGomoku'), alternateName: ['블라인드 오목', '블라인드오목', 'Blind Gomoku'], description: t('metaDescription'), genre: ['Strategy', 'Board game'], players: { min: 1, max: 2 }, show: 'dp1' }),
       faqJsonLd(faq),
-      breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: t('metaTitle').split(' — ')[0], path: '/blind-gomoku' }]),
+      breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: tc('blindGomoku'), path: '/blind-gomoku' }]),
     ] }} />
     <GameGate game="blindGomoku" accent="#ffd166" ink="#17120a" hero={<GameIntroHero locale={locale} id="blindGomoku" />} tutorial={<BlindGomokuTutorialSteps />} guide={<GameArticle locale={locale} game="blindGomoku" />}>
       <BlindGomokuGame />

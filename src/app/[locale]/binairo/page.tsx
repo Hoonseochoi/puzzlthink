@@ -22,7 +22,7 @@ export default async function BinairoPage({ params }: { params: Promise<{ locale
   const faq = t.raw('faq') as { q: string; a: string }[];
   return <>
     <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-      gameJsonLd({ locale, path: '/binairo', name: t('metaTitle'), alternateName: t.raw('alternateNames') as string[], description: t('metaDescription'), genre: ['Puzzle', 'Logic'], players: { min: 1, max: 4 } }),
+      gameJsonLd({ locale, path: '/binairo', name: tc('binairo'), alternateName: t.raw('alternateNames') as string[], description: t('metaDescription'), genre: ['Puzzle', 'Logic'], players: { min: 1, max: 4 } }),
       faqJsonLd(faq),
       breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: tc('binairo'), path: '/binairo' }]),
     ] }} />

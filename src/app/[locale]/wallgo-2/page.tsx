@@ -20,13 +20,14 @@ export default async function WallGo2Page({ params }: { params: Promise<{ locale
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'WallGo' });
+  const tc = await getTranslations({ locale, namespace: 'Common' });
   const faq = guideFaq('wallgo2', locale)!; // the FAQ GameArticle shows below the board
   return (
     <>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-        gameJsonLd({ locale, path: '/wallgo-2', name: t('v2MetaTitle'), alternateName: ['벽바둑 2', '벽바둑2', '벽바둑 II', 'Wall Go 2', 'Wallgo II'], description: t('v2MetaDescription'), genre: ['Strategy', 'Board game'], players: { min: 1, max: 3 }, show: 'dp3' }),
+        gameJsonLd({ locale, path: '/wallgo-2', name: tc('wallgo2'), alternateName: ['벽바둑 2', '벽바둑2', '벽바둑 II', 'Wall Go 2', 'Wallgo II'], description: t('v2MetaDescription'), genre: ['Strategy', 'Board game'], players: { min: 1, max: 3 }, show: 'dp3' }),
         faqJsonLd(faq),
-        breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: t('v2MetaTitle').split(' — ')[0], path: '/wallgo-2' }]),
+        breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: tc('wallgo2'), path: '/wallgo-2' }]),
       ] }} />
       <GameGate game="wallgo2" accent="#e0283a" tutorialKey="puzzlthink_wallgo2_tutorial_seen" hero={<GameIntroHero locale={locale} id="wallgo2" />} tutorial={<WallGoTutorialSteps variant={2} />} guide={<GameArticle locale={locale} game="wallgo2" extra={<WallGoSeriesLink locale={locale} to="wallgo" />} />}>
         <WallGoGame variant={2} />
