@@ -10,7 +10,7 @@
 --    the SERVER worked out (never the ones a browser sent). No player can call it.
 --  * stage_reward_earners(reward, from, limit): 획득한 사람들, the first one first. Nickname, stone and time only. Leaves out
 --    members who are banned, withdrew, or hid themselves from rankings (show_in_hall).
---  * stage_my_rewards(): the signed-in member's own best grades and rewards.
+--  * stage_my_rewards(): the signed-in member's own rewards.
 --  * grant_badge() puts an icon on only over a plain colour or a lower badge; seen = false opens the 새 아이콘 popup.
 --  * Both tables go with the account (foreign key, on delete cascade).
 --  * The icon CHECKs are extended from their definitions at apply time, so ids from other migrations are kept whichever
@@ -173,12 +173,11 @@ revoke all on function public.stage_reward_earners(text, integer, integer) from 
 grant execute on function public.stage_reward_earners(text, integer, integer) to anon, authenticated;
 
 create or replace function public.stage_my_rewards()
-returns jsonb
+returns text[]
 language sql stable security definer set search_path = public, pg_temp as $$
-  select jsonb_build_object(
-    'wins', coalesce((select jsonb_agg(jsonb_build_object('song', t.song, 'diff', t.diff, 'grade', t.grade)) from public.stage_top_grades t where t.user_id = auth.uid()), '[]'::jsonb),
-    'rewards', coalesce((select jsonb_agg(l.reward order by l.earned_at, l.reward) from public.stage_reward_log l where l.user_id = auth.uid()
-      and (l.reward not like 'icon:%' or exists (select 1 from public.profile_icons i where i.user_id = l.user_id and i.icon = substr(l.reward, 6) and i.revoked_at is null))), '[]'::jsonb));
+  select coalesce(array_agg(l.reward order by l.earned_at, l.reward), '{}') from public.stage_reward_log l
+   where l.user_id = auth.uid()
+     and (l.reward not like 'icon:%' or exists (select 1 from public.profile_icons i where i.user_id = l.user_id and i.icon = substr(l.reward, 6) and i.revoked_at is null));
 $$;
 revoke all on function public.stage_my_rewards() from public, anon;
 grant execute on function public.stage_my_rewards() to authenticated;
