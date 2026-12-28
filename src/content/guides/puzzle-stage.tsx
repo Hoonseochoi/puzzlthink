@@ -96,10 +96,10 @@ const guide: GameGuide = {
         { type: 'p', text: '잠긴 것도 눌러 보면 크게 미리 볼 수 있고, 여는 방법이 함께 나와요. **로그인하고 치면** 등급과 받은 보상이 계정에 남아서 다른 기기에서도 이어져요. 로그인하지 않으면 이 기기의 브라우저에만 남아요.' },
       ] },
       { id: 'ranking', title: '순위와 프로필 아이콘', blocks: [
-        { type: 'p', text: '로그인하고 끝까지 친 판은 서버가 처음부터 다시 채점해서 순위에 올려요. 「기록실」 탭에서 볼 수 있어요.' },
+        { type: 'p', text: '로그인하고 끝까지 친 판은 서버가 처음부터 다시 채점해서 순위에 올려요. 「기록실」 탭에서 볼 수 있어요. 어떤 음반을 많이 치는지는 「인기차트」 탭에 있고, 매주 월요일 0시(한국 시간)에 새로 시작해요.' },
         { type: 'list', items: [
-          '**음반별 순위**는 음반과 난이도마다 따로 있고, 한 사람의 가장 좋은 판 하나만 올라가요. 점수가 같으면 정확도, 그다음은 먼저 세운 사람이 위예요.',
-          '**종합 순위**는 음반마다 어려움에서 낸 최고 점수를 모두 더한 값이에요. 한 음반만 파는 것보다 모든 음반의 어려움을 한 번씩 치는 편이 빨리 올라가요.',
+          '**곡별 랭킹**은 음반과 난이도마다 따로 있고, 한 사람의 가장 좋은 판 하나만 올라가요. 점수가 같으면 먼저 세운 사람이 위예요.',
+          '**종합 랭킹**은 음반마다 어려움에서 낸 최고 점수를 모두 더한 값이에요. 한 음반만 파는 것보다 모든 음반의 어려움을 한 번씩 치는 편이 빨리 올라가요.',
           '**프로필 아이콘**도 있어요. 돌 2개 이상 무대에서 B를 받으면 「데뷔 무대」, 돌 5개 무대에서는 B · A · S마다 하나씩, 음반의 어려움에서 A 이상이면 그 음반의 아이콘을 받아요. 아이콘은 로그인하고 친 판으로만 받아요.',
         ] },
       ] },
@@ -210,9 +210,9 @@ const guide: GameGuide = {
         { type: 'p', text: 'Tap a locked one for a large preview and how to open it. **Play signed in** and your grades and rewards stay with your account, on any device. Without signing in they are kept only in this device\'s browser.' },
       ] },
       { id: 'ranking', title: 'Rankings and profile icons', blocks: [
-        { type: 'p', text: 'When you finish a stage signed in, the server scores the whole run again and puts it in the rankings, which are in the Records tab.' },
+        { type: 'p', text: 'When you finish a stage signed in, the server scores the whole run again and puts it in the rankings, which are in the Records tab. The Chart tab shows which albums are played most; it starts afresh every Monday at 00:00 Korean time.' },
         { type: 'list', items: [
-          '**Album rankings** are separate for every album and difficulty, and only your best run counts. Ties go to the higher accuracy, then to whoever got there first.',
+          '**Album rankings** are separate for every album and difficulty, and only your best run counts. Ties go to whoever got there first.',
           '**The overall ranking** adds up your best Hard score on every album. Playing every album\'s Hard once takes you further than polishing a single one.',
           '**Profile icons** are given too: one for a B on a stage of 2 stones or more, one each for B, A and S on a 5-stone stage, and one for each album when you get an A or better on its Hard. Icons only come from runs played signed in.',
         ] },

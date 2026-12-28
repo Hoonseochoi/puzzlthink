@@ -9,7 +9,7 @@ import { useLocale } from 'next-intl';
 import { ArrowRight, X } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
 import { isGamePath } from '@/lib/siteBus';
-import { launchPopupFirst } from '@/lib/appPitch';
+import { launchPopupFirst, markAnnounced } from '@/lib/appPitch';
 import { countPromo } from '@/lib/promoEvents';
 import KakaoShareButton from '@/components/ui/KakaoShareButton';
 
@@ -34,6 +34,7 @@ export default function StageLaunchPopup() {
       if (document.querySelector('[role="dialog"][aria-modal="true"]')) { if (++tries > 26) window.clearInterval(id); return; }
       window.clearInterval(id);
       try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* optional */ }
+      markAnnounced();
       setShow(true);
     }, 1500);
     return () => window.clearInterval(id);
