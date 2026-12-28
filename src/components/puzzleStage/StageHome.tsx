@@ -44,6 +44,7 @@ export default function StageHome({ song, diff, ready, onSong, onDiff, onPlay, o
         <button type="button" aria-expanded={share} onClick={() => setShare(!share)} className="mx-auto mt-1 flex h-11 items-center gap-1.5 px-3 text-sm font-black text-(--cool)"><Share2 size={16} aria-hidden />{t('shareAlbum')}</button>
         {share && <StageShare key={song.id} url={albumPath(song, !ko)} text={t('shareAlbumText', { name: nameOf(song, ko) })} image={previewImage(song)} className="mt-1" />}
         <StageAdSpace size="h-[100px] w-[320px] max-w-full" className={`mt-6 flex ${adHide}`} />
+        <StageHomeAd hide={adHide} />
         <button type="button" onClick={onMake} data-stage-make className="mt-6 flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-[#5a1a9c] to-[#a13bd6] p-4 text-left text-white shadow-[0_8px_20px_rgba(90,26,156,.28)] active:scale-[.99]">
           {/* eslint-disable-next-line @next/next/no-img-element -- 게임 아이콘 */}
           <img src="/puzzle-stage/mark.webp" alt="" width={52} height={52} className="h-13 w-13 shrink-0 rounded-full ring-2 ring-white/70" />
@@ -52,7 +53,6 @@ export default function StageHome({ song, diff, ready, onSong, onDiff, onPlay, o
         <section className="mt-6 text-left text-[15px] leading-relaxed text-(--sub)"><h2 className="font-black text-(--ink)">{t('howTitle')}</h2>{(['howTap', 'howHold', 'howFlick', 'howSlide', 'howFever'] as const).map((k) => <p key={k} className="mt-1 text-pretty">{t(k)}</p>)}<p className="mt-1 hidden [@media(hover:hover)_and_(pointer:fine)]:block">{t('howKeys')}</p></section>
         <p className="mt-5 text-left text-xs text-(--sub)">{t('made', { by: song.made })}{song.by && ` · ${t('madeBy', { name: song.by })}`}</p>
       </div>
-      <StageHomeAd hide={adHide} />
     </div>
   );
 }

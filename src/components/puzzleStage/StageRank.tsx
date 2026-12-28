@@ -68,10 +68,12 @@ export function StageTop({ song, diff, onMore }: { song: Song; diff: Diff; onMor
       <span className="min-w-0 flex-1 truncate text-left font-bold">{r.name}</span><b className="shrink-0 font-black tabular-nums">{num(r.score)}</b>
     </li>);
   return (
-    <button type="button" onClick={onMore} data-stage-board={song.id} className="mt-2 block h-[190px] w-full rounded-2xl bg-white p-2.5 text-center shadow-sm active:scale-[.99]">
+    <button type="button" onClick={onMore} data-stage-board={song.id} className="mt-2 flex h-[190px] w-full flex-col justify-start rounded-2xl bg-white p-2.5 text-center shadow-sm active:scale-[.99]">
       <span className="flex h-7 items-center justify-between px-1.5"><b className="text-[15px] font-black">{t('rankOf', { level: ko ? DIFF_KO[diff] : DIFF_EN[diff] })}</b><span className="flex items-center text-xs font-bold text-(--sub)">{!!board?.players && t('rankPlayers', { n: num(board.players) })}<ChevronRight size={16} aria-hidden /></span></span>
       {board === undefined ? <Loader2 size={22} className="mx-auto mt-14 animate-spin text-(--sub)" aria-label={t('rankWait')} />
-        : !top.length ? <span className="mt-14 block text-pretty px-2 text-sm font-bold text-(--sub)">{t(!board ? 'rankError' : board.open ? 'rankEmpty' : 'rankClosed')}</span>
+        : !top.length ? <>
+          {[1, 2, 3].map((n) => <span key={n} aria-hidden className="mt-1 flex h-8 items-center gap-2 rounded-lg bg-[#6a22b8]/[.05] px-2"><b className="w-7 shrink-0 text-sm font-black text-[#6a22b8]/45">{n}</b><i className="h-[22px] w-[22px] shrink-0 rounded-full border-2 border-dashed border-[#6a22b8]/25" /><i className="h-2 w-24 rounded-full bg-[#6a22b8]/10" /><i className="ml-auto h-2 w-14 rounded-full bg-[#6a22b8]/10" /></span>)}
+          <span className="flex min-h-0 flex-1 items-center justify-center text-pretty px-1 pt-1 text-[13px] font-bold leading-snug text-(--sub)">{t(!board ? 'rankError' : board.open ? 'rankEmpty' : 'rankClosed')}</span></>
           : <ol className="mt-1">{top.map(line)}{last ? line(last) : !me && <li className="flex h-9 items-center justify-center text-[13px] font-bold text-(--sub)">{t(user ? 'rankNone' : 'rankGuest')}</li>}</ol>}
     </button>);
 }

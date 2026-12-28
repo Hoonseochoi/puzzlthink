@@ -26,10 +26,10 @@ export function StageResultAd() {
   return STAGE_ADS ? <ResultAd tone="light" className="-mb-1 mt-1 [@media(min-width:1180px)_and_(pointer:fine)]:-mb-5" /> : null;
 }
 
-/** 음반 고르는 화면의 배너 (`lobby` 단위): 맨 아래 글 다음이에요. 위로는 음반과 「무대 오르기」, 아래로는 탭 단추에서 150px 넘게 떨어져요.
- *  화면에 들어올 때만 불러요. 넓은 창에는 옆 광고가 있어서 안 나와요. */
+/** 음반 고르는 화면의 배너 (`lobby` 단위): 랭킹 칸과 「만들어 보세요」 사이예요 (오너 12/28: 맨 아래에 있을 때는 거의 안 보였어요).
+ *  「무대 오르기」에서는 랭킹 칸만큼(200px 넘게) 떨어지고, 위아래 단추와는 40px을 둬요. 화면에 들어올 때만 불러요. 넓은 창에는 옆 광고가 있어서 안 나와요. */
 export function StageHomeAd({ hide }: { hide: string }) {
-  return STAGE_ADS ? <AdSlot placement="lobby" thin size="mx-auto h-[100px] w-[320px] max-w-full" margin="0px" className={`px-5 pb-[144px] pt-10 ${hide}`} /> : null;
+  return STAGE_ADS ? <AdSlot placement="lobby" thin size="mx-auto h-[100px] w-[320px] max-w-full" margin="0px" className={`-mx-5 mb-10 mt-8 ${hide}`} /> : null;
 }
 
 /** 마우스를 쓰는 넓은 창에서만 (구글은 고정 광고를 PC에서만 허락해요). 1180px 은 오른쪽 줄이 생기는 너비예요. */
