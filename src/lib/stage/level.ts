@@ -1,0 +1,58 @@
+// 난이도 기준. 별점은 손으로 매기지 않고 채보에서 계산해요. 그래야 다른 곡, 다른 난이도끼리 그대로 비교돼요.
+//
+// 1. 난이도마다 지키는 틀 (RULES): 초 단위라서 빠른 곡과 느린 곡에 똑같이 걸려요. 줄은 셋 다 네 줄이에요.
+//      쉬움    한 번에 하나씩, 큰 박에만. 노트 사이가 0.3초보다 좁지 않아요.
+//      중간    반 박까지. 노트 사이 0.17초까지, 동시에 두 개는 드물게.
+//      어려움  곡에 들리는 소리를 가득. 노트 사이 0.085초까지, 동시에 두 개도 나와요.
+// 2. 내려오는 속도 (fallOf): 박 수로 정해요. 빠른 곡은 저절로 빨라지고, 눈이 못 따라갈 만큼 빨라지지는 않게 바닥을 뒀어요.
+// 3. 별점 1~5 (ratingOf): 1초에 손이 하는 일의 양이에요. 곡 전체 평균과 가장 바쁜 8초를 반씩 봐요.
+//      노트 하나 1 · 동시에 치는 둘째 노트 0.7 · 이음돌 떼기 0.3 · 누른 채 다른 줄 치기 +0.3 · 같은 줄을 0.25초 안에 다시 치기 +0.3
+import type { Note } from './chart';
+import type { Diff } from './songs';
+
+export const RATING_MAX = 5;
+/** 손이 하는 일이 1초에 이만큼을 넘으면 별이 하나씩 늘어요 (2점, 3점, 4점, 5점). */
+const STEPS = [1.2, 2.6, 4.2, 6.6];
+const WINDOW_S = 8;
+
+export const RULES: Record<Diff, { gap: number; perSecond: [number, number]; chords: number; beats: number; floor: number }> = {
+  /** gap 가장 좁은 사이(초) · perSecond 1초에 몇 개 · chords 동시치기 비율의 위쪽 끝 · beats 몇 박에 걸쳐 내려오나 · floor 아무리 빨라도 이 시간(초) */
+  easy: { gap: 0.3, perSecond: [0.9, 1.9], chords: 0, beats: 4.4, floor: 1.5 },
+  normal: { gap: 0.17, perSecond: [2, 3.8], chords: 0.1, beats: 3.2, floor: 1.1 },
+  hard: { gap: 0.085, perSecond: [4, 9], chords: 0.35, beats: 2.2, floor: 0.85 },
+};
+
+/** 노트가 레일 끝에서 판정선까지 오는 시간 (초). */
+export const fallOf = (bpm: number, diff: Diff) => Math.max(RULES[diff].floor, (60 / bpm) * RULES[diff].beats);
+
+export type Measure = { notes: number; seconds: number; perSecond: number; peak: number; gap: number; chords: number; work: number; rating: number };
+export function measure(notes: readonly Note[]): Measure {
+  if (!notes.length) return { notes: 0, seconds: 0, perSecond: 0, peak: 0, gap: 0, chords: 0, work: 0, rating: 0 };
+  const jobs: [number, number][] = [], lastIn = [-9, -9, -9, -9];
+  let gap = Infinity, pairs = 0;
+  notes.forEach((n, i) => {
+    const p = notes[i - 1], same = !!p && n.t - p.t < 0.002;
+    if (same) pairs += 1; else if (p) gap = Math.min(gap, n.t - p.t);
+    let w = same ? 0.7 : 1;
+    if (n.t - lastIn[n.lane] < 0.25) w += 0.3;
+    if (notes.some((o) => o.end && o !== n && o.t < n.t - 0.002 && o.end > n.t + 0.002)) w += 0.3;
+    lastIn[n.lane] = n.t; jobs.push([n.t, w]);
+    if (n.end) jobs.push([n.end, 0.3]);
+  });
+  jobs.sort((a, b) => a[0] - b[0]);
+  const seconds = Math.max(1, jobs[jobs.length - 1][0] - jobs[0][0]), sum = jobs.reduce((n, j) => n + j[1], 0);
+  let peak = 0;
+  for (let a = 0, b = 0, run = 0; b < jobs.length; b += 1) { run += jobs[b][1]; while (jobs[b][0] - jobs[a][0] > WINDOW_S) { run -= jobs[a][1]; a += 1; } peak = Math.max(peak, run / WINDOW_S); }
+  const work = (sum / seconds + peak) / 2;
+  return { notes: notes.length, seconds, perSecond: notes.length / seconds, peak, gap, chords: pairs / notes.length, work, rating: 1 + STEPS.filter((s) => work >= s).length };
+}
+export const ratingOf = (notes: readonly Note[]) => measure(notes).rating;
+
+/** 틀을 벗어난 곳. 비어 있어야 해요 (scripts/stage/check.ts 가 봐요). */
+export function ruleBreaks(notes: readonly Note[], diff: Diff): string[] {
+  const m = measure(notes), r = RULES[diff], out: string[] = [];
+  if (m.gap < r.gap - 0.001) out.push(`노트 사이가 ${m.gap.toFixed(3)}초까지 좁아요 (${r.gap}초부터)`);
+  if (m.perSecond < r.perSecond[0] || m.perSecond > r.perSecond[1]) out.push(`1초에 ${m.perSecond.toFixed(2)}개예요 (${r.perSecond.join('~')}개)`);
+  if (m.chords > r.chords) out.push(`동시치기가 ${(m.chords * 100).toFixed(0)}%예요 (${r.chords * 100}%까지)`);
+  return out;
+}

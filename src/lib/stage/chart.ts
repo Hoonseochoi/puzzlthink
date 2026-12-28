@@ -33,7 +33,7 @@ export type Note = {
 
 /** One block of bars, as a charter writes it. `at` is the bar it starts on (1 = the song's first bar). */
 export type Block = { at: number; rows: readonly [string, string, string, string]; times?: number };
-export type Chart = { level: number; blocks: readonly Block[] };
+export type Chart = { blocks: readonly Block[] };
 
 export const LANES = 4;
 /** Hold and slide tails this short are kept anyway: the tail is judged as a release, not held. */

@@ -48,18 +48,18 @@ export default function StageCalibrate({ onDone, onCancel }: { onDone: () => voi
 
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-6 text-center">
-      <button type="button" onClick={onCancel} className="-ml-2 h-11 self-start px-2 text-sm font-bold text-[#6b5a86]">{t('back')}</button>
+      <button type="button" onClick={onCancel} className="-ml-2 h-11 self-start px-2 text-sm font-bold text-(--sub)">{t('back')}</button>
       <h1 className="mt-2 text-2xl font-black">{t('calTitle')}</h1>
-      <p className="mt-2 text-[15px] leading-relaxed text-[#5d5075]">{t(step === 'tap' ? (n ? 'calTapping' : 'calListen') : step === 'loose' ? 'calLoose' : step === 'done' ? 'calDone' : 'calLead', { ms })}</p>
+      <p className="mt-2 text-[15px] leading-relaxed text-(--sub)">{t(step === 'tap' ? (n ? 'calTapping' : 'calListen') : step === 'loose' ? 'calLoose' : step === 'done' ? 'calDone' : 'calLead', { ms })}</p>
       {step === 'tap' ? (
-        <button ref={pad} type="button" onPointerDown={tap} className="my-6 flex flex-1 touch-none select-none flex-col items-center justify-center rounded-[32px] bg-[#7b3fd4] text-white [-webkit-touch-callout:none]">
+        <button ref={pad} type="button" onPointerDown={tap} className="my-6 flex flex-1 touch-none select-none flex-col items-center justify-center rounded-[32px] bg-(--cool) text-white [-webkit-touch-callout:none]">
           <span className="text-6xl font-black tabular-nums">{n} / {TAPS}</span>
           <span className="mt-3 font-bold opacity-80">{t('calPad')}</span>
         </button>
       ) : (
         <div className="mt-auto flex flex-col gap-2.5">
-          {step === 'done' && <button type="button" onClick={onDone} className="h-14 rounded-2xl bg-[#e6317f] text-lg font-black text-white">{t('calOk')}</button>}
-          <button type="button" onClick={begin} className={`h-14 rounded-2xl text-lg font-black ${step === 'done' ? 'bg-white text-[#5d3aa0]' : 'bg-[#e6317f] text-white'}`}>{t(step === 'ready' ? 'calStart' : 'calAgain')}</button>
+          {step === 'done' && <button type="button" onClick={onDone} className="h-14 rounded-2xl bg-(--main) text-lg font-black text-white">{t('calOk')}</button>}
+          <button type="button" onClick={begin} className={`h-14 rounded-2xl text-lg font-black ${step === 'done' ? 'bg-white text-(--cool)' : 'bg-(--main) text-white'}`}>{t(step === 'ready' ? 'calStart' : 'calAgain')}</button>
         </div>
       )}
     </div>

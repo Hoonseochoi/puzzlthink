@@ -33,7 +33,7 @@ function SearchGone({ onClose }: { onClose: () => void }) {
   return null;
 }
 
-const HIDE_ON = ['/puzzle-stage', '/hidden-word', '/hidden-word-plus', '/equation-signal', '/equation-tower', '/card-janggi', '/point-omok', '/2048', '/magic-square', '/play', '/four-three', '/monorail', '/flip-omok', '/nine-mens-morris', '/hexagon', '/piggy-bank', '/wallgo', '/blind-gomoku', '/black-white', '/laser-janggi', '/nemo-count', '/slitherlink', '/janggi', '/heavy13', '/russian-roulette', '/russian-janggi', '/two-sided-poker', '/masyu', '/nonogram', '/star-battle', '/nurikabe', '/hitori', '/kenken', '/light-up', '/kakuro', '/hex-slitherlink', '/binairo', '/one-stroke', '/color-link'];
+const HIDE_ON = ['/puzzlstage', '/hidden-word', '/hidden-word-plus', '/equation-signal', '/equation-tower', '/card-janggi', '/point-omok', '/2048', '/magic-square', '/play', '/four-three', '/monorail', '/flip-omok', '/nine-mens-morris', '/hexagon', '/piggy-bank', '/wallgo', '/blind-gomoku', '/black-white', '/laser-janggi', '/nemo-count', '/slitherlink', '/janggi', '/heavy13', '/russian-roulette', '/russian-janggi', '/two-sided-poker', '/masyu', '/nonogram', '/star-battle', '/nurikabe', '/hitori', '/kenken', '/light-up', '/kakuro', '/hex-slitherlink', '/binairo', '/one-stroke', '/color-link'];
 /** Game pages that open on a title screen (src/lib/gameTheme.ts) start with their key art, not the site header. */
 const TITLE_PATHS: readonly string[] = GAMES.filter((g) => hasTitleScreen(g.id)).map((g) => g.href);
 /**

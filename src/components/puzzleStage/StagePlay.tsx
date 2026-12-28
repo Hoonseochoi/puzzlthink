@@ -4,32 +4,32 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Pause } from 'lucide-react';
-import { FEVER_BARS, FEVER_COMBO, type Outcome } from '@/lib/stage/play';
+import { fallOf } from '@/lib/stage/level';
+import type { Outcome } from '@/lib/stage/play';
 import { audioUrl, barSeconds, notesOf, type Diff, type Song } from '@/lib/stage/songs';
 import { audioContext, loadTrack, now, outLag, playTrack, stoneSound, timeOf, unlock } from './stageAudio';
-import { draw, fieldOf, type Field, type Fx } from './stageDraw';
+import { draw, fieldOf, laneAt, type Field, type Fx } from './stageDraw';
 import { Run } from './stageEngine';
+import { ScreenTopAd } from '@/components/PlayExtraAds';
 import StageCover from './StageCover';
-import { getSpeed, getTick, getTouch } from './stageStore';
+import { getTick, getTouch } from './stageStore';
 
-const KEYS = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'];
+/** 왼손 두 개, 오른손 두 개. 손이 어깨너비로 벌어지게 떨어뜨렸어요. 글자가 아니라 자리(code)로 봐서 한글 자판이어도 그대로 돼요. */
+const KEYS = ['KeyA', 'KeyS', 'KeyK', 'KeyL'], CAPS = ['A', 'S', 'K', 'L'];
 type Phase = 'loading' | 'play' | 'paused' | 'failed';
 
-export default function StagePlay({ song, diff, title, onEnd, onQuit }: { song: Song; diff: Diff; title: string; onEnd: (o: Outcome) => void; onQuit: () => void }) {
+export default function StagePlay({ song, diff, onEnd, onQuit }: { song: Song; diff: Diff; onEnd: (o: Outcome) => void; onQuit: () => void }) {
   const t = useTranslations('PuzzleStage');
   const [phase, setPhase] = useState<Phase>('loading');
-  const canvas = useRef<HTMLCanvasElement>(null), scoreEl = useRef<HTMLSpanElement>(null), accEl = useRef<HTMLSpanElement>(null), feverEl = useRef<HTMLDivElement>(null), feverWord = useRef<HTMLSpanElement>(null), doneEl = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null), scoreEl = useRef<HTMLSpanElement>(null), accEl = useRef<HTMLSpanElement>(null), doneEl = useRef<HTMLDivElement>(null);
   const ctl = useRef<{ start: (from: number) => void; pause: () => void; resume: () => void } | null>(null);
   const end = useRef(onEnd);
   useEffect(() => { end.current = onEnd; });
 
-  const words = useRef({ perfect: '', great: '', good: '', miss: '', early: '', late: '', combo: '' });
-  useEffect(() => { words.current = { perfect: t('jPerfect'), great: t('jGreat'), good: t('jGood'), miss: t('jMiss'), early: t('early'), late: t('late'), combo: t('combo') }; }, [t]);
-
   useEffect(() => {
-    const el = canvas.current!, g = el.getContext('2d')!, bar = barSeconds(song), beat = bar / 4, touch = (getTouch() ?? 0) / 1000, speed = getSpeed(), tick = getTick();
-    const fx: Fx[] = [], fingers = new Map<number, number>();
-    const run = new Run(notesOf(song, diff), bar, (h) => { fx.push({ lane: h.lane, judge: h.judge, at: performance.now(), dt: h.dt }); if (fx.length > 14) fx.shift(); });
+    const el = canvas.current!, g = el.getContext('2d')!, bar = barSeconds(song), beat = bar / 4, touch = (getTouch() ?? 0) / 1000, fall = fallOf(song.bpm, diff), tick = getTick();
+    const keys = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? CAPS : null, fx: Fx[] = [], fingers = new Map<number, number>();
+    const run = new Run(notesOf(song, diff), bar, (h) => { fx.push({ lane: h.lane, judge: h.judge, at: performance.now() }); if (fx.length > 14) fx.shift(); });
     let field: Field = fieldOf(1, 1), dpr = 1, raf = 0, dead = false, playing = false, at = 0, from = 0, stop = () => {}, buffer: AudioBuffer | null = null;
 
     // 곡의 몇 초인지: 귀에 들리는 곳 / 판정에 쓰는 곳. 소리 지연을 알려 주지 않는 브라우저는 잰 지연이 유난히 클 때(블루투스) 그만큼 그림도 늦춰요.
@@ -43,12 +43,9 @@ export default function StagePlay({ song, diff, title, onEnd, onQuit }: { song: 
     };
     const paint = () => {
       const c = now(), s = seen(c);
-      draw(g, field, dpr, { run, t: s, speed, beat, offset: song.offset, pressed: [...fingers.values()], fx, words: words.current, early: words.current.early, late: words.current.late, combo: words.current.combo });
+      draw(g, field, dpr, { run, t: s, fall, beat, offset: song.offset, tint: song.art, pressed: [...fingers.values()], fx, keys });
       if (scoreEl.current) scoreEl.current.textContent = run.score.toLocaleString('en-US');
       if (accEl.current) accEl.current.textContent = `${(Math.floor(run.acc * 10000) / 100).toFixed(2)}%`;
-      const hot = run.fever(s);
-      if (feverEl.current) feverEl.current.style.transform = `scaleX(${hot ? Math.min(1, (run.feverUntil - s) / (FEVER_BARS * bar)) : (run.combo % FEVER_COMBO) / FEVER_COMBO})`;
-      if (feverWord.current) feverWord.current.style.opacity = hot ? '1' : '.55';
       if (doneEl.current) doneEl.current.style.transform = `scaleX(${Math.min(1, Math.max(0, s / song.until))})`;
     };
     const loop = () => {
@@ -72,7 +69,7 @@ export default function StagePlay({ song, diff, title, onEnd, onQuit }: { song: 
     const resume = () => { void unlock().then((ok) => { if (ok && !playing) start(from - bar); }); };
     ctl.current = { start, pause, resume };
 
-    const lane = (x: number) => Math.min(3, Math.max(0, Math.floor((x - field.x) / field.laneW)));
+    const lane = (e: PointerEvent) => { const b = el.getBoundingClientRect(); return laneAt(field, e.clientX - b.left, e.clientY - b.top); };
     const press = (finger: number, l: number, e: { timeStamp: number }) => {
       if (!playing) return;
       fingers.set(finger, l);
@@ -80,7 +77,7 @@ export default function StagePlay({ song, diff, title, onEnd, onQuit }: { song: 
       if (run.down(l, j, finger) && tick) stoneSound();
     };
     const lift = (finger: number, e: { timeStamp: number }) => { if (fingers.delete(finger) && playing) run.up(finger, judged(timeOf(e))); };
-    const down = (e: PointerEvent) => { if (e.pointerType === 'mouse' && e.button) return; e.preventDefault(); press(e.pointerId, lane(e.clientX - el.getBoundingClientRect().left), e); };
+    const down = (e: PointerEvent) => { if (e.pointerType === 'mouse' && e.button) return; e.preventDefault(); press(e.pointerId, lane(e), e); };
     const up = (e: PointerEvent) => lift(e.pointerId, e);
     const keyDown = (e: KeyboardEvent) => { if (e.repeat) return; if (e.code === 'Escape') { pause(); return; } const l = KEYS.indexOf(e.code); if (l >= 0) press(-1 - l, l, e); };
     const keyUp = (e: KeyboardEvent) => { const l = KEYS.indexOf(e.code); if (l >= 0) lift(-1 - l, e); };
@@ -106,27 +103,28 @@ export default function StagePlay({ song, diff, title, onEnd, onQuit }: { song: 
 
   const pause = useCallback(() => ctl.current?.pause(), []);
   return (
-    <div className="fixed inset-0 z-[9999] flex select-none flex-col overflow-hidden bg-[#120b28] text-white [-webkit-touch-callout:none]" style={{ overscrollBehavior: 'none' }}>
-      <StageCover song={song} className="pointer-events-none absolute left-1/2 top-1/2 h-[82vh] w-[82vh] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-[.26] blur-[5px]" />
-      <div className="relative z-10 bg-[#0b0718]/80 px-3 pb-2 pt-[max(8px,env(safe-area-inset-top))]">
-        <div className="mx-auto flex max-w-[460px] items-center gap-3">
-          <button type="button" onClick={pause} aria-label={t('pause')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10"><Pause size={20} /></button>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-bold text-[#c9b8ee]">{title}</p>
-            <div className="mt-1.5 flex items-center gap-2"><span ref={feverWord} className="text-[11px] font-black text-[#ffd45e]">{t('fever')}</span><div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10"><div ref={feverEl} className="h-full origin-left bg-gradient-to-r from-[#ffd45e] to-[#ff4d9d]" style={{ transform: 'scaleX(0)' }} /></div></div>
+    <div className="fixed inset-0 z-[9999] flex select-none [@media(min-width:1180px)_and_(pointer:fine)]:right-[324px] flex-col overflow-hidden text-white [-webkit-touch-callout:none]" style={{ overscrollBehavior: 'none', background: song.art.stage }}>
+      {/* 휴대폰: 맨 윗줄은 광고 자리. 누르는 칸에서 가장 멀고, 낮은 화면에서는 무대에 양보해요. 높이는 처음에 잡혀서 치는 중에 무대가 움직이지 않아요 */}
+      <ScreenTopAd tall={false} min={700} className="relative z-10 mt-[env(safe-area-inset-top)]" />
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <StageCover song={song} size="bg" className="pointer-events-none absolute left-1/2 top-1/2 h-full min-h-[100vw] w-auto max-w-none -translate-x-1/2 -translate-y-1/2" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 hidden bg-black/45 sm:block" />
+        <canvas ref={canvas} className="absolute inset-0 h-full w-full touch-none" />
+        <div className="pointer-events-none relative z-10 bg-gradient-to-b from-black/70 to-transparent pb-5 pt-[env(safe-area-inset-top)]">
+          <div className="h-[3px] bg-white/15"><div ref={doneEl} className="h-full origin-left" style={{ transform: 'scaleX(0)', background: song.art.neon }} /></div>
+          <div className="mx-auto flex max-w-[480px] items-start justify-between px-3 pt-2.5">
+            <button type="button" onClick={pause} aria-label={t('pause')} className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/35"><Pause size={18} fill="currentColor" /></button>
+            <div className="text-right italic tabular-nums"><span ref={scoreEl} className="block text-[26px] font-black leading-none">0</span><span ref={accEl} className="mt-1 block text-xs font-bold text-white/70">100.00%</span></div>
           </div>
-          <div className="w-[92px] shrink-0 text-right tabular-nums"><span ref={scoreEl} className="block text-lg font-black leading-tight">0</span><span ref={accEl} className="text-xs font-bold text-[#7dffc6]">100.00%</span></div>
         </div>
+        {phase !== 'play' && (
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/75 px-8 text-center">
+            <p className="mb-2 text-xl font-black">{t(phase === 'loading' ? 'loading' : phase === 'failed' ? 'failed' : 'paused')}</p>
+            {phase === 'paused' && <button type="button" onClick={() => ctl.current?.resume()} className="h-14 w-full max-w-[260px] rounded-2xl bg-[#c94205] text-lg font-black">{t('resume')}</button>}
+            {phase !== 'loading' && <button type="button" onClick={onQuit} className="h-12 w-full max-w-[260px] rounded-2xl bg-white/15 font-bold">{t('quit')}</button>}
+          </div>
+        )}
       </div>
-      <div className="relative z-10 h-[3px] bg-white/10"><div ref={doneEl} className="h-full origin-left bg-[#b98cff]" style={{ transform: 'scaleX(0)' }} /></div>
-      <canvas ref={canvas} className="relative min-h-0 w-full flex-1 touch-none" />
-      {phase !== 'play' && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#0b0718]/80 px-8 text-center">
-          <p className="mb-2 text-xl font-black">{t(phase === 'loading' ? 'loading' : phase === 'failed' ? 'failed' : 'paused')}</p>
-          {phase === 'paused' && <button type="button" onClick={() => ctl.current?.resume()} className="h-14 w-full max-w-[260px] rounded-2xl bg-[#e6317f] text-lg font-black">{t('resume')}</button>}
-          {phase !== 'loading' && <button type="button" onClick={onQuit} className="h-12 w-full max-w-[260px] rounded-2xl bg-white/15 font-bold">{t('quit')}</button>}
-        </div>
-      )}
     </div>
   );
 }

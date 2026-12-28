@@ -2,7 +2,7 @@
 // (and tested) on their own; the stage screen (components/puzzleStage) only feeds it times.
 
 export type Judge = 'perfect' | 'great' | 'good' | 'miss';
-/** 딱! · 좋아 · 아슬 · 놓침, in milliseconds either side of the note. */
+/** PERFECT · GREAT · GOOD · MISS, in milliseconds either side of the note. */
 export const WINDOW = { perfect: 40, great: 80, good: 130 } as const;
 /** Past this a note counts as missed and leaves the lane. */
 export const MISS_MS = WINDOW.good;
@@ -62,6 +62,6 @@ export type Outcome = {
   /** how many of the hits were early / late (좋아 and 아슬 only), to tell the player to shift their timing */
   fast: number; slow: number;
   /** every note hit, no miss */ full: boolean;
-  /** every note 딱! */ allPerfect: boolean;
+  /** every note PERFECT */ allPerfect: boolean;
   /** how often the fever ran */ fevers: number;
 };

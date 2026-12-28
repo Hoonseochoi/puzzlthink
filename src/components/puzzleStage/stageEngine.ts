@@ -1,6 +1,6 @@
 // 퍼즐스테이지 무대의 속. 화면도 소리도 모르고 「몇 초에 몇 번 줄을 쳤다」만 받아 판정·점수·콤보·피버를 굴려요.
 // 시각은 모두 곡 시각(초)이고, 기기 지연은 부르는 쪽에서 이미 뺀 값이에요.
-// 이음돌은 머리와 꼬리를 따로 봐요: 머리는 치는 순간, 꼬리는 끝까지 누르고 있으면 딱!, 일찍 떼면 놓침.
+// 이음돌은 머리와 꼬리를 따로 봐요: 머리는 치는 순간, 꼬리는 끝까지 누르고 있으면 PERFECT, 일찍 떼면 MISS.
 // 지금은 돌과 이음돌만 쳐요. 튕김돌·흐름돌은 채보 형식(chart.ts)에만 있어요.
 import type { Note } from '@/lib/stage/chart';
 import { FEVER_BARS, FEVER_COMBO, MISS_MS, WINDOW, accuracyOf, emptyTally, gradeOf, judgeOf, scoreOf, type Judge, type Outcome, type Tally } from '@/lib/stage/play';
