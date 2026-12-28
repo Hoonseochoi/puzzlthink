@@ -28,6 +28,11 @@ import luckAndSkill from './luck-and-skill';
 import lengthAndPlayerCount from './length-and-player-count';
 import glossary from './glossary';
 import whatToPlay from './what-to-play';
+import rhythmGameSync from './rhythm-game-sync';
+import fourKeyRhythmGame from './4-key-rhythm-game';
+import rhythmGameTerms from './rhythm-game-terms';
+import browserRhythmGames from './browser-rhythm-games';
+import type { GameId } from '@/lib/gameCatalog';
 import type { WikiArticle, WikiCategory, WikiLocale } from './types';
 
 const ARTICLES_IN_ORDER: WikiArticle[] = [
@@ -59,6 +64,10 @@ const ARTICLES_IN_ORDER: WikiArticle[] = [
   lengthAndPlayerCount,
   glossary,
   whatToPlay,
+  browserRhythmGames,
+  fourKeyRhythmGame,
+  rhythmGameSync,
+  rhythmGameTerms,
 ];
 
 export const WIKI_BASE = '/board-games';
@@ -66,6 +75,8 @@ export const wikiPath = (slug: string) => `${WIKI_BASE}/${slug}`;
 export const wikiLocale = (locale: string): WikiLocale => (locale === 'en' ? 'en' : 'ko');
 
 export const ARTICLES: WikiArticle[] = ARTICLES_IN_ORDER;
+/** The rhythm-game articles about a game, linked from its guide and its game page (퍼즐스테이지). */
+export const rhythmReads = (game: GameId) => ARTICLES.filter((a) => a.category === 'rhythm' && a.games.some((g) => g.game === game));
 export const articleBySlug = (slug: string) => ARTICLES.find((a) => a.slug === slug) ?? null;
 
 export const CATEGORIES: { id: WikiCategory; accent: string; ko: { title: string; blurb: string }; en: { title: string; blurb: string } }[] = [
@@ -88,6 +99,11 @@ export const CATEGORIES: { id: WikiCategory; accent: string; ko: { title: string
     id: 'pick', accent: '#8be28b',
     ko: { title: '상황별 추천', blurb: '둘이서 5분, 혼자 머리 쓰기, 여럿이 심리전. 지금 상황에 맞는 게임을 골라 드려요.' },
     en: { title: 'Picks for the moment', blurb: 'Five minutes for two, a solo brain workout, mind games for a group — games matched to the moment.' },
+  },
+  {
+    id: 'rhythm', accent: '#c9a2ff',
+    ko: { title: '리듬게임', blurb: '싱크 맞추기, 4키 연습법, 용어, 웹에서 바로 되는 게임까지. 노래에 맞춰 치는 게임을 처음부터 정리했어요.' },
+    en: { title: 'Rhythm games', blurb: 'Offset and calibration, 4-key practice, the vocabulary, and what you can play in a browser.' },
   },
 ];
 

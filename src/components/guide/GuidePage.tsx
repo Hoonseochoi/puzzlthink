@@ -17,6 +17,7 @@ import type { GameGuide, GuideCopy } from '@/content/guides/types';
 import { Section, card, prose, rich } from './GuideBlocks';
 import JobGuideLink from '@/components/job/JobGuideLink';
 import RankerColumnsLinks from '@/components/devlog/RankerColumnsLinks';
+import RhythmReads from '@/components/encyclopedia/RhythmReads';
 
 
 const UI = {
@@ -133,6 +134,7 @@ export default async function GuidePage({ guide, locale, column, more, playHref 
         </section>
 
         {more}
+        <RhythmReads game={guide.game} locale={locale} />
         <RankerColumnsLinks game={guide.game} locale={locale} />
         <JobGuideLink game={guide.game} locale={locale} />
 

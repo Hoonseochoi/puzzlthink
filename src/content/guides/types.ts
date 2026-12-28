@@ -29,7 +29,8 @@ export type GuideBlock =
   | { type: 'cards'; items: GuideCard[]; columns?: 1 | 2 }
   /** A numbered walkthrough: one step per item, figure beside the text. */
   | { type: 'steps'; items: GuideCard[] }
-  | { type: 'table'; head: string[]; rows: string[][]; caption?: string }
+  /** `fit`: three or more short columns that should fit a phone instead of scrolling sideways. */
+  | { type: 'table'; head: string[]; rows: string[][]; caption?: string; fit?: boolean }
   | { type: 'figure'; node: ReactNode; caption?: string; wide?: boolean }
   | { type: 'callout'; tone?: 'tip' | 'warn' | 'note'; title?: string; text: string }
   | { type: 'glossary'; items: { term: string; def: string }[] };

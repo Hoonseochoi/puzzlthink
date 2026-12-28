@@ -2,12 +2,12 @@
 // One file per article in this folder exports a `WikiArticle` with both locales; ./index.ts lists them.
 // Sections reuse the guide block types, so the shared GuideBlocks renderer draws them (**bold** works in text).
 import type { GameId } from '@/lib/gameCatalog';
-import type { GuideSection } from '@/content/guides/types';
+import type { GuideFaq, GuideSection } from '@/content/guides/types';
 
 export type WikiLocale = 'ko' | 'en';
 
-/** Hub grouping: genres & mechanics, lineages & history, concepts & glossary, picks for a situation. */
-export type WikiCategory = 'genre' | 'lineage' | 'concept' | 'pick';
+/** Hub grouping: genres & mechanics, lineages & history, concepts & glossary, picks for a situation, rhythm games. */
+export type WikiCategory = 'genre' | 'lineage' | 'concept' | 'pick' | 'rhythm';
 
 /** A source consulted for the facts in an article (listed at the bottom as 참고 자료). */
 export type WikiSource = { title: string; site: string; url?: string };
@@ -26,6 +26,10 @@ export type WikiCopy = {
   /** One or two lines for the hub card. */
   summary: string;
   sections: GuideSection[];
+  /** 자주 묻는 질문: shown after the sections and sent as FAQPage JSON-LD. Plain text only (no [links](/path)). */
+  faq?: GuideFaq[];
+  /** A button to the article's first game, under the opening paragraphs. */
+  cta?: { text: string; button: string };
   /** 'YYYY-MM-DD', when this language's text was revised after the article's own `updated` date (the other language keeps that one). */
   updated?: string;
 };

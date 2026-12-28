@@ -1,14 +1,20 @@
 // Rendering of guide sections and blocks, shared by the /<game>/guide page (GuidePage) and the game page (GameArticle).
 import { Fragment, type ReactNode } from 'react';
+import { Link } from '@/i18n/routing';
 import type { GuideBlock, GuideCard, GuideSection } from '@/content/guides/types';
 
 export const card = 'rounded-[18px] border border-white/10 bg-white/[0.035]';
 export const prose = 'break-keep text-[15px] leading-8 text-white/70';
 
-/** `**bold**` inside guide strings. */
+/** `[label](/path)`: a link to a page of ours. */
+function linked(text: string): ReactNode {
+  const parts = text.split(/\[([^\]]+)\]\((\/[^)\s]*)\)/g);
+  return parts.length === 1 ? text : parts.map((part, i) => (i % 3 === 2 ? null : i % 3 === 1 ? <Link key={i} href={parts[i + 1]} className="font-bold text-(--accent) underline decoration-(--accent)/40 underline-offset-4 hover:decoration-(--accent)">{part}</Link> : <Fragment key={i}>{part}</Fragment>));
+}
+/** `**bold**` and `[label](/path)` inside guide strings. */
 export function rich(text: string): ReactNode {
   const parts = text.split(/\*\*(.+?)\*\*/g);
-  return parts.length === 1 ? text : parts.map((part, i) => (i % 2 ? <strong key={i} className="font-black text-white/90">{part}</strong> : <Fragment key={i}>{part}</Fragment>));
+  return parts.length === 1 ? linked(text) : parts.map((part, i) => (i % 2 ? <strong key={i} className="font-black text-white/90">{linked(part)}</strong> : <Fragment key={i}>{linked(part)}</Fragment>));
 }
 
 function CardBody({ item }: { item: GuideCard }) {
@@ -73,10 +79,10 @@ function Block({ block }: { block: GuideBlock }) {
         <div className={card}>
           {block.caption && <p className="break-keep px-4 pt-4 text-xs font-bold leading-5 text-white/45">{rich(block.caption)}</p>}
           <div className="overflow-x-auto">
-            {/* Two columns fit any phone, so they stay put; three or more keep the 420px floor and scroll sideways. */}
-            <table className={`w-full border-collapse text-left text-sm ${block.head.length <= 2 ? '' : 'min-w-[420px]'}`}>
-              <thead><tr>{block.head.map((h) => <th key={h} scope="col" className="border-b border-white/10 px-4 py-3 text-xs font-black tracking-[0.06em] text-(--accent)">{h}</th>)}</tr></thead>
-              <tbody>{block.rows.map((row, r) => <tr key={r} className="border-b border-white/[0.06] last:border-0">{row.map((cell, c) => <td key={c} className={`break-keep px-4 py-3 align-top leading-6 ${c === 0 ? 'font-bold text-white/85' : 'text-white/60'}`}>{rich(cell)}</td>)}</tr>)}</tbody>
+            {/* Two columns fit any phone, so they stay put; three or more keep the 420px floor and scroll sideways, unless the author says they `fit`. */}
+            <table className={`w-full border-collapse text-left text-sm ${block.fit ? 'max-sm:text-[13px]' : block.head.length <= 2 ? '' : 'min-w-[420px]'}`}>
+              <thead><tr>{block.head.map((h) => <th key={h} scope="col" className={`break-keep border-b border-white/10 py-3 ${block.fit ? 'px-1.5 first:pl-3 last:pr-3 min-[360px]:px-2.5 sm:px-4 sm:first:pl-4 sm:last:pr-4' : 'px-4'} text-xs font-black tracking-[0.06em] text-(--accent)`}>{h}</th>)}</tr></thead>
+              <tbody>{block.rows.map((row, r) => <tr key={r} className="border-b border-white/[0.06] last:border-0">{row.map((cell, c) => <td key={c} className={`break-keep py-3 ${block.fit ? 'px-1.5 first:pl-3 last:pr-3 min-[360px]:px-2.5 sm:px-4 sm:first:pl-4 sm:last:pr-4' : 'px-4'} align-top leading-6 ${c === 0 ? 'font-bold text-white/85' : 'text-white/60'}`}>{rich(cell)}</td>)}</tr>)}</tbody>
             </table>
           </div>
         </div>
@@ -117,8 +123,8 @@ export function Section({ section, levelLabel, idPrefix = '', icon }: { section:
     <section id={`${idPrefix}${section.id}`} className="mt-16 scroll-mt-20">
       {levelLabel && <span className="mb-3 inline-block rounded-full border border-(--accent)/50 bg-(--accent)/10 px-3 py-1 text-[11px] font-black text-(--accent)">{levelLabel}</span>}
       {icon
-        ? <h2 className="flex items-start gap-2.5 text-2xl font-black tracking-[-0.03em] sm:text-[28px]"><span className="mt-0.5 shrink-0">{icon}</span><span className="min-w-0">{section.title}</span></h2>
-        : <h2 className="text-2xl font-black tracking-[-0.03em] sm:text-[28px]">{section.title}</h2>}
+        ? <h2 className="flex items-start gap-2.5 break-keep text-2xl font-black tracking-[-0.03em] sm:text-[28px]"><span className="mt-0.5 shrink-0">{icon}</span><span className="min-w-0">{section.title}</span></h2>
+        : <h2 className="break-keep text-2xl font-black tracking-[-0.03em] sm:text-[28px]">{section.title}</h2>}
       {section.lead && <p className="mt-3 break-keep text-[15px] leading-7 text-white/55">{rich(section.lead)}</p>}
       <div className="mt-6 space-y-5">{section.blocks.map((block, i) => <Block key={i} block={block} />)}</div>
     </section>

@@ -5,6 +5,7 @@ import AdSlot from '@/components/AdSlot';
 import { showsAds } from '@/lib/adFree';
 import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import { guideByGame, guideLocale, guidePath } from '@/content/guides';
+import RhythmReads from '@/components/encyclopedia/RhythmReads';
 import type { GameId } from '@/lib/gameCatalog';
 import { hasTitleScreen } from '@/lib/gameTheme';
 import { Section, card, prose, rich } from './GuideBlocks';
@@ -75,6 +76,7 @@ export default function GameArticle({ locale, game, extra, ads = true }: { local
 
         <h2 className="mt-16 text-2xl font-black tracking-[-0.03em]">{ui.faq}</h2>
         <dl className="mt-5 space-y-5">{c.faq.map((f) => <div key={f.q}><dt className="font-black">{f.q}</dt><dd className="mt-1 break-keep text-sm leading-7 text-white/60">{rich(f.a)}</dd></div>)}</dl>
+        <RhythmReads game={game} locale={locale} />
         {c.disclaimer && <p className="mt-12 text-[11px] leading-5 text-white/30">{c.disclaimer}</p>}
       </article>
     </section>

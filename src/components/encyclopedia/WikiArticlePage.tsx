@@ -16,16 +16,16 @@ import { WIKI_BASE, articleBySlug, categoryOf, wikiLocale, wikiPath } from '@/co
 import type { WikiArticle } from '@/content/encyclopedia/types';
 import { GAMES } from '@/lib/gameCatalog';
 import { isHiddenInPlayApp } from '@/lib/playApp';
-import { SITE_URL, breadcrumbJsonLd, thumbImages } from '@/lib/seo';
+import { SITE_URL, breadcrumbJsonLd, faqJsonLd, thumbImages } from '@/lib/seo';
 
 const UI = {
   ko: {
-    hub: '보드게임 백과', toc: '목차', games: 'PUZZLTHINK에서 해 볼 수 있는 게임', gamesLead: '이 글에서 다룬 성격을 가진 게임이에요. 읽은 내용을 바로 손으로 확인해 보세요.',
+    hub: '보드게임 백과', toc: '목차', faq: '자주 묻는 질문', games: 'PUZZLTHINK에서 해 볼 수 있는 게임', gamesLead: '이 글에서 다룬 성격을 가진 게임이에요. 읽은 내용을 바로 손으로 확인해 보세요.',
     related: '함께 읽으면 좋은 글', sources: '참고 자료', sourcesLead: '사실 확인에 참고한 자료예요. 본문은 PUZZLTHINK가 직접 정리해 새로 쓴 글이에요.',
     updated: '마지막 수정', play: '게임 하기', guide: '공략 보기', all: '보드게임 백과 전체 보기',
   },
   en: {
-    hub: 'Board game encyclopedia', toc: 'Contents', games: 'Try it on PUZZLTHINK', gamesLead: 'Games here that share what this article is about. Play one and see it for yourself.',
+    hub: 'Board game encyclopedia', toc: 'Contents', faq: 'FAQ', games: 'Try it on PUZZLTHINK', gamesLead: 'Games here that share what this article is about. Play one and see it for yourself.',
     related: 'Read next', sources: 'Sources', sourcesLead: 'Consulted to check the facts. The text itself is written by PUZZLTHINK.',
     updated: 'Last updated', play: 'Play', guide: 'Guide', all: 'All encyclopedia articles',
   },
@@ -45,6 +45,7 @@ export default async function WikiArticlePage({ article, locale }: { article: Wi
   const related = article.related.map(articleBySlug).filter((a) => a !== null);
   const toc = [
     ...c.sections.map((s) => ({ id: s.id, title: s.title })),
+    ...(c.faq ? [{ id: 'faq', title: ui.faq }] : []),
     ...(games.length ? [{ id: 'games', title: ui.games }] : []),
     { id: 'sources', title: ui.sources },
   ];
@@ -62,6 +63,7 @@ export default async function WikiArticlePage({ article, locale }: { article: Wi
           isPartOf: { '@type': 'CollectionPage', name: ui.hub, url: `${SITE_URL}/${locale}${WIKI_BASE}` },
           ...(article.sources.some((s) => s.url) ? { citation: article.sources.filter((s) => s.url).map((s) => s.url) } : {}),
         },
+        ...(c.faq ? [faqJsonLd(c.faq)] : []),
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: ui.hub, path: WIKI_BASE }, { name: c.title, path }]),
       ] }} />
       <article className="relative mx-auto max-w-3xl">
@@ -75,6 +77,12 @@ export default async function WikiArticlePage({ article, locale }: { article: Wi
         <h1 className="mt-2 break-keep text-4xl font-black tracking-[-0.05em] sm:text-5xl">{c.title}</h1>
         <p className="mt-3 break-keep text-lg font-black text-white/80 sm:text-xl">{c.lead}</p>
         <div className="mt-5 space-y-4">{c.intro.map((para, i) => <p key={i} className={`${prose} text-white/60`}>{rich(para)}</p>)}</div>
+        {c.cta && games[0] && (
+          <div className={`mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 p-4 ${card}`} data-play-game={games[0].game}>
+            <p className="min-w-[200px] flex-1 break-keep text-sm leading-6 text-white/70">{c.cta.text}</p>
+            <Link href={games[0].href} className="inline-flex items-center gap-2 rounded-full bg-(--accent) px-5 py-2.5 text-sm font-black text-black/85 hover:brightness-110"><Play size={15} fill="currentColor" />{c.cta.button}</Link>
+          </div>
+        )}
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1">
           <p className="text-[11px] font-bold text-white/35">{ui.updated} · {c.updated ?? article.updated}</p>
           <ArticleViews section="board-games" slug={article.slug} locale={locale} />
@@ -98,9 +106,16 @@ export default async function WikiArticlePage({ article, locale }: { article: Wi
           </Fragment>
         ))}
 
+        {c.faq && (
+          <section id="faq" className="mt-16 scroll-mt-20">
+            <h2 className="break-keep text-2xl font-black tracking-[-0.03em] sm:text-[28px]">{ui.faq}</h2>
+            <dl className="mt-5 space-y-3">{c.faq.map((f) => <div key={f.q} className={`p-5 ${card}`}><dt className="break-keep font-black">{f.q}</dt><dd className="mt-2 break-keep text-sm leading-7 text-white/60">{f.a}</dd></div>)}</dl>
+          </section>
+        )}
+
         {games.length > 0 && (
           <section id="games" data-play-game={games.every((g) => isHiddenInPlayApp(g.game)) ? games[0].game : undefined} className="mt-16 scroll-mt-20">
-            <h2 className="text-2xl font-black tracking-[-0.03em] sm:text-[28px]">{ui.games}</h2>
+            <h2 className="break-keep text-2xl font-black tracking-[-0.03em] sm:text-[28px]">{ui.games}</h2>
             <p className="mt-3 break-keep text-[15px] leading-7 text-white/55">{ui.gamesLead}</p>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {games.map((g) => (
@@ -121,12 +136,12 @@ export default async function WikiArticlePage({ article, locale }: { article: Wi
 
         {related.length > 0 && (
           <section className="mt-16">
-            <h2 className="text-xl font-black tracking-[-0.03em]">{ui.related}</h2>
+            <h2 className="break-keep text-xl font-black tracking-[-0.03em]">{ui.related}</h2>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
               {related.map((r) => (
                 <li key={r.slug} className={`p-5 ${card}`}>
                   <p className="text-[11px] font-black" style={{ color: categoryOf(r.category).accent }}>{categoryOf(r.category)[loc].title}</p>
-                  <h3 className="mt-1 font-black"><Link href={wikiPath(r.slug)} className="hover:text-(--accent)">{r[loc].title}</Link></h3>
+                  <h3 className="mt-1 break-keep font-black"><Link href={wikiPath(r.slug)} className="hover:text-(--accent)">{r[loc].title}</Link></h3>
                   <p className="mt-1.5 break-keep text-[13px] leading-6 text-white/55">{r[loc].summary}</p>
                 </li>
               ))}
@@ -135,7 +150,7 @@ export default async function WikiArticlePage({ article, locale }: { article: Wi
         )}
 
         <section id="sources" className="mt-16 scroll-mt-20">
-          <h2 className="text-xl font-black tracking-[-0.03em]">{ui.sources}</h2>
+          <h2 className="break-keep text-xl font-black tracking-[-0.03em]">{ui.sources}</h2>
           <p className="mt-2 break-keep text-[13px] leading-6 text-white/45">{ui.sourcesLead}</p>
           <ul className="mt-4 space-y-1.5 text-[13px] leading-6 text-white/55">
             {article.sources.map((s) => (
