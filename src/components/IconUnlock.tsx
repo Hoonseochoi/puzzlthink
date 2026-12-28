@@ -53,6 +53,7 @@ function weight(ref: IconRef | null): number {
     case 'mission': return 1000 + (ref.mission === 'rank' ? 3 : ref.mission === 'hell' ? 2 : 1);
     case 'tester': return ref.tier === 'founder' ? 960 : ref.tier === '14d' ? 955 : 950;
     case 'event': return ref.event === 'shareA' ? 990 : 1100; // 공유 이벤트: S (우수 게시글) above HIDDEN MISSION, A right below it
+    case 'stage': return ref.tier === '5s' ? 888 : ref.tier === '5a' ? 858 : ref.tier === '5b' ? 378 : ref.tier === 'debut' ? 340 : 377; // S on five stones: above every #1 crown, like OX's twenty
     case 'composer': return 945; // their own song is in PUZZLSTAGE: given by hand, one member at a time
     case 'app': return 940; // the Play app's welcome gift, right below the tester icons
     case 'piece': case 'hell': case 'open': return 900 - ref.place;
@@ -244,6 +245,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         {heroRef?.kind === 'parking' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`pkLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'event' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`evLine_${heroRef.event}`)}</p>}
         {heroRef?.kind === 'app' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t('appLine')}</p>}
+        {heroRef?.kind === 'stage' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`stLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'composer' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t('composerLine')}</p>}
         {heroRef?.kind === 'ox' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`oxLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'half' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`hfLine_${heroRef.tier}`)}</p>}

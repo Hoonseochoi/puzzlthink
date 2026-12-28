@@ -1,5 +1,5 @@
 // 퍼즐스테이지 (PUZZLSTAGE) guide. Checked against src/lib/stage/play.ts (windows, score, fever, grades), level.ts
-// (difficulty rules, speed, stars), rewards.ts (what opens what) and src/components/puzzleStage/stageEngine.ts (holds,
+// (difficulty rules, speed, stars), rewards.ts (what opens what), 20280101005100_stage_rank.sql (rankings) and src/components/puzzleStage/stageEngine.ts (holds,
 // flicks, slides), StagePlay.tsx (keys, pause). Albums keep being added: no album count or list here.
 import type { GameGuide } from './types';
 import { KeysFigure, StoneFigure } from '@/components/puzzleStage/StageFigures';
@@ -43,7 +43,7 @@ const guide: GameGuide = {
           '**결과 화면의 안내를 봐요.** 한 판 전체가 한쪽으로 치우쳐 있으면 몇 ms인지 알려 주고, 「이 판에 맞게 조정하기」 버튼으로 바로 고칠 수 있어요.',
           '**조금만 더 맞추고 싶다면** 「박자 조절」의 + 와 − 를 눌러요. 한 번에 5ms씩 움직여요. 제때 쳤는데 늦음으로 나오면 +, 빠름으로 나오면 − 예요.',
         ] },
-        { type: 'callout', tone: 'tip', title: '이어폰을 바꾸면 다시 맞춰요', text: '스피커, 유선 이어폰, 블루투스는 늦는 정도가 서로 달라요. 바꿔 끼웠다면 작업실의 「15초 튜토리얼로 맞추기」를 한 번 더 해 주세요. 가장 안정적인 것은 유선 이어폰이나 기기 스피커예요.' },
+        { type: 'callout', tone: 'tip', title: '이어폰을 바꾸면 다시 맞춰요', text: '스피커, 유선 이어폰, 블루투스는 늦는 정도가 서로 달라요. 바꿔 끼웠다면 작업실 설정(톱니바퀴)의 「15초 튜토리얼로 맞추기」를 한 번 더 해 주세요. 가장 안정적인 것은 유선 이어폰이나 기기 스피커예요.' },
       ] },
       { id: 'difficulty', onGamePage: true, title: '난이도 고르는 법', blocks: [
         { type: 'table', head: ['난이도', '어떤 무대예요?', '이럴 때 골라요'], rows: [
@@ -93,7 +93,15 @@ const guide: GameGuide = {
           ['돌 4개', '드럼 패드', '바이닐 노트', '네온 시티 스킨'],
           ['돌 5개', '보석 노트', '유리 궁전 스킨 · 소리 물결 패드', '왕의 무대 스킨 · 왕관 돌 · 왕의 단상'],
         ], caption: '이것 말고도, 무대 여섯 곳에서 B 이상이면 오로라 스킨이, 음반의 어려움에서 A 이상이면 그 음반의 스킨이 열려요.' },
-        { type: 'p', text: '잠긴 것도 눌러 보면 위의 무대에 미리 입혀 볼 수 있고, 여는 조건과 지금까지 채운 만큼이 함께 나와요. 지금 기록과 꾸미기는 **이 기기의 브라우저에** 남아요. 다른 기기로 옮겨지지 않고, 브라우저 데이터를 지우면 함께 사라져요.' },
+        { type: 'p', text: '잠긴 것도 눌러 보면 크게 미리 볼 수 있고, 여는 방법이 함께 나와요. **로그인하고 치면** 등급과 받은 보상이 계정에 남아서 다른 기기에서도 이어져요. 로그인하지 않으면 이 기기의 브라우저에만 남아요.' },
+      ] },
+      { id: 'ranking', title: '순위와 프로필 아이콘', blocks: [
+        { type: 'p', text: '로그인하고 끝까지 친 판은 서버가 처음부터 다시 채점해서 순위에 올려요. 「기록실」 탭에서 볼 수 있어요.' },
+        { type: 'list', items: [
+          '**음반별 순위**는 음반과 난이도마다 따로 있고, 한 사람의 가장 좋은 판 하나만 올라가요. 점수가 같으면 정확도, 그다음은 먼저 세운 사람이 위예요.',
+          '**종합 순위**는 음반마다 어려움에서 낸 최고 점수를 모두 더한 값이에요. 한 음반만 파는 것보다 모든 음반의 어려움을 한 번씩 치는 편이 빨리 올라가요.',
+          '**프로필 아이콘**도 있어요. 돌 2개 이상 무대에서 B를 받으면 「데뷔 무대」, 돌 5개 무대에서는 B · A · S마다 하나씩, 음반의 어려움에서 A 이상이면 그 음반의 아이콘을 받아요. 아이콘은 로그인하고 친 판으로만 받아요.',
+        ] },
       ] },
       { id: 'your-song', title: '내 노래로 무대 만들기', blocks: [
         { type: 'p', text: '퍼즐스테이지의 노래는 AI로 만들었어요 (Google Gemini). 여러분이 **AI로 만든 노래**도 받아요. 첫 화면 아래의 「여러분이 직접 퍼즐스테이지를 만들어 보세요!」를 누르면 보내는 양식과 AI로 노래 만드는 법이 있어요.' },
@@ -109,8 +117,8 @@ const guide: GameGuide = {
       { q: '블루투스 이어폰으로 해도 되나요?', a: '할 수 있어요. 다만 소리가 늦게 들리니 15초 튜토리얼로 박자를 먼저 맞춰 주세요. 그래도 들쭉날쭉하면 유선 이어폰이나 스피커가 나아요.' },
       { q: '노트가 내려오는 속도를 바꿀 수 있나요?', a: '따로 고르는 버튼은 없어요. 난이도와 노래의 빠르기에 맞춰 정해져 있어요. 빠르게 느껴지면 한 단계 쉬운 난이도로 해 보세요. 돌이 더 천천히 내려와요.' },
       { q: '중간에 많이 틀리면 게임이 끝나나요?', a: '아니요. 몇 개를 놓쳐도 노래가 끝날 때까지 칠 수 있어요. 콤보만 0부터 다시 시작해요.' },
-      { q: '소리가 안 나와요.', a: '기기의 음량과 무음 모드를 먼저 확인해 주세요. 이어폰을 뺐다 끼웠다면 무대가 멈춰 있을 수 있어요. 「이어서 하기」를 누르면 돼요. 그래도 안 되면 작업실의 「오류 제보」로 알려 주세요.' },
-      { q: '내 기록은 어디에 있나요?', a: '「기록실」 탭에 음반과 난이도마다 최고 등급과 점수가 있어요. 이 기기에서 세운 기록이에요.' },
+      { q: '소리가 안 나와요.', a: '기기의 음량과 무음 모드를 먼저 확인해 주세요. 이어폰을 뺐다 끼웠다면 무대가 멈춰 있을 수 있어요. 「이어서 하기」를 누르면 돼요. 그래도 안 되면 작업실 설정의 「오류 제보」로 알려 주세요.' },
+      { q: '내 기록은 어디에 있나요?', a: '「기록실」 탭에 이 기기에서 세운 최고 등급과 점수가 음반과 난이도마다 있어요. 로그인하고 친 판은 같은 탭의 순위에도 올라가요.' },
       { q: '노래는 누가 만들었나요?', a: 'AI로 만든 노래예요 (Google Gemini). 유저가 보내 준 곡이 실리면 자켓과 곡 설명에 보내 주신 분의 닉네임이 나와요.' },
     ],
     cta: { title: '첫 무대, 오를 준비 됐나요?', body: '15초 튜토리얼로 박자부터 맞추고, 쉬움 한 곡이면 충분해요.', button: '퍼즐스테이지 하러 가기' },
@@ -149,7 +157,7 @@ const guide: GameGuide = {
           '**Read the note on the result screen.** If the whole run leaned one way, it tells you by how many ms, and "Adjust to this game" fixes it on the spot.',
           '**For the last bit,** use + and − under Timing. Each press moves it by 5 ms. On time but marked late? Press +. Marked early? Press −.',
         ] },
-        { type: 'callout', tone: 'tip', title: 'New earphones, new timing', text: 'Speakers, wired earphones and Bluetooth are all late by different amounts. After a change, run "Set it with the 15-second tutorial" in the Studio again. Wired earphones or the device speaker are the steadiest.' },
+        { type: 'callout', tone: 'tip', title: 'New earphones, new timing', text: 'Speakers, wired earphones and Bluetooth are all late by different amounts. After a change, run "Set it with the 15-second tutorial" in the Studio settings (the gear) again. Wired earphones or the device speaker are the steadiest.' },
       ] },
       { id: 'difficulty', onGamePage: true, title: 'Choosing a difficulty', blocks: [
         { type: 'table', head: ['Difficulty', 'What is it like?', 'Pick it when'], rows: [
@@ -199,7 +207,15 @@ const guide: GameGuide = {
           ['4 stones', 'Drum pads', 'Vinyl (notes)', 'Neon City (skin)'],
           ['5 stones', 'Gems (notes)', 'Crystal Palace (skin), Sound wave (pads)', 'Royal Stage (skin), Crowned stones, Royal dais'],
         ], caption: 'Besides these, a B or better on six stages opens the Aurora skin, and an A or better on an album\'s Hard opens that album\'s own skin.' },
-        { type: 'p', text: 'Tap a locked one to try it on the stage above and see what it asks for and how far you are. For now records and looks are kept **in this device\'s browser**. They do not move to another device, and clearing the browser\'s data clears them too.' },
+        { type: 'p', text: 'Tap a locked one for a large preview and how to open it. **Play signed in** and your grades and rewards stay with your account, on any device. Without signing in they are kept only in this device\'s browser.' },
+      ] },
+      { id: 'ranking', title: 'Rankings and profile icons', blocks: [
+        { type: 'p', text: 'When you finish a stage signed in, the server scores the whole run again and puts it in the rankings, which are in the Records tab.' },
+        { type: 'list', items: [
+          '**Album rankings** are separate for every album and difficulty, and only your best run counts. Ties go to the higher accuracy, then to whoever got there first.',
+          '**The overall ranking** adds up your best Hard score on every album. Playing every album\'s Hard once takes you further than polishing a single one.',
+          '**Profile icons** are given too: one for a B on a stage of 2 stones or more, one each for B, A and S on a 5-stone stage, and one for each album when you get an A or better on its Hard. Icons only come from runs played signed in.',
+        ] },
       ] },
       { id: 'your-song', title: 'Turn your song into a stage', blocks: [
         { type: 'p', text: 'The songs in PUZZLSTAGE are AI-generated (Google Gemini), and we take **songs you made with AI** as well. "Make a stage of your own!" on the first screen has the form to send and a short guide to making a song.' },
@@ -215,8 +231,8 @@ const guide: GameGuide = {
       { q: 'Can I use Bluetooth earphones?', a: 'Yes, but the sound arrives late, so set the timing with the 15-second tutorial first. If it still feels uneven, wired earphones or the speaker work better.' },
       { q: 'Can I change how fast the notes fall?', a: 'There is no separate setting. The speed comes from the difficulty and the tempo of the song. If it feels too fast, go one level easier and the stones fall more slowly.' },
       { q: 'Does the game stop if I miss a lot?', a: 'No. You always play to the end of the song. Only the combo goes back to zero.' },
-      { q: 'I hear nothing.', a: 'Check the volume and the silent switch first. If you unplugged your earphones, the stage may be paused: press Resume. If that does not help, tell us with the report button in the Studio.' },
-      { q: 'Where are my records?', a: 'The Records tab has your best grade and score for each album and difficulty, as played on this device.' },
+      { q: 'I hear nothing.', a: 'Check the volume and the silent switch first. If you unplugged your earphones, the stage may be paused: press Resume. If that does not help, tell us with the report button in the Studio settings.' },
+      { q: 'Where are my records?', a: 'The Records tab has your best grade and score on this device for each album and difficulty. Runs played signed in also go into the rankings in the same tab.' },
       { q: 'Who made the music?', a: 'It is AI-generated (Google Gemini). When a song sent in by a player is used, their nickname appears on the cover and in the song notes.' },
     ],
     cta: { title: 'Ready for your first stage?', body: 'Set the beat with the 15-second tutorial, then play one song on Easy.', button: 'Play PUZZLSTAGE' },

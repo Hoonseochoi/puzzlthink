@@ -18,6 +18,7 @@ import { type ChTier, isChTier } from './choiceHoldem/ChIcons';
 import { type PkTier, isPkTier } from './parking/ParkingIcons';
 import { type HfTier, isHfTier } from './puzzleHalf/HalfIcons';
 import { type OxTier, isOxTier } from './oxQuiz/OxIcons';
+import { type StageTier, isStageTier } from './puzzleStage/StageIcons';
 import { type CbTier, isCbTier } from './puzzleCube/CubeIcons';
 import { type PsTier, isPsTier } from './puzzleSnug/SnugIcons';
 import { type SdTier, isSdTier } from './iceDelivery/IceIcons';
@@ -57,6 +58,7 @@ export type IconRef =
   | { kind: 'luck'; rooms: TdBadgeRooms } // td-5 … td-20: 3개의 문, reached room 5 / 10 / 15 / 20 (threeDoors/TdIcons)
   | { kind: 'curse' } // td-curse: 3개의 문 「지옥의 네잎클로버」, first-door 헬 endings in a row (threeDoors/TdIcons)
   | { kind: 'event'; event: 'share' | 'shareA' } // 공유 이벤트 (2026-12 ~ 2027-01-04, ShareEventIcon): ev-share-a (A) every verified post, ev-share (S) 우수 게시글
+  | { kind: 'stage'; tier: StageTier } // st-*: PUZZLSTAGE, B / A / S on a five-stone chart, a first stage, A on an album's hard chart (puzzleStage/StageIcons)
   | { kind: 'composer' } // stage-composer: a song of theirs plays in PUZZLSTAGE, granted by hand (puzzleStage/ComposerIcon)
   | { kind: 'app' } // app-welcome: the welcome gift found inside the Google Play app (playApp/AppWelcomeStone)
   | { kind: 'dev'; tier: 'founder' }; // dev-founder: the site's maker only, never listed (DevIcons)
@@ -105,6 +107,7 @@ export function parseIcon(stone: string | null | undefined): IconRef | null {
   if (stone === 'dev-founder') return { kind: 'dev', tier: 'founder' };
   if (stone === 'ev-share') return { kind: 'event', event: 'share' };
   if (stone === 'ev-share-a') return { kind: 'event', event: 'shareA' };
+  if (stone.startsWith('st-') && isStageTier(stone.slice(3))) return { kind: 'stage', tier: stone.slice(3) as StageTier };
   if (stone === 'stage-composer') return { kind: 'composer' };
   if (stone === 'app-welcome') return { kind: 'app' };
   const t = /^t(\d{2,3})$/.exec(stone);

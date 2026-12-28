@@ -13,7 +13,7 @@ import IconUnlock from '@/components/IconUnlock';
 import PieceNews from '@/components/PieceNews';
 import SupporterThanks from '@/components/SupporterThanks';
 import ReportReplies from '@/components/ReportReplies';
-import PuzzleCrimeLaunchPopup from '@/components/puzzleCrime/LaunchPopup';
+import StageLaunchPopup from '@/components/puzzleStage/StageLaunchPopup';
 import CrownLost from '@/components/CrownLost';
 import ColumnSubjectPopup from '@/components/ColumnSubjectPopup';
 import TowerTributePopup from '@/components/puzzleTower/TowerTributePopup';
@@ -151,7 +151,7 @@ export default async function LocaleLayout({
           <Island name="PieceNews"><PieceNews /></Island>
           <Island name="SupporterThanks"><SupporterThanks /></Island>
           <Island name="ReportReplies"><ReportReplies /></Island>
-          <Island name="PuzzleCrimeLaunchPopup"><PuzzleCrimeLaunchPopup /></Island>
+          <Island name="StageLaunchPopup"><StageLaunchPopup /></Island>
           <Island name="CrownLost"><CrownLost /></Island>
           <Island name="ColumnSubjectPopup"><ColumnSubjectPopup /></Island>
           <Island name="TowerTributePopup"><TowerTributePopup /></Island>

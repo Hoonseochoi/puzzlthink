@@ -31,6 +31,7 @@ import { CH_TIERS, chNameKey } from '../choiceHoldem/ChIcons';
 import { PK_TIERS, pkNameKey } from '../parking/ParkingIcons';
 import { HF_TIERS, hfNameKey } from '../puzzleHalf/HalfIcons';
 import { OX_TIERS, oxNameKey } from '../oxQuiz/OxIcons';
+import { STAGE_TIERS, stageIconNameKey } from '../puzzleStage/StageIcons';
 import { CB_TIERS, cbNameKey } from '../puzzleCube/CubeIcons';
 import { SD_TIERS, sdNameKey } from '../iceDelivery/IceIcons';
 import { PS_TIERS, psNameKey } from '../puzzleSnug/SnugIcons';
@@ -89,8 +90,9 @@ function useWindows() {
  * What cannot be earned any more moves to the last section by itself as its window closes (piecePeriodOf, SHARE_EVENT_END,
  * ICE_SEASON_END, PLAY_TESTER_RECRUIT_OPEN).
  * `appGift`: show the Play app's welcome gift (the website never advertises it). `ep3`: show 퍼즐 크라임 EP.3's set.
+ * `stage`: show PUZZLSTAGE's set (lib/stage/open.ts).
  */
-export function useIconCatalog({ appGift, ep3 }: { appGift: boolean; ep3: boolean }): CatalogSection[] {
+export function useIconCatalog({ appGift, ep3, stage }: { appGift: boolean; ep3: boolean; stage: boolean }): CatalogSection[] {
   const t = useTranslations('IconCollection');
   const ti = useTranslations('Icons');
   const tr = useTranslations('Records');
@@ -143,6 +145,7 @@ export function useIconCatalog({ appGift, ep3 }: { appGift: boolean; ep3: boolea
       row('block', t('rowBlock'), TOWER_TIERS.map((n) => icon(`bt-${n}`, ti('towerN', { n }), t(`towerNeed${n}`), [game('/block-stack')]))),
       row('gsb', t('rowGsb'), GSB_TIERS.map((x) => icon(`gs-${x}`, ti(gsbNameKey(x)), t(`gsbDesc_${x}`), [game('/gold-silver-bronze')]))),
       row('choice', t('rowChoice'), CH_TIERS.map((x) => icon(`ch-${x}`, ti(chNameKey(x)), t(`chDesc_${x}`), [game('/choice-holdem')]))),
+      ...(stage ? [row('stage', t('rowStage'), STAGE_TIERS.map((x) => icon(`st-${x}`, ti(stageIconNameKey(x)), t(`stDesc_${x}`), [game('/puzzlstage')], keep)))] : []),
       row('ox', t('rowOx'), OX_TIERS.map((x) => icon(`ox-${x}`, ti(oxNameKey(x)), t(`oxDesc_${x}`), [game('/ox-quiz')], keep))),
       row('half', t('rowHalf'), HF_TIERS.map((x) => icon(`hf-${x}`, ti(hfNameKey(x)), t(`hfDesc_${x}`), [game('/puzzle-half')], keep))),
       row('cube', t('rowCube'), CB_TIERS.map((x) => icon(`cb-${x}`, ti(cbNameKey(x)), t(`cbDesc_${x}`), [game('/puzzle-cube')], x === 'king' ? t('noteMove') : keep))),
@@ -211,5 +214,5 @@ export function useIconCatalog({ appGift, ep3 }: { appGift: boolean; ep3: boolea
       { id: 'over', title: t('secOver'), rows: hide(over) },
     ];
     return sections.filter((s) => s.rows.length > 0);
-  }, [t, ti, tr, champ, en, week, share, ice, ny27, appGift, ep3]);
+  }, [t, ti, tr, champ, en, week, share, ice, ny27, appGift, ep3, stage]);
 }

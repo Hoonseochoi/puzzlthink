@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Pause } from 'lucide-react';
 import { fallOf } from '@/lib/stage/level';
 import type { Outcome } from '@/lib/stage/play';
+import type { Proof } from '@/lib/stage/rank';
 import { useBackClose } from '@/hooks/useBackClose';
 import { audioUrl, barSeconds, notesOf, practiceStep, type Diff, type Song } from '@/lib/stage/songs';
 import { audioContext, loadTrack, now, outLag, playTrack, stoneSound, timeOf, unlock } from './stageAudio';
@@ -19,22 +20,22 @@ import { canBuzz, getBuzz, getLook, getTick, getTouch } from './stageStore';
 const KEYS = ['KeyA', 'KeyS', 'KeyK', 'KeyL'], CAPS = ['A', 'S', 'K', 'L'];
 type Phase = 'loading' | 'play' | 'paused' | 'failed';
 
-/** `onSkip`이 있으면 15초 연습이에요: 점수 대신 건너뛰기와 짧은 안내가 나와요. */
-export default function StagePlay({ song, diff, onEnd, onQuit, onSkip }: { onSkip?: () => void; song: Song; diff: Diff; onEnd: (o: Outcome, log: string, drift: number | null) => void; onQuit: () => void }) {
+/** `onSkip`이 있으면 15초 연습이에요: 점수 대신 건너뛰기와 짧은 안내가 나와요. `onBegin`은 노래가 처음 시작할 때 한 번 (멈췄다 잇는 건 아니에요). */
+export default function StagePlay({ song, diff, onBegin, onEnd, onQuit, onSkip }: { onSkip?: () => void; song: Song; diff: Diff; onBegin?: () => void; onEnd: (o: Outcome, log: string, drift: number | null, proof: Proof) => void; onQuit: () => void }) {
   const t = useTranslations('PuzzleStage');
   const [phase, setPhase] = useState<Phase>('loading');
   const [step, setStep] = useState(0);
   const practice = !!onSkip;
   const canvas = useRef<HTMLCanvasElement>(null), scoreEl = useRef<HTMLSpanElement>(null), accEl = useRef<HTMLSpanElement>(null), doneEl = useRef<HTMLDivElement>(null);
   const ctl = useRef<{ start: (from: number) => void; pause: () => void; resume: () => void } | null>(null);
-  const end = useRef(onEnd);
-  useEffect(() => { end.current = onEnd; });
+  const end = useRef(onEnd), begin = useRef(onBegin);
+  useEffect(() => { end.current = onEnd; begin.current = onBegin; });
 
   useEffect(() => {
     const el = canvas.current!, g = el.getContext('2d')!, bar = barSeconds(song), beat = bar / 4, touch = getTouch() / 1000, fall = fallOf(song.bpm, diff), tick = getTick(), buzz = canBuzz() && getBuzz(), look = practice ? PLAIN : getLook(); // 튜토리얼은 글과 그림이 맞게 늘 기본으로
     const keys = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? CAPS : null, fx: Fx[] = [], fingers = new Map<number, number>(), downAt = new Map<number, number>();
     const run = new Run(notesOf(song, diff), bar, (h) => { if (practice && h.judge === 'miss') return; /* 아직 박자를 재는 중이라 놓침은 안 보여 줘요 */ fx.push({ lane: h.lane, judge: h.judge, at: performance.now(), dir: h.dir }); if (fx.length > 14) fx.shift(); });
-    let field: Field = fieldOf(1, 1), dpr = 1, raf = 0, dead = false, playing = false, at = 0, from = 0, stop = () => {}, buffer: AudioBuffer | null = null;
+    let field: Field = fieldOf(1, 1), dpr = 1, raf = 0, dead = false, playing = false, at = 0, from = 0, stop = () => {}, begun = false, buffer: AudioBuffer | null = null;
 
     // 곡의 몇 초인지: 귀에 들리는 곳 / 판정에 쓰는 곳. 소리 지연을 알려 주지 않는 브라우저는 잰 지연이 유난히 클 때(블루투스) 그만큼 그림도 늦춰요.
     const heard = (c: number) => c - at + from - outLag();
@@ -57,12 +58,13 @@ export default function StagePlay({ song, diff, onEnd, onQuit, onSkip }: { onSki
       const j = judged(now());
       run.update(j); paint();
       if (practice) setStep(practiceStep(j));
-      if (j > song.until) { playing = false; stop(); end.current(run.outcome(), run.log(), run.drift(practice ? 12 : 20)); return; }
+      if (j > song.until) { playing = false; stop(); end.current(run.outcome(), run.log(), run.drift(practice ? 12 : 20), run.proof); return; }
       raf = requestAnimationFrame(loop);
     };
     const start = (f: number) => {
       if (dead || !buffer) return;
       from = Math.max(0, f); at = now() + 0.35; stop = playTrack(buffer, at, from);
+      if (!begun) { begun = true; begin.current?.(); }
       playing = true; setPhase('play'); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
     };
     const pause = () => {

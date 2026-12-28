@@ -1,10 +1,11 @@
 // 퍼즐스테이지 채보 검사: 난이도의 틀을 지키는지 보고, 곡끼리 비교하는 표를 찍어요.
 //   npx tsx scripts/stage/check.ts
 import { fallOf, hands, measure, ruleBreaks } from '../../src/lib/stage/level';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { isNoteId } from '../../src/components/puzzleStage/stageNotes';
 import { isPadId } from '../../src/components/puzzleStage/stagePads';
 import { isSkinId } from '../../src/components/puzzleStage/stageSkins';
+import { STAGE_ALBUM_TIERS, isStageTier } from '../../src/components/puzzleStage/StageIcons';
 import { REWARDS, keyOf, songOfSkin, tableBreaks } from '../../src/lib/stage/rewards';
 import { DIFFS, DIFF_KO, PRACTICE, SONGS, notesOf } from '../../src/lib/stage/songs';
 
@@ -31,5 +32,20 @@ for (const r of REWARDS) if (r.slot !== 'icon') {
   if (!drawn[r.slot](r.id)) { bad += 1; console.log(`\n보상표: ${keyOf(r)} 그림이 없어요`); }
   const key = songOfSkin(r.id) ? 'rwSkinSong' : `${PRE[r.slot]}_${r.id}`; if (words.some((w) => !w[key])) { bad += 1; console.log(`\n보상표: ${key} 이름이 없어요`); }
 }
+// 아이콘은 그림과 글이 있는지. 그리고 처음부터 있는 것 말고는 모두 서버의 지급 표(마이그레이션)와 조건이 같은지
+const sql = readdirSync('supabase/migrations').sort().map((f) => readFileSync(`supabase/migrations/${f}`, 'utf8')).filter((s) => s.includes('stage_reward_rules')).join('\n');
+const dict = (['ko', 'en'] as const).map((l) => JSON.parse(readFileSync(`src/messages/${l}.json`, 'utf8')) as Record<string, Record<string, string>>);
+for (const r of REWARDS) if (r.need) {
+  const { need } = r, say = (w: string) => { bad += 1; console.log(`\n보상표: ${keyOf(r)} ${w}`); };
+  if (r.slot === 'icon') {
+    const tier = r.id.slice(3); if (!isStageTier(tier)) say('그림이 없어요 (StageIcons.tsx)');
+    if (dict.some((d) => !d.Icons[`st_${tier}`] || !d.Icons[`stLine_${tier}`] || !d.IconCollection[`stDesc_${tier}`])) say('글이 없어요');
+  }
+  const row = [...sql.matchAll(new RegExp(`\\('${keyOf(r)}', (null|\\d), (null|'[^']+'), (null|\\d+), '([SABC])'\\)`, 'g'))].at(-1);
+  const want = ['stones' in need ? String(need.stones) : 'null', 'song' in need ? `'${need.song}'` : 'null', 'stages' in need ? String(need.stages) : 'null', need.grade];
+  if (!row) say('서버 표에 없어요 (stage_reward_rules)');
+  else if (want.some((w, i) => row[i + 1] !== w)) say(`서버 표와 조건이 달라요: ${row[0]}`);
+}
+for (const a of STAGE_ALBUM_TIERS) if (!SONGS.some((s) => s.id === a)) console.log(`\n참고: ${a} 아이콘은 준비됐고 음반은 아직 없어요`);
 for (const w of tableBreaks()) { bad += 1; console.log(`\n보상표: ${w}`); }
 process.exit(bad ? 1 : 0);
