@@ -12,7 +12,11 @@ export type HalfShape = { idx: number; ko: string; en: string; level: Level; ski
 export type HalfCut = { shape: HalfShape; cut: Cut; share: number; err: number; ms: number; exact: boolean };
 export type HalfOutcome = { err: number; acc: number; ms: number; exact: number; flag: string | null; rank: number | null; players: number; prevAcc: number | null; avgs: (number | null)[] | null };
 export type HalfRunView = { id: string; day: string; n: number; over: boolean; tol: number; closesAt: number; now: number; cuts: HalfCut[]; next: HalfShape | null; outcome: HalfOutcome | null };
-export type HalfRow = { rank: number; name: string | null; stone: string | null; err: number; acc: number; ms: number; me: boolean; day?: string };
+export type HalfRow = { rank: number; name: string | null; stone: string | null; err: number; acc: number; ms: number; me: boolean; day?: string; /** what the place got (a day that is over) */ points?: number | null };
+/** 누적 순위: the points of all settled days (1st to 10th of a day: 10 to 1). */
+export type HalfPointsRow = { rank: number; name: string | null; stone: string | null; points: number; wins: number; days: number; me: boolean };
+export type HalfPoints = { days: number; last: string | null; players: number; ranking: HalfPointsRow[]; me: HalfPointsRow | null };
+export type HalfDayBoard = { day: string; /** its points are given */ settled: boolean; players: number; ranking: HalfRow[]; me: HalfRow | null };
 export type HalfLobby = {
   day: string; no: number | null; open: boolean; opensOn: string | null; tol: number; closesAt: number; now: number; names: Level[] | null;
   me: { n: number; over: boolean; err: number; acc: number | null; ms: number; rank: number | null } | null;
@@ -42,6 +46,8 @@ async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise
 const FINAL = /rate|sign_in|permission denied|JWT|not_found|not_ready|order|closed|cut/;
 
 export const halfLobby = () => rpc<HalfLobby>('half_lobby');
+export const halfPoints = () => rpc<HalfPoints>('half_points');
+export const halfDayBoard = (day: string) => rpc<HalfDayBoard>('half_day_board', { p_day: day });
 let top3: Promise<HalfTop[]> | null = null;
 export type HalfTop = { rank: number; name: string | null; stone: string | null; acc: number };
 /** Today's first three, for the home banner (half_top3): asked once per page load, [] when nobody has finished or on a bad line. */

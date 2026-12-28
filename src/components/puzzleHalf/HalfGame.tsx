@@ -9,7 +9,7 @@
 // The first visit reads the rules once and makes one cut before the day's shapes: those are cut only once.
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowLeft, CalendarDays, CircleHelp, Crown, Infinity as Endless, Loader2, Music2, Scissors, Shuffle, Sparkles, Swords, Target, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, CalendarDays, CircleHelp, Crown, Infinity as Endless, Loader2, Music2, Scissors, Shuffle, Sparkles, Swords, Target, Volume2, VolumeX } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import BugReport from '@/components/BugReport';
@@ -21,10 +21,11 @@ import SideStickyAd from '@/components/SideStickyAd';
 import { Stone } from '@/components/StoneAvatar';
 import { requestGameFullscreen, useFocusPlay } from '@/components/focus/focusStore';
 import { askHalfNews, HALF_SOLO_EVENT } from '@/lib/halfNews';
-import { halfLobby, halfSoloBoard, markRulesSeen, rulesSeen, type HalfLobby, type HalfRow, type HalfSoloBoard, type HalfSoloRow } from '@/lib/halfApi';
-import { BEAT_PARAM, accOf, dayLabel, fmtSecs, readBeat, sides, soloPct } from '@/lib/half/share';
+import { halfLobby, halfSoloBoard, markRulesSeen, rulesSeen, type HalfLobby, type HalfSoloBoard, type HalfSoloRow } from '@/lib/halfApi';
+import { BEAT_PARAM, accOf, dayLabel, readBeat, sides, soloPct } from '@/lib/half/share';
 import HalfRun, { type RunMode } from './HalfRun';
 import HalfPractice from './HalfPractice';
+import HalfRanking, { Rows, TOP } from './HalfRanking';
 import HalfSolo from './HalfSolo';
 import { HalfSheet, useBackLayer } from './HalfScreen';
 import { HALF_LEVELS, LevelBadge, type HalfT } from './HalfControls';
@@ -165,13 +166,7 @@ export default function HalfGame() {
 
           {inLobby && <PlayAreaAd grid tone="dark" />}
           <aside className="min-w-0 space-y-4">
-            <section className={`p-4 ${card}`} data-half-ranking>
-              <h2 className="flex items-baseline justify-between text-[15px] font-black"><span className="flex items-center gap-1.5"><Trophy size={16} className="text-[#ffd84a]" />{t('todayRanking')}</span>{lobby && <span className="text-[12px] font-bold text-white/45">{t('playersN', { n: lobby.players })}</span>}</h2>
-              {lobby?.ranking.length ? <Rows rows={lobby.ranking} /> : <p className="mt-3 break-keep rounded-2xl bg-white/[.05] px-4 py-7 text-center text-[13px] font-bold text-white/55">{t(lobby && !lobby.open ? 'noRankingYet' : 'noRanking')}</p>}
-              {me?.over && me.rank && me.rank > 20 && <div className="mt-1 border-t border-dashed border-white/15 pt-1"><Rows rows={[{ rank: me.rank, name: t('me'), stone: null, err: me.err, acc: me.acc ?? 0, ms: me.ms, me: true }]} /></div>}
-              {!!lobby?.yesterday.length && <div className="mt-3 border-t border-white/10 pt-2.5"><p className="text-[12px] font-black text-white/55">{t('yesterday')}</p><Rows rows={lobby.yesterday} /></div>}
-              <p className="mt-2.5 break-keep text-[11.5px] leading-[17px] text-white/45">{t('rankNote')}</p>
-            </section>
+            <HalfRanking lobby={lobby} t={t} />
             {solo?.open && (
               <section className={`p-4 ${card}`} data-half-solo-ranking>
                 <h2 className="flex items-baseline justify-between text-[15px] font-black"><span className="flex items-center gap-1.5"><Endless size={17} className="text-[#ffd84a]" />{t('soloRanking')}</span><span className="text-[12px] font-bold text-white/50">{t('playersN', { n: solo.players })}</span></h2>
@@ -199,19 +194,6 @@ export default function HalfGame() {
 }
 
 function prevDay(d: string) { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() - 1); return x.toISOString().slice(0, 10); }
-
-const TOP = ['#ffd84a', '#dfe6f2', '#e8a06a'];
-function Rows({ rows, tag }: { rows: HalfRow[]; tag?: (r: HalfRow) => string | null }) {
-  return (
-    <ol className="mt-2.5 space-y-1">{rows.map((r, i) => (
-      <li key={`${r.rank}-${i}`} className={`flex h-11 items-center gap-2 rounded-xl px-2.5 ${r.me ? 'bg-[#3f8cff] text-white' : 'bg-white/[.05]'}`}>
-        <span className="w-6 shrink-0 text-center font-mono text-[13px] font-black" style={{ color: TOP[r.rank - 1] ?? 'rgba(255,255,255,.55)' }}>{r.rank}</span>
-        {r.stone && r.name && <Stone name={r.name} size={26} stone={r.stone} />}
-        <span className="min-w-0 flex-1 truncate text-[13.5px] font-extrabold">{r.name ?? '—'}</span>
-        <span className="shrink-0 text-right leading-none"><span className="block font-mono text-[14.5px] font-black tabular-nums">{accOf(r.acc)}</span><span className="mt-1 block font-mono text-[10px] font-bold text-white/50">{tag?.(r) ?? fmtSecs(r.ms)}</span></span>
-      </li>))}</ol>
-  );
-}
 
 function SoloRows({ rows, t }: { rows: HalfSoloRow[]; t: HalfT }) {
   return (

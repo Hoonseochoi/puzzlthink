@@ -56,6 +56,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐하프', en: 'Puzzle Half' },
     items: [
       {
+        date: '12/28', icon: Trophy,
+        ko: { title: '오늘의 하프 누적 순위와 지난 기록', desc: '하루 순위 1등은 10점, 10등은 1점을 받고 날마다 더해져요. 첫날인 12월 27일 순위부터 들어갔어요. 순위 칸에서 「누적」과 날짜별 「지난 기록」을 볼 수 있어요.' },
+        en: { title: "All-time ranking and past days for Today's Halves", desc: 'Each day, 1st place earns 10 points and 10th earns 1, and they add up day after day, starting with 27 December. Open All-time or Past days in the ranking card.' },
+      },
+      {
         date: '12/28', icon: Flame,
         ko: { title: '솔로에 새 도형 514개, HELL 도형도 섞여 나와요', desc: '세상의 신기한 물건, 생물, 영어 단어까지 새 도형이 솔로에 더해졌어요. 자르면 속이 보여요. 그중 10개는 절대 반으로 안 잘릴 것 같은 HELL 도형이에요. 하나라도 50.0 : 50.0으로 자르면 「찬란한 반반」 아이콘을 받아요.' },
         en: { title: '514 new Solo shapes, HELL shapes among them', desc: 'Strange things, creatures and even words have joined Solo, and a cut now shows what is inside. Ten of them are HELL shapes that refuse to be halved: cut any of them at 50.0 : 50.0 to earn the Radiant Half icon.' },

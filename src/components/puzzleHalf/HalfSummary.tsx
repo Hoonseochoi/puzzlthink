@@ -22,6 +22,7 @@ import HalfThumb from './HalfThumb';
 import HalfConfetti from './HalfConfetti';
 import HalfScreen, { Dot } from './HalfScreen';
 import { GRADE_COLOR, useTween } from './HalfMeter';
+import { pointsOf } from './HalfRanking';
 import { gradeWith, type HalfT } from './HalfControls';
 import { buzz, endSound, tapSound } from './halfSound';
 
@@ -58,6 +59,7 @@ export default function HalfSummary({ t, cuts, outcome, day, tol, guest, fresh, 
           <section className="mt-3 text-center" data-half-rank-now={rank}>
             <p className={`${fresh ? 'hf-stamp !origin-center' : ''} text-[38px] font-black leading-[44px] tracking-[-0.05em] text-[#ffd84a]`}>{rank === 1 && <Crown size={32} fill="currentColor" className="-mt-2 mr-1.5 inline" />}{t('nowRank', { n: rank })}</p>
             <p className="mt-0.5 text-[13px] font-bold text-white/65">{t('nowOf', { all: outcome!.players, acc: accOf(acc) })}</p>
+            {pointsOf(rank) > 0 && <p className="mx-auto mt-2 w-fit break-keep rounded-full bg-[#ffd84a]/15 px-3.5 py-1.5 text-[12.5px] font-black text-[#ffd84a]" data-half-pending={pointsOf(rank)}>{t('pointsPending', { n: pointsOf(rank) })}</p>}
             <div className="mt-3.5 rounded-[24px] border border-white/[.08] bg-white/[.06] p-3.5">
               <p className="mb-2.5 break-keep text-[15px] font-black leading-[21px]">{t('dareFriends')}</p>
               {share}
