@@ -34,12 +34,14 @@ import PlayExtraAds, { PlayBottomAd } from '@/components/PlayExtraAds';
  * Room views keep it in the lobby too (the waiting room before a match): there it falls after the lobby's last control
  * (invite, nickname, 시작) with the same 200px band, and it stays in place when the match starts, so nothing moves.
  */
-export default function PlayAreaAd({ tone = 'dark', grid = false, only, side = true, bottom = true, className = '' }: {
+export default function PlayAreaAd({ tone = 'dark', grid = false, only, side = true, bottom = true, bar, className = '' }: {
   tone?: 'light' | 'dark'; grid?: boolean; only?: 'mobile' | 'desktop'; className?: string;
   /** false: a game whose scene fills the window's width, where the ad beside the game would lie on the picture. */
   side?: boolean;
   /** false: a game with a control panel fixed over the phone screen, which the small banner would pass under. */
   bottom?: boolean;
+  /** The colour of the game's header, behind the banner above it (PlayExtraAds). */
+  bar?: string;
 }) {
   const resultAd = useResultAdShown();
   const place = [
@@ -52,6 +54,6 @@ export default function PlayAreaAd({ tone = 'dark', grid = false, only, side = t
   return <>
     {!resultAd && bottom && only !== 'desktop' && <PlayBottomAd tone={tone} className={className} />}
     {!resultAd && <AdSlot placement="inline" tone={tone} keepInFocus className={place} />}
-    <PlayExtraAds tone={tone} side={side && only !== 'mobile'} top={only !== 'desktop'} />
+    <PlayExtraAds tone={tone} side={side && only !== 'mobile'} top={only !== 'desktop'} tall={bottom} bar={bar} />
   </>;
 }

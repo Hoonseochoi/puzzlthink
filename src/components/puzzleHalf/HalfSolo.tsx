@@ -18,6 +18,7 @@ import type { Tool } from './scene';
 import HalfStage, { type StageCtl } from './HalfStage';
 import HalfConfetti from './HalfConfetti';
 import HalfStanding from './HalfStanding';
+import { ScreenTopAd } from '@/components/PlayExtraAds';
 import HalfScreen, { Dot, useBack } from './HalfScreen';
 import { CutControls, LevelBadge, NextButton, Verdict, type HalfT } from './HalfControls';
 import { buzz, passSound, wakeHalfSound } from './halfSound';
@@ -83,6 +84,7 @@ export default function HalfSolo({ t, music, onClose }: { t: HalfT; music: LoopM
   return (
     <HalfScreen label={t('solo')} tone={shape?.hell ? 'hell' : 'plain'}>
       <div className="mx-auto flex h-full max-w-[620px] flex-col pb-[max(14px,env(safe-area-inset-bottom))] pt-[max(8px,env(safe-area-inset-top))]" data-half-solo>
+        <ScreenTopAd className="mb-1.5" />
         <div className="flex items-center gap-2 px-3">
           <button type="button" onClick={onClose} data-half-solo-exit className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white/12 pl-3 pr-3.5 text-[13.5px] font-black transition active:scale-95"><LogOut size={16} className="-scale-x-100" />{t('leaveGo')}</button>
           <div className="min-w-0 flex-1 text-center">{shape && <><p className="truncate text-[17px] font-black tracking-[-0.03em]" data-half-name>{name}</p><p className="mt-1 flex items-center justify-center gap-1.5 text-[11.5px] font-bold text-white/55">{shape.hell ? <span className="flex items-center gap-1 rounded-full bg-[#ff5a1f] px-2 py-[3px] text-[11px] font-black leading-none text-white" data-half-solo-hell><Flame size={11} fill="#ffd84a" className="text-[#ffd84a]" />HELL</span> : <LevelBadge level={shape.level} t={t} />}{t('solo')}</p></>}</div>

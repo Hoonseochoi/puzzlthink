@@ -6,53 +6,88 @@ import AdSlot from '@/components/AdSlot';
 import { DESKTOP } from '@/components/SideStickyAd';
 import { useResultAdShown } from '@/components/ResultAd';
 
-/** A small phone banner (320x50). Its box is held whatever Google answers (.play-ad in globals.css), so nothing under it
- *  moves during a game. */
-const BANNER = 'mx-auto h-[50px] w-[320px] max-w-full';
+/** The phone banners. Their box is held whatever Google answers (.play-ad in globals.css), so nothing under it moves during
+ *  a game. In 50px Google squeezes a video ad into a stamp under its own sound button, which looks broken (12/28): 100px
+ *  wherever the board can spare the room. */
+const BANNER = 'mx-auto h-[50px] w-[320px] max-w-full', BANNER_TALL = 'mx-auto h-[100px] w-[320px] max-w-full';
+/** From this window height the banner above a game is the 100px one: the tallest boards still end on the screen. */
+const TALL_FROM = 800;
+/** The same on a screen of its own, whose board shrinks to the room that is left. */
+const TALL_FROM_SCREEN = 700;
+/** Label, band and padding around the banner. */
+const ROW = 38;
 
 /**
  * The ads beside and above a game while it is played (owner, 12/27). PlayAreaAd and DockGameAd render it, so every game
  * that has a play-area ad has these too; a game page never places it by hand.
  * - `side` (desktop): the window's empty right margin.
- * - `top` (phones): a 320x50 banner as the page's first row, above the game's header. It scrolls away with the page:
+ * - `top` (phones): a 320x50 banner (320x100 on a tall screen, unless `tall` is false) as the page's first row, above the game's header. It scrolls away with the page:
  *   AdSense allows sticky or fixed ads on desktop only, so never pin it on a phone.
  * Both step aside while a result shows its own ad (ResultAd); the top banner's row stays, so the page doesn't jump.
+ * `bar` is the colour behind the banner: that of the game's own header, so the row doesn't look cut off from the page.
+ * A game played on a screen of its own over the page (퍼즐하프, OX) puts a ScreenTopAd in that screen instead.
  */
-export default function PlayExtraAds({ tone = 'dark', side = true, top = true }: { tone?: 'light' | 'dark'; side?: boolean; top?: boolean }) {
+export default function PlayExtraAds({ tone = 'dark', side = true, top = true, tall = true, bar }: { tone?: 'light' | 'dark'; side?: boolean; top?: boolean; tall?: boolean; bar?: string }) {
   const result = useResultAdShown();
   return <>
     {side && !result && <PlaySideAd tone={tone} />}
-    {top && <PlayTopAd tone={tone} paused={result} />}
+    {top && <PlayTopAd tone={tone} paused={result} tall={tall} bar={bar} />}
   </>;
 }
 
-function PlayTopAd({ tone, paused }: { tone: 'light' | 'dark'; paused: boolean }) {
+/** The site's name where no ad is showing (Google sent none, or a result has its own): the row is never just empty. */
+function Mark({ tone }: { tone: 'light' | 'dark' }) {
+  return <p aria-hidden className={`play-ad-mark pointer-events-none absolute inset-0 items-center justify-center text-[12px] font-black tracking-[0.24em] ${tone === 'dark' ? 'text-white/20' : 'text-black/20'}`}>PUZZLTHINK</p>;
+}
+
+/**
+ * The same banner for a game that covers the window with a screen of its own and does not scroll (퍼즐하프, OX:실력과운):
+ * the first row of that screen's column, above its close button and far from what is drawn or tapped. Phones only, and
+ * never on a screen so short that the game needs the room. Its height is picked once, when the screen opens.
+ */
+export function ScreenTopAd({ tone = 'dark', tall = true, min = 600, className = '' }: { tone?: 'light' | 'dark'; tall?: boolean; /** the shortest window that gets it */ min?: number; className?: string }) {
+  const [h] = useState(() => (typeof window === 'undefined' || window.innerWidth >= 768 || window.innerHeight < min ? 0 : tall && window.innerHeight >= TALL_FROM_SCREEN ? 100 : 50));
+  if (!h) return null;
+  return (
+    <div data-play-hide="ads" data-screen-ad data-tall={h === 100 || undefined} className={`play-ad relative w-full shrink-0 overflow-hidden md:hidden [&:not(:has([data-ad-box]))]:hidden ${className}`} style={{ height: h + 26 }}>
+      <Mark tone={tone} />
+      <AdSlot placement="lobby" tone={tone} thin size={h === 100 ? BANNER_TALL : BANNER} keepInFocus className="relative" />
+    </div>
+  );
+}
+
+function PlayTopAd({ tone, paused, tall, bar }: { tone: 'light' | 'dark'; paused: boolean; tall: boolean; bar?: string }) {
   const [host, setHost] = useState<HTMLElement | null>(null);
+  const [big, setBig] = useState(false); // picked once, when the game opens: a browser bar sliding away never resizes it
   useEffect(() => {
     const el = document.createElement('div');
     el.dataset.playTopAd = '';
     document.body.prepend(el);
-    document.documentElement.dataset.playTop = ''; // notices at the top of the screen move below it (globals.css)
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the row lives outside the game's own tree
-    setHost(el);
+    const isBig = tall && window.innerHeight >= TALL_FROM;
+    document.documentElement.dataset.playTop = isBig ? 'tall' : ''; // notices at the top of the screen move below it (globals.css)
+    /* eslint-disable react-hooks/set-state-in-effect -- the row lives outside the game's own tree */
+    setBig(isBig); setHost(el);
+    /* eslint-enable react-hooks/set-state-in-effect */
     return () => {
       el.remove();
       if (!document.querySelector('[data-play-top-ad]')) delete document.documentElement.dataset.playTop;
     };
-  }, []);
+  }, [tall]);
   if (!host) return null;
   // z-[6]: over a game's own full-window background, under its header menus, dialogs and notices.
   return createPortal(
-    <div data-play-hide="ads" className={`play-ad relative z-[6] h-[88px] overflow-hidden pt-1.5 md:hidden [@media(max-height:500px)]:hidden ${paused ? '' : '[&:not(:has([data-ad-box]))]:hidden'} ${tone === 'dark' ? 'bg-[#0b0b0e]' : 'bg-[#f3f0e8]'}`}>
-      {!paused && <AdSlot placement="lobby" tone={tone} thin size={BANNER} keepInFocus />}
+    <div data-play-hide="ads" data-tall={big || undefined} className={`play-ad relative z-[6] overflow-hidden pt-1.5 md:hidden [@media(max-height:500px)]:hidden ${paused ? '' : '[&:not(:has([data-ad-box]))]:hidden'} `}
+      style={{ height: (big ? 100 : 50) + ROW, background: bar ?? (tone === 'dark' ? '#0b0b0e' : '#f3f0e8') }}>
+      <Mark tone={tone} />
+      {!paused && <AdSlot placement="lobby" tone={tone} thin size={big ? BANNER_TALL : BANNER} keepInFocus className="relative" />}
     </div>, host);
 }
 
 /** The banner under a game's last control on phones; the play-area unit follows it. */
 export function PlayBottomAd({ tone, className = '' }: { tone: 'light' | 'dark'; className?: string }) {
   return (
-    <div data-play-hide="ads" className={`play-ad w-full pt-[72px] md:hidden [&:not(:has([data-ad-box]))]:hidden ${className}`}>
-      <AdSlot placement="lobby" tone={tone} thin size={BANNER} keepInFocus margin="0px" />
+    <div data-play-hide="ads" data-tall className={`play-ad w-full pt-[72px] md:hidden [&:not(:has([data-ad-box]))]:hidden ${className}`}>
+      <AdSlot placement="lobby" tone={tone} thin size={BANNER_TALL} keepInFocus margin="0px" />
     </div>
   );
 }

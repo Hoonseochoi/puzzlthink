@@ -754,7 +754,7 @@ export default function ParkingGame() {
                 <div className={`flex aspect-square items-center justify-center rounded-[28px] border ${card}`}><Loader2 className={`animate-spin ${muted}`} /></div>
               )}
             </div>
-            <PlayAreaAd grid tone="dark" />
+            <PlayAreaAd grid tone="dark" bar="#07080d" />
             <aside className="space-y-4">
               {tab === 'solo' ? <>{soloRankPanel}{soloTips}</> : <>{rankingPanel}{hellsPanel}{tips}</>}
             </aside>

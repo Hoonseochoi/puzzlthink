@@ -147,7 +147,9 @@ export default function IceGame() {
     const el = playRef.current;
     if (!el || round === 0) return;
     const r = el.getBoundingClientRect();
-    if (r.top < 0 || r.top > window.innerHeight * 0.35) el.scrollIntoView({ block: 'start', behavior: 'instant' });
+    // from the page's top (the header, the banner) when the whole board shows from there; else just as far down as it takes
+    const from = r.top + window.scrollY, over = r.bottom + window.scrollY + 8 - window.innerHeight;
+    window.scrollTo({ top: Math.max(0, Math.min(over, from - 12)), behavior: 'instant' });
   }, [round]);
 
   // once the celebration on the board has played, bring the result card up
@@ -508,7 +510,7 @@ export default function IceGame() {
               {levelPicker}
               {body}
             </div>
-            {!playing && <PlayAreaAd grid tone="dark" />}
+            <PlayAreaAd grid tone="dark" bar="#0b1636" />
             <aside className={`space-y-4 ${showAside ? '' : 'hidden lg:block'}`}>{tab === 'challenge' && rankingPanel}{tips}</aside>
           </div>
         </main>

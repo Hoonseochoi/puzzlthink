@@ -14,6 +14,7 @@ import { Loader2, Music2, Volume2, VolumeX, WifiOff, X } from 'lucide-react';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { countOxPlay, oxPlayer, type OxAnswer, type OxMark, type OxMode, type OxOutcome, type OxQuestion, type OxReach, type OxSoloMe } from '@/lib/oxApi';
 import { ANSWER_MS, AWAY_GRACE_MS, HERE, TOTAL, comeBack, goAway, isVoid, leftOf, opensWorld, picksOf, secondsOf, stageOf, type Beat, type Pick } from '@/lib/ox/rules';
+import { ScreenTopAd } from '@/components/PlayExtraAds';
 import { useBack } from '@/components/puzzleHalf/HalfScreen';
 import { OxScene, type World } from './OxArt';
 import OxPlay, { OxPips, OxSoloBar } from './OxPlay';
@@ -197,6 +198,7 @@ export default function OxRun({ mode, music, onLive, onSolo, onClose }: { mode: 
     <>
       <Sky world={world} />
       <div className="ox-col">
+        <ScreenTopAd tone={world === 1 || world === 4 || world === 6 ? 'light' : 'dark'} tall={false} min={640} />
         <header className="ox-top">
           <button type="button" className="ox-dot" aria-label={t('close')} onClick={leave}><X size={19} /></button>
           <p className="ox-where">{solo ? <><b>{t('solo')}</b><span>{t(`level.${world}`)}</span></> : <><b>{t(`level.${world}`)}</b><span>{Math.min(idx, total)}/{total}</span></>}</p>

@@ -141,7 +141,7 @@ export default function OxGame() {
             </section>
           </div>
 
-          {inLobby && <PlayAreaAd grid tone="dark" />}
+          {inLobby && <PlayAreaAd grid tone="dark" bar="#0f0c17" />}
           <aside className="min-w-0 space-y-4">
             <section className="ox-panel" data-ox-ranking>
               <h2 className="ox-title"><Trophy size={16} className="text-[#ffd45e]" />{t('todayRanking')}{lobby && <small>{t('playersN', { n: lobby.players })}</small>}</h2>

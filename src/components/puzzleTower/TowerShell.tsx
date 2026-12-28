@@ -12,6 +12,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, Loader2, Lock, Play, Sparkles, Target } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/routing';
 import { useAuth } from '@/components/AuthProvider';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import SideStickyAd from '@/components/SideStickyAd';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { armGame, type GameId } from '@/lib/stats';
@@ -218,6 +219,7 @@ export default function TowerShell({ slug, children }: { slug: string; children?
                   onSolved={(steps, clock) => { stepsRef.current = { steps, clock }; if (!overRef.current) { overRef.current = true; setOver(true); judge(live, null, steps, clock); } }}
                   onMiss={(steps, clock) => { stepsRef.current = { steps, clock }; if (!overRef.current) { overRef.current = true; setOver(true); judge(live, null, steps, clock); } }}
                 />
+                <PlayAreaAd bar="#090c2a" />
               </div>
             ) : (
               <>
