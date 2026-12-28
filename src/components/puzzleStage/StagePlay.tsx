@@ -9,11 +9,11 @@ import type { Outcome } from '@/lib/stage/play';
 import { useBackClose } from '@/hooks/useBackClose';
 import { audioUrl, barSeconds, notesOf, practiceStep, type Diff, type Song } from '@/lib/stage/songs';
 import { audioContext, loadTrack, now, outLag, playTrack, stoneSound, timeOf, unlock } from './stageAudio';
-import { draw, fieldOf, laneAt, type Field, type Fx } from './stageDraw';
+import { PLAIN, draw, fieldOf, laneAt, warm, type Field, type Fx } from './stageDraw';
 import { Run } from './stageEngine';
 import StageAdSpace from './StageAdSpace';
 import StageCover from './StageCover';
-import { canBuzz, getBuzz, getTick, getTouch } from './stageStore';
+import { canBuzz, getBuzz, getLook, getTick, getTouch } from './stageStore';
 
 /** 왼손 두 개, 오른손 두 개. 손이 어깨너비로 벌어지게 떨어뜨렸어요. 글자가 아니라 자리(code)로 봐서 한글 자판이어도 그대로 돼요. */
 const KEYS = ['KeyA', 'KeyS', 'KeyK', 'KeyL'], CAPS = ['A', 'S', 'K', 'L'];
@@ -31,7 +31,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit, onSkip }: { onSki
   useEffect(() => { end.current = onEnd; });
 
   useEffect(() => {
-    const el = canvas.current!, g = el.getContext('2d')!, bar = barSeconds(song), beat = bar / 4, touch = getTouch() / 1000, fall = fallOf(song.bpm, diff), tick = getTick(), buzz = canBuzz() && getBuzz();
+    const el = canvas.current!, g = el.getContext('2d')!, bar = barSeconds(song), beat = bar / 4, touch = getTouch() / 1000, fall = fallOf(song.bpm, diff), tick = getTick(), buzz = canBuzz() && getBuzz(), look = practice ? PLAIN : getLook(); // 튜토리얼은 글과 그림이 맞게 늘 기본으로
     const keys = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? CAPS : null, fx: Fx[] = [], fingers = new Map<number, number>(), downAt = new Map<number, number>();
     const run = new Run(notesOf(song, diff), bar, (h) => { if (practice && h.judge === 'miss') return; /* 아직 박자를 재는 중이라 놓침은 안 보여 줘요 */ fx.push({ lane: h.lane, judge: h.judge, at: performance.now(), dir: h.dir }); if (fx.length > 14) fx.shift(); });
     let field: Field = fieldOf(1, 1), dpr = 1, raf = 0, dead = false, playing = false, at = 0, from = 0, stop = () => {}, buffer: AudioBuffer | null = null;
@@ -43,11 +43,11 @@ export default function StagePlay({ song, diff, onEnd, onQuit, onSkip }: { onSki
 
     const size = () => {
       const b = el.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
-      el.width = Math.round(b.width * dpr); el.height = Math.round(b.height * dpr); field = fieldOf(b.width, b.height);
+      el.width = Math.round(b.width * dpr); el.height = Math.round(b.height * dpr); field = fieldOf(b.width, b.height); warm(field, dpr, song.art, look);
     };
     const paint = () => {
       const c = now(), s = seen(c);
-      draw(g, field, dpr, { run, t: s, fall, beat, offset: song.offset, grid: song.grid, tint: song.art, pressed: [...fingers.values()], fx, keys });
+      draw(g, field, dpr, { run, t: s, fall, beat, offset: song.offset, grid: song.grid, tint: song.art, look, pressed: [...fingers.values()], fx, keys });
       if (scoreEl.current) scoreEl.current.textContent = run.score.toLocaleString('en-US');
       if (accEl.current) accEl.current.textContent = `${(Math.floor(run.acc * 10000) / 100).toFixed(2)}%`;
       if (doneEl.current) doneEl.current.style.transform = `scaleX(${Math.min(1, Math.max(0, (s - (song.from ?? 0)) / (song.until - (song.from ?? 0))))})`;
