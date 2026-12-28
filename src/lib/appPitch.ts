@@ -69,6 +69,11 @@ export function launchPopupFirst(): boolean {
   return (launchFirst ||= isStoreVisitor() && pitchDue());
 }
 
+let announced = false;
+/** An opening announcement (퍼즐스테이지) was on this page load: the share event then waits for the next one. */
+export const markAnnounced = () => { announced = true; };
+export const wasAnnounced = () => announced;
+
 type RelatedApp = { platform?: string; id?: string };
 let installed: Promise<boolean> | null = null;
 /** Whether Chrome sees the Play app on this phone. False where the browser cannot tell, or takes over 2 seconds. */

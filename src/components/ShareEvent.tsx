@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, AtSign, BadgeCheck, ChevronRight, Clock3, Loader2, LogIn, RotateCcw, Send, X } from 'lucide-react';
 import { usePathname } from '@/i18n/routing';
-import { launchPopupFirst } from '@/lib/appPitch';
+import { launchPopupFirst, wasAnnounced } from '@/lib/appPitch';
 import { isGamePath } from '@/lib/siteBus';
 import {
   type ClaimError, SHARE_EVENT_HANDLE, SHARE_EVENT_OPEN_EVENT, type ShareEventState, claimShareEvent, loadShareEvent,
@@ -119,7 +119,7 @@ export function ShareEventPopup() {
     let timer = 0;
     let tries = 0;
     const tryShow = () => {
-      if (!alive) return;
+      if (!alive || wasAnnounced()) return;
       if (document.querySelector('[role="dialog"][aria-modal="true"]')) {
         if (++tries <= MAX_TRIES) timer = window.setTimeout(tryShow, RETRY_MS);
         return;
