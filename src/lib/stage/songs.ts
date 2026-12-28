@@ -1,0 +1,67 @@
+// 퍼즐스테이지의 음반 선반. 곡은 오너가 계속 만들어 주시니, 음반 한 장을 더하는 건 이 세 가지면 끝이에요.
+//   1. public/audio/puzzle-stage/<id>.m4a 에 곡을 넣고
+//   2. node scripts/stage/cover.mjs <자켓 원본.png> <id> 로 자켓을 뽑고
+//   3. charts/<id>.ts 에 채보를 쓰고 여기 SONGS 에 한 줄 더해요.
+import { compile, type Chart, type Note } from './chart';
+import { orangeSummer } from './charts/orange-summer';
+
+export const DIFFS = ['easy', 'normal', 'hard'] as const;
+export type Diff = (typeof DIFFS)[number];
+export const DIFF_KO: Record<Diff, string> = { easy: '쉬움', normal: '중간', hard: '어려움' };
+export const DIFF_EN: Record<Diff, string> = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
+
+export type Song = {
+  id: string;
+  /** 음반 번호 (선반에 찍혀요) */
+  no: number;
+  ko: { title: string; genre: string };
+  en: { title: string; genre: string };
+  bpm: number;
+  /** 첫 마디 첫 박이 몇 초에 오는지 (파일 첫 샘플 기준) */
+  offset: number;
+  /** 소리가 끝나는 때 (초): 결과 화면이 여기서 떠요 */
+  until: number;
+  /** 파일 전체 길이 (초) */
+  length: number;
+  /** AI 생성 표기 */
+  made: string;
+  /** 자켓 그림을 뽑아 뒀는지 (public/puzzle-stage/<id>*.webp). 아직이면 false: 음반 색으로만 채워요 */
+  cover: boolean;
+  /** 자켓에서 뽑은 색. 밝은 화면: sky·paper·sand 는 위에서 아래로 깔리는 바탕, ink·sub 는 글자, main 은 버튼, cool·soft 는 작은 버튼의 글자와 바탕. 어두운 무대: stage 는 바탕, line 은 치는 선, neon 은 레일과 노트 테두리 (여섯 자리 색으로) */
+  art: Record<'sky' | 'paper' | 'sand' | 'ink' | 'sub' | 'main' | 'cool' | 'soft' | 'stage' | 'line' | 'neon', string>;
+  /** 줄은 셋 다 네 줄. 난이도의 틀과 별점은 level.ts 가 정해요 */
+  charts: Partial<Record<Diff, Chart>>;
+};
+
+export const SONGS: readonly Song[] = [
+  {
+    id: 'orange-summer',
+    no: 1,
+    ko: { title: 'Orange Summer', genre: '신스팝' },
+    en: { title: 'Orange Summer', genre: 'Synth-pop' },
+    bpm: 132,
+    offset: 0.0565,
+    until: 178.9,
+    length: 181.81,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#d8effa', paper: '#fff6e6', sand: '#ffe6cf', ink: '#3b1f12', sub: '#7a4f3c', main: '#c94205', cool: '#0b5f85', soft: '#e3f3fb', stage: '#0d1c28', line: '#ff9a3d', neon: '#35c8ff' },
+    charts: orangeSummer,
+  },
+];
+
+export const songById = (id: string) => SONGS.find((s) => s.id === id) ?? null;
+/** m 640 · s 240 · bg 무대 바닥 */
+export const coverUrl = (song: Song, size: 'm' | 's' | 'bg') => `/puzzle-stage/${song.id}${size === 'm' ? '' : `-${size}`}.webp`;
+export const audioUrl = (song: Song) => `/audio/puzzle-stage/${song.id}.m4a`;
+
+/** Notes of one album at one difficulty, compiled once. No chart yet = an empty list. */
+const cache = new Map<string, Note[]>();
+export function notesOf(song: Song, diff: Diff): Note[] {
+  const key = `${song.id}:${diff}`, chart = song.charts[diff];
+  let n = cache.get(key);
+  if (!n) { n = chart ? compile(chart, song.bpm, song.offset) : []; cache.set(key, n); }
+  return n;
+}
+/** One bar, in seconds (the fever lasts a number of bars). */
+export const barSeconds = (song: Song) => (60 / song.bpm) * 4;
