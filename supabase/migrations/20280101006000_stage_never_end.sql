@@ -6,8 +6,9 @@
 --
 -- The next album: copy this file, change `album`, and add its two rows. scripts/stage/check.ts reads the rows as written here.
 --
--- WHEN: after 005000, and after the deploy that has the album and its icon: older pages draw an unknown icon as a plain
--- stone. Until it is applied a grade there is kept, and the player gets both rewards on the next run that has the grade.
+-- WHEN: after 005000, and BEFORE the deploy that has the album. Nobody can play it until then, so nothing shows, and nobody
+-- misses a reward. Applied later instead, a grade made in between is kept, but the player gets both rewards only on the next
+-- run there with A or better.
 -- UNDO: delete from public.stage_reward_rules where song = 'stage-never-end';  (what members already have stays)
 --   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20280101006000_stage_never_end.sql
 begin;
