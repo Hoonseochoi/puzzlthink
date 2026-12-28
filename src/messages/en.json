@@ -7460,7 +7460,9 @@
     "stDesc_5s": "Get S on a 5-stone chart.",
     "stDesc_orange-summer": "Get A or better on “Orange Summer” Hard.",
     "stDesc_velocity-of-hammer": "Get A or better on “Velocity of Hammer” Hard.",
-    "stDesc_our-galaxy": "Get A or better on “Our Galaxy” Hard."
+    "stDesc_our-galaxy": "Get A or better on “Our Galaxy” Hard.",
+    "stDesc_puzzle-panic": "Get A or better on “Puzzle Panic” Hard.",
+    "stDesc_kings-gambit": "Get A or better on “King’s Gambit” Hard."
   },
   "Icons": {
     "crownLostTitle": "{name} took your #1 in {game}",
@@ -7726,13 +7728,17 @@
     "st_orange-summer": "Sunset Summer",
     "st_velocity-of-hammer": "Hammer Speed",
     "st_our-galaxy": "Our Own Galaxy",
+    "st_puzzle-panic": "The Last Piece",
+    "st_kings-gambit": "Opening Move",
     "stLine_debut": "The lights are on. This is where it starts.",
     "stLine_5b": "Five stones down, and the crowd wants one more.",
     "stLine_5a": "The biggest name on the poster.",
     "stLine_5s": "They will talk about this stage for years.",
     "stLine_orange-summer": "Played that summer's sunset to the last note.",
     "stLine_velocity-of-hammer": "Faster than the hammers in the piano.",
-    "stLine_our-galaxy": "Crossed a whole galaxy by fingertip."
+    "stLine_our-galaxy": "Crossed a whole galaxy by fingertip.",
+    "stLine_puzzle-panic": "A piece flew off. The beat never did.",
+    "stLine_kings-gambit": "No retreat, from the very first move."
   },
   "PuzzleCrimeRanking": {
     "title": "Deduction ranking",
