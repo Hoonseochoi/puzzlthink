@@ -28,7 +28,7 @@ const COPY = {
   ko: {
     summits: [
       { href: '/devlog/killer-tower-100#key-speech', kicker: '100층 · 첫 번째 정복', title: '킬러님의 소감 및 비법', sub: '454번 도전' },
-      { href: '/devlog/muna-tower-100', kicker: '100층 · 두 번째 정복', title: '무나님의 등반 기록', sub: '613번 도전' },
+      { href: '/devlog/muna-tower-100#key-speech', kicker: '100층 · 두 번째 정복', title: '무나님의 소감 및 등반 기록', sub: '613번 도전' },
     ],
     kicker: 'PUZZLTHINK ORIGINAL', title: '퍼즐의 탑', lead: '100층, 31가지 게임. 한 층에 한 판, 힌트 없이 실력만으로.',
     my: '내 최고 층', rank: '랭킹', climbing: '오르는 사람', climbers: (n: number) => `${n}명`, none: '아직 오르지 않았어요', limit: '제한',
@@ -49,7 +49,7 @@ const COPY = {
   en: {
     summits: [
       { href: '/devlog/killer-tower-100#key-speech', kicker: 'FLOOR 100 · FIRST', title: "킬러's words and secrets", sub: '454 tries' },
-      { href: '/devlog/muna-tower-100', kicker: 'FLOOR 100 · SECOND', title: "무나's climb", sub: '613 tries' },
+      { href: '/devlog/muna-tower-100#key-speech', kicker: 'FLOOR 100 · SECOND', title: "무나's words and climb", sub: '613 tries' },
     ],
     kicker: 'PUZZLTHINK ORIGINAL', title: 'Puzzle Tower', lead: '100 floors, 31 games. One game per floor, no hints, skill only.',
     my: 'My best floor', rank: 'Rank', climbing: 'Climbing', climbers: (n: number) => `${n}`, none: 'Not started yet', limit: 'Limit',

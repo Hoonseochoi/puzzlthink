@@ -5,6 +5,7 @@ import type { DevlogArticle } from './types';
 import { Links, type Loc } from './masters-kit';
 import { MASTERS_HUB_SLUG } from './playerColumns';
 import { CONTACT } from './ranker-shared';
+import { MunaSpeech } from './data/muna-speech';
 import { TowerMap } from './data/tower-map';
 
 const TAKEN = '2026-12-27';
@@ -97,6 +98,12 @@ function copy(loc: Loc): DevlogArticle['ko'] {
     summary: ko ? `퍼즐의 탑 100층 두 번째 정복. 도전 ${T.attempts}번, 7일 18시간. 3층 오목 65번, 켄켄 57번, 안개 슬리더 54번의 벽을 넘은 기록.` : `The second clear of Puzzle Tower floor 100: ${T.attempts} attempts in 7 days 18 hours, through walls of 65, 57 and 54 tries.`,
     sections: [
       {
+        id: 'key-speech',
+        title: ko ? '100층 두 번째 달성자의 소감문' : 'In their own words: the second to floor 100',
+        lead: ko ? '무나님이 이 글에 직접 남겨 주신 소감이에요. 댓글에 쓰신 그대로 옮겼어요.' : '무나 left these words under this post. Here they are as written.',
+        blocks: [{ type: 'figure', node: <MunaSpeech loc={loc} />, wide: true }],
+      },
+      {
         id: 'records',
         title: ko ? '100층까지의 기록' : 'The record to floor 100',
         blocks: [
@@ -188,9 +195,9 @@ function copy(loc: Loc): DevlogArticle['ko'] {
           { type: 'p', text: ko
             ? `${T.attempts}번, 정말 고생 많으셨어요. 한 층에서 쉰 번 넘게 막히고도 다시 시작 버튼을 누른 날이 세 번이나 있었어요. 크리스마스이브의 켄켄과 크리스마스의 3층 오목까지, 탑에서 보내 주신 아홉 날이 탑을 만든 저희에게 큰 선물이었어요. 두 번째 100층, 진심으로 축하드려요.`
             : `${T.attempts} attempts: thank you, and well done. On three different days a single floor held you up more than fifty times, and you pressed start again. From the KenKen on Christmas Eve to the omok on Christmas Day, the nine days you spent on the tower were a gift to us who built it. Congratulations on the second floor 100.` },
-          { type: 'callout', tone: 'tip', title: ko ? '무나님, 소감을 들려주세요' : '무나, tell us how it was', text: ko
-            ? '가장 힘들었던 층, 포기하고 싶었던 순간, 다음에 오를 분들께 해 주고 싶은 말, 무엇이든 좋아요. 아래 댓글로 남겨 주시면 주인공 표시와 함께 맨 위에 보여요. 글을 읽으신 분들도 축하 댓글을 남겨 주세요.'
-            : 'The hardest floor, the moment you nearly gave up, a word for the next climbers: anything you like. Leave it in the comments below; it shows first, marked as the featured player. Readers, leave a word of congratulations too.' },
+          { type: 'callout', tone: 'tip', title: ko ? '무나님, 소감 정말 고마워요' : '무나, thank you for your words', text: ko
+            ? '보내 주신 소감은 **이 글 맨 위에 그대로** 실었어요. 슬리더링크가 나올 때마다 바로 다시 시작하셨다는 말씀, 613번의 기록과 그대로 맞아떨어졌어요. 글을 읽으신 분들도 축하 댓글을 남겨 주세요.'
+            : 'Your words are now **at the top of this post**, just as you wrote them. Restarting at once whenever Slitherlink came up is exactly what the 613 attempts show. Readers, leave a word of congratulations too.' },
           { type: 'h3', text: ko ? '함께 보기' : 'More' },
           { type: 'figure', node: <Links items={[
             { href: '/puzzle-tower', label: ko ? '퍼즐의 탑 오르기' : 'Climb Puzzle Tower', sub: ko ? '100층짜리 탑, 층마다 다른 게임' : 'A hundred floors, a different game on each' },
@@ -220,7 +227,7 @@ const article: DevlogArticle = {
   category: 'players',
   games: ['kenken', 'fogSlither', 'threeStoryOmok', 'slitherlink', 'hiddenWordPlus'],
   published: '2026-12-27',
-  updated: '2026-12-27',
+  updated: '2026-12-28',
   ko: copy('ko'),
   en: copy('en'),
 };
