@@ -36,14 +36,14 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
     items: [
       {
-        date: '12/29', icon: Play,
-        ko: { title: '인기차트에서 바로 미리 들어요', desc: '인기차트에서 앨범아트를 누르면 그 노래를 미리 들을 수 있어요. 옆의 제목을 누르면 STAGE에서 그 음반이 나와요.' },
-        en: { title: 'Listen right in the Chart', desc: 'Tap an album cover in the Chart to hear a preview. Tap the title next to it to open that album on STAGE.' },
-      },
-      {
         date: '12/29', icon: Music2,
         ko: { title: '새 음반 「Stage Never End」가 나왔어요', desc: '드럼과 기타가 끝까지 달리는 184 BPM 걸스 록 밴드 곡이에요. 쉬움 · 중간 · 어려움 모두 칠 수 있어요.' },
         en: { title: 'New album: “Stage Never End”', desc: 'A 184 BPM girls’ band rock song where the drums and guitars never let up. Play it in Easy, Normal and Hard.' },
+      },
+      {
+        date: '12/29', icon: Play,
+        ko: { title: '인기차트에서 바로 미리 들어요', desc: '인기차트에서 앨범아트를 누르면 그 노래를 미리 들을 수 있어요. 옆의 제목을 누르면 STAGE에서 그 음반이 나와요.' },
+        en: { title: 'Listen right in the Chart', desc: 'Tap an album cover in the Chart to hear a preview. Tap the title next to it to open that album on STAGE.' },
       },
       {
         date: '12/29', icon: Music2,
