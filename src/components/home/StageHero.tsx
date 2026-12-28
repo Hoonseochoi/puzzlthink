@@ -29,7 +29,7 @@ const CONFETTI: [number, string, number, number, number][] = [
   [44, '#ffe45c', 5.2, 0, 20], [52, '#ff5cae', 4.4, 1.7, 70], [58, '#37e6ff', 6, 3.1, 130], [64, '#8dff6a', 4.9, .8, 40], [70, '#fff', 5.6, 2.4, 95], [76, '#ffb03a', 4.6, 3.6, 10], [82, '#b98bff', 5.4, 1.2, 60], [88, '#ffe45c', 4.8, 2.9, 150], [93, '#ff5cae', 5.8, .4, 35], [97, '#37e6ff', 5, 2, 110], [36, '#b98bff', 6.2, 4.2, 80], [28, '#ff5cae', 6.6, 2.6, 25],
 ];
 const CSS = `
-.sth{--fx:77%;--fy:47%}@media (min-width:1024px){.sth{--fx:79%}}
+.sth{--fx:77%;--fy:47%}@media (min-width:1024px){.sth{--fx:79%;--fy:56%}}
 .sth-rays{position:absolute;left:var(--fx);top:var(--fy);width:1100px;height:1100px;margin:-550px 0 0 -550px;opacity:.78;mix-blend-mode:screen;background:repeating-conic-gradient(#ff3fa4 0 5deg,transparent 5deg 15deg,#ffcf3f 15deg 20deg,transparent 20deg 30deg,#37e6ff 30deg 35deg,transparent 35deg 45deg,#a06bff 45deg 50deg,transparent 50deg 60deg);-webkit-mask-image:radial-gradient(closest-side,#000 6%,rgba(0,0,0,.5) 34%,transparent 74%);mask-image:radial-gradient(closest-side,#000 6%,rgba(0,0,0,.5) 34%,transparent 74%);animation:sth-spin 46s linear infinite}
 @keyframes sth-spin{to{transform:rotate(360deg)}}
 .sth-beam{position:absolute;top:-8%;width:74px;height:130%;transform-origin:50% 0;mix-blend-mode:screen;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:.8;animation:sth-sway 5.6s ease-in-out infinite alternate}
@@ -81,10 +81,10 @@ export default function StageHero() {
         </span>
       </span>
       {/* the three records behind (the newest at the top), the stone in front */}
-      <span className="absolute left-[77%] top-[47%] lg:left-[79%] h-0 w-0 [transform:scale(.86)] sm:[transform:scale(1.15)] lg:[transform:scale(1.68)]">
-        <span className="sth-float absolute [animation-delay:-3.2s]"><span className="sth-cover h-[80px] w-[80px]" style={{ left: -38, top: -124, transform: 'rotate(3deg)', ['--g' as string]: '#a48bff' }}><img {...cover('our-galaxy')} alt="" /></span></span>
-        <span className="sth-float absolute"><span className="sth-cover h-[88px] w-[88px]" style={{ left: -80, top: -80, transform: 'rotate(-13deg)', ['--g' as string]: '#ff9a3a' }}><img {...cover('orange-summer')} alt="" /></span></span>
-        <span className="sth-float absolute [animation-delay:-2.1s]"><span className="sth-cover h-[88px] w-[88px]" style={{ left: -6, top: -84, transform: 'rotate(12deg)', ['--g' as string]: '#37e6ff' }}><img {...cover('velocity-of-hammer')} alt="" /></span></span>
+      <span className="absolute left-(--fx) top-(--fy) h-0 w-0 [transform:scale(.86)] sm:[transform:scale(1.1)] lg:[transform:scale(1.46)]">
+        <span className="sth-float absolute [animation-delay:-3.2s]"><span className="sth-cover h-[86px] w-[86px]" style={{ left: -41, top: -119, transform: 'rotate(3deg)', ['--g' as string]: '#a48bff' }}><img {...cover('our-galaxy')} alt="" /></span></span>
+        <span className="sth-float absolute"><span className="sth-cover h-[88px] w-[88px]" style={{ left: -92, top: -62, transform: 'rotate(-15deg)', ['--g' as string]: '#ff9a3a' }}><img {...cover('orange-summer')} alt="" /></span></span>
+        <span className="sth-float absolute [animation-delay:-2.1s]"><span className="sth-cover h-[88px] w-[88px]" style={{ left: 6, top: -64, transform: 'rotate(14deg)', ['--g' as string]: '#37e6ff' }}><img {...cover('velocity-of-hammer')} alt="" /></span></span>
         <span className="absolute" style={{ left: -42, top: -28, width: 84, height: 84 }}>
           <span className="sth-ring" /><span className="sth-ring [animation-delay:-1.2s]" /><span className="sth-halo" />
           <img src="/puzzle-stage/mark.webp" alt="" className="sth-beat relative h-full w-full drop-shadow-[0_6px_14px_rgba(20,0,60,.7)]" />

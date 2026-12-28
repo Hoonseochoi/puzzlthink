@@ -20,7 +20,7 @@ const guide: GameGuide = {
     gamePageTitle: '퍼즐스테이지 — 설치 없이 바로 하는 무료 리듬게임',
     intro: [
       '퍼즐스테이지(PUZZLSTAGE)는 **노래에 맞춰 내려오는 바둑알을 치는 무료 리듬게임**이에요. 설치도 가입도 없이 브라우저에서 바로 시작해요. 휴대폰은 손가락으로, PC는 키보드 네 개로 쳐요.',
-      '한 곡은 3분쯤이고, 음반마다 쉬움 · 중간 · 어려움 세 가지 무대가 있어요. 중간에 틀려도 노래가 끝날 때까지 칠 수 있으니 편하게 시작해 보세요.',
+      '한 곡은 2~3분이고, 음반마다 쉬움 · 중간 · 어려움 세 가지 무대가 있어요. 중간에 틀려도 노래가 끝날 때까지 칠 수 있으니 편하게 시작해 보세요.',
       '이 글은 처음 치는 분이 가장 많이 막히는 「박자가 안 맞는 느낌」부터 풀고, 그다음에 등급과 점수를 올리는 법으로 넘어가요.',
     ],
     summary: '네 가지 돌 치는 법, 이어폰 박자 맞추기, 난이도 고르기, 피버와 점수, 등급 기준과 보상.',
@@ -126,7 +126,7 @@ const guide: GameGuide = {
     gamePageTitle: 'PUZZLSTAGE — a free rhythm game in your browser',
     intro: [
       'PUZZLSTAGE is a **free rhythm game in which go stones fall to the music and you hit them on the beat**. It runs in the browser with nothing to install and no sign-up: fingers on a phone, four keys on a computer.',
-      'A song lasts about three minutes and every album has three stages, Easy, Normal and Hard. You play to the end of the song however much you miss, so there is nothing to be afraid of.',
+      'A song lasts two to three minutes, and every album has three stages, Easy, Normal and Hard. You play to the end of the song however much you miss, so there is nothing to be afraid of.',
       'This guide starts with the thing that stops most beginners, the feeling that the beat is off, and then moves on to grades and scores.',
     ],
     summary: 'The four stones, timing with earphones, choosing a difficulty, fever and score, grades and rewards.',
