@@ -7,6 +7,8 @@
 import { compile, type Chart, type Grid, type Note } from './chart';
 import { orangeSummer } from './charts/orange-summer';
 import { ourGalaxy } from './charts/our-galaxy';
+import { puzzlePanic } from './charts/puzzle-panic';
+import { kingsGambit } from './charts/kings-gambit';
 import { PRACTICE_BARS, practice } from './charts/practice';
 import { velocityOfHammer } from './charts/velocity-of-hammer';
 
@@ -87,6 +89,34 @@ export const SONGS: readonly Song[] = [
     cover: true,
     art: { sky: '#dfe0ff', paper: '#faf3ff', sand: '#ffe3f4', ink: '#1d1440', sub: '#5a4d80', main: '#6d3fd1', cool: '#3a4bb0', soft: '#e8eaff', stage: '#0c0a24', line: '#ff9be6', neon: '#a48bff' },
     charts: ourGalaxy,
+  },
+  {
+    id: 'puzzle-panic',
+    no: 4,
+    ko: { title: 'Puzzle Panic', genre: '피아노 하드코어' },
+    en: { title: 'Puzzle Panic', genre: 'Piano hardcore' },
+    bpm: 180,
+    offset: 0.0597,
+    until: 151,
+    length: 153.08,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#e4e3ec', paper: '#fbf7f9', sand: '#ffdbe1', ink: '#17131c', sub: '#5a4f5e', main: '#c4102f', cool: '#474a78', soft: '#ececf4', stage: '#0a0709', line: '#ff2b4a', neon: '#ff5a6e' },
+    charts: puzzlePanic,
+  },
+  {
+    id: 'kings-gambit',
+    no: 5,
+    ko: { title: 'King’s Gambit', genre: '피아노 스피드코어' },
+    en: { title: 'King’s Gambit', genre: 'Piano speedcore' },
+    bpm: 210,
+    offset: 0.0711,
+    until: 149,
+    length: 152.74,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#dbe8f6', paper: '#f6fafe', sand: '#d3e9ff', ink: '#0d1626', sub: '#475469', main: '#0b62c4', cool: '#33507e', soft: '#e8eff8', stage: '#05080f', line: '#1f9dff', neon: '#5cc4ff' },
+    charts: kingsGambit,
   },
 ];
 
