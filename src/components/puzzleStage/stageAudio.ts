@@ -30,6 +30,9 @@ export async function unlock(): Promise<boolean> {
   return c.state === 'running';
 }
 
+/** 다른 소리(광고)가 나오는 동안 잠깐 꺼요. 다시 켜는 것은 unlock. */
+export function hush() { void ctx?.suspend().catch(() => { /* 이미 닫혔어요 */ }); }
+
 export function now(): number {
   const c = audioContext();
   if (!c) return 0;
