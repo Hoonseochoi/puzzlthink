@@ -6,10 +6,10 @@
 //   st-{음반}  A on an album's hard chart: a stone made of that album, its record sliding out behind it
 // The composer's icon (someone whose song became an album) is not here and keeps the notes, pens and sheet music for itself.
 // A new album: its id in STAGE_ALBUM_TIERS and its colours in RAMPS, a branch in the drawing, its words in the messages (st_, stLine_, stDesc_), a
-// migration (see 20280101005000_stage_icons.sql). scripts/stage/check.ts says so if one is missing.
+// migration (copy 20280101006000_stage_never_end.sql). scripts/stage/check.ts says so if one is missing.
 // This file is drawn all over the site, so it must not import songs.ts (every chart would come with it).
 export const STAGE_GRADE_TIERS = ['debut', '5b', '5a', '5s'] as const;
-export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit'] as const;
+export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end'] as const;
 export const STAGE_TIERS = [...STAGE_GRADE_TIERS, ...STAGE_ALBUM_TIERS] as const;
 export type StageTier = (typeof STAGE_TIERS)[number];
 export const isStageTier = (s: string): s is StageTier => (STAGE_TIERS as readonly string[]).includes(s);
@@ -21,6 +21,7 @@ const RAMPS: Record<StageTier, Ramp> = {
   debut: ['#d9ffe9', '#35c98e', '#0b6148'], '5b': ['#ffd2bd', '#ff7a4d', '#a3300f'], '5a': ['#c8f0ff', '#2f8cff', '#0b2f9c'], '5s': ['#fffbe0', '#ffc93c', '#b06400'],
   'orange-summer': ['#ffe9a0', '#ff9a3d', '#d4451a'], 'velocity-of-hammer': ['#7d7a9c', '#2b2840', '#0a0812'], 'our-galaxy': ['#f6ecff', '#b89bff', '#5a3ac0'],
   'puzzle-panic': ['#ffb3ba', '#f0263f', '#7d0418'], 'kings-gambit': ['#e6f5ff', '#3f8fe0', '#0c2a66'],
+  'stage-never-end': ['#ffd0f4', '#e83cc0', '#6a0f8a'],
 };
 const n = (v: number) => Math.round(v * 10) / 10;
 const star = (x: number, y: number, r: number, thin = 0.24) => `M${x} ${n(y - r)} L${n(x + r * thin)} ${n(y - r * thin)} L${n(x + r)} ${y} L${n(x + r * thin)} ${n(y + r * thin)} L${x} ${n(y + r)} L${n(x - r * thin)} ${n(y + r * thin)} L${n(x - r)} ${y} L${n(x - r * thin)} ${n(y - r * thin)} Z`;
@@ -152,6 +153,24 @@ export function StageIconStone({ id, name, size, tier }: { id: string; name: str
             <path d="M50 24 V4 M43 10.5 H57" stroke={K} strokeWidth="9" strokeLinecap="round" /><path d="M50 24 V4 M43 10.5 H57" stroke="#eaf6ff" strokeWidth="4.8" strokeLinecap="round" />
           </g>
           <path d="M12 26 L20 34 L13 36 L22 47" fill="none" stroke={K} strokeWidth="6.4" strokeLinecap="round" strokeLinejoin="round" transform="translate(-9 -8)" /><path d="M12 26 L20 34 L13 36 L22 47" fill="none" stroke="#5cc4ff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" transform="translate(-9 -8)" />
+        </>
+      ) : tier === 'stage-never-end' ? (
+        <>
+          <Record label="#ff4fc8" line="#a66bff" />
+          {/* a light rim, as on 망치의 속도: the hair and the record are dark */}
+          <circle cx="67" cy="38" r="31.8" fill="none" stroke="#a66bff" strokeWidth="2.4" />
+          <g transform="translate(-6 5)">
+            <circle cx={CX} cy={CY + 1.5} r={R + 4} fill="#f6eaff" />{stone}
+            {/* the singer's fringe, one lock dyed */}
+            <path d="M16.6 57 Q11 20 50 18.6 Q89 20 83.4 57 L76 41 L71 48 L64 36 L57 45 L48 34 L41 45 L34 37 L28 48 L23.6 41 Z" fill="#2b1546" stroke={K} strokeWidth="2.3" strokeLinejoin="round" /><path d="M56 21 Q69 25 71 43 L64 33 Q62 26 56 21 Z" fill="#ff7ad8" /><path d="M27 31 Q34 24 44 23" fill="none" stroke="#b48cff" strokeWidth="3" strokeLinecap="round" />
+            <rect x="35.6" y="48" width="6.8" height="11.5" rx="3.4" fill={K} /><circle cx="38" cy="51.4" r="1.5" fill="#fff" /><path d="M57 55.5 Q61.6 49.4 66.4 55.5" fill="none" stroke={K} strokeWidth="3.4" strokeLinecap="round" /><path d="M42 60 Q50 73 58 60 Z" fill="#5a0838" stroke={K} strokeWidth="2.4" strokeLinejoin="round" />
+          </g>
+          {/* an electric guitar across the front */}
+          <g transform="translate(33 84.5) rotate(-19) scale(.86)">
+            <rect x="10" y="-3.4" width="38" height="6.8" fill="#ffd9a0" stroke={K} strokeWidth="2.2" /><path d="M23 -3 V3 M31 -3 V3 M39 -3 V3" stroke={K} strokeWidth="1.4" /><path d="M46 -4 L59 -9 Q62 -3 58 4 L46 4 Z" fill="#8a4bff" stroke={K} strokeWidth="2.3" strokeLinejoin="round" />
+            <path d="M12 -4 Q21 -11 14 -14 Q5 -16 -2 -10 Q-13 -17 -21 -10 Q-27 0 -21 10 Q-13 17 -2 10 Q5 16 14 14 Q21 11 12 4 Z" fill="#8a4bff" stroke={K} strokeWidth="2.5" strokeLinejoin="round" /><path d="M-19 -7 Q-13 -12 -6 -8.6" fill="none" stroke="#dcc8ff" strokeWidth="2.6" strokeLinecap="round" /><path d="M-11 0 H16" stroke="#fff" strokeWidth="1.6" /><path d="M-11 -5 V5 M-3 -4.6 V4.6 M5 -4.6 V4.6" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+          </g>
+          <path d="M9 34 L2 29 M16 24 L11 15 M28 18 L27 9" stroke="#ff4fc8" strokeWidth="3.6" strokeLinecap="round" />
         </>
       ) : (
         <>
