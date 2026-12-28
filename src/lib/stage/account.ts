@@ -1,10 +1,7 @@
-// 계정에 남은 것 읽기: 내가 받은 등급과 보상, 그리고 보상마다 「획득한 사람들」. 서버가 확인한 판만 들어 있어요 (20280101005000_stage_icons.sql).
+// 계정에 남은 것 읽기: 내가 받은 보상, 그리고 보상마다 「획득한 사람들」. 서버가 확인한 판만 들어 있어요 (20280101005000_stage_icons.sql).
 // STAGE_ACCOUNT_OPEN 을 켜기 전에는 아무것도 묻지 않아요.
 import { getSupabase } from '@/lib/supabase';
 import { STAGE_ACCOUNT_OPEN } from './open';
-import { GRADES, type Grade } from './play';
-import type { Win } from './rewards';
-import { DIFFS, songById, type Diff } from './songs';
 
 export type Earner = { nickname: string; stone: string | null; earned_at: string };
 /** 한 번에 받는 사람 수 */
@@ -17,10 +14,8 @@ export async function readEarners(reward: string, from: number): Promise<{ rows:
   const rows = data as (Earner & { total: number })[];
   return { rows, total: rows[0]?.total ?? from };
 }
-/** 로그인한 회원의 최고 등급들과 받은 보상. */
-export async function readMine(): Promise<{ wins: Win[]; rewards: string[] } | null> {
+/** 로그인한 회원이 받은 보상의 이름표들 ('skin:royal', 'icon:st-5s'). 못 읽으면 null. */
+export async function readMine(): Promise<string[] | null> {
   const { data, error } = await (getSupabase()?.rpc('stage_my_rewards') ?? { data: null, error: true });
-  if (error || !data) return null;
-  const { wins, rewards } = data as { wins?: { song: string; diff: Diff; grade: Grade }[]; rewards?: string[] };
-  return { wins: (wins ?? []).filter((w) => songById(w.song) && DIFFS.includes(w.diff) && GRADES.includes(w.grade)), rewards: rewards ?? [] };
+  return error || !Array.isArray(data) ? null : (data as string[]);
 }
