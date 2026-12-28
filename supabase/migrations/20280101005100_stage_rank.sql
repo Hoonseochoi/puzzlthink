@@ -301,7 +301,7 @@ language sql stable security definer set search_path = public as $$
     'up', case when r.was is not null and (select yes from mine) then (select 1 + count(*) from b where b.user_id <> r.user_id and (b.score > r.was or b.score = r.was and b.at < r.was_at)) - (select m.rnk from m) end,
     'gap', (select b.score - m.score from b, m where b.rnk = m.rnk - 1),
     'overall', case when r.diff = 'hard' then (select jsonb_build_object('rank', x.rnk, 'players', x.n) from (select w.user_id, w.rnk, (count(*) over ())::int as n from public.stage_total_rows() w) x where x.user_id = r.user_id) end,
-    'rewards', to_jsonb(p_rewards))
+    'rewards', to_jsonb(p_rewards), 'icons', to_jsonb(p_rewards))                                   -- icons: for a page opened before this
 $$;
 
 create or replace function public.stage_finish(p_run uuid, p_hits int[], p_keys jsonb, p_pauses int[]) returns jsonb
