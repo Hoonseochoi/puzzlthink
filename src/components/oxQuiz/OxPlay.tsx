@@ -15,9 +15,9 @@ export function OxPips({ marks, now }: { marks: OxMark[]; now: number }) {
   return <ol className="ox-pips" aria-hidden>{STAGES.map((s) => <li key={s.id} style={{ flex: s.to - s.from + 1 }}>{Array.from({ length: s.to - s.from + 1 }, (_, i) => { const n = s.from + i, m = marks[n - 1]; return <i key={n} data-s={m ? (m.ok ? 'ok' : 'no') : n === now ? 'now' : undefined} />; })}</li>)}</ol>;
 }
 
-/** 솔로: the share of right answers, and the place or what is missing for one. */
+/** 솔로: the share of right answers with the bonus for how many, and the place or what is missing for one. */
 export function OxSoloBar({ t, me }: { t: OxT; me: OxSoloMe | null }) {
-  return <p className="ox-solobar" data-ox-solobar><b>{me?.acc == null ? '—' : accText(me.acc)}</b><span>{t('soloN', { n: me?.n ?? 0 })}</span><span className="ox-solobar-rank">{!me ? '' : me.rank ? t('soloRank', { n: me.rank, all: me.players }) : me.need > 0 ? t('soloNeed', { n: me.need }) : ''}</span></p>;
+  return <p className="ox-solobar" data-ox-solobar><b>{me?.acc == null ? '—' : accText(me.acc)}{!!me?.bonus && <i data-ox-bonus={me.bonus}>+{accText(me.bonus)}</i>}</b><span>{t('soloN', { n: me?.n ?? 0 })}</span><span className="ox-solobar-rank">{!me ? '' : me.rank ? t('soloRank', { n: me.rank, all: me.players }) : me.need > 0 ? t('soloNeed', { n: me.need }) : ''}</span></p>;
 }
 
 /** A share that climbs to its number while the pad fills. */

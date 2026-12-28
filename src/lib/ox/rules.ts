@@ -67,6 +67,9 @@ export function crowdLine(counts: number[], right: number, mine: number): CrowdL
 }
 /** Seconds with one decimal, cut off, never rounded up. */
 export const fmtSecs = (ms: number) => { const t = Math.floor(ms / 100), m = Math.floor(t / 600), s = Math.floor((t % 600) / 10); return m ? `${m}:${String(s).padStart(2, '0')}.${t % 10}` : `${s}.${t % 10}`; };
+/** What a place of a day adds to the ranking over all days: 1st 10 … 10th 1, 0 below, and 0 without a question passed. The server
+ *  gives them when the day is closed (…_ox_points.sql). */
+export const pointsOf = (rank: number, score: number) => (score > 0 ? Math.max(0, 11 - rank) : 0);
 /** How far a run got, for the word on the result: 0 at the first stage … 5 all twenty. */
 export const reachOf = (score: number) => (score >= TOTAL ? 5 : score >= 16 ? 4 : score >= 12 ? 3 : score >= 7 ? 2 : score >= 3 ? 1 : 0);
 /** The run without a word about the questions: one square a question, one line a stage, blanks for what was not reached. */

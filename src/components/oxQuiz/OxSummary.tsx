@@ -15,7 +15,7 @@ import HalfConfetti from '@/components/puzzleHalf/HalfConfetti';
 import GameReviews from '@/components/reviews/GameReviews';
 import KakaoShareButton from '@/components/ui/KakaoShareButton';
 import { copyText, countShareEvent } from '@/lib/kakaoShare';
-import { STAGES, TOTAL, fmtSecs, reachOf, squares } from '@/lib/ox/rules';
+import { STAGES, TOTAL, fmtSecs, pointsOf, reachOf, squares } from '@/lib/ox/rules';
 import { beatUrl, dayLabel } from '@/lib/ox/share';
 import { drawOxCard } from '@/lib/ox/shareCard';
 import type { OxMark, OxMode, OxOutcome, OxReach } from '@/lib/oxApi';
@@ -55,6 +55,7 @@ export default function OxSummary({ t, mode, day, marks, total, outcome, reach, 
           <p className="ox-end-score"><b>{marks.slice(0, shown).filter((m) => m.ok).length}</b><span>/{total}</span></p>
           <p className="ox-end-stop">{!daily ? t('setDone', { n: score }) : all ? t('stopAll') : t('stopAt', { n: marks.length })}</p>
           {rank && outcome ? <p className="ox-end-rank" data-on={done || undefined} data-ox-rank={rank}><b>{t('rankNow', { n: rank })}</b> {t('rankOf', { all: outcome.players })}{beaten > 0 && <> · {t('passed', { n: beaten })}</>}</p> : daily && outcome && <p className="ox-end-rank" data-on={done || undefined}>{t('noRank')}</p>}
+          {rank && pointsOf(rank, score) > 0 && <p className="ox-end-points" data-on={done || undefined} data-ox-pending={pointsOf(rank, score)}>{t('pointsPending', { n: pointsOf(rank, score) })}</p>}
         </section>
         <section className="ox-scale" aria-label={`${t('skill')} ${skill}/12, ${t('luck')} ${luck}/8`}>
           {([['skill', skill, 12, 'skillNote'], ['luck', luck, 8, 'luckNote']] as const).map(([k, n, of, note]) => <div key={k} data-k={k}><p><b>{t(k)}</b><small>{t(note)}</small><span>{n}<i>/{of}</i></span></p><div className="ox-scale-bar"><i style={{ width: done ? `${(n / of) * 100}%` : 0 }} /></div></div>)}

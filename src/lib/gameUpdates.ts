@@ -36,6 +36,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: 'OX:실력과운', en: 'OX: Skill & Luck' },
     items: [
       {
+        date: '12/28', icon: Trophy,
+        ko: { title: '누적 순위와 날짜별 지난 기록', desc: '하루 순위 1등은 10점, 10등은 1점을 받고 날마다 더해져요. 첫날인 12월 28일 순위부터 들어가요. 순위 칸에서 「누적」과 「지난 기록」을 볼 수 있어요.' },
+        en: { title: 'All-time ranking and past days', desc: 'Each day, 1st place earns 10 points and 10th earns 1, and they add up day after day, starting with 28 December. Open All-time or Past days in the ranking card.' },
+      },
+      {
+        date: '12/28', icon: Percent,
+        ko: { title: '솔로 순위에 문제수 가점이 생겼어요', desc: '이제 정답률에 문제수 가점을 더해 겨뤄요. 10문제마다 1%, 최대 5%까지 더해지고 합계는 100%를 넘지 않아요.' },
+        en: { title: 'A bonus for answering more in solo', desc: 'Solo is now ranked by accuracy plus a bonus: 1% for every 10 questions, up to 5%, and never above 100% in all.' },
+      },
+      {
         date: '12/28', icon: Sparkles,
         ko: { title: '솔로에 새 문제 302개가 들어왔어요', desc: '솔로 문제가 142개에서 444개로 늘었어요. 다 풀었던 분도 이어서 풀 수 있어요.' },
         en: { title: '302 new questions in solo', desc: 'Solo has grown from 142 questions to 444. If you had finished them all, you can carry on from where you were.' },

@@ -72,13 +72,14 @@ const guide: GameGuide = {
         { type: 'list', items: [
           '한국 시간으로 매일 0시에 새 문제 20개가 열려요. 순위에 오르는 도전은 **로그인하고 하루에 한 번**이에요.',
           '**더 많이 통과한 사람**이 위예요. 같으면 답하는 데 걸린 시간을 모두 더해 짧은 사람이 위예요.',
+          '**누적 순위**도 있어요. 하루 순위 1등은 10점, 2등은 9점, 이렇게 10등은 1점을 받고, 모든 날의 점수를 더해 겨뤄요. 점수는 그날이 끝난 뒤에 더해져요. 날짜별 순위는 「지난 기록」에서 볼 수 있어요.',
           '맞힐 때마다 오늘 몇 명을 제쳤는지 나와요. 실제로 도전한 사람만 세요.',
           '12번까지 통과하면 「실력 증명」, 16번까지는 「운명의 눈」, 20문제를 모두 통과하면 「지식왕」, 그날 1등은 「오늘의 장원」 아이콘을 받아요. 모두 계속 가질 수 있어요.',
         ] },
         { type: 'h3', text: '솔로: 정답률 대결' },
         { type: 'list', items: [
           '오늘의 도전과는 다른 문제가 난이도와 순서를 섞어 나와요. **틀려도 끝나지 않고**, 같은 문제는 한 번만 나와요.',
-          '정해진 수(보통 50문제) 이상 풀면 **정답률 순위**에 올라요. 같으면 많이 푼 사람, 그다음은 빨리 답한 사람이 위예요.',
+          '정해진 수(보통 50문제) 이상 풀면 순위에 올라요. 점수는 **정답률 + 문제수 가점**이에요. 가점은 10문제마다 1%, 최대 5%이고 합계는 100%를 넘지 않아요. 같으면 많이 푼 사람, 그다음은 빨리 답한 사람이 위예요.',
           '문제가 나온 동안 화면을 나가면 그 문제만 틀린 것이 되고, 나머지 기록은 그대로예요.',
           '솔로에서 50문제를 맞히면 「걸어 다니는 백과」 아이콘을 받아요.',
         ] },
@@ -157,13 +158,14 @@ const guide: GameGuide = {
         { type: 'list', items: [
           'Twenty new questions open at midnight in Korea. The ranked run needs an account and is **once a day**.',
           '**More questions passed** ranks higher. On a tie, the shorter total answering time wins.',
+          'There is an **all-time ranking** too. Each day, 1st place earns 10 points, 2nd earns 9, and so on down to 1 point for 10th, and the points of every day add up. They are added once the day is over. Past days has the ranking of each day.',
           'After every right answer you see how many of today\'s players are behind you. Only people who really played are counted.',
           'Pass No. 12 for Proven Skill, No. 16 for the Eye of Fate, all twenty for King of Knowledge, and finish a day in 1st place for Top of the Day. All are yours to keep.',
         ] },
         { type: 'h3', text: 'Solo: a contest of accuracy' },
         { type: 'list', items: [
           'Different questions from the daily ones, with levels and order all mixed up. **A wrong answer ends nothing**, and no question comes twice.',
-          'After a set number of answers (normally 50) you enter the **accuracy ranking**. On a tie, more answers win, then less time.',
+          'After a set number of answers (normally 50) you enter the ranking. Your score is **accuracy plus a bonus**: 1% for every 10 questions, 5% at most, and never above 100% in all. On a tie, more answers win, then less time.',
           'Leave the screen while a question is running and only that question counts as wrong.',
           'Fifty right answers in solo earn the Walking Encyclopedia icon.',
         ] },

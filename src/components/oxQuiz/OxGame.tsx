@@ -3,11 +3,11 @@
 // OX:실력과운 — twenty questions a day, ten seconds each. The lobby; a run opens over the whole window (OxRun):
 //   오늘의 도전: the day's twenty, the same for everybody, once a day, over at the first wrong answer; ranked
 //   로그인 없이 / 지난 퀴즈: a day gone by, as often as one likes, nothing recorded
-//   솔로: questions of its own in random order, a wrong answer ends nothing; ranked by the share of right answers
+//   솔로: questions of its own in random order, a wrong answer ends nothing; ranked by the share of right answers and a bonus for how many
 //   연습: twenty open questions to learn the game with
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, CircleHelp, Crown, History, Infinity as Endless, Loader2, Music2, Play, Shuffle, Sparkles, Swords, Target, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, CircleHelp, Crown, History, Infinity as Endless, Loader2, Music2, Play, Shuffle, Sparkles, Swords, Target, Volume2, VolumeX } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import BugReport from '@/components/BugReport';
@@ -15,16 +15,16 @@ import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import SideStickyAd from '@/components/SideStickyAd';
-import { Stone } from '@/components/StoneAvatar';
 import { requestGameFullscreen, useFocusPlay } from '@/components/focus/focusStore';
 import { useBackLayer } from '@/components/puzzleHalf/HalfScreen';
 import GameBackLink from '@/components/ui/GameBackLink';
-import { markRulesSeen, oxLobby, oxSoloBoard, rulesSeen, type OxLobby, type OxMode, type OxRow, type OxSoloBoard, type OxSoloRow } from '@/lib/oxApi';
-import { STAGES, TOTAL, fmtSecs } from '@/lib/ox/rules';
+import { markRulesSeen, oxLobby, oxSoloBoard, rulesSeen, type OxLobby, type OxMode, type OxSoloBoard } from '@/lib/oxApi';
+import { STAGES, TOTAL } from '@/lib/ox/rules';
 import { BEAT_PARAM, accText, dayBefore, dayLabel, readBeat } from '@/lib/ox/share';
 import { OxLogo, OxMark, OxScene, type World } from './OxArt';
 import { OX_TIERS, OxIconStone } from './OxIcons';
-import OxRun, { type OxT } from './OxRun';
+import OxRanking, { OxRows, OxSoloMine, OxSoloRows, ROWS } from './OxRanking';
+import OxRun from './OxRun';
 import { MUSIC_READY, TRACK, hushCue, useOxMusic, wakeCue } from './oxMusic';
 import { oxSoundOn, setOxSound, wakeOxSound } from './oxSound';
 import './ox.css';
@@ -121,7 +121,7 @@ export default function OxGame() {
             {solo?.open && (
               <section className="ox-panel" data-ox-solo-card>
                 <div className="ox-row"><span className="ox-badge" style={{ background: '#ffd45e', color: '#1a1206' }}><Endless size={24} strokeWidth={2.6} /></span><div><h2>{t('solo')}</h2><p>{t('soloLead')}</p></div></div>
-                {!!solo.me?.n && <p className="ox-solo-mine" data-ox-solo-mine><b>{accText(solo.me.acc ?? 0)}</b><span>{t('soloN', { n: solo.me.n })}</span><span>{solo.me.rank ? t('soloRank', { n: solo.me.rank, all: solo.players }) : solo.me.need > 0 ? t('soloNeed', { n: solo.me.need }) : t('soloHidden')}</span></p>}
+                {!!solo.me?.n && <p className="ox-solo-mine" data-ox-solo-mine><b>{accText(solo.me.total ?? 0)}</b><span>{t('soloN', { n: solo.me.n })}</span><span>{solo.me.rank ? t('soloRank', { n: solo.me.rank, all: solo.players }) : solo.me.need > 0 ? t('soloNeed', { n: solo.me.need }) : t('soloHidden')}</span><small data-ox-solo-sum>{t('soloSumAll', { acc: accText(solo.me.acc ?? 0), bonus: accText(solo.me.bonus), total: accText(solo.me.total ?? 0) })}</small></p>}
                 {user ? <button type="button" onClick={() => go({ kind: 'solo' })} data-ox-to-solo className="ox-solo-go"><Play size={17} fill="currentColor" />{t(solo.me?.n ? 'soloGoOn' : 'soloStart')}</button>
                   : authReady && <div className="ox-guest"><p>{t('soloSignIn')}</p><AuthButton full source="ox_quiz" /></div>}
               </section>)}
@@ -143,21 +143,15 @@ export default function OxGame() {
 
           {inLobby && <PlayAreaAd grid tone="dark" bar="#0f0c17" />}
           <aside className="min-w-0 space-y-4">
-            <section className="ox-panel" data-ox-ranking>
-              <h2 className="ox-title"><Trophy size={16} className="text-[#ffd45e]" />{t('todayRanking')}{lobby && <small>{t('playersN', { n: lobby.players })}</small>}</h2>
-              {lobby?.ranking.length ? <Rows t={t} rows={lobby.ranking.slice(0, ROWS)} /> : <p className="ox-none-yet">{t(lobby && !lobby.open ? 'noRankingYet' : 'noRanking')}</p>}
-              {me?.over && me.rank && me.rank > ROWS && <div className="mt-1 border-t border-dashed border-white/15 pt-1"><Rows t={t} rows={[{ rank: me.rank, name: t('me'), stone: null, score: me.score, ms: me.ms, me: true }]} /></div>}
-              {!!lobby?.yesterday.length && <div className="mt-3 border-t border-white/10 pt-2.5"><p className="text-[12px] font-black text-white/55">{t('yesterday')}</p><Rows t={t} rows={lobby.yesterday} /></div>}
-              <p className="ox-foot">{t('rankNote')}</p>
-            </section>
+            <OxRanking lobby={lobby} t={t} />
             {solo?.open && (
               <section className="ox-panel" data-ox-solo-ranking>
                 <h2 className="ox-title"><Endless size={17} className="text-[#ffd45e]" />{t('soloRanking')}<small>{t('playersN', { n: solo.players })}</small></h2>
-                {solo.ranking.length ? <SoloRows t={t} rows={solo.ranking.slice(0, ROWS)} /> : <p className="ox-none-yet">{t('noSoloRanking', { n: solo.min })}</p>}
-                {solo.me?.rank && solo.me.rank > ROWS && <div className="mt-1 border-t border-dashed border-white/15 pt-1"><SoloRows t={t} rows={[{ rank: solo.me.rank, name: t('me'), stone: null, acc: solo.me.acc ?? 0, n: solo.me.n, me: true }]} /></div>}
+                {solo.ranking.length ? <OxSoloRows t={t} rows={solo.ranking.slice(0, ROWS)} /> : <p className="ox-none-yet">{t('noSoloRanking', { n: solo.min })}</p>}
+                {solo.me?.rank && solo.me.rank > ROWS && <OxSoloMine t={t} me={solo.me} />}
                 <p className="ox-foot">{t('soloRankNote', { n: solo.min })}</p>
               </section>)}
-            {!!lobby?.best.length && <section className="ox-panel"><h2 className="ox-title"><Swords size={16} className="text-[#ff9b8f]" />{t('bestRanking')}</h2><Rows t={t} rows={lobby.best.slice(0, 10)} tag={(r) => (r.day ? dayLabel(r.day, en) : null)} /></section>}
+            {!!lobby?.best.length && <section className="ox-panel"><h2 className="ox-title"><Swords size={16} className="text-[#ff9b8f]" />{t('bestRanking')}</h2><OxRows t={t} rows={lobby.best.slice(0, 10)} tag={(r) => (r.day ? dayLabel(r.day, en) : null)} /></section>}
             {!!lobby?.history?.length && <section className="ox-panel"><h2 className="ox-title">{t('history')}</h2><ul className="ox-history">{lobby.history.slice(0, 12).map((r) => <li key={r.day}><small>{Number(r.day.slice(5, 7))}/{Number(r.day.slice(8, 10))}</small><b>{r.score}</b></li>)}</ul></section>}
             {MUSIC_READY && <p className="px-1 text-center text-[11px] font-bold text-white/35">{t('musicCredit', { name: TRACK.name, ten: TRACK.tenName })}</p>}
           </aside>
@@ -172,19 +166,3 @@ export default function OxGame() {
 
 /** The days gone by, the newest first. */
 function pastDays(first: string, last: string) { const out: string[] = []; for (let d = last; d >= first && out.length < 400; d = dayBefore(d)) out.push(d); return out; }
-
-const TOP = ['#ffd45e', '#dfe6f2', '#e8a06a'];
-type Line = { rank: number; name: string | null; stone: string | null; me: boolean };
-function Row({ r, main, sub }: { r: Line; main: string; sub: string }) {
-  return (
-    <li className={`flex h-11 items-center gap-2 rounded-xl px-2.5 ${r.me ? 'bg-[#2f57ff] text-white' : 'bg-white/[.05]'}`}>
-      <span className="w-6 shrink-0 text-center font-mono text-[13px] font-black" style={{ color: TOP[r.rank - 1] ?? 'rgba(255,255,255,.55)' }}>{r.rank}</span>
-      {r.stone && r.name && <Stone name={r.name} size={26} stone={r.stone} />}
-      <span className="min-w-0 flex-1 truncate text-[13.5px] font-extrabold">{r.name ?? '—'}</span>
-      <span className="shrink-0 text-right leading-none"><span className="block font-mono text-[14.5px] font-black tabular-nums">{main}</span><span className="mt-1 block font-mono text-[10px] font-bold text-white/50">{sub}</span></span>
-    </li>);
-}
-/** Rows of a ranking shown; my own place comes under them when it is further down. */
-const ROWS = 10;
-function Rows({ rows, tag, t }: { rows: OxRow[]; tag?: (r: OxRow) => string | null; t: OxT }) { return <ol className="mt-2.5 space-y-1">{rows.map((r, i) => <Row key={`${r.rank}-${i}`} r={r} main={`${r.score}/${TOTAL}`} sub={tag?.(r) ?? t('secs', { n: fmtSecs(r.ms) })} />)}</ol>; }
-function SoloRows({ rows, t }: { rows: OxSoloRow[]; t: OxT }) { return <ol className="mt-2.5 space-y-1">{rows.map((r, i) => <Row key={`${r.rank}-${i}`} r={r} main={accText(r.acc)} sub={t('nQuestions', { n: r.n })} />)}</ol>; }

@@ -1,4 +1,4 @@
-// OX:실력과운: the calls to the server (ox_* in supabase/migrations/20280101004300_ox_quiz.sql) and what this browser keeps.
+// OX:실력과운: the calls to the server (ox_* in supabase/migrations/20280101004300_ox_quiz.sql and …4800_ox_points.sql) and what this browser keeps.
 // A question arrives only when it starts; the answer, the explanation and what the others chose only after the lock.
 // The daily run, solo, and the unranked sets (practice, a day gone by) look the same to the screen: OxPlayer.
 import { getSupabase } from './supabase';
@@ -14,11 +14,16 @@ export type OxTold = { q: string; answer: Pick; note: Words; shares: { counts: n
 /** How many got to each stage today, to the last question, and past it. */
 export type OxReach = number[];
 export type OxOutcome = { score: number; ms: number; rank: number | null; players: number; flag: string | null };
-/** 솔로: where I am. need = answers still missing for the ranking; left = questions I have not seen. */
-export type OxSoloMe = { n: number; hits: number; acc: number | null; min: number; need: number; rank: number | null; players: number; left: number };
+/** 솔로: where I am. The place goes by total = acc + bonus (1 % for ten questions, 5 % at most), 100 % at most; 7350 = 73.5 %.
+ *  need = answers still missing for the ranking; left = questions I have not seen. */
+export type OxSoloMe = { n: number; hits: number; acc: number | null; bonus: number; total: number | null; min: number; need: number; rank: number | null; players: number; left: number };
 export type OxAnswer = OxMark & OxTold & { score?: number; time?: number; beat?: Beat; outcome?: OxOutcome | null; reach?: OxReach | null; badges?: string[]; me?: OxSoloMe; /** solo: the screen was left */ gone?: boolean };
 export type OxRunView = { id: string; day: string; over: boolean; void: boolean; marks: OxMark[]; beat: Beat | null; open: OxQuestion | null; outcome: OxOutcome | null; reach: OxReach | null; closesAt: number; now: number };
-export type OxRow = { rank: number; name: string | null; stone: string | null; score: number; ms: number; me: boolean; day?: string };
+export type OxRow = { rank: number; name: string | null; stone: string | null; score: number; ms: number; me: boolean; day?: string; /** what the place got (a day that is over) */ points?: number | null };
+/** 누적 순위: the points of all closed days (1st to 10th of a day: 10 to 1). */
+export type OxPointsRow = { rank: number; name: string | null; stone: string | null; points: number; wins: number; days: number; me: boolean };
+export type OxPoints = { days: number; last: string | null; players: number; ranking: OxPointsRow[]; me: OxPointsRow | null };
+export type OxDayBoard = { day: string; /** its points are given */ settled: boolean; players: number; ranking: OxRow[]; me: OxRow | null };
 export type OxLobby = {
   day: string; no: number | null; open: boolean; opensOn: string | null; closesAt: number; now: number;
   me: { n: number; score: number; ms: number; over: boolean; void: boolean; running: boolean; rank: number | null } | null;
@@ -26,7 +31,7 @@ export type OxLobby = {
   players: number; reach: OxReach | null; ranking: OxRow[]; yesterday: OxRow[]; best: OxRow[]; history: { day: string; score: number }[] | null;
   /** the days that can be played again, unranked */ past: { first: string; last: string } | null; practice: boolean; solo: boolean;
 };
-export type OxSoloRow = { rank: number; name: string | null; stone: string | null; acc: number; n: number; me: boolean };
+export type OxSoloRow = { rank: number; name: string | null; stone: string | null; acc: number; bonus: number; total: number; n: number; me: boolean };
 export type OxSoloBoard = { open: boolean; min: number; players: number; ranking: OxSoloRow[]; me: OxSoloMe | null };
 /** A question with its answer: only for sets nobody is ranked on. */
 export type OxCardQ = OxTold & { idx: number; stage: StageId; topic: string; text: Words; choices: Words[] | null };
@@ -55,6 +60,8 @@ async function insist<T>(name: string, args: Record<string, unknown> = {}): Prom
 const text = (p: Pick | null) => (p === null ? null : String(p));
 
 export const oxLobby = () => rpc<OxLobby>('ox_lobby');
+export const oxPoints = () => rpc<OxPoints>('ox_points');
+export const oxDayBoard = (day: string) => rpc<OxDayBoard>('ox_day_board', { p_day: day });
 export const oxSoloBoard = () => rpc<OxSoloBoard>('ox_solo_board');
 export const oxReport = (q: string, why: string) => { void rpc('ox_report', { p_q: q, p_why: why }); };
 export const countOxPlay = () => { getSupabase()?.rpc('count_play', { p_game: 'ox_quiz', p_mode: 'solo' }).then(() => {}, () => {}); };

@@ -205,7 +205,7 @@ begin
   perform pg_temp.ok(l -> 'badges' = '[]'::jsonb and pg_temp.has(12, 'ox-solo') and (l -> 'me' ->> 'acc')::int = 6666, '66.6 %, and the solo icon');
   perform pg_temp.ok(public.ox_solo_open() -> 'q' = 'null'::jsonb and (public.ox_solo_open() -> 'me' ->> 'left')::int = 0, 'no question left: it says so');
   perform pg_temp.be(13); for i in 1 .. 4 loop perform public.ox_solo_open(); perform pg_temp.pass(3000); perform public.ox_solo_lock(i, 'O'); end loop;
-  b := public.ox_solo_board(); perform pg_temp.ok(b -> 'ranking' -> 0 ->> 'name' = 'kid13' and b -> 'ranking' -> 1 ->> 'name' = 'kid12' and (b ->> 'players')::int = 2, 'ranked by the share of right answers');
+  b := public.ox_solo_board(); perform pg_temp.ok(b -> 'ranking' -> 0 ->> 'name' = 'kid13' and b -> 'ranking' -> 1 ->> 'name' = 'kid12' and (b ->> 'players')::int = 2, 'ranked by the share of right answers and the bonus');
   insert into public.ox_config values ('solo_off', '1'); perform pg_temp.no('select public.ox_solo_open()', 'not_ready', 'solo can be closed alone'); delete from public.ox_config where key = 'solo_off';
 end $$;
 
@@ -213,10 +213,10 @@ end $$;
 do $$ declare f record; bad text;
 begin
   select string_agg(p.oid::regprocedure::text, ', ') into bad from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'ox\_%'
-    and has_function_privilege('anon', p.oid, 'execute') and p.proname not in ('ox_lobby', 'ox_past', 'ox_practice', 'ox_solo_board', 'ox_report');
-  perform pg_temp.ok(bad is null, 'a guest may call only lobby, past, practice, the solo board and the report ' || coalesce(bad, ''));
+    and has_function_privilege('anon', p.oid, 'execute') and p.proname not in ('ox_lobby', 'ox_points', 'ox_day_board', 'ox_past', 'ox_practice', 'ox_solo_board', 'ox_report');
+  perform pg_temp.ok(bad is null, 'a guest may call only the lobby, the points, a past day, practice, the solo board and the report ' || coalesce(bad, ''));
   select string_agg(p.oid::regprocedure::text, ', ') into bad from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'ox\_%' and has_function_privilege('authenticated', p.oid, 'execute')
-    and p.proname not in ('ox_lobby', 'ox_past', 'ox_practice', 'ox_solo_board', 'ox_report', 'ox_start', 'ox_open', 'ox_pick', 'ox_lock', 'ox_away', 'ox_void', 'ox_solo_open', 'ox_solo_pick', 'ox_solo_lock', 'ox_solo_away', 'ox_solo_leave');
+    and p.proname not in ('ox_lobby', 'ox_points', 'ox_day_board', 'ox_past', 'ox_practice', 'ox_solo_board', 'ox_report', 'ox_start', 'ox_open', 'ox_pick', 'ox_lock', 'ox_away', 'ox_void', 'ox_solo_open', 'ox_solo_pick', 'ox_solo_lock', 'ox_solo_away', 'ox_solo_leave');
   perform pg_temp.ok(bad is null, 'nor may a member call anything of the operator ' || coalesce(bad, ''));
   perform pg_temp.ok(not exists (select 1 from pg_class c where c.relnamespace = 'public'::regnamespace and c.relname like 'ox\_%' and c.relkind = 'r'
     and (has_table_privilege('anon', c.oid, 'select') or has_table_privilege('authenticated', c.oid, 'select') or not c.relrowsecurity)), 'no table can be read');
