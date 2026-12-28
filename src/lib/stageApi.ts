@@ -1,16 +1,20 @@
 // 퍼즐스테이지의 순위: calls to stage_* (supabase/migrations/20280101005100_stage_rank.sql). Nothing here is called while RANK_ON is off.
-// A run is opened when its song starts and sent whole at the end; the server scores it again and says how it stands.
+// A ticket is given when a song starts, to guests as well; at the end it counts as one play. A member's run is sent whole with it;
+// the server scores it again and says how it stands.
 import { getSupabase } from './supabase';
+import type { SongPlays } from './stage/popular';
 import { chartData, type Proof } from './stage/rank';
 import type { Diff, Song } from './stage/songs';
 
-/** How the run just sent stands. `ranked` false = kept, but not in the ranking. `best`: my best one here. `icons`: the rewards it opened just now ('icon:st-5s', 'skin:royal'). */
-export type StageTold = { ranked: boolean; score: number; /** 0.01 % */ acc: number; rank: number | null; players: number; best: boolean; icons: string[] };
+/** How the run just sent stands. `ranked` false = kept, but not in the ranking. `best`: it is my best one here. `rewards`: opened by it just now (skin:…, icon:…). */
+export type StageTold = { ranked: boolean; score: number; /** 0.01 % */ acc: number; rank: number | null; players: number; best: boolean; /** places gained, null for my first */ up: number | null; /** points to the one above */ gap: number | null; /** 종합, for 어려움 */ overall: { rank: number; players: number } | null; rewards: string[] };
 type Who = { rank: number; name: string; stone: string | null; me: boolean };
 export type StageRow = Who & { score: number; acc: number; /** no miss */ full: boolean };
 /** 종합: the best 어려움 score of every album, added up. */
 export type StageTotalRow = Who & { score: number; albums: number };
 export type StageBoard<R> = { open: boolean; players: number; ranking: R[]; me: R | null };
+/** `mine`: my best 어려움 score of each album */
+export type StageTotalBoard = StageBoard<StageTotalRow> & { mine: Record<string, number> };
 
 async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<{ data: T | null; error: string | null }> {
   const supabase = getSupabase();
@@ -31,8 +35,11 @@ async function insist<T>(name: string, args: Record<string, unknown>, waits: num
   return null;
 }
 
-/** The song starts now. Null: this run cannot be ranked. Asked twice at most, as the server measures how long the song took. */
+/** The song starts now. Null: this run cannot be counted or ranked. Asked twice at most, as the server measures how long the song took. */
 export const stageStart = (song: Song, diff: Diff) => insist<string>('stage_start', { p_song: song.id, p_diff: diff, p_ver: chartData(song, diff).ver }, [0, 300]);
+/** Played to the end: one play for the 인기차트. */
+export const stageDone = (ticket: string) => rpc<null>('stage_done', { p_ticket: ticket });
 export const stageFinish = (run: string, p: Proof) => insist<StageTold>('stage_finish', { p_run: run, p_hits: p.hits, p_keys: p.keys, p_pauses: p.pauses }, [0, 400, 1000, 2200, 4000]);
 export const stageBoard = (song: Song, diff: Diff) => insist<StageBoard<StageRow>>('stage_board', { p_song: song.id, p_diff: diff }, [0, 500]);
-export const stageTotal = () => insist<StageBoard<StageTotalRow>>('stage_total', {}, [0, 500]);
+export const stageTotal = () => insist<StageTotalBoard>('stage_total', {}, [0, 500]);
+export const stagePopular = () => insist<{ week: string; songs: SongPlays[] }>('stage_popular', {}, [0, 500]);

@@ -1,32 +1,37 @@
 'use client';
-// 순위: 결과 화면의 한 줄(StageRankLine)과 로그인 안내(StageGuest), 기록실의 음반별·종합 순위(StageRanking). RANK_ON 이 꺼져 있으면 아무것도 안 나와요.
+// 랭킹: 결과 화면의 칸(StageRankCell)과 로그인 안내(StageGuest), 음반 화면의 1~3등(StageTop), 기록실의 곡별·종합 랭킹. RANK_ON 이 꺼져 있으면 아무것도 안 나와요.
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Loader2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, Loader2 } from 'lucide-react';
 import { checkNewIcons } from '@/components/IconUnlock';
 import AuthButton from '@/components/AuthButton';
+import { useAuth } from '@/components/AuthProvider';
 import { Stone } from '@/components/StoneAvatar';
 import { DIFFS, DIFF_EN, DIFF_KO, SONGS, type Diff, type Song } from '@/lib/stage/songs';
-import { stageBoard, stageTotal, type StageBoard, type StageRow, type StageTold, type StageTotalRow } from '@/lib/stageApi';
+import { stageBoard, stageTotal, type StageBoard, type StageRow, type StageTold } from '@/lib/stageApi';
 import StageCover from './StageCover';
-import { nameOf } from './StageHome';
+import { nameOf } from './names';
+import { useAsked } from './useAsked';
 
 const num = (n: number) => n.toLocaleString('en-US'), pct = (acc: number) => `${(acc / 100).toFixed(2)}%`;
 
-/** `sent`: 서버의 답. null 이면 손님이에요. 답이 와도 아래 광고가 움직이지 않게 높이를 미리 잡아 둬요. */
-export function StageRankLine({ sent }: { sent: Promise<StageTold | null> | null }) {
+/** 결과 맨 위 묶음의 랭킹 칸. `sent`: 서버의 답, null 이면 손님이에요. 답이 늦거나 없어도 아래가 움직이지 않게 높이가 늘 같아요. */
+export function StageRankCell({ sent }: { sent: Promise<StageTold | null> | null }) {
   const t = useTranslations('PuzzleStage');
   const [told, setTold] = useState<StageTold | null | undefined>(undefined);
-  useEffect(() => { let on = true; void sent?.then((v) => { if (v?.icons.some((x) => x.startsWith('icon:'))) checkNewIcons(1200); if (on) setTold(v); }); return () => { on = false; }; }, [sent]);
+  useEffect(() => { let on = true; void sent?.then((v) => { if (v?.rewards.some((r) => r.startsWith('icon:'))) checkNewIcons(1200); if (on) setTold(v); }); return () => { on = false; }; }, [sent]);
+  const say = (text: string) => <p className="m-auto text-sm font-bold text-white/80">{text}</p>;
+  const more = told && [told.gap !== null && t('rankGap', { n: num(Math.max(1, told.gap)) }), told.overall && t('rankOverall', { rank: num(told.overall.rank) })].filter(Boolean).join(' · ');
   return (
-    <p className="mt-2 flex h-8 items-center justify-center text-[15px] font-bold" aria-live="polite" data-stage-rank={told?.rank ?? ''}>
-      {!sent ? <span className="text-(--sub)">{t('rankGuest')}</span>
-        : told === undefined ? <span className="flex items-center gap-1.5 text-(--sub)"><Loader2 size={15} className="animate-spin" aria-hidden />{t('rankWait')}</span>
-          : !told ? <span className="text-(--sub)">{t('rankFail')}</span>
-            : !told.ranked ? <span className="text-(--sub)">{t('rankOut')}</span>
-              : told.rank === null ? <span className="text-(--sub)">{t('rankHidden')}</span>
-                : <span className="rounded-full bg-(--main) px-3.5 py-1 font-black text-white">{t(told.best ? 'rankNow' : 'rankKept', { rank: num(told.rank), players: num(told.players) })}</span>}
-    </p>);
+    <div className="-mb-1 mt-3.5 flex h-[58px] flex-col justify-center border-t border-white/15 pt-3" aria-live="polite" data-stage-rank={told?.rank ?? ''}>
+      {!sent ? say(t('rankGuest')) : told === undefined ? <p className="m-auto flex items-center gap-1.5 text-sm font-bold text-white/80"><Loader2 size={15} className="animate-spin" aria-hidden />{t('rankWait')}</p>
+        : !told ? say(t('rankFail')) : !told.ranked ? say(t('rankOut')) : told.rank === null ? say(t('rankHidden')) : <>
+          <p className="flex items-baseline justify-center gap-1.5 leading-none">
+            {!told.best && <span className="text-[13px] font-bold text-white/80">{t('rankKept')}</span>}<b className="text-[22px] font-black tabular-nums">{t('rankPlace', { rank: num(told.rank) })}</b>
+            {!!told.up && told.up > 0 && <b className="text-sm font-black tabular-nums text-[#7dffc6]">▲{num(told.up)}</b>}<span className="text-[13px] font-bold tabular-nums text-white/75">/ {t('rankPlayers', { n: num(told.players) })}</span>
+          </p>
+          <p className="mt-1.5 h-4 truncate text-xs font-bold leading-4 tabular-nums text-white/75">{more}</p></>}
+    </div>);
 }
 
 export function StageGuest({ className = '' }: { className?: string }) {
@@ -53,16 +58,26 @@ function Rows<R extends { rank: number; me: boolean }>({ board, row, onAgain }: 
   return <><ol className="space-y-1">{board.ranking.map(row)}</ol>{board.me && !board.ranking.some((r) => r.me) && <ol className="mt-1 border-t border-dashed border-black/15 pt-1">{row(board.me)}</ol>}</>;
 }
 
-/** 답이 어느 물음의 것인지 함께 둬서, 음반을 빨리 넘겨도 다른 음반의 순위가 잠깐 보이지 않아요. */
-function useAsked<R>(key: string, ask: () => Promise<StageBoard<R> | null>): [Loaded<R>, () => void] {
-  const [n, again] = useState(0), id = `${key}#${n}`, [got, setGot] = useState<{ id: string; v: StageBoard<R> | null } | null>(null);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- `id` says what is asked
-  useEffect(() => { let on = true; void ask().then((v) => { if (on) setGot({ id, v }); }); return () => { on = false; }; }, [id]);
-  return [got?.id === id ? got.v : undefined, () => again((x) => x + 1)];
+/** STAGE: 가운데 온 음반의 1~3등과 나. 넘기는 동안은 묻지 않고 멈추면 물어요. 높이가 늘 같아서 아래가 움직이지 않아요. */
+export function StageTop({ song, diff, onMore }: { song: Song; diff: Diff; onMore: () => void }) {
+  const t = useTranslations('PuzzleStage'), ko = useLocale() !== 'en', { user } = useAuth(), [board] = useAsked(`${song.id}:${diff}`, () => stageBoard(song, diff), 350);
+  const top = board?.ranking.slice(0, 3) ?? [], me = board?.me, last = me && me.rank > 3 ? me : top.length === 3 && me ? board?.ranking[3] : undefined;
+  const line = (r: StageRow) => (
+    <li key={r.rank} data-stage-top={r.rank} className={`flex h-9 items-center gap-2 rounded-lg px-2 text-sm ${r.me ? 'bg-[#6a22b8] text-white' : ''}`}>
+      <b className={`w-7 shrink-0 text-center font-black tabular-nums ${r.me ? '' : r.rank <= 3 ? 'text-[#6a22b8]' : 'text-(--sub)'}`}>{r.rank}</b><Stone name={r.name} size={22} stone={r.stone} />
+      <span className="min-w-0 flex-1 truncate text-left font-bold">{r.name}</span><b className="shrink-0 font-black tabular-nums">{num(r.score)}</b>
+    </li>);
+  return (
+    <button type="button" onClick={onMore} data-stage-board={song.id} className="mt-2 block h-[190px] w-full rounded-2xl bg-white p-2.5 text-center shadow-sm active:scale-[.99]">
+      <span className="flex h-7 items-center justify-between px-1.5"><b className="text-[15px] font-black">{t('rankOf', { level: ko ? DIFF_KO[diff] : DIFF_EN[diff] })}</b><span className="flex items-center text-xs font-bold text-(--sub)">{!!board?.players && t('rankPlayers', { n: num(board.players) })}<ChevronRight size={16} aria-hidden /></span></span>
+      {board === undefined ? <Loader2 size={22} className="mx-auto mt-14 animate-spin text-(--sub)" aria-label={t('rankWait')} />
+        : !top.length ? <span className="mt-14 block text-pretty px-2 text-sm font-bold text-(--sub)">{t(!board ? 'rankError' : board.open ? 'rankEmpty' : 'rankClosed')}</span>
+          : <ol className="mt-1">{top.map(line)}{last ? line(last) : !me && <li className="flex h-9 items-center justify-center text-[13px] font-bold text-(--sub)">{t(user ? 'rankNone' : 'rankGuest')}</li>}</ol>}
+    </button>);
 }
 
 export function StageAlbumRanking({ song, diff, onPick }: { song: Song; diff: Diff; onPick: (s: Song, d: Diff) => void }) {
-  const t = useTranslations('PuzzleStage'), ko = useLocale() !== 'en', [board, again] = useAsked<StageRow>(`${song.id}:${diff}`, () => stageBoard(song, diff));
+  const t = useTranslations('PuzzleStage'), ko = useLocale() !== 'en', [board, again] = useAsked(`${song.id}:${diff}`, () => stageBoard(song, diff));
   return (
     <>
       <div className="-mx-5 mt-4 flex gap-2.5 overflow-x-auto px-5 pb-2 pt-1 [scrollbar-width:none]" role="radiogroup" aria-label={t('rankAlbum')}>
@@ -78,11 +93,16 @@ export function StageAlbumRanking({ song, diff, onPick }: { song: Song; diff: Di
     </>);
 }
 
-export function StageTotalRanking() {
-  const t = useTranslations('PuzzleStage'), [board, again] = useAsked<StageTotalRow>('total', stageTotal);
+export function StageTotalRanking({ onOpen }: { onOpen: (s: Song, d: Diff) => void }) {
+  const t = useTranslations('PuzzleStage'), ko = useLocale() !== 'en', { user } = useAuth(), [board, again] = useAsked('total', stageTotal);
   return (
     <section className="mt-4 rounded-2xl bg-white p-3 shadow-sm">
       <p className="px-1 pb-3 text-left text-[13px] font-bold leading-relaxed text-(--sub)">{t('totalNote')}</p>
+      {user && board?.open && (
+        <details className="group mb-3 rounded-xl bg-(--soft) text-left" data-stage-mine>
+          <summary className="flex h-11 cursor-pointer list-none items-center justify-between px-3 text-sm font-black [&::-webkit-details-marker]:hidden">{t('mineByAlbum')}<ChevronDown size={18} className="transition group-open:rotate-180" aria-hidden /></summary>
+          <ul className="px-1.5 pb-1.5">{SONGS.map((s) => <li key={s.id}><button type="button" onClick={() => onOpen(s, 'hard')} className="flex h-12 w-full items-center gap-2.5 rounded-lg bg-white/70 px-2 text-sm font-bold not-last:mb-1"><StageCover song={s} size="s" className="block w-8 rounded-md" /><span className="min-w-0 flex-1 truncate text-left">{nameOf(s, ko)}</span>{board.mine[s.id] ? <b className="font-black tabular-nums">{num(board.mine[s.id])}</b> : <span className="text-(--cool)">{t('mineNone')}</span>}</button></li>)}</ul>
+        </details>)}
       <Rows board={board} onAgain={again} row={(r) => <Row key={r.rank} r={r} main={num(r.score)} sub={t('albumsIn', { n: r.albums })} />} />
     </section>);
 }

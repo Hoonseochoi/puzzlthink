@@ -6,14 +6,17 @@ import { ChevronRight, Share2 } from 'lucide-react';
 import { ratingOf } from '@/lib/stage/level';
 import { DIFFS, DIFF_EN, DIFF_KO, SONGS, notesOf, type Diff, type Song } from '@/lib/stage/songs';
 import { albumPath, previewImage } from '@/lib/stage/share';
+import { RANK_ON } from '@/lib/stage/rank';
 import StageAdSpace, { StageHomeAd } from './StageAdSpace';
+import { nameOf } from './names';
+import { StageTop } from './StageRank';
 import StageRating from './StageRating';
 import StageShare from './StageShare';
 import StageShelf from './StageShelf';
 import { getBest } from './stageStore';
 
-export const nameOf = (s: Song, ko: boolean) => (ko ? s.ko.title : s.en.title);
-export default function StageHome({ song, diff, ready, onSong, onDiff, onPlay, onMake, adHide }: { song: Song; diff: Diff; ready: boolean; onSong: (s: Song) => void; onDiff: (d: Diff) => void; onPlay: () => void; onMake: () => void; adHide: string }) {
+export { nameOf };
+export default function StageHome({ song, diff, ready, onSong, onDiff, onPlay, onMake, onRank, adHide }: { song: Song; diff: Diff; ready: boolean; onSong: (s: Song) => void; onDiff: (d: Diff) => void; onPlay: () => void; onMake: () => void; onRank: () => void; adHide: string }) {
   const t = useTranslations('PuzzleStage'), ko = useLocale() !== 'en', secs = Math.round(song.length);
   const best = ready ? getBest(`${song.id}:${diff}`) : null, [share, setShare] = useState(false);
   return (
@@ -37,6 +40,7 @@ export default function StageHome({ song, diff, ready, onSong, onDiff, onPlay, o
         </div>
         <button type="button" onClick={onPlay} className="mt-2.5 h-14 w-full rounded-2xl bg-(--main) text-lg font-black text-white shadow-[0_8px_20px_rgba(60,20,40,.22)] active:scale-[.98]">{t('play')}</button>
         <p className="mt-2 min-h-5 text-[13px] font-bold tabular-nums text-(--sub)">{best ? t('best', { grade: best.grade, score: best.score.toLocaleString('en-US'), acc: `${(Math.floor(best.acc * 10000) / 100).toFixed(2)}%` }) : t('notes', { n: notesOf(song, diff).length })}</p>
+        {RANK_ON && <StageTop song={song} diff={diff} onMore={onRank} />}
         <button type="button" aria-expanded={share} onClick={() => setShare(!share)} className="mx-auto mt-1 flex h-11 items-center gap-1.5 px-3 text-sm font-black text-(--cool)"><Share2 size={16} aria-hidden />{t('shareAlbum')}</button>
         {share && <StageShare key={song.id} url={albumPath(song, !ko)} text={t('shareAlbumText', { name: nameOf(song, ko) })} image={previewImage(song)} className="mt-1" />}
         <StageAdSpace size="h-[100px] w-[320px] max-w-full" className={`mt-6 flex ${adHide}`} />

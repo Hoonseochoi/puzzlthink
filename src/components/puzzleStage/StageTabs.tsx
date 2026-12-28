@@ -1,10 +1,11 @@
 'use client';
-// 아래 탭: STAGE · 홈(가운데, 취업띵크와 같은 빨간 퍼즐띵 단추) · 기록실 · 작업실 (오너 12/28).
+// 아래 탭: STAGE · 인기차트 · 홈(가운데, 취업띵크와 같은 빨간 퍼즐띵 단추) · 기록실 · 작업실 (오너 12/28).
 import { useTranslations } from 'next-intl';
-import { Disc3, Palette, Trophy } from 'lucide-react';
+import { ChartNoAxesColumn, Disc3, Palette, Trophy } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import { RANK_ON } from '@/lib/stage/rank';
 
-export type Tab = 'stage' | 'records' | 'studio';
+export type Tab = 'stage' | 'popular' | 'records' | 'studio';
 export default function StageTabs({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
   const t = useTranslations('PuzzleStage');
   const item = (id: Tab, label: string, icon: React.ReactNode, wide = '') => (
@@ -15,7 +16,8 @@ export default function StageTabs({ tab, onTab }: { tab: Tab; onTab: (t: Tab) =>
   return (
     <nav data-install-avoid aria-label={t('tabs')} className="fixed inset-x-0 bottom-0 z-30 border-t border-[#5a1a9c]/12 bg-white/95 pb-[max(env(safe-area-inset-bottom),6px)] backdrop-blur [@media(min-width:1180px)_and_(pointer:fine)]:right-[324px]">
       <div className="mx-auto grid max-w-[560px] grid-cols-5 items-end px-1">
-        {item('stage', 'STAGE', <Disc3 size={20} />, 'col-span-2')}
+        {item('stage', 'STAGE', <Disc3 size={20} />, RANK_ON ? '' : 'col-span-2')}
+        {RANK_ON && item('popular', t('popular'), <ChartNoAxesColumn size={20} />)}
         <Link href="/" aria-label={t('homeLabel')} className="group relative flex flex-col items-center gap-[5px]">
           <span className="relative -mt-6 flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_8px_20px_rgba(224,40,58,.38)] ring-4 ring-white transition duration-200 group-active:scale-95">
             {/* eslint-disable-next-line @next/next/no-img-element -- the brand mark */}
