@@ -197,6 +197,8 @@ function copy(loc: Loc): DevlogArticle['ko'] {
           { type: 'figure', node: <Links items={[
             { href: '/puzzle-tower', label: ko ? '퍼즐의 탑 오르기' : 'Climb Puzzle Tower', sub: ko ? '100층짜리 탑, 층마다 다른 게임' : 'A hundred floors, a different game on each' },
             { href: '/devlog/muna-tower-100', label: ko ? '무나님의 퍼즐의 탑 100층' : "무나's Puzzle Tower, floor 100", sub: ko ? '두 번째로 100층에 선 613번의 도전과 소감' : 'The second climb to floor 100: 613 attempts, in their own words' },
+            { href: '/devlog/s0-0n-tower-100', label: ko ? 's0_0n님의 퍼즐의 탑 100층' : "s0_0n's Puzzle Tower, floor 100", sub: ko ? '세 번째 정복, 가장 적은 도전' : 'The third clear, in the fewest attempts' },
+            { href: '/devlog/daramjwi17-tower-100', label: ko ? '행복한 다람쥐17님의 퍼즐의 탑 100층' : "행복한 다람쥐17's Puzzle Tower, floor 100", sub: ko ? '네 번째 정복, 700번의 도전' : 'The fourth clear, 700 attempts' },
             { href: '/devlog/ranker-killer', label: killerCol[loc].title, sub: killerCol[loc].game },
             { href: '/devlog/making-puzzle-tower', label: ko ? '퍼즐의 탑 개발기' : 'Making Puzzle Tower', sub: ko ? '100개 층을 고르고 시간을 정한 과정' : 'How the hundred floors and their clocks were chosen' },
             { href: `/devlog/${MASTERS_HUB_SLUG}`, label: ko ? '고수들의 비법 — 한눈에 보기' : "Masters' secrets at a glance", sub: ko ? '모든 고수 칼럼' : 'Every column' },

@@ -27,9 +27,12 @@ import { refreshTowerBorders } from './TowerBorder';
 const COPY = {
   ko: {
     summits: [
-      { href: '/devlog/killer-tower-100#key-speech', kicker: '100층 · 첫 번째 정복', title: '킬러님의 소감 및 비법', sub: '454번 도전' },
-      { href: '/devlog/muna-tower-100#key-speech', kicker: '100층 · 두 번째 정복', title: '무나님의 소감 및 등반 기록', sub: '613번 도전' },
+      { href: '/devlog/killer-tower-100#key-speech', kicker: '첫 번째 정복', name: '킬러님', title: '킬러님의 소감 및 비법', sub: '454번 도전' },
+      { href: '/devlog/muna-tower-100#key-speech', kicker: '두 번째 정복', name: '무나님', title: '무나님의 소감 및 등반 기록', sub: '613번 도전' },
+      { href: '/devlog/s0-0n-tower-100', kicker: '세 번째 정복', name: 's0_0n님', title: 's0_0n님의 등반 기록', sub: '450번 도전' },
+      { href: '/devlog/daramjwi17-tower-100', kicker: '네 번째 정복', name: '행복한 다람쥐17님', title: '행복한 다람쥐17님의 등반 기록', sub: '700번 도전' },
     ],
+    summitF: '100층 · ',
     kicker: 'PUZZLTHINK ORIGINAL', title: '퍼즐의 탑', lead: '100층, 31가지 게임. 한 층에 한 판, 힌트 없이 실력만으로.',
     my: '내 최고 층', rank: '랭킹', climbing: '오르는 사람', climbers: (n: number) => `${n}명`, none: '아직 오르지 않았어요', limit: '제한',
     go: (n: number) => `${n}층 도전`, signin: '로그인하고 오르기', top: '정상 정복!',
@@ -48,9 +51,12 @@ const COPY = {
   },
   en: {
     summits: [
-      { href: '/devlog/killer-tower-100#key-speech', kicker: 'FLOOR 100 · FIRST', title: "킬러's words and secrets", sub: '454 tries' },
-      { href: '/devlog/muna-tower-100#key-speech', kicker: 'FLOOR 100 · SECOND', title: "무나's words and climb", sub: '613 tries' },
+      { href: '/devlog/killer-tower-100#key-speech', kicker: 'FIRST', name: '킬러', title: "킬러's words and secrets", sub: '454 tries' },
+      { href: '/devlog/muna-tower-100#key-speech', kicker: 'SECOND', name: '무나', title: "무나's words and climb", sub: '613 tries' },
+      { href: '/devlog/s0-0n-tower-100', kicker: 'THIRD', name: 's0_0n', title: "s0_0n's climb", sub: '450 tries' },
+      { href: '/devlog/daramjwi17-tower-100', kicker: 'FOURTH', name: '행복한 다람쥐17', title: "행복한 다람쥐17's climb", sub: '700 tries' },
     ],
+    summitF: 'FLOOR 100 · ',
     kicker: 'PUZZLTHINK ORIGINAL', title: 'Puzzle Tower', lead: '100 floors, 31 games. One game per floor, no hints, skill only.',
     my: 'My best floor', rank: 'Rank', climbing: 'Climbing', climbers: (n: number) => `${n}`, none: 'Not started yet', limit: 'Limit',
     go: (n: number) => `Climb ${n}F`, signin: 'Sign in to climb', top: 'Summit reached!',
@@ -153,20 +159,23 @@ export default function TowerHub() {
           </div>
         </div>
 
-        {/* the players who cleared floor 100, in order: the column about each climb (devlog killer-tower-100, muna-tower-100) */}
-        <div className="mt-6 grid gap-2 sm:grid-cols-2" data-testid="tower-climber-banners">
+        {/* the players who cleared floor 100, in order: the column about each climb (devlog <slug>-tower-100). Two to a row
+            on phones too, with the short name, so that four of them do not push the way in down the page */}
+        <div className="mt-6 grid grid-cols-2 gap-2" data-testid="tower-climber-banners">
           {c.summits.map((b, i) => (
             <Link key={b.href} href={b.href}
-              className="group relative flex min-w-0 items-center gap-3 overflow-hidden rounded-2xl bg-[linear-gradient(100deg,rgba(245,196,81,.2),rgba(143,124,255,.14)_55%,rgba(255,255,255,.04))] px-3.5 py-2.5 ring-1 ring-[#f5c451]/40 transition hover:ring-[#f5c451]/70">
+              className="group relative flex min-w-0 items-center gap-2.5 overflow-hidden rounded-2xl bg-[linear-gradient(100deg,rgba(245,196,81,.2),rgba(143,124,255,.14)_55%,rgba(255,255,255,.04))] px-2.5 py-2 ring-1 ring-[#f5c451]/40 transition hover:ring-[#f5c451]/70">
               <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(180deg,#fff1c2,#f5b83d)] text-[#2a1903]">
                 <Crown size={15} />
                 <span aria-hidden className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#1a1f58] font-mono text-[9px] font-black text-[#ffe9a8] ring-1 ring-[#f5c451]/70">{i + 1}</span>
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[10.5px] font-black tracking-[0.08em] text-[#f5c451]">{b.kicker}<span className="font-bold tracking-normal text-white/50"> · {b.sub}</span></span>
-                <span className="block truncate text-[14.5px] font-black leading-snug text-[#fff6d6]">{b.title}</span>
+                <span className="block text-[10.5px] font-black text-[#f5c451] sm:tracking-[0.08em]"><span className="hidden sm:inline">{c.summitF}</span>{b.kicker}<span className="hidden font-bold tracking-normal text-white/50 sm:inline"> · {b.sub}</span></span>
+                <span className="hidden truncate text-[14.5px] font-black leading-snug text-[#fff6d6] sm:block">{b.title}</span>
+                <span className="block break-keep text-[13px] font-black leading-[1.25] text-[#fff6d6] sm:hidden">{b.name}</span>
+                <span className="block text-[10.5px] font-bold text-white/50 sm:hidden">{b.sub}</span>
               </span>
-              <ChevronRight size={17} className="shrink-0 text-[#ffe9a8] transition group-hover:translate-x-0.5" />
+              <ChevronRight size={17} className="hidden shrink-0 text-[#ffe9a8] transition sm:block group-hover:translate-x-0.5" />
             </Link>
           ))}
         </div>

@@ -12,6 +12,8 @@ import { type Loc, baseSources } from './masters-kit';
 
 /** One line per column: the KEY to remember. */
 const KEY: Record<string, { ko: string; en: string; rank: { ko: string; en: string } }> = {
+  'daramjwi17-tower-100': { ko: "700번 도전, 열하루 개근. 94층에서 111번, 100층은 가장 빠른 14분 10초.", en: "700 attempts, eleven days without one off: 111 at floor 94, and the fastest floor 100.", rank: { ko: '헌정 · 퍼즐의 탑 100층 네 번째 정복', en: 'Tribute · fourth to clear floor 100' } },
+  's0-0n-tower-100': { ko: "450번, 가장 적은 도전으로 세 번째 100층. 마지막 층은 단 한 번에.", en: "The third floor 100, in the fewest attempts: 450. The last floor on the first try.", rank: { ko: '헌정 · 퍼즐의 탑 100층 세 번째 정복', en: 'Tribute · third to clear floor 100' } },
   'muna-tower-100': { ko: "613번 도전, 7일 18시간 23분. 막힌 층에서 돌아서지 않은 두 번째 100층.", en: "613 attempts in 7 days 18 hours: the second climb to floor 100, and no wall walked away from.", rank: { ko: '헌정 · 퍼즐의 탑 100층 두 번째 정복', en: 'Tribute · second to clear floor 100' } },
   'killer-tower-100': { ko: "454번 도전, 3일 8시간 46분. 퍼즐의 탑 꼭대기에 처음 선 기록.", en: "454 attempts in 3 days 8 hours: the first climb to the top of Puzzle Tower.", rank: { ko: '헌정 · 퍼즐의 탑 100층 첫 정복', en: 'Tribute · first to clear floor 100' } },
   'ranker-dd': { ko: "확실한 곳이 보이면 바로, 5초 넘게 고민되면 다른 곳.", en: "Certain? Play it now. Over 5 seconds? Look elsewhere.", rank: { ko: '지역대전 안개 판 최다 클리어 · 8×8 최고 속도', en: 'Most region fog clears · fastest on 8×8' } },
@@ -76,7 +78,7 @@ const INDEX: { game: { ko: string; en: string }; href: string; slugs: string[] }
   { game: { ko: '누리카베 · 러시아장기', en: 'Nurikabe · Russian Janggi' }, href: '/nurikabe', slugs: ['ranker-hamster29'] },
   { game: { ko: '벽바둑 II', en: 'Wall Go II' }, href: '/wallgo-2', slugs: ['ranker-baksudal', 'ranker-killer'] },
   { game: { ko: '벽바둑 · 십이장기 · 블라인드 오목', en: 'Wall Go · 12 Janggi · Blind Gomoku' }, href: '/wallgo', slugs: ['ranker-killer'] },
-  { game: { ko: '퍼즐의 탑', en: 'Puzzle Tower' }, href: '/puzzle-tower', slugs: ['killer-tower-100', 'muna-tower-100', 'ranker-killer'] },
+  { game: { ko: '퍼즐의 탑', en: 'Puzzle Tower' }, href: '/puzzle-tower', slugs: ['killer-tower-100', 'muna-tower-100', 's0-0n-tower-100', 'daramjwi17-tower-100', 'ranker-killer'] },
 ];
 
 function Index({ loc }: { loc: Loc }) {
@@ -119,7 +121,7 @@ function copy(loc: Loc): DevlogArticle['ko'] {
       {
         id: 'columns',
         title: ko ? `${PLAYER_COUNT}명의 공략` : `The ${PLAYER_COUNT} playbooks`,
-        lead: ko ? '카드를 누르면 각 공략으로 가요. 한 줄은 그 글의 "이 KEY 하나만 기억하세요"예요. 맨 앞 두 편은 퍼즐의 탑 100층을 넘은 무나님과 킬러님께 드리는 헌정 글이에요.' : 'Tap a card for the full playbook. The line under each is its "If you remember one KEY". First come tributes to 무나 and 킬러, who cleared Puzzle Tower floor 100.',
+        lead: ko ? '카드를 누르면 각 공략으로 가요. 한 줄은 그 글의 "이 KEY 하나만 기억하세요"예요. 맨 앞 네 편은 퍼즐의 탑 100층을 넘은 네 분께 드리는 헌정 글이에요.' : 'Tap a card for the full playbook. The line under each is its "If you remember one KEY". First come tributes to the four players who cleared Puzzle Tower floor 100.',
         blocks: [{ type: 'figure', node: <HypeLines locale={loc} />, wide: true }, { type: 'figure', node: <Cards loc={loc} />, wide: true }],
       },
       {
@@ -211,7 +213,7 @@ const article: DevlogArticle = {
   category: 'players',
   games: ['slitherlink', 'starbattle', 'nonogram', 'colorlink', 'binairo', 'wallgo2', 'wallgo', 'janggi', 'blindGomoku'],
   published: '2026-12-20',
-  updated: '2026-12-21',
+  updated: '2026-12-29',
   ko: copy('ko'),
   en: copy('en'),
 };
