@@ -1,13 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
 // 퍼즐스테이지's card in the home hero (owner 12/28: 「완전 찬란하고 완전 화려하게」): a lit stage with rainbow rays, sweeping
-// spotlights, an equalizer, both album covers, the purple stone and notes running down a neon road. Motion is CSS only
+// spotlights, an equalizer, three album covers, the purple stone and notes running down a neon road. Motion is CSS only
 // (transform/opacity, plus the title's own sheen) and stops under reduced motion. Nothing random: safe on the server.
 //
-// STAGE_BANNER is the switch: off until the game opens for everybody. While it is off, the home shows the card only to a
-// browser that asks for it (/?stage-banner=1), so it can be looked at on the real page.
-export const STAGE_BANNER = false;
-/** Where the card goes. The trial lives at /puzzlstage; the official address takes over when the game opens. */
-export const STAGE_HREF = '/puzzlstage' as const;
+// STAGE_BANNER is the switch: false takes the card off the home.
+export const STAGE_BANNER: boolean = true;
+/** The game's page: STAGE_PATH (src/lib/stage/share.ts), written again here because that file brings every chart along. */
+export const STAGE_HREF = '/puzzle-stage' as const;
 
 export const stageHeroText = (en: boolean) => en
   ? { tag: 'BIG ORIGINAL', title: 'PUZZLSTAGE', sub: 'A rhythm game: tap the stones to the beat', subLong: 'Tap, hold and flick the stones to the beat. Hit a 100 combo and the whole stage bursts into fever.', cta: 'Play now' }
@@ -81,8 +80,9 @@ export default function StageHero() {
           <i className="sth-line" />
         </span>
       </span>
-      {/* the two records behind, the stone in front */}
+      {/* the three records behind (the newest at the top), the stone in front */}
       <span className="absolute left-[77%] top-[47%] lg:left-[79%] h-0 w-0 [transform:scale(.86)] sm:[transform:scale(1.15)] lg:[transform:scale(1.68)]">
+        <span className="sth-float absolute [animation-delay:-3.2s]"><span className="sth-cover h-[80px] w-[80px]" style={{ left: -38, top: -124, transform: 'rotate(3deg)', ['--g' as string]: '#a48bff' }}><img {...cover('our-galaxy')} alt="" /></span></span>
         <span className="sth-float absolute"><span className="sth-cover h-[88px] w-[88px]" style={{ left: -80, top: -80, transform: 'rotate(-13deg)', ['--g' as string]: '#ff9a3a' }}><img {...cover('orange-summer')} alt="" /></span></span>
         <span className="sth-float absolute [animation-delay:-2.1s]"><span className="sth-cover h-[88px] w-[88px]" style={{ left: -6, top: -84, transform: 'rotate(12deg)', ['--g' as string]: '#37e6ff' }}><img {...cover('velocity-of-hammer')} alt="" /></span></span>
         <span className="absolute" style={{ left: -42, top: -28, width: 84, height: 84 }}>

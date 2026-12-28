@@ -23,7 +23,7 @@ export const guideFaq = (game: GameId, locale: string) => guideByGame(game)?.[gu
  * It goes in GameGate's `guide` slot — below the start panel and tutorial, and not rendered while a game is running —
  * in place of the short TextGuide. Server component; no client JS.
  */
-export default function GameArticle({ locale, game, extra }: { locale: string; game: GameId; extra?: ReactNode }) {
+export default function GameArticle({ locale, game, extra, ads = true }: { locale: string; game: GameId; extra?: ReactNode; /** false: the page has its own ad places (퍼즐스테이지), so none in here */ ads?: boolean }) {
   const guide = guideByGame(game);
   if (!guide) return null;
   const loc = guideLocale(locale);
@@ -43,7 +43,7 @@ export default function GameArticle({ locale, game, extra }: { locale: string; g
   const spots = sectionAdSpots(shown.length);
   if (shown.length >= 4 && !spots.includes(shown.length - 2)) spots.push(shown.length - 2);
   const mid = spots[0] ?? 0;
-  const Title = hasTitleScreen(game) ? 'h2' : 'h1'; // a title screen's game name is the page's h1
+  const Title = hasTitleScreen(game) || game === 'puzzleStage' ? 'h2' : 'h1'; // a title screen's game name (퍼즐스테이지: its own first screen's) is the page's h1
 
   return (
     <section id="guide" className="relative z-10 border-t border-white/10 bg-[#0a0c10] px-5 py-16 text-[#eceff4]">
@@ -58,7 +58,7 @@ export default function GameArticle({ locale, game, extra }: { locale: string; g
         {shown.map((section, i) => (
           <Fragment key={section.id}>
             <Section section={section} idPrefix="guide-" levelLabel={section.level ? ui.level[section.level] : undefined} />
-            {!showsAds(game) ? null : i === mid ? <AdSlot placement="articleMid" tone="dark" className="mt-14" /> : spots.includes(i) && <SectionAd className={i === mid + 1 ? 'pt-14 sm:pt-36' : undefined} />}
+            {!ads || !showsAds(game) ? null : i === mid ? <AdSlot placement="articleMid" tone="dark" className="mt-14" /> : spots.includes(i) && <SectionAd className={i === mid + 1 ? 'pt-14 sm:pt-36' : undefined} />}
           </Fragment>
         ))}
 

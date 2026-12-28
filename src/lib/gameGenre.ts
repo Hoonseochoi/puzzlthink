@@ -5,7 +5,7 @@ import { POPULAR } from './popularGames';
  * Genre of each catalog game, for the chip on its title screen and the "다른 게임도 해 보세요" picks under it.
  * A new game: add it here (TypeScript asks for every id).
  */
-export type Genre = 'logic' | 'brain' | 'board' | 'mind' | 'word';
+export type Genre = 'logic' | 'brain' | 'board' | 'mind' | 'word' | 'rhythm';
 
 export const GENRE: Record<GameId, Genre> = {
   // 논리 퍼즐: one answer to find, alone.
@@ -25,6 +25,8 @@ export const GENRE: Record<GameId, Genre> = {
   goldSilverBronze: 'mind', russianRoulette: 'mind', blackWhite: 'mind', blackWhite2: 'mind', gradation: 'mind',
   // 단어 게임
   hiddenWord: 'word', hiddenWordPlus: 'word', hiddenWordLiar: 'word',
+  // 리듬게임
+  puzzleStage: 'rhythm',
 };
 
 export const GENRE_LABEL: Record<Genre, { ko: string; en: string }> = {
@@ -33,10 +35,11 @@ export const GENRE_LABEL: Record<Genre, { ko: string; en: string }> = {
   board: { ko: '보드 대전', en: 'Board match' },
   mind: { ko: '심리전 · 베팅', en: 'Mind games & bets' },
   word: { ko: '단어 게임', en: 'Word game' },
+  rhythm: { ko: '리듬게임', en: 'Rhythm game' },
 };
 
 /** The order the genres are listed in (the phone menu, 게임 리스트, 바로 플레이): the most played first. */
-export const GENRES: readonly Genre[] = ['logic', 'board', 'mind', 'brain', 'word'];
+export const GENRES: readonly Genre[] = ['logic', 'board', 'mind', 'brain', 'word', 'rhythm'];
 /** 게임 리스트 on one genre: '/game-list#board'. Already on that page, a link there changes the hash without telling anyone, so the menu says it too. */
 export const GENRE_EVENT = 'puzzlthink:genre';
 export const pickGenre = (genre: Genre | null) => { window.dispatchEvent(new CustomEvent(GENRE_EVENT, { detail: genre })); };

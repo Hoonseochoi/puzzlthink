@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { Check, Lock } from 'lucide-react';
 import { REWARDS, keyOf, type Slot } from '@/lib/stage/rewards';
 import type { Song } from '@/lib/stage/songs';
+import BugReport from '@/components/BugReport';
+import GameUpdates from '@/components/GameUpdates';
 import StageCover from './StageCover';
 import StageTile from './StageTile';
 import StageTiming from './StageTiming';
@@ -76,7 +78,7 @@ export default function StageStudio({ song, onPractice, onChange }: { song: Song
             </button>
           </li>); })}
       </ul>
-      <h2 className="mt-7 text-lg font-black">{t('rwSettings')}</h2>
+      <div className="mt-7 flex items-center gap-2"><h2 className="mr-auto text-lg font-black">{t('rwSettings')}</h2><GameUpdates game="puzzle-stage" wide /><BugReport dark={false} /></div>
       <div className="mt-2.5 flex flex-col gap-2.5">
         {row(t('tick'), tick, () => setTick(!tick))}
         {canBuzz() && row(t('buzz'), buzz, () => { setBuzz(!buzz); if (!buzz) navigator.vibrate(12); })}

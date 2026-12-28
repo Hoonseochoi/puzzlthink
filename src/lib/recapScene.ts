@@ -4,7 +4,7 @@
 // Which stone rises, and the colour of the sky, follow the genre of the game played most.
 import type { Genre } from './gameGenre';
 
-export type RecapLook = Genre | 'guest';
+export type RecapLook = Exclude<Genre, 'rhythm'> | 'guest';
 
 type Tone = { sky: [string, string, string, string]; stone: [string, string, string]; pop: [string, string, string]; ribbon: string };
 

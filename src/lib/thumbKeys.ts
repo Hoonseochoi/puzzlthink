@@ -53,7 +53,9 @@ const crimeArt = (locale: string, path: string) => (locale === 'en' && crimePage
 
 /** 지역대전's picture: the war's map with its eight games (made from RegionArt), with the 2027 sky until that season is over (2027-01-04 00:00 KST; the next deploy after it takes the plain one). */
 const regionArt = (locale: string) => `${ORIGIN}/region-war/og-${Date.now() < Date.UTC(2027, 0, 3, 15) ? 'ny27-' : ''}${locale === 'en' ? 'en' : 'ko'}.jpg`;
-const ownArt = (locale: string, path: string) => (isCrime(path) ? crimeArt(locale, path) : /^\/?region-war\/?$/.test(path) ? regionArt(locale) : null);
+/** 퍼즐스테이지 (the game and its guide): one picture baked by scripts/stage/og.mjs, never drawn per request. */
+const STAGE_ART = `${ORIGIN}/puzzle-stage/stage-og.jpg`;
+const ownArt = (locale: string, path: string) => (/^\/?puzzle-stage(\/|$)/.test(path) ? STAGE_ART : isCrime(path) ? crimeArt(locale, path) : /^\/?region-war\/?$/.test(path) ? regionArt(locale) : null);
 
 /** A page's og:image (1200×630). */
 export const ogImageUrl = (locale: string, path: string) => ownArt(locale, path) ?? thumbUrl(locale, 'og', thumbKeyForPath(path));

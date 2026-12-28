@@ -29,6 +29,9 @@ export default function proxy(request: NextRequest) {
     const url = new URL(`/${region[1] ?? routing.defaultLocale}/region-war${request.nextUrl.search}`, request.url);
     return NextResponse.redirect(url, 308);
   }
+  // 퍼즐스테이지's trial address (shared links exist): ?song= and ?make=1 come along.
+  const stage = pathname.match(/^(?:\/(ko|en))?\/puzzlstage\/?$/);
+  if (stage) return NextResponse.redirect(new URL(`/${stage[1] ?? routing.defaultLocale}/puzzle-stage${request.nextUrl.search}`, request.url), 308);
   if (!isPlayAppRequest(searchParams, request.headers.get('referer'), request.cookies.get(PLAY_APP_COOKIE)?.value)) {
     return intl(request);
   }

@@ -52,6 +52,7 @@ const GAMES: { path: string; id: string; label: string }[] = [
   { path: '/choice-holdem', id: 'choice_holdem', label: 'choiceHoldem' },
   { path: '/three-doors', id: 'three_doors', label: 'threeDoors' },
   { path: '/fog-slither', id: 'fog_slither', label: 'fogSlither' },
+  { path: '/puzzle-stage', id: 'puzzle_stage', label: 'puzzleStage' },
   { path: '/ox-quiz', id: 'ox_quiz', label: 'oxQuiz' },
   { path: '/puzzle-half', id: 'puzzle_half', label: 'puzzleHalf' },
   { path: '/puzzle-cube', id: 'puzzle_cube', label: 'puzzleCube' },
