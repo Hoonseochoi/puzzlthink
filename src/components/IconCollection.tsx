@@ -17,6 +17,7 @@ import { useMaker } from './sleepless/useMaker';
 import { AppTesterStrip } from './AppTesterInvite';
 import { usePlayApp } from './playApp/usePlayApp';
 import { SupporterCoverCard } from './SupporterCover';
+import { STAGE_ICONS_OPEN } from '@/lib/stage/open';
 import IconSheet, { type MissionProgress } from './iconCatalog/IconSheet';
 import { type CatalogIcon, type CatalogRow, useIconCatalog } from './iconCatalog/useIconCatalog';
 
@@ -90,7 +91,7 @@ export default function IconCollection() {
   // The Play app's welcome gift (20280101001100_app_welcome.sql) is something a member finds inside the app, so the website never
   // advertises it (Google Play policy: no reward for installing): shown here once owned, or in the app.
   const appGift = app || !!owned?.has('app-welcome');
-  const sections = useIconCatalog({ appGift, ep3: !EP3_DRAFT || maker === true });
+  const sections = useIconCatalog({ appGift, ep3: !EP3_DRAFT || maker === true, stage: STAGE_ICONS_OPEN });
   const has = (icon: CatalogIcon) => !!icon.free || !!owned?.has(icon.id);
   // The free colours are everyone's: they are not counted.
   const all = useMemo(() => sections.flatMap((s) => s.rows).filter((r) => !r.free).flatMap((r) => r.icons), [sections]);

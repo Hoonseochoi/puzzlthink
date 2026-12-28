@@ -1,20 +1,16 @@
 'use client';
 // 곡 신청 안내: AI 로 만든 노래를 메일로 받아요. 저작권 안내가 맨 앞이고, 맨 아래에 노래 만드는 법이 있어요.
-import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Check, ChevronLeft, Copy, Disc3, Mail, ShieldAlert, Users } from 'lucide-react';
-import { copyText } from '@/lib/kakaoShare';
-import { STAGE_MAIL, makePath, previewImage } from '@/lib/stage/share';
+import { ChevronLeft, Disc3, ShieldAlert, Users } from 'lucide-react';
+import { makePath, previewImage } from '@/lib/stage/share';
 import ComposerStone from './ComposerIcon';
+import MailButtons, { CopyButton } from './MailButtons';
 import StageShare from './StageShare';
 
 const PROMPTS = ['1', '2', '3'] as const;
 export default function StageMake({ onBack }: { onBack: () => void }) {
-  const t = useTranslations('PuzzleStage'), en = useLocale() === 'en', [copied, setCopied] = useState('');
-  const copy = async (id: string, text: string) => { if (!(await copyText(text))) return; setCopied(id); window.setTimeout(() => setCopied((c) => (c === id ? '' : c)), 1800); };
-  const form = t('mailBody'), mail = `mailto:${STAGE_MAIL}?subject=${encodeURIComponent(t('mailSubject'))}&body=${encodeURIComponent(form.replace(/\n/g, '\r\n'))}`;
-  const card = 'mt-3 rounded-2xl bg-white p-4 shadow-sm', h2 = 'mt-8 text-xl font-black', copyLabel = (id: string, label: string) => <>{copied === id ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}{copied === id ? t('copied') : label}</>;
-  const soft = 'flex h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-(--soft) text-sm font-black text-(--cool) active:scale-[.98]';
+  const t = useTranslations('PuzzleStage'), en = useLocale() === 'en', form = t('mailBody');
+  const card = 'mt-3 rounded-2xl bg-white p-4 shadow-sm', h2 = 'mt-8 text-xl font-black';
   return (
     <div className="mx-auto w-full max-w-md px-5 pb-12 pt-3 text-[15px] leading-relaxed">
       <button type="button" onClick={onBack} className="-ml-2 flex h-11 items-center gap-0.5 pr-3 text-sm font-black text-(--sub)"><ChevronLeft size={20} aria-hidden />{t('toStage')}</button>
@@ -29,9 +25,7 @@ export default function StageMake({ onBack }: { onBack: () => void }) {
       <h2 className={h2}>{t('makeSend')}</h2>
       <div className={card}>
         <ol className="list-decimal space-y-1 pl-5 font-medium">{(['makeSend1', 'makeSend2', 'makeSend3'] as const).map((k) => <li key={k} className="text-pretty">{t(k)}</li>)}</ol>
-        <p className="mt-3 select-all rounded-xl bg-(--paper) px-3 py-2.5 text-center font-black">{STAGE_MAIL}</p>
-        <a href={mail} className="mt-2.5 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-(--main) text-[17px] font-black text-white active:scale-[.98]"><Mail size={20} aria-hidden />{t('makeMail')}</a>
-        <div className="mt-2 flex gap-2"><button type="button" aria-live="polite" className={soft} onClick={() => void copy('addr', STAGE_MAIL)}>{copyLabel('addr', t('makeAddr'))}</button><button type="button" aria-live="polite" className={soft} onClick={() => void copy('form', form)}>{copyLabel('form', t('makeForm'))}</button></div>
+        <MailButtons subject={t('mailSubject')} body={form} form={form} />
         <p className="mt-2.5 text-pretty text-[13px] text-(--sub)">{t('makeMailHint')}</p>
       </div>
 
@@ -50,7 +44,7 @@ export default function StageMake({ onBack }: { onBack: () => void }) {
         <div key={n} className={card}>
           <p className="font-black">{t(`prompt${n}Name`)}</p>
           <p className="mt-1.5 select-text rounded-xl bg-(--paper) p-3 text-sm leading-relaxed">{t(`prompt${n}`)}</p>
-          <button type="button" aria-live="polite" className={`${soft} mt-2 w-full`} onClick={() => void copy(n, t(`prompt${n}`))}>{copyLabel(n, t('makeCopyPrompt'))}</button>
+          <CopyButton text={t(`prompt${n}`)} label={t('makeCopyPrompt')} className="mt-2 w-full" />
         </div>))}
       <p className="mt-3 text-pretty text-[13px] text-(--sub)">{t('makeOther')}</p>
 

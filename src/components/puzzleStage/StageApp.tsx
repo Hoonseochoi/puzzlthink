@@ -24,12 +24,12 @@ import StageShare from './StageShare';
 import StageStudio from './StageStudio';
 import StageUnlocked from './StageUnlocked';
 import StageTabs, { type Tab } from './StageTabs';
+import { paintOf } from './stagePaint';
+import useStageAccount from './useStageAccount';
 import { getDiff, getSong, getTouch, hasTouch, keepBest, keepWin, knowsPlay, setDiff, setKnowsPlay, setSong, setTouch } from './stageStore';
 
 /** 어긋난 가운뎃값이 이보다 크면 고쳐 주겠다고 물어요 (ms). */
 const WORTH_FIXING = 12;
-/** 밝은 화면의 색은 음반에서 와요. */
-const paintOf = (song: Song) => Object.fromEntries(Object.entries(song.art).map(([k, v]) => [`--${k}`, v])) as React.CSSProperties;
 const never = () => () => {};
 
 /** PC: 화면 오른쪽 한 줄은 어느 화면에서든 광고 자리예요 (오너 12/28). 화면이 바뀌어도 그대로 있어서 정식 때 광고를 다시 부르지 않고, 레일과는 150px 넘게 떨어져요. */
@@ -68,6 +68,7 @@ export default function StageApp({ first, make = false }: { first?: string; make
   const [keep, setKeep] = useState(false);
   const [, redraw] = useState(0);
   const song = picked ?? (ready ? songById(getSong() ?? '') : null) ?? SONGS[0];
+  useStageAccount(() => redraw((n) => n + 1));
   const pickSong = (s: Song) => { setSong(s.id); setPicked(s); };
   const diff = ready ? getDiff() : 'normal', KEY = `${song.id}:${diff}`;
   const name = ko ? song.ko.title : song.en.title, level = ko ? DIFF_KO[diff] : DIFF_EN[diff];
