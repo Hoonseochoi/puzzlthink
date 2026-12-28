@@ -123,11 +123,12 @@ export default function StagePlay({ song, diff, onEnd, onQuit, onSkip }: { onSki
           <div className="h-[3px] bg-white/15"><div ref={doneEl} className="h-full origin-left" style={{ transform: 'scaleX(0)', background: song.art.neon }} /></div>
           <div className="mx-auto flex max-w-[480px] items-start justify-between px-3 pt-2.5">
             <button type="button" onClick={pause} aria-label={t('pause')} className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/35"><Pause size={18} fill="currentColor" /></button>
+            {practice && <p className="flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[15px] font-black text-[#6a22b8]">{t('tutorial')}<span className="text-xs tabular-nums text-[#6a22b8]/70">{step + 1}/5</span></p>}
             {practice && <button type="button" onClick={onSkip} className="pointer-events-auto h-11 rounded-full border border-white/25 bg-black/35 px-4 text-sm font-black">{t('skip')}</button>}
             <div className={`text-right italic tabular-nums ${practice ? 'hidden' : ''}`}><span ref={scoreEl} className="block text-[26px] font-black leading-none">0</span><span ref={accEl} className="mt-1 block text-xs font-bold text-white/70">100.00%</span></div>
           </div>
         </div>
-        {practice && phase === 'play' && <p className="pointer-events-none absolute inset-x-0 top-[15%] z-10 break-keep px-6 text-center text-lg font-black leading-snug [text-shadow:0_2px_8px_#000]">{t((['tut0', 'tut1', 'tutFlick', 'tutSlide', 'tut2'] as const)[step])}<span className="mt-1 hidden text-sm font-bold [@media(hover:hover)_and_(pointer:fine)]:block">{t('howKeys')}</span></p>}
+        {practice && phase === 'play' && <p className="pointer-events-none absolute inset-x-0 top-[15%] z-10 whitespace-pre-line break-keep px-6 text-center text-lg font-black leading-snug [text-shadow:0_2px_8px_#000]">{t((['tut0', 'tut1', 'tutFlick', 'tutSlide', 'tut2'] as const)[step])}<span className="mt-1 hidden text-sm font-bold [@media(hover:hover)_and_(pointer:fine)]:block">{t('howKeys')}</span></p>}
         {phase !== 'play' && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/75 px-8 text-center">
             <p className="mb-2 text-xl font-black">{t(phase === 'loading' ? 'loading' : phase === 'failed' ? 'failed' : 'paused')}</p>

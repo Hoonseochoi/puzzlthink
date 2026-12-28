@@ -48,7 +48,7 @@ const recordText = (song: Song, diff: Diff, { o, log, touch, lag, drift }: Out) 
 export default function StageApp() {
   const t = useTranslations('PuzzleStage'), ko = useLocale() !== 'en';
   const ready = useSyncExternalStore(never, () => true, () => false);
-  const [screen, setScreen] = useState<Tab | 'practice' | 'fit' | 'play' | 'result'>('stage');
+  const [screen, setScreen] = useState<Tab | 'intro' | 'practice' | 'fit' | 'play' | 'result'>('stage');
   const [picked, setPicked] = useState<Song | null>(null);
   const [copied, setCopied] = useState(false);
   const [out, setOut] = useState<{ o: Outcome; best: boolean; fixed: boolean; /** 이 판을 얼마나 옮기면 맞는지 */ drift: number | null; /** 노트마다 어긋난 ms */ log: string; /** 이 판에 쓴 보정값과 기기가 알려 준 소리 지연 (ms) */ touch: number; lag: number } | null>(null);
@@ -63,13 +63,14 @@ export default function StageApp() {
   const name = ko ? song.ko.title : song.en.title, level = ko ? DIFF_KO[diff] : DIFF_EN[diff];
 
   // 무대로 가는 버튼은 모두 여기로: 누른 순간에 소리를 열어요.
-  const go = () => { void unlock(); const known = knowsPlay(hasMoves(song, diff)); if (!known) setKeep(hasTouch()); setScreen(known ? 'play' : 'practice'); };
+  const go = () => { void unlock(); const known = knowsPlay(hasMoves(song, diff)); if (!known) setKeep(hasTouch()); setScreen(known ? 'play' : 'intro'); window.scrollTo(0, 0); };
+  const skip = () => { setKnowsPlay(); void unlock(); setScreen('play'); };
   const drill = () => { void unlock(); setKeep(false); setScreen('practice'); };
   const to = (s: Tab) => { setScreen(s); window.scrollTo(0, 0); };
   const home = () => to('stage');
   useBackClose(screen !== 'stage', home);
 
-  if (screen === 'practice') return <><StagePlay key="practice" song={PRACTICE} diff="easy" onQuit={home} onSkip={() => { setKnowsPlay(); void unlock(); setScreen('play'); }} onEnd={(_, __, drift) => { setKnowsPlay(); if (drift !== null && !keep) setTouch(getTouch() + drift); setFit(keep || drift !== null); setScreen('fit'); }} /><SideAd dark /></>;
+  if (screen === 'practice') return <><StagePlay key="practice" song={PRACTICE} diff="easy" onQuit={home} onSkip={skip} onEnd={(_, __, drift) => { setKnowsPlay(); if (drift !== null && !keep) setTouch(getTouch() + drift); setFit(keep || drift !== null); setScreen('fit'); }} /><SideAd dark /></>;
   if (screen === 'play') return <><StagePlay key="play" song={song} diff={diff} onQuit={home} onEnd={(o, log, drift) => { setCopied(false); setOut({ o, log, drift, best: keepBest(KEY, { score: o.score, acc: o.acc, grade: o.grade }), fixed: false, touch: getTouch(), lag: Math.round(outLag() * 1000) }); setScreen('result'); }} /><SideAd dark /></>;
 
   // 바탕은 고른 음반의 색이에요. 음반마다 한 장씩 겹쳐 두고 흐리기만 바꿔서, 넘길 때 색이 부드럽게 이어져요
@@ -83,8 +84,21 @@ export default function StageApp() {
       <SideAd dark={false} />
     </>);
 
+  // 튜토리얼이 갑자기 시작되지 않게, 먼저 알려 주고 눌러서 시작해요
+  if (screen === 'intro') return shell(
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col items-center justify-center px-5 py-10 text-center">
+      {/* eslint-disable-next-line @next/next/no-img-element -- 게임 아이콘 */}
+      <img src="/puzzle-stage/mark.webp" alt="" width={96} height={96} className="h-24 w-24 drop-shadow-[0_8px_18px_rgba(90,26,156,.35)]" />
+      <p className="mt-5 rounded-full bg-[#6a22b8] px-3.5 py-1.5 text-sm font-black text-white">{t('tutorial')}</p>
+      <h1 className="mt-3 text-2xl font-black">{t(keep ? 'introNew' : 'introTitle')}</h1>
+      <p className="mt-2 text-pretty text-[15px] leading-relaxed text-(--sub)">{t(keep ? 'introNewSub' : 'introSub', { name })}</p>
+      <button type="button" onClick={() => { void unlock(); setScreen('practice'); }} className="mt-6 h-14 w-full rounded-2xl bg-(--main) text-lg font-black text-white">{t('introStart')}</button>
+      <button type="button" onClick={skip} className="mt-2.5 h-14 w-full rounded-2xl bg-white text-lg font-black text-(--cool) shadow-sm">{t('introSkip')}</button>
+    </div>);
+
   if (screen === 'fit') return shell(
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col justify-center px-5 py-10 text-center">
+      <p className="mx-auto mb-3 rounded-full bg-[#6a22b8] px-3.5 py-1.5 text-sm font-black text-white">{t('tutorialDone')}</p>
       <h1 className="text-2xl font-black">{t(keep ? 'fitKeep' : fit ? 'fitDone' : 'fitNone')}</h1>
       <p className="mt-2 text-[15px] leading-relaxed text-(--sub)">{t(keep ? 'fitKeepSub' : fit ? 'fitDoneSub' : 'fitNoneSub')}</p>
       <StageTiming value={getTouch()} onChange={() => redraw((n) => n + 1)} className="mt-6" />

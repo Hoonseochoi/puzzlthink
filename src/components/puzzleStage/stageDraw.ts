@@ -11,13 +11,15 @@ export type Field = { w: number; h: number; x: number; laneW: number; line: numb
 export type Tint = { line: string; neon: string };
 const WORD: Record<Judge, string> = { perfect: 'PERFECT', great: 'GREAT', good: 'GOOD', miss: 'MISS' };
 const GLOW: Record<Judge, string> = { perfect: '#fff3b0', great: '#7dffc6', good: '#7cc7ff', miss: '#ff5c7a' };
-const GOLD = '#ffd45e', HOLD = '#c26bff', HOT = '#ff3d9a', PARTY = '#8f5bff', FLICK = '#ff4747', FLOW = '#2fe08a';
+const GOLD = '#ffd45e', HOLD = '#c26bff', HOT = '#ff3d9a', PARTY = '#8f5bff', FLOW = '#2fe08a';
 /** 피버가 터지고 레일이 아래에서 위로 다 바뀌기까지 (초). */
 const SWEEP = 0.55;
 /** 원근의 세기: 맨 위 레일 폭이 판정선 폭의 1/(1+DEEP). */
 const DEEP = 1.25;
 const FONT = 'system-ui, -apple-system, sans-serif';
 
+/** 튕김돌은 왼쪽이 빨강, 오른쪽이 파랑이에요 (테두리 · 위 · 아래). 모양도 가는 쪽이 뾰족해요. */
+const FLICKS = { left: ['#ff4747', '#ff8a7a', '#e01f2d'], right: ['#2f86ff', '#7fc0ff', '#1257e6'] }, flickOf = (dir?: number) => FLICKS[dir === 1 ? 'right' : 'left'];
 export function fieldOf(w: number, h: number): Field {
   const width = Math.min(w - 20, 480), x = (w - width) / 2;
   return { w, h, x, laneW: width / 4, line: Math.round(h * 0.78) };
@@ -74,15 +76,18 @@ function rail(f: Field, dpr: number, tint: Tint, fever: boolean) {
 
 /** 노트: 옆에서 본 바둑돌. 납작한 렌즈 모양에 네온 테두리예요. */
 function lens(g: CanvasRenderingContext2D, rx: number, ry: number) { g.beginPath(); g.moveTo(-rx, 0); g.bezierCurveTo(-rx * 0.86, -ry * 1.32, rx * 0.86, -ry * 1.32, rx, 0); g.bezierCurveTo(rx * 0.86, ry * 1.32, -rx * 0.86, ry * 1.32, -rx, 0); g.closePath(); }
+/** 튕김돌: 뒤는 뭉툭하고 앞은 뾰족해요. */
+function dart(g: CanvasRenderingContext2D, rx: number, ry: number, dir: number) { const x = (v: number) => v * rx * dir; g.beginPath(); g.moveTo(x(1.06), 0); g.quadraticCurveTo(x(0.5), -ry * 1.12, x(-0.1), -ry); g.lineTo(x(-0.72), -ry); g.quadraticCurveTo(x(-1), -ry, x(-1), 0); g.quadraticCurveTo(x(-1), ry, x(-0.72), ry); g.lineTo(x(-0.1), ry); g.quadraticCurveTo(x(0.5), ry * 1.12, x(1.06), 0); g.closePath(); }
 const PAD = 18;
-function stone(kind: NoteKind, laneW: number, dpr: number, neon: string, fever: boolean) {
-  const rx = laneW * 0.47, ry = laneW * 0.21, w = rx * 2 + PAD * 2, h = ry * 2 + PAD * 2, rim = kind === 'flick' ? FLICK : kind === 'slide' ? FLOW : kind === 'tap' ? (fever ? '#ffb01f' : neon) : fever ? HOT : HOLD;
+function stone(kind: NoteKind, laneW: number, dpr: number, neon: string, fever: boolean, dir?: number) {
+  const rx = laneW * 0.47, ry = laneW * 0.21, w = rx * 2 + PAD * 2, h = ry * 2 + PAD * 2, rim = kind === 'flick' ? flickOf(dir)[0] : kind === 'slide' ? FLOW : kind === 'tap' ? (fever ? '#ffb01f' : neon) : fever ? HOT : HOLD;
   return sheet(`${kind}:${rim}`, w, h, dpr, (g) => {
+    const shape = (a: number, b: number) => (dir ? dart(g, a, b, dir) : lens(g, a, b));
     g.translate(w / 2, h / 2); g.lineJoin = 'round';
-    g.shadowColor = rim; g.shadowBlur = 13 * dpr; g.fillStyle = rim; lens(g, rx, ry); g.fill(); g.fill(); g.shadowBlur = 0;
+    g.shadowColor = rim; g.shadowBlur = 13 * dpr; g.fillStyle = rim; shape(rx, ry); g.fill(); g.fill(); g.shadowBlur = 0;
     const body = g.createLinearGradient(0, -ry, 0, ry);
-    if (kind === 'flick') { body.addColorStop(0, '#ff8a7a'); body.addColorStop(1, '#e01f2d'); } else if (kind === 'slide') { body.addColorStop(0, '#e2fff0'); body.addColorStop(0.5, '#8df5bf'); body.addColorStop(1, '#12b368'); } else if (fever) { body.addColorStop(0, '#ffffff'); body.addColorStop(0.6, kind === 'tap' ? '#fffbe8' : '#ffd0e6'); body.addColorStop(1, kind === 'tap' ? '#ffdf85' : '#ff4fa3'); } else if (kind === 'tap') { body.addColorStop(0, '#ffffff'); body.addColorStop(0.5, '#ffffff'); body.addColorStop(1, '#cfe6f5'); } else { body.addColorStop(0, '#f7e4ff'); body.addColorStop(0.5, '#dc9bff'); body.addColorStop(1, '#a13df0'); }
-    g.fillStyle = body; lens(g, rx - 3.5, ry - 3); g.fill();
+    if (kind === 'flick') { body.addColorStop(0, flickOf(dir)[1]); body.addColorStop(1, flickOf(dir)[2]); } else if (kind === 'slide') { body.addColorStop(0, '#e2fff0'); body.addColorStop(0.5, '#8df5bf'); body.addColorStop(1, '#12b368'); } else if (fever) { body.addColorStop(0, '#ffffff'); body.addColorStop(0.6, kind === 'tap' ? '#fffbe8' : '#ffd0e6'); body.addColorStop(1, kind === 'tap' ? '#ffdf85' : '#ff4fa3'); } else if (kind === 'tap') { body.addColorStop(0, '#ffffff'); body.addColorStop(0.5, '#ffffff'); body.addColorStop(1, '#cfe6f5'); } else { body.addColorStop(0, '#f7e4ff'); body.addColorStop(0.5, '#dc9bff'); body.addColorStop(1, '#a13df0'); }
+    g.fillStyle = body; shape(rx - 3.5, ry - 3); g.fill();
     if (kind === 'flick') return;
     g.fillStyle = rim; g.globalAlpha = kind === 'tap' ? 0.9 : 1; if (kind !== 'tap') g.fillStyle = '#ffffff'; lens(g, rx * 0.4, ry * 0.16); g.fill();
   });
@@ -254,20 +259,20 @@ export function draw(g: CanvasRenderingContext2D, f: Field, dpr: number, s: Scen
         if (end <= t + fall) { g.fillStyle = gold ? '#ffe9a8' : '#f3d9ff'; g.fillRect(b - r * q.k, q.y - 3 * q.k, r * 2 * q.k, 6 * q.k); }
       }
     }
-    const img = stone(note.kind, laneW, dpr, tint.neon, gold), iw = (img.width / dpr) * p.k, ih = (img.height / dpr) * p.k;
+    const img = stone(note.kind, laneW, dpr, tint.neon, gold, note.dir), iw = (img.width / dpr) * p.k, ih = (img.height / dpr) * p.k;
     g.globalAlpha = show; g.drawImage(img, xOf(head, p.k) - iw / 2, p.y - ih / 2, iw, ih); if (note.dir) arrows(g, xOf(head, p.k), p.y, p.k, laneW, note.dir, pulse); g.globalAlpha = 1;
   }
 
   // 맞은 자리에서 터지는 빛
   g.globalCompositeOperation = 'lighter';
-  for (const l of run.live) if (l.finger !== null) { const z = laneW * (1.5 + pulse * 0.4); g.globalAlpha = 0.7; g.drawImage(light(l.note.toLane !== undefined ? FLOW : l.note.dir ? FLICK : fever ? HOT : HOLD), xOf(laneOf(l.note, t), 1) - z / 2, line - z / 2, z, z); }
+  for (const l of run.live) if (l.finger !== null) { const z = laneW * (1.5 + pulse * 0.4); g.globalAlpha = 0.7; g.drawImage(light(l.note.toLane !== undefined ? FLOW : l.note.dir ? flickOf(l.note.dir)[0] : fever ? HOT : HOLD), xOf(laneOf(l.note, t), 1) - z / 2, line - z / 2, z, z); }
   for (const e of s.fx) {
     const a = (real - e.at) / 340;
     if (a >= 1 || e.judge === 'miss') continue;
     const x = xOf(e.lane, 1), o = 1 - (1 - a) ** 3, z = laneW * (1.3 + o), up = laneW * 2.6 * (1 - a * 0.3);
     g.globalAlpha = (1 - a) * 0.95; g.drawImage(light(GLOW[e.judge]), x - z / 2, line - z / 2, z, z);
     if (!fever) { g.globalAlpha = (1 - a) * 0.55; g.drawImage(light(GLOW[e.judge]), x - laneW * 0.28, line - up, laneW * 0.56, up * 1.25); }
-    if (e.dir) { const len = laneW * (0.6 + o * 1.1), b = x + e.dir * o * laneW * 0.7, c = g.createLinearGradient(b - e.dir * len, 0, b, 0); c.addColorStop(0, `${FLICK}00`); c.addColorStop(1, '#ffd0c8'); g.globalAlpha = 1 - a; g.fillStyle = c; g.fillRect(Math.min(b, b - e.dir * len), line - 5 * (1 - a) - 1, len, 10 * (1 - a) + 2); }
+    if (e.dir) { const len = laneW * (0.6 + o * 1.1), b = x + e.dir * o * laneW * 0.7, c = g.createLinearGradient(b - e.dir * len, 0, b, 0); c.addColorStop(0, `${flickOf(e.dir)[0]}00`); c.addColorStop(1, flickOf(e.dir)[1]); g.globalAlpha = 1 - a; g.fillStyle = c; g.fillRect(Math.min(b, b - e.dir * len), line - 5 * (1 - a) - 1, len, 10 * (1 - a) + 2); }
     g.globalAlpha = 1 - a; g.strokeStyle = GLOW[e.judge]; g.lineWidth = 3 * (1 - a) + 0.5;
     g.save(); g.translate(x, line); lens(g, laneW * (0.46 + o * 0.34), laneW * (0.19 + o * 0.2)); g.stroke(); g.restore();
     // 피버: 조각이 누르는 칸 쪽으로 팡 튀어요 (내려오는 노트는 가리지 않게 아래로)
