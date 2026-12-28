@@ -10,6 +10,8 @@ import { sudoku4Solutions } from '../../src/lib/missingStudy/puzzles2';
 import { countSolutions as hitoriCount, isSolved as hitoriSolved, encodeCells as hitoriCode } from '../../src/lib/hitori';
 import { countSolutions as lightCount, isSolved as lightSolved, encodeCells as lightCode } from '../../src/lib/lightup';
 import { countSolutions as kenCount, isSolved as kenSolved, encodeCells as kenCode } from '../../src/lib/kenken';
+import { countSolutions as sliCount, geometry as sliGeom, meetsClues as sliSolved } from '../../src/lib/slitherlink';
+import { solveByLines as nonoLines, isSolved as nonoSolved, encodeCells as nonoCode } from '../../src/lib/nonogram';
 import type { Clue, Place3, Plate3Board, Reveal, Spot3, Suspects3 } from '../../src/lib/missingStudy/types';
 import { fileURLToPath } from 'node:url';
 import { loadSecret } from './secret';
@@ -59,6 +61,18 @@ const byId = new Map<string, (typeof LOCKS)[number]>(LOCKS.map((l) => [l.id as s
       const marks = code.split('').map(Number);
       ok(marks.length === p.size * p.size && lightSolved(puz, marks), `${id}: 시드의 답이 규칙을 지켜요`);
       ok(lightCode(marks) === code, `${id}: 부호가 판과 같은 방식이에요`);
+    } else if (p.type === 'slither') {
+      ok(sliCount(p.rows, p.cols, p.clues) === 1, `${id}: 격자 판의 답이 하나예요`);
+      const marks = code.split('').map(Number);
+      const g = sliGeom(p.rows, p.cols);
+      ok(marks.length === g.edgeCount, `${id}: 시드의 답이 변의 수와 같아요 (${marks.length}/${g.edgeCount})`);
+      ok(sliSolved(p, marks), `${id}: 시드의 답이 고리 하나로 규칙을 지켜요`);
+    } else if (p.type === 'nonogram') {
+      const puz = { id: 0, size: p.size, clues: p.clues };
+      const marks = code.split('').map(Number);
+      const lines = nonoLines(p.size, p.clues);
+      ok(!!lines && lines.every((v, i) => (v === 1) === (marks[i] === 1) && v !== -1), `${id}: 칠하는 판이 줄 풀이만으로 하나로 풀려요`);
+      ok(marks.length === p.size * p.size && nonoSolved(puz, marks) && nonoCode(marks, marks.length) === code, `${id}: 시드의 답이 규칙을 지켜요`);
     } else {
       const puz = { size: p.size, cages: p.cages };
       ok(kenCount(puz, 2).count === 1, `${id}: 켄켄 판의 답이 하나예요`);
@@ -375,6 +389,11 @@ const cardAt = new Map<string, string>();
   // every lock that says where it is must have a spot there
   const steps2: Record<string, { at?: string }> = {};
   for (const r of Object.values(reveals)) Object.assign(steps2, r?.ep3?.steps ?? {});
+  // 방 그림의 자리에서 줍는 카드가 자리 없이 나가면, 방에 가기도 전에 증거함에 들어가요
+  const cardAt = new Map(Object.values(reveals).flatMap((r) => (r?.clues ?? []).map((c) => [c.id, c.at] as const)));
+  const inPair = new Set(Object.values(reveals).flatMap((r) => (r?.clues ?? []).flatMap((c) => c.from ?? [])));
+  const loose = spots.filter(({ at, s }) => s.card && !inPair.has(s.card) && cardAt.get(s.card) !== at).map(({ s }) => s.card!);
+  ok(loose.length === 0, `방에 놓인 단서 카드는 그 방에서 찾아야 들어와요${loose.length ? ` (${loose.join(', ')})` : ''}`);
   const placed = Object.entries(steps2).filter(([, st]) => (st?.at ?? '').startsWith('@'));
   const onSpot = new Set(spots.map(({ s }) => s.lock).filter(Boolean) as string[]);
   const unreachable = placed.filter(([id]) => !onSpot.has(id)).map(([id]) => id);

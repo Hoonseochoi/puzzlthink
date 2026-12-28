@@ -17,6 +17,9 @@ import type { LockFeedback } from '../missingStudy/Locks';
 import HitoriBoard from '../logic/HitoriBoard';
 import LightUpBoard from '../logic/LightUpBoard';
 import KenKenBoard from '../logic/KenKenBoard';
+import NonogramBoard, { type NonoTool } from '../logic/NonogramBoard';
+import { isSolved as nonoSolved, encodeCells as nonoCode } from '@/lib/nonogram';
+import { SlitherLock } from '../missingStudy/Puzzles';
 import PlateRules3, { markRulesSeen, rulesSeen } from './PlateRules3';
 
 const GOLD = '#d4b06a';
@@ -78,7 +81,9 @@ export default function PlateLock3({ spec, plate, onSubmit }: {
       {plate.type === 'sudoku4' ? <Sudoku4Pad plate={plate} done={done} onFilled={onFilled} />
         : plate.type === 'hitori' ? <HitoriPad plate={plate} done={done} onFilled={onFilled} />
           : plate.type === 'lightup' ? <LightUpPad plate={plate} done={done} onFilled={onFilled} />
-            : <KenKenPad plate={plate} done={done} onFilled={onFilled} />}
+            : plate.type === 'slither' ? <SlitherPad plate={plate} done={done} onFilled={onFilled} />
+              : plate.type === 'nonogram' ? <NonogramPad plate={plate} done={done} onFilled={onFilled} />
+              : <KenKenPad plate={plate} done={done} onFilled={onFilled} />}
       <div className="flex items-center gap-2">
         {sent && state === 'idle' && <button type="button" onClick={() => void send(sent)} className="ms-press rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f]" style={{ background: GOLD }}>다시 보내기</button>}
       </div>
@@ -102,6 +107,30 @@ function HitoriPad({ plate, done, onFilled }: { plate: Extract<Plate3Board, { ty
   return <div className="flex w-full max-w-[320px] flex-col items-center gap-2">
     <HitoriBoard board={board} marks={marks} readOnly={done} solved={done} onMarks={apply} embedded />
     {!done && <ClearButton onClear={clear} />}
+  </div>;
+}
+
+// Slitherlink keeps its own marks and checks itself by the rules, so it needs no useMarks: it hands over the drawn
+// edges the moment they make one loop that meets every number.
+function SlitherPad({ plate, done, onFilled }: { plate: Extract<Plate3Board, { type: 'slither' }>; done: boolean; onFilled: (code: string) => void }) {
+  const board = useMemo(() => ({ rows: plate.rows, cols: plate.cols, clues: plate.clues }), [plate.rows, plate.cols, plate.clues]);
+  return <div className="flex w-full max-w-[320px] flex-col items-center gap-2">
+    <SlitherLock board={board} solved={done} onSolved={onFilled} embedded onMark={(drawn) => playContestSfx(drawn ? 'cell-o' : 'cell-x')} />
+  </div>;
+}
+
+function NonogramPad({ plate, done, onFilled }: { plate: Extract<Plate3Board, { type: 'nonogram' }>; done: boolean; onFilled: (code: string) => void }) {
+  const [tool, setTool] = useState<NonoTool>('fill');
+  const board = useMemo(() => ({ kind: 'nonogram' as const, size: plate.size, seed: 0, clues: plate.clues, answer: [] }), [plate.size, plate.clues]);
+  const count = plate.size * plate.size;
+  const { marks, apply, clear } = useMarks(count, (m) => (nonoSolved({ id: 0, size: plate.size, clues: plate.clues }, m) ? nonoCode(m, count) : null), onFilled, done);
+  return <div className="flex w-full max-w-[320px] flex-col items-center gap-2">
+    <NonogramBoard board={board} marks={marks} tool={tool} readOnly={done} onMarks={apply} />
+    {!done && <div className="flex items-center gap-2">
+      {(['fill', 'cross'] as const).map((t) => <button key={t} type="button" data-nono-tool={t} aria-pressed={tool === t} onClick={() => { play('tap'); setTool(t); }}
+        className={`ms-press rounded-full px-4 py-2 text-[13px] font-black ${tool === t ? 'text-[#1d160f]' : 'bg-white/10 text-white/70'}`} style={tool === t ? { background: GOLD } : undefined}>{t === 'fill' ? '칠하기' : '✕ 표시'}</button>)}
+      <ClearButton onClear={clear} />
+    </div>}
   </div>;
 }
 

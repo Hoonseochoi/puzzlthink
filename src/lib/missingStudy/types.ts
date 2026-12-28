@@ -450,7 +450,9 @@ export type Plate3Board =
   | { type: 'sudoku4'; givens: number[]; pic?: string }
   | { type: 'lightup'; size: number; cells: number[]; pic?: string }
   | { type: 'kenken'; size: number; cages: { cells: number[]; op: '+' | '-' | '×' | '÷' | '='; target: number }[]; pic?: string }
-  | { type: 'hitori'; size: number; grid: number[]; pic?: string };
+  | { type: 'hitori'; size: number; grid: number[]; pic?: string }
+  | { type: 'slither'; rows: number; cols: number; clues: number[]; pic?: string }
+  | { type: 'nonogram'; size: number; clues: { rows: number[][]; cols: number[][] }; pic?: string };
 
 /** EP.3 v8: two sheets of the same size laid over each other (a checked answer sheet and its key). The player marks
  *  the cells that differ; what the marks draw is the point, so nothing here says what shape it is. `n` is the side,

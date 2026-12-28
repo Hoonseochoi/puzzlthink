@@ -35,6 +35,30 @@ export function markRulesSeen(k: Kind) {
 
 type Cell = { bg?: string; text?: string | number; ink?: string; bulb?: boolean; dot?: boolean; ring?: string; small?: string };
 /** An n×n board of unit cells; `thick` are heavy lines in cell units [x1, y1, x2, y2]. */
+/** A 3×3 slitherlink figure: dots, the drawn edges, the ✕ marks and the numbers, so the card shows the thing itself.
+ *  `h` are horizontal edges as [row, col], `v` vertical as [row, col]; `x` are ✕ marks on horizontal edges. */
+function SlitherFig({ h = [], v = [], x = [], nums = {}, label }: {
+  h?: [number, number][]; v?: [number, number][]; x?: [number, number][]; nums?: Record<number, number>; label: string }) {
+  const n = 3;
+  return (
+    <svg viewBox="-0.3 -0.3 3.6 3.6" role="img" aria-label={label} className="mx-auto block w-full max-w-[92px]">
+      <rect x={-0.3} y={-0.3} width={3.6} height={3.6} fill={PAPER} rx={0.12} />
+      {Object.entries(nums).map(([k, val]) => {
+        const i = Number(k);
+        return <text key={k} x={(i % n) + 0.5} y={Math.floor(i / n) + 0.68} fontSize={0.52} fontWeight={800} fill={INK} textAnchor="middle">{val}</text>;
+      })}
+      {h.map(([r, c], i) => <line key={`h${i}`} x1={c} y1={r} x2={c + 1} y2={r} stroke="#c9972f" strokeWidth={0.13} strokeLinecap="round" />)}
+      {v.map(([r, c], i) => <line key={`v${i}`} x1={c} y1={r} x2={c} y2={r + 1} stroke="#c9972f" strokeWidth={0.13} strokeLinecap="round" />)}
+      {x.map(([r, c], i) => <g key={`x${i}`} stroke="#b4483c" strokeWidth={0.09} strokeLinecap="round">
+        <line x1={c + 0.38} y1={r - 0.12} x2={c + 0.62} y2={r + 0.12} /><line x1={c + 0.62} y1={r - 0.12} x2={c + 0.38} y2={r + 0.12} />
+      </g>)}
+      {Array.from({ length: (n + 1) * (n + 1) }, (_, d) => (
+        <circle key={d} cx={d % (n + 1)} cy={Math.floor(d / (n + 1))} r={0.1} fill={INK} />
+      ))}
+    </svg>
+  );
+}
+
 function Mini({ n, cell, thick = [], label }: { n: number; cell: (i: number) => Cell; thick?: [number, number, number, number][]; label: string }) {
   return (
     <svg viewBox={`-0.06 -0.06 ${n + 0.12} ${n + 0.12}`} role="img" aria-label={label} className="mx-auto block w-full max-w-[92px]">
@@ -115,6 +139,23 @@ function rulesOf(plate: Plate3Board): Rules {
         { fig: cageFig('1−', 3, 2, '빼기 묶음'), text: '− 는 큰 수에서 작은 수를 뺀 값, ÷ 는 큰 수를 작은 수로 나눈 값이에요. 칸 순서는 상관없어요.' },
       ],
       note: '칸을 누른 다음 아래 숫자를 눌러요. 「메모」를 켜면 후보를 작게 적어 둘 수 있어요.',
+    };
+    case 'nonogram': return {
+      title: '칠해서 그림 찾기 (노노그램)',
+      steps: [
+        { fig: <Mini n={3} label="세 칸을 이어서 칠한 줄" cell={(i) => ({ bg: i >= 3 && i < 6 ? '#8a6a2f' : PAPER })} />, text: '줄 바깥의 수는 그 줄에서 이어서 칠하는 칸 수예요. 3이면 세 칸을 붙여서 칠해요.' },
+        { fig: <Mini n={3} label="한 칸씩 떨어진 줄" cell={(i) => ({ bg: i === 3 || i === 5 ? '#8a6a2f' : PAPER })} />, text: '수가 둘이면 두 덩이예요. 1 1은 한 칸, 빈칸, 한 칸이에요. 덩이 사이는 한 칸 넘게 비워요.' },
+      ],
+      note: '가로와 세로가 다 맞으면 풀려요. 비울 칸은 「✕ 표시」로 적어 둘 수 있어요.',
+    };
+    case 'slither': return {
+      title: '한 고리로 잇기 (슬리더링크)',
+      steps: [
+        { fig: <SlitherFig label="점과 점 사이" h={[[1, 1]]} v={[[1, 1]]} x={[[2, 2]]} />, text: '점과 점 사이에 선을 그어요. 끌면 그어지고, 선을 누르면 ✕(여기엔 선이 없다는 표시)가 돼요.' },
+        { fig: <SlitherFig label="칸의 숫자" nums={{ 4: 2 }} h={[[1, 1]]} v={[[1, 1]]} />, text: '칸에 적힌 숫자는 그 칸을 둘러싼 네 변 중 선이 몇 개인지예요. 여기 2는 왼쪽 변과 위쪽 변, 둘이에요. 숫자가 없는 칸은 몇 개든 괜찮고요.' },
+        { fig: <SlitherFig label="고리 하나" h={[[0, 0], [0, 1], [2, 0], [2, 1]]} v={[[0, 0], [1, 0], [0, 2], [1, 2]]} />, text: '선은 전부 이어져서 고리 하나가 돼야 해요. 끊긴 데도, 갈라지는 데도 없어야 하고요.' },
+      ],
+      note: '숫자가 맞으면 초록, 넘으면 빨강으로 바뀌어요. 고리 하나가 되면 바로 풀려요.',
     };
     case 'hitori': return {
       title: '지우는 판 (히토리)',
