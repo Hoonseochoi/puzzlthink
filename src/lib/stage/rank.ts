@@ -4,7 +4,7 @@ import type { Note, NoteKind } from './chart';
 import type { Judge } from './play';
 import { barSeconds, notesOf, type Diff, type Song } from './songs';
 
-/** 순위를 켜는 스위치. 마이그레이션과 채보, 비공개 기준값이 서버에 올라간 다음에 켜요. 꺼져 있으면 서버를 전혀 부르지 않아요. */
+/** 랭킹과 인기차트를 켜는 스위치. 마이그레이션과 채보, 비공개 기준값이 서버에 올라간 다음에 켜요. 꺼져 있으면 서버를 전혀 부르지 않아요. */
 export const RANK_ON: boolean = true;
 
 export const JUDGES: readonly Judge[] = ['perfect', 'great', 'good', 'miss'];
