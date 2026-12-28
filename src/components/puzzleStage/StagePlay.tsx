@@ -42,7 +42,7 @@ export default function StagePlay({ song, diff, onEnd, onQuit, onSkip }: { onSki
     const judged = (c: number) => heard(c) - touch;
 
     const size = () => {
-      const b = el.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
+      const b = el.getBoundingClientRect(); if (!b.width || !b.height) return; /* 화면에서 빠지는 순간 */ dpr = Math.min(2, window.devicePixelRatio || 1);
       el.width = Math.round(b.width * dpr); el.height = Math.round(b.height * dpr); field = fieldOf(b.width, b.height);
     };
     const paint = () => {
