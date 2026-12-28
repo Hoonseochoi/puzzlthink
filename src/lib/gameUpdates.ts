@@ -42,8 +42,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       },
       {
         date: '12/28', icon: Percent,
-        ko: { title: '솔로 순위에 문제수 가점이 생겼어요', desc: '이제 정답률에 문제수 가점을 더해 겨뤄요. 10문제마다 1%, 최대 5%까지 더해지고 합계는 100%를 넘지 않아요.' },
-        en: { title: 'A bonus for answering more in solo', desc: 'Solo is now ranked by accuracy plus a bonus: 1% for every 10 questions, up to 5%, and never above 100% in all.' },
+        ko: { title: '솔로 순위에 문제수 가점이 생기고, 20문제부터 올라요', desc: '이제 정답률에 문제수 가점을 더해 겨뤄요. 10문제마다 1%, 최대 5%까지 더해지고 합계는 100%를 넘지 않아요. 순위에 오르는 기준도 50문제에서 20문제로 내렸어요.' },
+        en: { title: 'A bonus for answering more in solo, and the ranking opens at 20', desc: 'Solo is now ranked by accuracy plus a bonus: 1% for every 10 questions, up to 5%, and never above 100% in all. You now enter the ranking after 20 questions instead of 50.' },
       },
       {
         date: '12/28', icon: Sparkles,

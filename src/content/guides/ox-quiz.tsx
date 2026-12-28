@@ -79,7 +79,7 @@ const guide: GameGuide = {
         { type: 'h3', text: '솔로: 정답률 대결' },
         { type: 'list', items: [
           '오늘의 도전과는 다른 문제가 난이도와 순서를 섞어 나와요. **틀려도 끝나지 않고**, 같은 문제는 한 번만 나와요.',
-          '정해진 수(보통 50문제) 이상 풀면 순위에 올라요. 점수는 **정답률 + 문제수 가점**이에요. 가점은 10문제마다 1%, 최대 5%이고 합계는 100%를 넘지 않아요. 같으면 많이 푼 사람, 그다음은 빨리 답한 사람이 위예요.',
+          '정해진 수(보통 20문제) 이상 풀면 순위에 올라요. 점수는 **정답률 + 문제수 가점**이에요. 가점은 10문제마다 1%, 최대 5%이고 합계는 100%를 넘지 않아요. 같으면 많이 푼 사람, 그다음은 빨리 답한 사람이 위예요.',
           '문제가 나온 동안 화면을 나가면 그 문제만 틀린 것이 되고, 나머지 기록은 그대로예요.',
           '솔로에서 50문제를 맞히면 「걸어 다니는 백과」 아이콘을 받아요.',
         ] },
@@ -165,7 +165,7 @@ const guide: GameGuide = {
         { type: 'h3', text: 'Solo: a contest of accuracy' },
         { type: 'list', items: [
           'Different questions from the daily ones, with levels and order all mixed up. **A wrong answer ends nothing**, and no question comes twice.',
-          'After a set number of answers (normally 50) you enter the ranking. Your score is **accuracy plus a bonus**: 1% for every 10 questions, 5% at most, and never above 100% in all. On a tie, more answers win, then less time.',
+          'After a set number of answers (normally 20) you enter the ranking. Your score is **accuracy plus a bonus**: 1% for every 10 questions, 5% at most, and never above 100% in all. On a tie, more answers win, then less time.',
           'Leave the screen while a question is running and only that question counts as wrong.',
           'Fifty right answers in solo earn the Walking Encyclopedia icon.',
         ] },
