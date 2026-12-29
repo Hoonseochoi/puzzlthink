@@ -44,9 +44,12 @@ export default function StagePlay({ song, diff, onBegin, onEnd, onQuit, onSkip }
 
     const size = () => {
       const b = el.getBoundingClientRect(); if (!b.width || !b.height) return; /* 화면에서 빠지는 순간 */ dpr = Math.min(2, window.devicePixelRatio || 1);
-      el.width = Math.round(b.width * dpr); el.height = Math.round(b.height * dpr); field = fieldOf(b.width, b.height); warm(field, dpr, song.art, look);
+      const wide = Math.round(b.width * dpr), tall = Math.round(b.height * dpr);
+      if (el.width === wide && el.height === tall && field.w === b.width && field.h === b.height) return; // 크기를 다시 넣으면 그림이 지워져요
+      el.width = wide; el.height = tall; field = fieldOf(b.width, b.height); warm(field, dpr, song.art, look);
     };
     const paint = () => {
+      if (field.laneW <= 0) return; // 아직 크기를 못 쟀어요
       const c = now(), s = seen(c);
       draw(g, field, dpr, { run, t: s, fall, beat, offset: song.offset, grid: song.grid, tint: song.art, look, pressed: [...fingers.values()], fx, keys });
       if (scoreEl.current) scoreEl.current.textContent = run.score.toLocaleString('en-US');
@@ -95,6 +98,7 @@ export default function StagePlay({ song, diff, onBegin, onEnd, onQuit, onSkip }
     const still = (e: Event) => e.preventDefault();
     const ctx = audioContext(), cut = () => { if (ctx && ctx.state !== 'running') pause(); };   // 전화가 오거나 이어폰이 빠졌을 때
 
+    size(); // 받아 둔 곡은 ResizeObserver 보다 먼저 시작해요. 크기 없이 첫 그림을 그리면 거기서 멈춰요
     const ro = new ResizeObserver(() => { size(); if (!playing) paint(); }); ro.observe(el);
     el.addEventListener('pointerdown', down); window.addEventListener('pointermove', slide); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     el.addEventListener('touchstart', still, { passive: false }); el.addEventListener('contextmenu', still);

@@ -36,6 +36,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
     items: [
       {
+        date: '12/29', icon: Wrench,
+        ko: { title: '다시 칠 때 무대가 비어 보이던 문제를 고쳤어요', desc: '한 번 친 곡을 이어서 다시 열면 노트와 레일 없이 배경만 나오고 멈추는 일이 있었어요. 이제 몇 번을 다시 쳐도 바로 시작돼요. 불편을 드려 죄송해요.' },
+        en: { title: 'Fixed an empty stage when playing again', desc: 'Opening a song a second time could show only the background, with no notes or lanes. You can now replay as often as you like. Sorry for the trouble.' },
+      },
+      {
         date: '12/29', icon: BellRing,
         ko: { title: '1위와 풀콤보 소식이 퍼즐띵 전체에 떠요', desc: '어려움에서 곡 1위나 종합 1위에 오르거나, 풀콤보나 S를 처음 달성하면 화면 맨 위 알림과 메인의 새 소식에 닉네임이 나와요. 명예의 전당에서 이름을 숨긴 분은 나오지 않아요.' },
         en: { title: 'New #1s and full combos are now site news', desc: 'On Hard, taking #1 on a song or overall, your first full combo or your first S shows your nickname in the alert at the top of every page and in the news on the home page. Players who hide their name from the Hall of Fame are never shown.' },
