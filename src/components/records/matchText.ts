@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { type MatchDetail, type MatchKind, type MatchResult, matchGame } from '@/lib/matchRecords';
 import type { GameId } from '@/lib/stats';
 
-const LEVELS = new Set(['easy', 'normal', 'hard', 'hell']);
+const LEVELS = new Set(['easy', 'normal', 'hard', 'hell', 'top']);
 const ENDINGS = new Set(['resign', 'timeout', 'abandon']);
 
 /** The words of a match: game, opponent, result and a short line of detail. Shared by 내 대전 기록 and the 복기 page. */

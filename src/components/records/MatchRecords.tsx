@@ -18,7 +18,7 @@ const SELECT = 'min-w-0 flex-1 rounded-full border border-black/10 bg-white px-3
 const MORE = 'mx-auto mt-4 flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-5 py-2.5 text-xs font-black text-black/70 hover:bg-black/[0.04] disabled:opacity-50';
 const RESULT_TONE = { win: 'bg-[#1f9d63] text-white', loss: 'bg-[#e5e0d4] text-black/55', draw: 'bg-[#e8a33c] text-white' } as const;
 const KINDS: MatchKind[] = ['ai', 'open', 'friend'];
-const LEVELS = ['easy', 'normal', 'hard', 'hell'];
+const LEVELS = ['easy', 'normal', 'hard', 'hell', 'top'];
 /** Cards shown before 모든 게임 보기. */
 const FIRST_CARDS = 6;
 /** Survival and place games: a "win rate" there is not comparable with a two-player game's. */

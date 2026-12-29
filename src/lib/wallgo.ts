@@ -2,8 +2,9 @@ export const BOARD_SIZE = 7;
 
 export type PlayerId = 0 | 1 | 2;
 export type Direction = 'up' | 'right' | 'down' | 'left';
-/** 'hell' (매우 어려움) is 1:1 only and runs in src/lib/wallgoHell.ts; elsewhere it plays like 'hard'. */
-export type AiDifficulty = 'easy' | 'normal' | 'hard' | 'hell';
+/** 'hell' (매우 어려움) is 1:1 only and runs in src/lib/wallgoHell.ts; elsewhere it plays like 'hard'.
+ *  'top' (1위 스타일) is 1:1 only too: src/lib/wallgoStyle.ts. Its games are saved under that word, so they are never 매우 어려움 wins. */
+export type AiDifficulty = 'easy' | 'normal' | 'hard' | 'hell' | 'top';
 export type Position = { row: number; col: number };
 /** 벽바둑 II gives every player a square piece (straight 1–2) and a round piece (1, then may turn 90° for 1 more). */
 export type PieceKind = 'square' | 'circle';

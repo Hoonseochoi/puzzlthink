@@ -611,7 +611,11 @@ export function hellSearch(req: HellRequest): HellResult {
     // Restore the root position after an abort mid-tree.
     load(req);
   }
-  const result = { depth: depthDone, score: bestScore, nodes };
+  return resultOf(bestMove, { depth: depthDone, score: bestScore, nodes });
+}
+
+/** A root move in the rule engine's terms (the root position must be loaded). */
+function resultOf(bestMove: number, result: { depth: number; score: number; nodes: number }): Exclude<HellResult, null> {
   if (bestMove & PLACE_FLAG) {
     const kind: PieceKind | undefined = variant === 2 ? 'square' : undefined;
     return { type: 'place', position: posOf(bestMove & 63), ...(kind ? { kind } : {}), ...result };
@@ -627,4 +631,73 @@ export function hellSearch(req: HellRequest): HellResult {
     direction: DIR_NAMES[dir],
     ...result,
   };
+}
+
+export type HellRanked = {
+  /** Every move the search rates within `margin` of its best one, best first. Placements have `cell`, moves the rest. */
+  moves: { score: number; cell?: number; pieceId?: string; from?: number; to?: number; dir?: number; result: Exclude<HellResult, null> }[];
+  depth: number; nodes: number;
+  /** The game is decided (read to its end, or a forced win or loss found): the order of `moves` is final. */
+  decided: boolean;
+} | null;
+
+/**
+ * The same search, but with a true score for every root move close to the best one, not only for the best
+ * (hellSearch only proves that the others are no better). Used by the 1위 스타일 AI and the 스타일 analysis.
+ */
+export function hellRank(req: HellRequest, margin: number, rootWidth = HELL_TUNING.rootWidth): HellRanked {
+  load(req);
+  ttGeneration += 1;
+  ttFlag.fill(0); // positions kept from an earlier search would hide that this one is not read to the end (`decided`)
+  salt = (req.seed ?? Math.floor(Math.random() * 0x7fffffff)) | 0;
+  nodes = 0;
+  const start = now();
+  deadline = start + req.timeMs;
+  nodeBudget = req.maxNodes ?? Infinity;
+  const a = analyze();
+  if (a.terminal) return null;
+  const rootMoves = moveBuf[0], rootScores = scoreBuf[0];
+  let count = generate(rootMoves);
+  if (!count) return null;
+  const me = side;
+  for (let k = 0; k < count; k += 1) {
+    make(rootMoves[k], 0);
+    const ca = analyze();
+    if (ca.terminal) rootScores[k] = terminalValue(ca, me, 1);
+    else { const v = evaluate(ca); rootScores[k] = side === me ? v : -v; }
+    unmake(rootMoves[k], 0);
+  }
+  sortMoves(rootMoves, rootScores, count);
+  if (!(allPlaced() && a.contested <= HELL_TUNING.endgameContested) && count > rootWidth) count = rootWidth;
+  let list = Array.from({ length: count }, (_, k) => ({ m: rootMoves[k], s: rootScores[k] }));
+  let depthDone = 1, decided = false;
+  try {
+    for (let depth = 2; depth <= 60; depth += 1) {
+      heuristicUsed = false;
+      let best = -Infinity;
+      const next: { m: number; s: number }[] = [];
+      for (const { m } of list) {
+        const floor = best - margin; // below this a bound is enough
+        make(m, 0);
+        let v: number;
+        try { v = side === me ? negamax(depth - 1, floor, Infinity, 1, false) : -negamax(depth - 1, -Infinity, -floor, 1, false); } finally { unmake(m, 0); }
+        next.push({ m, s: v });
+        if (v > best) best = v;
+      }
+      list = next.sort((x, y) => y.s - x.s);
+      depthDone = depth;
+      if (!heuristicUsed) { decided = true; break; }
+      if (Math.abs(best) >= WIN / 2 && depth >= 4) { decided = true; break; }
+      if (now() - start > req.timeMs * 0.45) break;
+    }
+  } catch (error) {
+    if (!(error instanceof Abort)) throw error;
+    load(req);
+  }
+  const best = list[0].s, shared = { depth: depthDone, nodes };
+  const moves = list.filter((x) => x.s >= best - margin).map(({ m, s: score }) => {
+    const result = resultOf(m, { ...shared, score });
+    return m & PLACE_FLAG ? { score, cell: m & 63, result } : { score, pieceId: pId[m >> 8], from: pCell[m >> 8] as number, to: (m >> 2) & 63, dir: m & 3, result };
+  });
+  return { moves, ...shared, decided };
 }

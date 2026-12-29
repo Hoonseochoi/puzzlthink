@@ -37,12 +37,14 @@ import {
   sameMove,
 } from '@/lib/wallgo';
 import { askHell, cancelHell } from '@/lib/wallgoHellClient';
+import type { StyleResult } from '@/lib/wallgoStyle';
 import LanguageSwitcher from './LanguageSwitcher';
 import GameMusic from '@/components/gameMusic';
 import WallGoBoard from './WallGoBoard';
 import ResultActions from './ResultActions';
 import { EndRevealGate } from './ui/EndReveal';
 import WallGoScoreStrip from './WallGoScoreStrip';
+import WallGoStyleScene, { type StyleScene } from './WallGoStyleScene';
 import WallGoCharacter, { WallGoVariant } from './WallGoCharacter';
 import { MyPieces } from './PieceStone';
 import WallGoTutorial from './WallGoTutorial';
@@ -60,6 +62,11 @@ const DIFFICULTIES: AiDifficulty[] = ['easy', 'normal', 'hard'];
 /** 매우 어려움 is 1:1 only. */
 const HELL_BUTTON = 'bg-[#1a0306] text-[#ff2b45] ring-1 ring-[#ff1f3d] shadow-[0_0_22px_rgba(255,25,60,.55),inset_0_0_14px_rgba(255,25,60,.25)]';
 const HELL_BUTTON_IDLE = 'border border-[#ff1f3d]/35 bg-[#120205] text-[#ff4d5e]/75 hover:text-[#ff2b45] hover:shadow-[0_0_14px_rgba(255,25,60,.35)]';
+/** 1위 스타일, 1:1 only as well: gold, the site's colour for a first place. */
+const TOP_BUTTON = 'bg-[#1a1405] text-[#ffcf6b] ring-1 ring-[#ffcf6b] shadow-[0_0_18px_rgba(255,207,107,.35)]';
+const TOP_BUTTON_IDLE = 'border border-[#ffcf6b]/30 bg-[#ffcf6b]/[0.04] text-[#ffcf6b]/75 hover:text-[#ffcf6b]';
+/** The two AIs that search in the worker (wallgoHellClient.ts) and play 1:1 only. */
+const searches = (level: AiDifficulty) => level === 'hell' || level === 'top';
 type MatchRecord = { id: number; won: boolean; score: number; difficulty: AiDifficulty; date: string; mode?: ModeId };
 
 /** 벽바둑 (variant 1) and 벽바둑 II (variant 2) vs AI. II: square/round pieces, no staying put, the wall break crosses a wall on the path. */
@@ -105,6 +112,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
   const [showTutorial, setShowTutorial] = useState(false);
   const [gameNo, setGameNo] = useState(0); // bumps on every new game, so the replay starts over
   const [replaying, setReplaying] = useState(false);
+  const [styleScene, setStyleScene] = useState<StyleScene | null>(null); // the 1위 스타일 AI's most typical turn so far
   // 전체 모드 from the start; once the first stone is down, leaving loses the game (src/components/focus).
   const begun = phase === 'playing' || (phase === 'placement' && placementIndex > 0);
   useFocusPlay(phase !== 'finished', phase !== 'finished' && begun ? 'game' : false);
@@ -168,13 +176,13 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
 
   const resetGame = (wantedDifficulty: AiDifficulty = difficulty, nextModeId: ModeId = modeId) => {
     const nextMode = MODES[nextModeId];
-    const nextDifficulty: AiDifficulty = wantedDifficulty === 'hell' && nextModeId !== 'two' ? 'hard' : wantedDifficulty;
+    const nextDifficulty: AiDifficulty = searches(wantedDifficulty) && nextModeId !== 'two' ? 'hard' : wantedDifficulty;
     cancelHell();
     // A tower floor starts with me, unless its challenge is to play second (the AI places and moves first).
     const first: PlayerId = nextModeId === 'two' ? (tower ? (tower.challenge?.kind === 'second' ? 1 : 0) : Math.random() < 0.5 ? 0 : 1) : 0;
     const nextOrder = placementOrder(nextMode, first);
     if (!tower) try { localStorage.setItem(MODE_KEY, nextModeId); } catch { /* Optional preference. */ }
-    setGameNo((n) => n + 1); setReplaying(false);
+    setGameNo((n) => n + 1); setReplaying(false); setStyleScene(null);
     setModeId(nextModeId); setOrder(nextOrder);
     setDifficulty(nextDifficulty); setPieces(nextMode.fixedPieces); setWalls(new Set()); setPlacementIndex(0); setPhase('placement');
     setCurrentPlayer(nextOrder[0]); setTurnStep('move'); setSelectedPieceId(null); setMovedPieceId(null);
@@ -191,9 +199,9 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
       const params = new URLSearchParams(window.location.search);
       const requested = params.get('mode');
       const wanted = requested === 'two' || requested === 'three' ? requested : localStorage.getItem(MODE_KEY);
-      // ?difficulty=hell (헬모드 links) starts the 1:1 매우 어려움 game directly.
-      const hell = params.get('difficulty') === 'hell' && wanted === 'two';
-      if (wanted === 'two') resetGame(hell ? 'hell' : difficulty, 'two');
+      // ?difficulty=hell (헬모드 links) starts the 1:1 매우 어려움 game directly; ?difficulty=top the 1위 스타일 one.
+      const linkedLevel = wanted === 'two' ? (['hell', 'top'] as const).find((level) => level === params.get('difficulty')) : undefined;
+      if (wanted === 'two') resetGame(linkedLevel ?? difficulty, 'two');
       const linked = params.has('difficulty');
       params.delete('difficulty');
       if (requested || linked) { params.delete('mode'); window.history.replaceState(null, '', `${window.location.pathname}${params.size ? `?${params}` : ''}${window.location.hash}`); }
@@ -203,6 +211,12 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /** Remembers the AI's turn if it showed the style more than any before it. */
+  const keepScene = (result: StyleResult, scene: Omit<StyleScene, 'habit' | 'score' | 'turn'>) => {
+    const { habit, habitScore: score = 0 } = result ?? {};
+    if (habit) setStyleScene((kept) => (kept && kept.score >= score ? kept : { ...scene, habit, score, turn: phase === 'placement' ? 0 : turnNumber }));
+  };
 
   const finishOrAdvance = (nextPieces: Piece[], nextWalls: Set<string>, actingPlayer: PlayerId, log: string) => {
     const nextTerritory = getTerritory(nextPieces, nextWalls, mode.totalPieces);
@@ -239,18 +253,20 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
       advancePlacement(nextPieces);
     };
     const timer = window.setTimeout(() => {
-      if (difficulty === 'hell' && modeId === 'two') {
+      if (searches(difficulty) && modeId === 'two') {
         searching = true;
-        void askHell({ variant, pieces, walls: [], toMove: player, placeQueue: order.slice(placementIndex), firstMover: order[0] }).then((result) => {
+        void askHell({ variant, pieces, walls: [], toMove: player, placeQueue: order.slice(placementIndex), firstMover: order[0] }, difficulty === 'top').then((result) => {
           searching = false;
           if (cancelled) return;
-          if (result?.type === 'place' && !isOccupied(pieces, result.position)) place(result.position, result.kind ?? chooseBotKind(mode, pieces, player));
-          else place(chooseBotPlacement(pieces, player, 'hard', mode), chooseBotKind(mode, pieces, player));
+          if (result?.type === 'place' && !isOccupied(pieces, result.position)) {
+            keepScene(result, { pieces: [...pieces, { id: 'scene', player, ...result.position }], walls: [], to: result.position });
+            place(result.position, result.kind ?? chooseBotKind(mode, pieces, player));
+          } else place(chooseBotPlacement(pieces, player, 'hard', mode), chooseBotKind(mode, pieces, player));
         });
         return;
       }
       place(chooseBotPlacement(pieces, player, difficulty, mode), chooseBotKind(mode, pieces, player));
-    }, difficulty === 'easy' ? 380 : difficulty === 'hell' ? 260 : 560);
+    }, difficulty === 'easy' ? 380 : searches(difficulty) ? 260 : 560);
     return () => { cancelled = true; window.clearTimeout(timer); if (searching) cancelHell(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, placementIndex, pieces, order]);
@@ -272,22 +288,23 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
       }));
     };
     const timer = window.setTimeout(() => {
-      if (difficulty === 'hell' && modeId === 'two') {
+      if (searches(difficulty) && modeId === 'two') {
         searching = true;
-        void askHell({ variant, pieces, walls: [...walls], toMove: currentPlayer, placeQueue: [], firstMover: order[0] }).then((result) => {
+        void askHell({ variant, pieces, walls: [...walls], toMove: currentPlayer, placeQueue: [], firstMover: order[0] }, difficulty === 'top').then((result) => {
           searching = false;
           if (cancelled) return;
           // The search works on its own board copy: check its answer against the rules before playing it.
           const legal = result?.type === 'move' ? getMoveOptions(pieces, walls, currentPlayer, false, mode.variant).find((move) => sameMove(move, result.move.pieceId, result.move.to)) : undefined;
           const moved = legal && applyMove(pieces, walls, legal);
           if (result?.type === 'move' && legal && moved && getWallOptions(moved.pieces, moved.walls, legal.pieceId).some((option) => option.key === result.wall)) {
+            keepScene(result, { pieces: moved.pieces, walls: [...moved.walls, result.wall], wall: result.wall, from: legal.from, to: legal.to });
             act({ move: legal, wall: result.wall, direction: result.direction, pieces: moved.pieces, walls: new Set(moved.walls).add(result.wall), value: result.score });
           } else act(chooseBotAction(pieces, walls, currentPlayer, false, 'hard', mode));
         });
         return;
       }
       act(chooseBotAction(pieces, walls, currentPlayer, canBreak(currentPlayer), difficulty, mode));
-    }, difficulty === 'easy' ? 420 : difficulty === 'hell' ? 300 : difficulty === 'hard' ? 900 : 700);
+    }, difficulty === 'easy' ? 420 : searches(difficulty) ? 300 : difficulty === 'hard' ? 900 : 700);
     return () => { cancelled = true; window.clearTimeout(timer); if (searching) cancelHell(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, currentPlayer, pieces, walls, breakAvailable, difficulty, modeId]);
@@ -411,14 +428,14 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
       <aside className="flex flex-col gap-4">
         <section className={`hidden lg:block ${PANEL}`}><div className="mb-3 flex items-center justify-between"><h2 className={PANEL_TITLE}>{t('players')}</h2><span className="rounded-md border border-white/10 px-2.5 py-1 text-[10px] font-bold text-white/60">{t(modeId === 'two' ? 'twoPlayers' : 'threePlayers')}</span></div><div className="space-y-2">{mode.players.map((player) => <div key={player} className={`flex items-center gap-3 rounded-[10px] border p-3 ${currentPlayer === player && phase !== 'finished' ? 'border-[#e0283a]/50 bg-white/[0.04] shadow-[inset_0_0_20px_rgba(224,40,58,.08)]' : 'border-transparent'}`}><WallGoCharacter player={player} className="h-10 shrink-0" /><div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><p className="text-sm font-extrabold">{playerNames[player]}</p>{player !== 0 && <span className="text-[9px] font-black text-white/30">AI</span>}</div><p className="text-[11px] text-white/45">{t('areaPieces', { area: territory.scores[player], pieces: pieces.filter((piece) => piece.player === player).length, total: piecesPerPlayer })}</p></div>{mode.wallBreak && <div className="text-right"><p className="text-[9px] font-bold text-white/35">{t('break')}</p><p className={`text-xs font-black ${breakAvailable[player] ? 'text-[#ff4d5e]' : 'text-white/25'}`}>{t(breakAvailable[player] ? 'ready' : 'used')}</p></div>}</div>)}</div></section>
         {!tower && <section className={PANEL} data-focus-hide={begun ? '' : undefined}><h2 className={PANEL_TITLE}>{t('mode')}</h2><div className="mt-3 grid grid-cols-2 gap-2">{(['three', 'two'] as ModeId[]).map((id) => <button key={id} onClick={() => resetGame(difficulty, id)} className={`rounded-md p-2.5 text-left transition ${modeId === id ? 'bg-[#e0283a] text-white shadow-[0_0_14px_rgba(224,40,58,.4)]' : 'border border-white/10 bg-white/[0.03] text-white/50 hover:text-white'}`}><span className="block text-xs font-extrabold">{t(id === 'two' ? 'modeTwo' : 'modeThree')}</span><span className="mt-0.5 block text-[10px] opacity-70">{tv(id === 'two' ? 'modeTwoDesc' : 'modeThreeDesc')}</span></button>)}</div></section>}
-        {!tower && <section className={PANEL} data-focus-hide={begun ? '' : undefined}><h2 className={PANEL_TITLE}>{t('difficulty')}</h2><div className="mt-3 grid grid-cols-3 gap-2">{DIFFICULTIES.map((level) => <button key={level} onClick={() => resetGame(level)} className={`rounded-md p-2.5 text-xs font-extrabold transition ${difficulty === level ? 'bg-[#e0283a] text-white shadow-[0_0_14px_rgba(224,40,58,.4)]' : 'border border-white/10 bg-white/[0.03] text-white/50 hover:text-white'}`}>{t(`difficulty${level[0].toUpperCase()}${level.slice(1)}`)}</button>)}{modeId === 'two' && <button onClick={() => resetGame('hell')} aria-pressed={difficulty === 'hell'} className={`col-span-3 flex items-center justify-between gap-2 rounded-md px-3 py-2.5 text-left transition ${difficulty === 'hell' ? HELL_BUTTON : HELL_BUTTON_IDLE}`}><span className="text-xs font-black tracking-[0.06em] [text-shadow:0_0_10px_rgba(255,30,60,.7)]">{t('difficultyHell')}</span><span className="text-[10px] font-bold opacity-70">{t('difficultyHellHint')}</span></button>}</div></section>}
+        {!tower && <section className={PANEL} data-focus-hide={begun ? '' : undefined}><h2 className={PANEL_TITLE}>{t('difficulty')}</h2><div className="mt-3 grid grid-cols-3 gap-2">{DIFFICULTIES.map((level) => <button key={level} onClick={() => resetGame(level)} className={`rounded-md p-2.5 text-xs font-extrabold transition ${difficulty === level ? 'bg-[#e0283a] text-white shadow-[0_0_14px_rgba(224,40,58,.4)]' : 'border border-white/10 bg-white/[0.03] text-white/50 hover:text-white'}`}>{t(`difficulty${level[0].toUpperCase()}${level.slice(1)}`)}</button>)}{modeId === 'two' && <button onClick={() => resetGame('hell')} aria-pressed={difficulty === 'hell'} className={`col-span-3 flex items-center justify-between gap-2 rounded-md px-3 py-2.5 text-left transition ${difficulty === 'hell' ? HELL_BUTTON : HELL_BUTTON_IDLE}`}><span className="text-xs font-black tracking-[0.06em] [text-shadow:0_0_10px_rgba(255,30,60,.7)]">{t('difficultyHell')}</span><span className="text-[10px] font-bold opacity-70">{t('difficultyHellHint')}</span></button>}{modeId === 'two' && <button onClick={() => resetGame('top')} aria-pressed={difficulty === 'top'} className={`col-span-3 rounded-md px-3 py-2.5 text-left transition ${difficulty === 'top' ? TOP_BUTTON : TOP_BUTTON_IDLE}`}><span className="flex flex-wrap items-baseline justify-between gap-x-2"><span className="text-xs font-black tracking-[0.06em]">{t('difficultyTop')}</span><span className="break-keep text-[10px] font-bold opacity-70">{tv('difficultyTopHint')}</span></span><span className="mt-1 block break-keep text-[11px] font-bold leading-relaxed text-white/60">{tv('difficultyTopDesc')}</span></button>}</div></section>}
         <section data-focus-hide className="rounded-[14px] border border-[#e0283a]/30 bg-black/60 p-5"><div className="mb-4 flex items-center gap-2"><Sparkles size={15} className="text-[#ff4d5e]" /><h2 className={PANEL_TITLE}>{t('howToPlay')}</h2></div><ol className="space-y-3 text-xs leading-relaxed text-white/65">{(modeId === 'two' ? ['duelRule1', 'rule1', 'rule2', 'duelRule3'] : ['rule1', 'rule2', 'rule3']).map((key, index) => <li key={key} className="flex gap-3"><span className="font-mono text-[#ff4d5e]">0{index + 1}</span><span>{tv(key)}</span></li>)}</ol></section>
         {!tower && <section data-focus-hide className={`grid grid-cols-3 gap-2 ${PANEL}`}><h2 className={`col-span-3 ${PANEL_TITLE}`}>{t('record')}</h2>{games ? <><div><p className="text-[10px] text-white/35">{t('recordGames')}</p><p className="text-xl font-black">{games}</p></div><div><p className="text-[10px] text-white/35">{t('recordWins')}</p><p className="text-xl font-black text-[#ff4d5e]">{wins}</p></div><div><p className="text-[10px] text-white/35">{t('recordRate')}</p><p className="text-xl font-black">{Math.round(wins / games * 100)}%</p></div></> : <p className="col-span-3 text-xs text-white/40">{t('recordEmpty')}</p>}</section>}
         <section className={`min-h-[142px] ${PANEL}`}><h2 className={`mb-3 ${PANEL_TITLE}`}>{t('matchLog')}</h2><div className="space-y-2">{history.slice(0,4).map((item,index) => <div key={`${item}-${index}`} className="flex gap-2 text-[11px] leading-relaxed text-white/55">{index === 0 ? <span className="mt-1 h-1.5 w-1.5 shrink-0 rotate-45 bg-[#e0283a]" /> : <Check size={11} className="mt-0.5 shrink-0 text-white/25" />}<span>{item}</span></div>)}</div></section>
       </aside>
     </main>
 
-    {phase === 'finished' && winner !== null && !replaying && <EndRevealGate endKey={`${gameNo}`} text={winners.length > 1 ? t('coWin', { players: winners.map((p) => playerNames[p]).join(' · ') }) : winner === 0 ? t('youWin') : t('playerWins', { player: playerNames[winner] })}><div className={MODAL_BACKDROP}><div className="w-full max-w-sm rounded-[16px] border border-white/10 bg-[#121217] p-7 text-center shadow-[0_0_80px_rgba(224,40,58,.25)]"><div className="flex justify-center gap-2">{(winners.length ? winners : [winner]).map((p) => <WallGoCharacter key={p} player={p} className="h-20" />)}</div><p className={`${cinzel.className} mt-5 text-xs font-bold tracking-[0.3em] text-[#ff4d5e]`}>{t('gameOver')}</p><h2 className={`mt-1 text-3xl font-black tracking-tight ${STEEL_TEXT}`}>{winners.length > 1 ? t('coWin', { players: winners.map((p) => playerNames[p]).join(' · ') }) : winner === 0 ? t('youWin') : t('playerWins', { player: playerNames[winner] })}</h2><p className="mt-2 text-sm text-white/50">{t('finalScore', { score: territory.scores[winner], largest: territory.largest[winner] })}</p>{v2 && winners.length === 1 && mode.players.filter((p) => p !== winner && territory.scores[p] === territory.scores[winner]).length > 0 && <p className="mt-1 text-[11px] font-bold text-[#ff4d5e]">{t('v2TieBreak')}</p>}<ResultActions replay={frames.length > 1 && <ReplayButton onClick={() => setReplaying(true)} />} won={winners.length ? winners.includes(0) : winner === 0} onAgain={tower ? undefined : () => resetGame()} gamePath={PATH} primaryClass="rounded-md bg-[#e0283a] text-white shadow-[0_0_20px_rgba(224,40,58,.45)] hover:bg-[#f0354a]" /></div></div></EndRevealGate>}
+    {phase === 'finished' && winner !== null && !replaying && <EndRevealGate endKey={`${gameNo}`} text={winners.length > 1 ? t('coWin', { players: winners.map((p) => playerNames[p]).join(' · ') }) : winner === 0 ? t('youWin') : t('playerWins', { player: playerNames[winner] })}><div className={MODAL_BACKDROP}><div className="w-full max-w-sm rounded-[16px] border border-white/10 bg-[#121217] p-7 text-center shadow-[0_0_80px_rgba(224,40,58,.25)]"><div className="flex justify-center gap-2">{(winners.length ? winners : [winner]).map((p) => <WallGoCharacter key={p} player={p} className="h-20" />)}</div><p className={`${cinzel.className} mt-5 text-xs font-bold tracking-[0.3em] text-[#ff4d5e]`}>{t('gameOver')}</p><h2 className={`mt-1 text-3xl font-black tracking-tight ${STEEL_TEXT}`}>{winners.length > 1 ? t('coWin', { players: winners.map((p) => playerNames[p]).join(' · ') }) : winner === 0 ? t('youWin') : t('playerWins', { player: playerNames[winner] })}</h2><p className="mt-2 text-sm text-white/50">{t('finalScore', { score: territory.scores[winner], largest: territory.largest[winner] })}</p>{v2 && winners.length === 1 && mode.players.filter((p) => p !== winner && territory.scores[p] === territory.scores[winner]).length > 0 && <p className="mt-1 text-[11px] font-bold text-[#ff4d5e]">{t('v2TieBreak')}</p>}{difficulty === 'top' && styleScene && <WallGoStyleScene scene={styleScene} name={playerNames[1]} />}<ResultActions replay={frames.length > 1 && <ReplayButton onClick={() => setReplaying(true)} />} won={winners.length ? winners.includes(0) : winner === 0} onAgain={tower ? undefined : () => resetGame()} gamePath={PATH} primaryClass="rounded-md bg-[#e0283a] text-white shadow-[0_0_20px_rgba(224,40,58,.45)] hover:bg-[#f0354a]" /></div></div></EndRevealGate>}
   </div></MyPieces></WallGoVariant.Provider>;
 }
 
