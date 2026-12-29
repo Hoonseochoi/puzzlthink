@@ -1,14 +1,22 @@
 'use client';
 // 음반 넘기기: 가로로 넘기면 가운데 온 음반이 골라지고, 옆 음반은 비스듬히 누워요. 미리듣기를 한 번 켜면 넘길 때마다 그 음반의 노래로 이어져요.
+// 아래로 끌어내리거나 점들 옆 단추를 누르면 전체 음반이 펼쳐져요 (StageSpread).
 // 소리는 누르기 전에는 나지 않아요 (브라우저도 막고, 갑자기 소리가 나면 놀라니까요).
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
-import { SONGS, previewUrl, type Song } from '@/lib/stage/songs';
+import { ChevronLeft, ChevronRight, LayoutGrid, Pause, Play } from 'lucide-react';
+import { SONGS, previewUrl, type Diff, type Song } from '@/lib/stage/songs';
 import StageCover, { StageBy } from './StageCover';
+import StageSpread, { type Spread } from './StageSpread';
 
-export default function StageShelf({ song, onPick, nameOf }: { song: Song; onPick: (s: Song) => void; nameOf: (s: Song) => string }) {
+/** 이만큼 끌어내리면 다 펼쳐져요 (px) */
+const PULL = 240;
+
+export default function StageShelf({ song, diff, onPick, nameOf }: { song: Song; diff: Diff; onPick: (s: Song) => void; nameOf: (s: Song) => string }) {
   const t = useTranslations('PuzzleStage'), box = useRef<HTMLUListElement>(null), audio = useRef<HTMLAudioElement | null>(null), [on, setOn] = useState(false);
+  /** 전체 음반: 펼치기 시작한 만큼. null 이면 접혀 있어요 */
+  const [spread, setSpread] = useState<number | null>(null), sheet = useRef<Spread>(null), more = useRef<HTMLButtonElement>(null);
   const now = SONGS.indexOf(song), pick = useRef(onPick), here = useRef(now);
   useEffect(() => { pick.current = onPick; here.current = now; });
 
@@ -38,6 +46,28 @@ export default function StageShelf({ song, onPick, nameOf }: { song: Song; onPic
     return () => { cancelAnimationFrame(raf); window.clearTimeout(timer); ro.disconnect(); el.removeEventListener('scroll', scroll); };
   }, [go, pose]);
 
+  // 아래로 끌기: 화면이 맨 위에 있고 첫 움직임이 아래쪽일 때만 우리가 받아요. 그래야 옆으로 넘기기와 화면 내리기는 그대로고, 당겨서 새로고침은 걸리지 않아요
+  useEffect(() => {
+    const el = box.current!; let id = -1, x = 0, y = 0, mine = false, v = 0, last = 0, at = 0;
+    const find = (l: TouchList) => [...l].find((q) => q.identifier === id);
+    const down = (e: TouchEvent) => { if (e.touches.length > 1) return; const q = e.touches[0]; id = q.identifier; x = q.clientX; y = last = q.clientY; at = e.timeStamp; v = 0; mine = false; };
+    const move = (e: TouchEvent) => {
+      const q = find(e.touches); if (!q) return;
+      const dx = q.clientX - x, dy = q.clientY - y;
+      if (!mine) {
+        if (!dx && !dy) return;
+        if (dy <= Math.abs(dx) || window.scrollY > 1 || !e.cancelable) { id = -1; return; }
+        mine = true; flushSync(() => setSpread(0));
+      }
+      e.preventDefault(); v = v * 0.6 + ((q.clientY - last) / Math.max(1, e.timeStamp - at)) * 0.4; last = q.clientY; at = e.timeStamp;
+      sheet.current?.drag(Math.max(0, Math.min(1, dy / PULL)));
+    };
+    const up = (e: TouchEvent) => { if (id < 0 || find(e.touches)) return; id = -1; if (mine) { mine = false; const far = last - y > PULL * 0.3; requestAnimationFrame(() => sheet.current?.settle(e.type === 'touchend' && (v > 0.35 || (far && v > -0.2)))); } };
+    el.addEventListener('touchstart', down, { passive: true }); el.addEventListener('touchmove', move, { passive: false }); el.addEventListener('touchend', up); el.addEventListener('touchcancel', up);
+    return () => { el.removeEventListener('touchstart', down); el.removeEventListener('touchmove', move); el.removeEventListener('touchend', up); el.removeEventListener('touchcancel', up); };
+  }, []);
+  const openAll = () => { setSpread(0); requestAnimationFrame(() => requestAnimationFrame(() => sheet.current?.settle(true))); };
+
   // 미리듣기: 켜 두면 음반을 따라가요. 화면을 떠나거나 다른 앱으로 가면 멈춰요
   const play = useCallback((s: Song) => { const a = audio.current ?? (audio.current = new Audio()); a.loop = true; a.volume = 0.8; const src = previewUrl(s); if (!a.src.endsWith(src)) a.src = src; a.play().catch(() => setOn(false)); }, []);
   const toggle = () => { if (on) audio.current?.pause(); else play(song); setOn(!on); };
@@ -46,12 +76,13 @@ export default function StageShelf({ song, onPick, nameOf }: { song: Song; onPic
 
   const arrow = 'absolute top-[calc(50%-18px)] z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-(--ink) shadow-md disabled:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:flex';
   return (
-    <div className="relative -mb-9" onKeyDown={(e) => { const by = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (by && SONGS[now + by]) { e.preventDefault(); go(now + by); } }}>
-      <ul ref={box} aria-label={t('shelf')} className="relative flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-14 pt-5 [--w:min(56vw,38dvh,270px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ paddingInline: 'calc(50% - var(--w) / 2)' }}>
+    <>
+    <div className="relative -mb-[52px]" onKeyDown={(e) => { const by = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (by && SONGS[now + by]) { e.preventDefault(); go(now + by); } }}>
+      <ul ref={box} aria-label={t('shelf')} className={`relative flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-14 pt-5 [--w:min(56vw,38dvh,270px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${spread === null ? '' : 'invisible'}`} style={{ paddingInline: 'calc(50% - var(--w) / 2)' }}>
         {SONGS.map((s, i) => { const mid = i === now; return (
           <li key={s.id} className="relative w-(--w) shrink-0 snap-center">
             <div className="relative will-change-transform">
-              <div aria-hidden className="absolute inset-[3%]"><div className={`h-full w-full rounded-full bg-[repeating-radial-gradient(circle,#2b2b2e_0_3px,#161618_3px_6px)] ${mid && on ? 'animate-[spin_4s_linear_infinite] motion-reduce:animate-none' : ''}`}><i className="absolute inset-[33%] rounded-full" style={{ background: `conic-gradient(${s.art.main}, ${s.art.neon}, ${s.art.main})` }} /></div></div>
+              <div aria-hidden className={`absolute inset-[3%] visible transition-opacity duration-200 ${spread === null ? '' : 'opacity-0'}`}><div className={`h-full w-full rounded-full bg-[repeating-radial-gradient(circle,#2b2b2e_0_3px,#161618_3px_6px)] ${mid && on ? 'animate-[spin_4s_linear_infinite] motion-reduce:animate-none' : ''}`}><i className="absolute inset-[33%] rounded-full" style={{ background: `conic-gradient(${s.art.main}, ${s.art.neon}, ${s.art.main})` }} /></div></div>
               <button type="button" aria-label={mid ? t(on ? 'previewOff' : 'previewOn', { name: nameOf(s) }) : nameOf(s)} aria-pressed={mid ? on : undefined} onClick={() => (mid ? toggle() : go(i))} className="relative block w-full overflow-hidden rounded-2xl shadow-[0_16px_34px_rgba(40,20,60,.3)]">
                 <StageCover song={s} className="block w-full" /><StageBy song={s} />
                 <span aria-hidden className={`absolute bottom-3 right-3 flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-opacity ${mid ? '' : 'opacity-0'}`}>{mid && on ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="translate-x-[1px]" />}</span>
@@ -62,5 +93,11 @@ export default function StageShelf({ song, onPick, nameOf }: { song: Song; onPic
       <button type="button" aria-label={t('prev')} disabled={now === 0} onClick={() => go(now - 1)} className={`${arrow} left-2`}><ChevronLeft /></button>
       <button type="button" aria-label={t('next')} disabled={now === SONGS.length - 1} onClick={() => go(now + 1)} className={`${arrow} right-2`}><ChevronRight /></button>
     </div>
+    <button ref={more} type="button" aria-haspopup="dialog" aria-expanded={spread !== null} onClick={openAll} className="relative z-10 mx-auto -mb-1.5 flex h-11 items-center gap-2 px-3 text-(--main) active:scale-95">
+      <span aria-hidden className="flex gap-1.5">{SONGS.map((s) => <i key={s.id} className={`h-1.5 rounded-full transition-all ${s === song ? 'w-5 bg-(--main)' : 'w-1.5 bg-black/20'}`} />)}</span>
+      <LayoutGrid size={18} aria-hidden /><span className="text-[13px] font-black">{t('allOpen')}</span>
+    </button>
+    {spread !== null && <StageSpread ref={sheet} places={() => [...(box.current?.children ?? [])] as HTMLElement[]} song={song} diff={diff} from={spread} nameOf={nameOf} onPick={(i) => { onPick(SONGS[i]); go(i, false); pose(); }} onGone={() => { setSpread(null); if (document.activeElement === document.body || document.activeElement?.closest('[data-stage-spread]')) more.current?.focus({ preventScroll: true }); }} />}
+    </>
   );
 }
