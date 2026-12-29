@@ -6,11 +6,11 @@
 // The card is painted in the browser (drawCard.ts); no request to the Worker carries a member's numbers.
 //
 // Looking at it early: /recap?preview=1 shows the real card outside the window to the maker's account only (the
-// database decides: year_recap(p_preview)). In development ?preview=heavy|light|one|none|error|guest|before|over also
+// database decides: year_recap(p_preview)). In development ?preview=heavy|solo|light|one|none|error|guest|before|over also
 // shows made-up states without a sign-in.
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowDown, Check, ChevronRight, Download, Link2, RotateCw } from 'lucide-react';
+import { ArrowDown, Check, ChevronRight, Download, Link2, RotateCw, Send } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
@@ -19,7 +19,7 @@ import SocialShareButtons from '@/components/ui/SocialShareButtons';
 import type { CatalogGame } from '@/lib/gameCatalog';
 import { countShareEvent } from '@/lib/kakaoShare';
 import { useNow } from '@/lib/useNow';
-import { RECAP_PATH, type CardText, type RecapData, cardText, fetchRecap, recapGame, recapNumber, recapPhase, recapShareText } from '@/lib/yearRecap';
+import { RECAP_PATH, type CardText, type RecapData, type RecapView, cardText, fetchRecap, recapGame, recapNumber, recapPhase, recapShareText, recapViews } from '@/lib/yearRecap';
 import { RECAP_COPY } from './copy';
 import { drawRecapCard } from './drawCard';
 
@@ -29,8 +29,11 @@ type State = 'loading' | 'before' | 'over' | 'guest' | 'error' | RecapData;
 const DEV = process.env.NODE_ENV === 'development';
 /** Made-up members for development. */
 const SAMPLES: Record<string, RecapData> = DEV ? {
-  heavy: { plays: 1284, days: 38, clears: 971, wins: 64, games: 27, top: { game: 'masyu', plays: 412 }, best: { game: 'masyu', ms: 70_400 }, floor: 47 },
-  light: { plays: 14, days: 3, clears: 0, wins: 6, games: 4, top: { game: 'wallgo2', plays: 7 } },
+  heavy: { plays: 1284, days: 38, clears: 971, wins: 64, games: 27, top: { game: 'masyu', plays: 412 }, best: { game: 'masyu', ms: 70_400 }, floor: 47,
+    people: { beat: { name: '퍼즐왕뚱이', w: 37, l: 5, game: 'hidden_word_plus', n: 21 }, lost: { name: 'Gomoku_King99', w: 3, l: 18, game: 'point_omok', n: 11 }, even: { w: 8, l: 8, game: 'wallgo2', n: 9 } },
+    rank: { game: 'masyu', plays: 412, pct: 1, place: 3 }, day: { on: '2026-12-14', plays: 128 }, night: 311, streak: 14 },
+  solo: { plays: 397, days: 29, clears: 210, wins: 12, games: 18, top: { game: 'three_doors', plays: 183 }, best: { game: 'ice_delivery', ms: 80_000 }, floor: 5, rank: { game: 'three_doors', plays: 183, pct: 4 }, day: { on: '2026-12-24', plays: 41 }, night: 22 },
+  light: { plays: 14, days: 3, clears: 0, wins: 6, games: 4, top: { game: 'wallgo2', plays: 7 }, people: { beat: { name: '봄', w: 4, l: 0, game: 'wallgo2', n: 4 } } },
   one: { plays: 1, days: 1, clears: 0, wins: 0, games: 1, top: { game: 'hidden_word', plays: 1 } },
   none: { plays: 0, days: 0, clears: 0, wins: 0, games: 0 },
 } : {};
@@ -106,10 +109,16 @@ function CardPicture({ card, alt, loading }: { card: Painted | 'failed' | null; 
   );
 }
 
-function ShareBox({ data, card, name }: { data: RecapData; card: Painted | 'failed' | null; name: (k: string) => string }) {
+/** Phones that can hand the picture itself to another app (KakaoTalk, Instagram, X). */
+const canSendFiles = () => {
+  try { return matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] }); } catch { return false; }
+};
+
+function ShareBox({ data, view, hide, card, name }: { data: RecapData; view: RecapView; hide: boolean; card: Painted | 'failed' | null; name: (k: string) => string }) {
+  const sends = useSyncExternalStore(noop, canSendFiles, () => false);
   const locale = useLocale(), en = locale === 'en', c = RECAP_COPY[en ? 'en' : 'ko'];
   const [done, setDone] = useState<'saved' | 'copied' | null>(null);
-  const url = `/${locale}${RECAP_PATH}`, share = recapShareText(data, en, name);
+  const url = `/${locale}${RECAP_PATH}`, share = recapShareText(data, view, en, name, hide);
   const flash = (v: 'saved' | 'copied') => { setDone(v); window.setTimeout(() => setDone(null), 1800); };
   const save = async () => {
     if (!card || card === 'failed') return;
@@ -124,12 +133,19 @@ function ShareBox({ data, card, name }: { data: RecapData; card: Painted | 'fail
     document.body.appendChild(a); a.click(); a.remove();
     flash('saved');
   };
+  const send = async () => {
+    if (!card || card === 'failed') return;
+    try { await navigator.share({ files: [new File([card.blob], 'puzzlthink-2026.png', { type: 'image/png' })], text: `${share.text}\n${window.location.origin}${url}` }); } catch { /* closed */ }
+  };
   const copy = async () => {
     try { await navigator.clipboard.writeText(`${window.location.origin}${url}`); countShareEvent('copied', 'play', url); flash('copied'); } catch { /* blocked */ }
   };
   return (
     <div className="grid gap-2.5 lg:mt-6">
-      <button type="button" onClick={save} disabled={!card || card === 'failed'} className={`${BTN} bg-[#ffd84d] text-[#1c0d2b] hover:bg-[#ffe274] disabled:opacity-50`}>
+      {sends && (
+        <button type="button" onClick={send} disabled={!card || card === 'failed'} className={`${BTN} bg-[#ffd84d] text-[#1c0d2b] hover:bg-[#ffe274] disabled:opacity-50`}><Send size={17} />{c.send}</button>
+      )}
+      <button type="button" onClick={save} disabled={!card || card === 'failed'} className={`${BTN} disabled:opacity-50 ${sends ? 'border border-white/25 bg-white/10 text-white hover:bg-white/15' : 'bg-[#ffd84d] text-[#1c0d2b] hover:bg-[#ffe274]'}`}>
         {done === 'saved' ? <Check size={17} /> : <Download size={17} />}{done === 'saved' ? c.saved : c.save}
       </button>
       <KakaoShareButton preload className="min-h-12 w-full !rounded-[14px] !text-[14px]" get={() => ({ title: share.title, description: share.description || undefined, url, buttonTitle: c.kakaoButton, kind: 'play' })} />
@@ -137,7 +153,30 @@ function ShareBox({ data, card, name }: { data: RecapData; card: Painted | 'fail
       <button type="button" onClick={copy} className={`${BTN} border border-white/25 bg-white/10 text-white hover:bg-white/15`}>
         {done === 'copied' ? <Check size={16} /> : <Link2 size={16} />}{done === 'copied' ? c.copied : c.copy}
       </button>
-      <p className="break-keep text-[12.5px] font-medium leading-5 text-white/70">{c.hold} {c.privacy}</p>
+      <p className="break-keep text-[12.5px] font-medium leading-5 text-white/70">{c.hold} {view === 'beat' || view === 'lost' || view === 'even' ? c.privacyFriend : c.privacy}</p>
+    </div>
+  );
+}
+
+/** Which card to show, and whether the friend on it keeps their name. */
+function Picker({ views, view, onView, named, hide, onHide }: { views: RecapView[]; view: RecapView; onView: (v: RecapView) => void; named: boolean; hide: boolean; onHide: (v: boolean) => void }) {
+  const c = RECAP_COPY[useLocale() === 'en' ? 'en' : 'ko'];
+  const alone = !views.some((v) => v === 'beat' || v === 'lost' || v === 'even');
+  return (
+    <div className="mx-auto w-full max-w-[400px] lg:mx-0 lg:mt-6">
+      {views.length > 1 && (
+        <div role="group" aria-label={c.pick} className="flex flex-wrap justify-center gap-2 lg:justify-start">
+          {views.map((v) => (
+            <button key={v} type="button" aria-pressed={v === view} onClick={() => onView(v)} className={`min-h-11 rounded-full px-4 text-[14px] font-black transition active:scale-[.97] ${v === view ? 'bg-[#ffd84d] text-[#1c0d2b]' : 'border border-white/25 bg-white/10 text-white hover:bg-white/20'}`}>{c.views[v]}</button>
+          ))}
+        </div>
+      )}
+      {named && (
+        <label className="mt-2 flex min-h-11 cursor-pointer items-center justify-center gap-2 text-[13.5px] font-bold text-white/85 lg:justify-start">
+          <input type="checkbox" checked={hide} onChange={(e) => onHide(e.target.checked)} className="h-5 w-5 accent-[#ffd84d]" />{c.hide}
+        </label>
+      )}
+      {alone && <p className="mt-3 break-keep text-[13px] font-medium leading-5 text-white/75">{c.noFriend} <Link href="/game-list" className="font-black text-[#ffd84d] underline underline-offset-4">{c.noFriendCta}</Link></p>}
     </div>
   );
 }
@@ -152,7 +191,10 @@ export default function RecapClient({ picks, gameCount }: { picks: RecapPick[]; 
   const played = data && data.plays > 0 ? data : null;
   const closed = state === 'before' || state === 'over';
   // A card for whoever played; the question-mark one for guests and for members with nothing to count yet.
-  const text = played ? cardText(played, en, name) : state === 'guest' || data ? cardText(null, en, name) : null;
+  const [picked, setPicked] = useState<RecapView | null>(null), [hide, setHide] = useState(false);
+  const views: RecapView[] = played ? recapViews(played) : ['year'], view = picked && views.includes(picked) ? picked : views[0];
+  const person = played && (view === 'beat' || view === 'lost' || view === 'even') ? played.people?.[view] : undefined;
+  const text = played ? cardText(played, view, en, name, hide) : state === 'guest' || data ? cardText(null, 'year', en, name) : null;
   const card = useCard(text);
   const yearOver = now >= NEW_YEAR;
 
@@ -170,17 +212,18 @@ export default function RecapClient({ picks, gameCount }: { picks: RecapPick[]; 
       <section className="overflow-hidden rounded-b-[34px] bg-[radial-gradient(120%_70%_at_50%_0%,#3a1c86_0%,#1a0f45_55%,#0c0730_100%)] px-4 pb-10 pt-8 text-white sm:px-6 lg:pb-14 lg:pt-12">
         <div className={`mx-auto grid max-w-5xl gap-6 ${closed || state === 'error' ? '' : 'lg:grid-cols-[460px_minmax(0,1fr)] lg:items-center lg:gap-14'}`}>
           {!closed && state !== 'error' && (
-            <div className={`${played ? 'order-2' : 'order-3'} lg:order-1`}><CardPicture card={card} loading={c.loading} alt={played && text ? c.alt(text.hero, text.topName) : c.altGuest} /></div>
+            <div className={`${played ? 'order-2' : 'order-3'} lg:order-1`}><CardPicture card={card} loading={c.loading} alt={played && text ? c.alt(`${text.lead} ${text.hero}${text.unit}`, text.caption) : c.altGuest} /></div>
           )}
           <div className={`min-w-0 ${closed || state === 'error' ? 'mx-auto max-w-xl py-6 text-center lg:py-12' : 'order-1 contents text-center lg:order-2 lg:block lg:text-left'}`}>
             <div className="order-1">
               <h1 className="text-[15px] font-black text-[#ffd84d]">{c.kicker} {c.title}</h1>
               <p role="status" className="mt-2 break-keep font-[family-name:'PT_Recap'] text-[34px] leading-[1.14] sm:text-[42px] lg:text-[50px]">{title}</p>
               {lead && <p className="mx-auto mt-3 max-w-md break-keep text-[15px] font-medium leading-6 text-white/80 lg:mx-0">{lead}</p>}
+              {played && <div className="mt-5 lg:mt-0"><Picker views={views} view={view} onView={setPicked} named={!!person?.name} hide={hide} onHide={setHide} /></div>}
             </div>
             {/* On a phone the card comes before its share buttons, but the way in (sign in, a first game) comes before the sample card. */}
             <div className={`${played ? 'order-3' : 'order-2'} mx-auto w-full max-w-[400px] lg:mx-0`}>
-              {played && <ShareBox data={played} card={card} name={name} />}
+              {played && <ShareBox data={played} view={view} hide={hide} card={card} name={name} />}
               {data && !played && <Link href={shown[0].href} className={`${BTN} bg-[#ffd84d] text-[#1c0d2b] lg:mt-6`}>{c.noneCta}<ChevronRight size={17} /></Link>}
               {state === 'guest' && (
                 <div className="rounded-[22px] border border-white/20 bg-white/10 p-4 text-center lg:mt-6 lg:p-5">
