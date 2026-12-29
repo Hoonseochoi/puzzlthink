@@ -15,8 +15,8 @@ const GRID = '#e6dccb';
 const DOT = '#cfc3ae';
 const LINE = '#ff8a2b';
 const SOLUTION = '#f2b630';
-/** Galaxy: the numbered stones are worlds, in turn (their light side is too pale for white numbers, so those get a dark outline). */
-const WORLDS = [['#c79bff', '#6a3be0', '#24106b'], ['#ff9fe0', '#c22a93', '#4f0a45'], ['#8fe6ff', '#1b7fb8', '#0a2f5e'], ['#9df5cf', '#16845f', '#063a30']] as const;
+/** Galaxy: a numbered stone is a sleeping violet world and lights up rose once the line from 1 has reached it. (Two states, nothing else: a colour per number looked like it meant something. Their light side is too pale for white numbers, so those get a dark outline.) */
+const WORLDS = [['#a99ae6', '#5443a6', '#1f1358'], ['#ff9fe0', '#c22a93', '#4f0a45']] as const;
 
 /**
  * The 한붓길 board: cream paper, numbered black stones, the line in orange between cell centers.
@@ -34,11 +34,11 @@ export default function OneStrokeBoard({ board, marks, onMarks, readOnly = false
   const p = useMemo(() => ({ size: n, numbers: board.numbers }), [board, n]);
   const wrong = useMemo(() => wrongNumbers(p, marks), [p, marks]);
   // Edges on the unbroken run from stone 1 (drawn brighter than loose pieces).
-  const fromStart = useMemo(() => {
+  const { fromStart, reached } = useMemo(() => {
     const order = walk(p, marks);
     const set = new Set<string>();
     if (order) for (let i = 0; i + 1 < order.length; i++) set.add(`${Math.min(order[i], order[i + 1])}-${Math.max(order[i], order[i + 1])}`);
-    return set;
+    return { fromStart: set, reached: new Set(order) };
   }, [p, marks]);
   const last = Math.max(...board.numbers);
   const galaxy = skin?.id === 'galaxy';
@@ -101,11 +101,11 @@ export default function OneStrokeBoard({ board, marks, onMarks, readOnly = false
             {wrong.has(cell) && !showAnswer && <circle cx={cx} cy={cy} r={0.42} fill="none" stroke="#ff4d5e" strokeWidth={0.06} />}
             {end && <circle cx={cx} cy={cy} r={0.4} fill="none" stroke={look.line} strokeWidth={0.05} opacity={0.8} />}
             {festive && k === last && <GoldStar cx={cx} cy={cy} r={0.5} />}
-            {galaxy && k === last && <PlanetRing cx={cx} cy={cy} r={0.32} color="#ffd98a" part="back" />}
+            {galaxy && k === last && <PlanetRing cx={cx} cy={cy} r={0.32} color="#ffd98a" part="back" slim={!solved} />}
             <circle cx={cx} cy={cy + 0.03} r={0.33} fill="rgba(40,24,10,.18)" />
-            <circle cx={cx} cy={cy} r={0.33} fill={solved ? 'url(#os-gold)' : festive && !end ? 'url(#os-pine)' : galaxy ? `url(#os-world-${k % WORLDS.length})` : 'url(#os-stone)'} stroke={skin?.rim ?? 'none'} strokeWidth={0.03} />
+            <circle cx={cx} cy={cy} r={0.33} fill={solved ? 'url(#os-gold)' : festive && !end ? 'url(#os-pine)' : galaxy ? `url(#os-world-${k === 1 || reached.has(cell) ? 1 : 0})` : 'url(#os-stone)'} stroke={skin?.rim ?? 'none'} strokeWidth={0.03} />
             <text x={cx} y={cy + 0.12} textAnchor="middle" fontSize={0.34} fontWeight={900} fill={solved ? '#3a2600' : '#ffffff'} {...(galaxy && !solved ? { stroke: 'rgba(14,6,44,.9)', strokeWidth: 0.07, strokeLinejoin: 'round' as const, paintOrder: 'stroke' } : {})} fontFamily="ui-rounded, 'SF Pro Rounded', system-ui, sans-serif">{k}</text>
-            {galaxy && k === last && <PlanetRing cx={cx} cy={cy + 0.05} r={0.32} color="#ffd98a" part="front" />}
+            {galaxy && k === last && <PlanetRing cx={cx} cy={cy + 0.05} r={0.32} color="#ffd98a" part="front" slim={!solved} />}
             {galaxy && k === 1 && <Rocket cx={cx} cy={cy} r={0.33} />}
             {festive && (k === 1 ? <SantaHat cx={cx} cy={cy} r={0.33} /> : k !== last && <OrnamentCap cx={cx} cy={cy} r={0.33} />)}
           </g>

@@ -405,6 +405,10 @@ html[data-exam] main [data-side-ad] { display: none; }
 /* Galaxy (January, src/components/galaxy): the spiral that opens over a solved board, and shooting stars across it. */
 .gx-bloom { position: absolute; left: 50%; top: 50%; width: 165%; aspect-ratio: 1; opacity: 0; animation: gx-bloom 1.9s cubic-bezier(.16,.8,.3,1) both; }
 .gx-shot { position: absolute; width: 46%; height: 3px; border-radius: 99px; opacity: 0; transform-origin: 0 50%; background: linear-gradient(90deg, #fff, #ff9bee 26%, transparent); animation: gx-shot .85s ease-in both; }
+/* A line drawn (or a cell filled) in the Galaxy look throws one short spark and is then plain. */
+.gx-spark { opacity: 0; transform-box: fill-box; transform-origin: center; animation: gx-spark .5s ease-out; }
+@keyframes gx-spark { from { opacity: .95; transform: scale(.5); } to { opacity: 0; transform: scale(1.5) rotate(45deg); } }
+@media (prefers-reduced-motion: reduce) { .gx-spark { display: none; } }
 @keyframes gx-bloom { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-150deg) scale(.08); } 30% { opacity: .9; } 60% { opacity: .55; } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(40deg) scale(1.15); } }
 @keyframes gx-shot { 0% { opacity: 0; transform: translate(0, 0) rotate(-38deg); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-95cqw, 74cqh) rotate(-38deg); } }
 

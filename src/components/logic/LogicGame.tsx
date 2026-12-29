@@ -542,7 +542,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   return (
     // 블록쌓기 keeps its views on screen with a sticky strip, which needs the page clipped, not overflow-hidden.
     <div className={isBlock ? SHELL.replace('overflow-hidden', 'overflow-x-clip') : SHELL} style={skinShell(look.id, spec.accent, spec.ink, fog(spec.fog))}>
-      {look.id === 'galaxy' ? <GalaxySky motion={look.motion} /> : look.motion && <SlitherSnow />}
+      {look.id === 'galaxy' ? <GalaxySky motion={look.motion} calm={phase === 'play'} /> : look.motion && <SlitherSnow />}
       <Shards tint={spec.shard} />
       {game === 'magicswap' && <MagicSwapTutorial />}
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={name} subtitle={spec.latin}>

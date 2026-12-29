@@ -156,7 +156,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
   const marks = local.marks.length && board ? local.marks : board ? emptyMarks(board) : [];
 
   return <div className={SHELL} style={shell}>
-    {look.id === 'galaxy' ? <GalaxySky motion={look.motion} /> : look.motion && <SlitherSnow />}
+    {look.id === 'galaxy' ? <GalaxySky motion={look.motion} calm={iPlay} /> : look.motion && <SlitherSnow />}
     {game === 'magicswap' && <MagicSwapTutorial />}
     <GameHeader players={roomPlayers(state)} me={mySeat} backHref={spec.path} backLabel={name} title={name} subtitle={`ONLINE · 2–${max} · ${code}`}><BoardSkinPicker id={look.id} options={look.options} onPick={look.pick} accent={spec.accent} ink={spec.ink} />{isMusicGame(game) && <GameMusic game={game} playing={playing} timed />}<BugReport /><LanguageSwitcher compact dark /></GameHeader>
     {!hostOnline && !me?.isHost && <p className="mx-auto mt-3 max-w-[1180px] px-4 text-xs text-[#ffb3aa]">{t('hostOffline')}</p>}

@@ -2319,13 +2319,13 @@ for (const [key, log] of Object.entries(GAME_UPDATES)) {
 
 // The January season look, 은하 / Galaxy (src/lib/season.ts): it starts by itself at 2027-01-01 00:00 KST, and so do its notes.
 const GALAXY_LOOK: Record<string, { ko: string; en: string }> = {
-  slitherlink: { ko: '그은 선은 별이 박힌 빛줄기가 되고, 고리를 완성하면 별이 차례로 켜지며 은하가 펼쳐져요. 공유 카드도 은하로 바뀌어요.', en: 'Your lines are beams set with stars; close the loop and they light up in turn as a galaxy opens. Share cards change too.' },
-  region_war: { ko: '슬리더링크 칸의 판이 별이 박힌 은하로 바뀌어요. 테마는 슬리더링크에서 고른 것을 따라가요.', en: 'Slitherlink squares are played on a galaxy set with stars. The board follows the theme you use in Slitherlink.' },
+  slitherlink: { ko: '선을 그을 때마다 별빛이 반짝하고, 고리를 완성하면 선을 따라 별이 차례로 켜지며 은하가 펼쳐져요. 공유 카드도 은하로 바뀌어요.', en: 'Every line you draw throws a spark; close the loop and stars light up along it as a galaxy opens. Share cards change too.' },
+  region_war: { ko: '슬리더링크 칸의 판이 보랏빛 은하로 바뀌어요. 테마는 슬리더링크에서 고른 것을 따라가요.', en: 'Slitherlink squares are played on a violet galaxy. The board follows the theme you use in Slitherlink.' },
   hexslither: { ko: '벌집 칸이 보랏빛 우주가 되고, 고리를 완성하면 별이 차례로 켜져요.', en: 'The honeycomb turns to violet space, and closing the loop lights its stars one by one.' },
   masyu: { ko: '흑돌은 개기 일식, 백돌은 보름달이 됐어요.', en: 'Black stones are eclipses and white stones are full moons.' },
   binairo: { ko: '흑돌은 개기 일식, 백돌은 보름달이 됐어요.', en: 'Black stones are eclipses and white stones are full moons.' },
-  colorlink: { ko: '돌은 고리를 두른 행성이 되고, 이은 선에는 별이 박혀요.', en: 'The stones are ringed planets and the lines are set with stars.' },
-  onestroke: { ko: '로켓을 단 1번 별에서 고리 행성까지, 지나간 길이 빛줄기가 돼요.', en: 'From the rocket at stone 1 to the ringed planet, your path is a beam of light.' },
+  colorlink: { ko: '돌은 고리를 두른 행성이 되고, 다 이으면 선마다 별이 켜져요.', en: 'The stones are ringed planets, and stars light up along the lines when every pair is joined.' },
+  onestroke: { ko: '로켓을 단 1번 별에서 출발해요. 선이 닿은 숫자 별이 차례로 켜져요.', en: 'Set off from the rocket at world 1: each numbered world lights up as your line reaches it.' },
   starbattle: { ko: '놓는 돌마다 빛나는 별이 돼요.', en: 'Every stone you place is a shining star.' },
   nonogram: { ko: '칠한 칸이 자수정이 되고, 다 풀면 그림이 성운 빛으로 물들어요.', en: 'Filled cells are amethysts, and a solved picture takes the colours of a nebula.' },
 };

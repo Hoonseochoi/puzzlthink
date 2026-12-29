@@ -69,12 +69,12 @@ export const BOARD_SKINS: Record<BoardSkin['id'], BoardSkin> = {
     id: 'galaxy', paper: GALAXY_PAPER, frame: GALAXY_FRAME,
     grid: 'rgba(196,170,255,.22)', grid5: 'rgba(222,196,255,.62)', dot: 'rgba(204,184,255,.62)', cross: GALAXY.cross,
     ink: '#fbf3ff', clue: 'rgba(206,160,255,.15)', done: '#6ff0b6',
-    line: GALAXY.line, glow: GALAXY.glow, loose: '#a79bd0', solution: GALAXY.gold, tint: 0.3,
+    line: GALAXY.line, glow: GALAXY.glow, loose: '#8d97ad', solution: GALAXY.gold, tint: 0.24, // loose is grey: a lilac one passed for the violet pair
     rim: GALAXY.rim, wrong: GALAXY.wrong,
-    star: { edge: '#ecdcff', grid: 'rgba(236,220,255,.13)', tints: ['#9c2149', '#984b0b', '#7d6406', '#156c41', '#0d6374', '#234dac', '#6333ba', '#a02d8c', '#504c68', '#4a7617'], cross: 'rgba(255,250,255,.8)', stone: 'white' },
+    star: { edge: '#ecdcff', grid: 'rgba(236,220,255,.13)', tints: ['#9c2149', '#984b0b', '#7d6406', '#156c41', '#0d6374', '#234dac', '#6333ba', '#a02d8c', '#504c68', '#4a7617'], cross: 'rgba(255,250,255,.66)', stone: 'white' },
     nono: { stone: ['#ffe3fb', '#e673ff', '#7a2be2'], hover: '#ff7ad9' },
     binairo: { bg: '#0a0424', cells: ['#271258', '#1f0e48'], fixed: '#553399', ring: '#e04ccf' },
-    hex: { cells: ['#2a1360', '#210e4d', '#34196f'], frame: '#a04dff', dot: '#cdbbff', num: GALAXY.num, line: GALAXY.line, cross: '#b3a2ee', grid: '#4b3389' },
+    hex: { cells: ['#2a1360', '#210e4d', '#34196f'], frame: '#5d3cc4', dot: '#cdbbff', num: GALAXY.num, line: GALAXY.line, cross: '#b3a2ee', grid: '#4b3389' },
   },
 };
 

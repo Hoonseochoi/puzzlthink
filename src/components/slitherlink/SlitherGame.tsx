@@ -509,7 +509,7 @@ export default function SlitherGame() {
   return (
     <div className={SHELL} style={themeShellStyle(theme)}>
       <Shards tint="#2a2450" />
-      {theme.effects.sky === 'space' ? <GalaxySky motion={motion} /> : theme.effects.sky === 'snow' && motion && <SlitherSnow />}
+      {theme.effects.sky === 'space' ? <GalaxySky motion={motion} calm={phase === 'play'} /> : theme.effects.sky === 'snow' && motion && <SlitherSnow />}
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={t('title')} subtitle={t('subtitle')}>
         <SlitherThemePicker className="hidden sm:block" /><GameMusic game="slitherlink" playing={phase === 'play' || phase === 'starting'} timed={mode !== 'practice'} /><GameUpdates game="slitherlink" /><BugReport /><LanguageSwitcher compact dark />
         {mode === 'practice' && <button type="button" onClick={() => startPractice(size)} className={BTN_ACCENT}><RotateCcw size={14} /><span className="hidden sm:inline">{t('newBoard')}</span></button>}

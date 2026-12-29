@@ -92,10 +92,10 @@ export default function ColorLinkBoard({ board, marks, onMarks, readOnly = false
         const cx = (cell % n) + 0.5, cy = Math.floor(cell / n) + 0.5;
         return (
           <g key={`s${cell}`}>
-            {galaxy && <PlanetRing cx={cx} cy={cy} r={0.3} color={colorOf(k).hi} part="back" />}
-            <ColorStone id="cl" k={k} cx={cx} cy={cy} r={galaxy ? 0.3 : wide ? 0.38 : 0.34} mood={broken.has(cell) ? 'worried' : solved ? 'happy' : 'idle'} color={wide ? colorOf(k) : undefined} label={wide ? pairLetter(k) : undefined} />
+            {galaxy && <PlanetRing cx={cx} cy={cy} r={0.32} color={colorOf(k).hi} part="back" slim={!solved} />}
+            <ColorStone id="cl" k={k} cx={cx} cy={cy} r={galaxy ? 0.32 : wide ? 0.38 : 0.34} mood={broken.has(cell) ? 'worried' : solved ? 'happy' : 'idle'} color={wide ? colorOf(k) : undefined} label={wide ? pairLetter(k) : undefined} />
             {festive && <OrnamentCap cx={cx} cy={cy} r={0.34} />}
-            {galaxy && <PlanetRing cx={cx} cy={cy} r={0.3} color={colorOf(k).hi} part="front" />}
+            {galaxy && <PlanetRing cx={cx} cy={cy} r={0.32} color={colorOf(k).hi} part="front" slim={!solved} />}
           </g>
         );
       })}

@@ -18,13 +18,10 @@ export const GALAXY = {
 export const GEMS = ['#ffcf4d', '#ff7ad9', '#58dcff', '#b18aff', '#5fecb0'] as const;
 
 const dust = (x: number, y: number, r: number, a: number, rgb = '255,255,255') => `radial-gradient(circle at ${x}% ${y}%, rgba(${rgb},${a}) 0 ${r}px, transparent ${r + 0.5}px)`;
-/** Star dust: far smaller and fainter than any dot or mark of a board. */
-const DUST = [dust(7, 22, 0.6, 0.6), dust(18, 71, 0.5, 0.5), dust(29, 9, 0.7, 0.55, '255,226,170'), dust(37, 47, 0.5, 0.45), dust(46, 88, 0.6, 0.5, '190,225,255'), dust(58, 27, 0.5, 0.5), dust(66, 63, 0.6, 0.45), dust(77, 41, 0.5, 0.5, '255,200,245'), dust(88, 79, 0.7, 0.55), dust(94, 13, 0.6, 0.6)].join(', ');
-
-/** The board: a window on deep space, nebulae at its corners and dark in the middle. */
-export const GALAXY_PAPER = `${DUST}, radial-gradient(ellipse 62% 50% at 92% 4%, rgba(236,58,206,.36), transparent 72%), radial-gradient(ellipse 60% 48% at 4% 98%, rgba(24,190,214,.30), transparent 72%), radial-gradient(ellipse 56% 44% at 22% 20%, rgba(116,66,255,.30), transparent 74%), linear-gradient(155deg, #1c0b48 0%, #110634 50%, #090422 100%)`;
+/** The board: a window on deep space, faint nebulae at its corners. No star dust: a speck beside a number or a grid dot reads as a mark. */
+export const GALAXY_PAPER = `radial-gradient(ellipse 62% 50% at 92% 4%, rgba(236,58,206,.17), transparent 72%), radial-gradient(ellipse 60% 48% at 4% 98%, rgba(24,190,214,.14), transparent 72%), radial-gradient(ellipse 56% 44% at 22% 20%, rgba(116,66,255,.18), transparent 74%), linear-gradient(155deg, #1c0b48 0%, #110634 50%, #090422 100%)`;
 /** An iridescent rim: rose on the lit side, ice on the other, amethyst between. Same width as the Christmas frame. */
-export const GALAXY_FRAME = '-1.5px -1.5px 0 3px #ff9bee, 1.5px 1.5px 0 3px #4fd6ff, 0 0 0 5px #7a3df0, 0 0 0 6.5px rgba(255,224,150,.6), 0 0 48px rgba(186,70,255,.42), 0 18px 50px rgba(0,0,0,.5)';
+export const GALAXY_FRAME = '-1.5px -1.5px 0 3px #ff9bee, 1.5px 1.5px 0 3px #4fd6ff, 0 0 0 5px #7a3df0, 0 0 0 6.5px rgba(255,224,150,.6), 0 0 36px rgba(186,70,255,.26), 0 18px 50px rgba(0,0,0,.5)';
 
 const FAR = (rgb: string, a: number, x: number, y: number, r: number) => `radial-gradient(${r}px ${r}px at ${x}px ${y}px, rgba(${rgb},${a}), transparent)`;
 /** The page behind the board: nebulae over black violet, with two still layers of stars. */

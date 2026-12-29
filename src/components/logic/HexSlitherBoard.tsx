@@ -174,12 +174,12 @@ export default function HexSlitherBoard({ board, marks, tool = 'pen', onMarks, r
       <g filter={`url(#hx-shadow-${board.seed})`}>
         {rim.map((e) => seg(e, look.frame, festive ? 0.62 : 0.5, `f${e}`, 1, false))}
       </g>
-      {/* Galaxy: an iridescent rim, rose on the lit side and ice on the other. */}
+      {/* Galaxy: a quiet violet rim while solving (a rose one passed for the player's own line); solved, it lights up rose and ice. */}
       {galaxy && rim.map((e) => {
         const q = mid(e), cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2;
-        return seg(e, q.x - cx + (q.y - cy) < 0 ? '#ff9bee' : '#4fd6ff', 0.4, `f2${e}`, 1, false);
+        return seg(e, q.x - cx + (q.y - cy) < 0 ? (happy ? '#ff9bee' : '#7c5ae0') : happy ? '#4fd6ff' : '#4a63cf', 0.4, `f2${e}`, 1, false);
       })}
-      {galaxy && rim.map((e) => seg(e, '#5a24c9', 0.28, `f3${e}`, 1, false))}
+      {galaxy && rim.map((e) => seg(e, happy ? '#5a24c9' : '#2c1568', 0.28, `f3${e}`, 1, false))}
       {festive && rim.map((e) => seg(e, LOOKS.xmas.frame2, 0.5, `f2${e}`, 0.8, false))}
       {festive && rim.map((e) => {
         const a = g.verts[g.edges[e].u], b = g.verts[g.edges[e].v];

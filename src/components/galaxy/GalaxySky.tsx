@@ -39,12 +39,13 @@ export function Spiral({ className = '' }: { className?: string }) {
 
 /**
  * The page behind a Galaxy board: a tilted spiral, a ringed planet at the edge, and (with `motion`) stars that drift and
- * twinkle at three depths with a shooting star now and then. Under the page's content (z-0), takes no taps. One canvas,
+ * twinkle at three depths with a shooting star now and then. `calm`, while a puzzle is being solved: dimmed and quite
+ * still, so nothing moves at the edge of the eye; the sky wakes up again on the clear. Under the page's content (z-0), takes no taps. One canvas,
  * ~24 frames a second, device-pixel ratio capped at 1.5, no React state; it stops while the tab is hidden.
  */
-export default function GalaxySky({ motion }: { motion: boolean }) {
+export default function GalaxySky({ motion, calm = false }: { motion: boolean; calm?: boolean }) {
   return (
-    <div aria-hidden data-testid="galaxy-sky" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div aria-hidden data-testid="galaxy-sky" data-calm={calm ? '' : undefined} className={`pointer-events-none fixed inset-0 z-0 overflow-hidden transition-opacity duration-700 motion-reduce:transition-none ${calm ? 'opacity-40' : ''}`}>
       <Spiral className="absolute -right-[170px] top-[10px] h-[520px] w-[520px] [transform:rotate(-24deg)_scaleY(.5)] opacity-60 lg:-bottom-[270px] lg:-right-[150px] lg:top-auto lg:h-[760px] lg:w-[760px] lg:opacity-70" />
       <svg viewBox="0 0 200 200" className="absolute -left-[74px] bottom-[6%] h-[210px] w-[210px] lg:-left-[60px] lg:h-[300px] lg:w-[300px]">
         <defs>
@@ -58,7 +59,7 @@ export default function GalaxySky({ motion }: { motion: boolean }) {
         <path d="M14 116A88 24 -16 0 0 184 78" fill="none" stroke="#7fe0ff" strokeWidth={9} />
         <path d="M14 116A88 24 -16 0 0 184 78" fill="none" stroke="#f2fbff" strokeOpacity={0.8} strokeWidth={2} />
       </svg>
-      {motion && <Stars />}
+      {motion && !calm && <Stars />}
     </div>
   );
 }

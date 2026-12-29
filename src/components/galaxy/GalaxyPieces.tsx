@@ -13,8 +13,8 @@ export const glintPath = (r: number, waist = 0.2) => {
 export function GalaxyDefs({ prefix }: { prefix: string }) {
   return (
     <defs>
-      <radialGradient id={`${prefix}-corona`}><stop offset="0.6" stopColor="#ffe6ff" stopOpacity={0.95} /><stop offset="0.74" stopColor="#d58cff" stopOpacity={0.6} /><stop offset="1" stopColor="#7a3df0" stopOpacity={0} /></radialGradient>
-      <radialGradient id={`${prefix}-moon`}><stop offset="0.6" stopColor="#ffffff" stopOpacity={0.55} /><stop offset="1" stopColor="#bcd4ff" stopOpacity={0} /></radialGradient>
+      <radialGradient id={`${prefix}-corona`}><stop offset="0.6" stopColor="#ffe6ff" stopOpacity={0.6} /><stop offset="0.74" stopColor="#d58cff" stopOpacity={0.28} /><stop offset="1" stopColor="#7a3df0" stopOpacity={0} /></radialGradient>
+      <radialGradient id={`${prefix}-moon`}><stop offset="0.6" stopColor="#ffffff" stopOpacity={0.2} /><stop offset="1" stopColor="#bcd4ff" stopOpacity={0} /></radialGradient>
       <radialGradient id={`${prefix}-sun`}><stop offset="0" stopColor="#ffe9a0" stopOpacity={0.9} /><stop offset="0.5" stopColor="#ffb52e" stopOpacity={0.45} /><stop offset="1" stopColor="#ff7ad9" stopOpacity={0} /></radialGradient>
     </defs>
   );
@@ -27,19 +27,19 @@ export const Corona = ({ prefix, cx, cy, r, kind }: { prefix: string; cx: number
 
 /** Grey seas of the moon on a white stone, clear of its eyes. */
 export const Craters = ({ cx, cy, r }: { cx: number; cy: number; r: number }) => (
-  <g transform={`translate(${cx} ${cy}) scale(${r})`} fill="#9da4c4" opacity={0.55} pointerEvents="none">
+  <g transform={`translate(${cx} ${cy}) scale(${r})`} fill="#9da4c4" opacity={0.26} pointerEvents="none">
     <circle cx={0.42} cy={0.5} r={0.17} /><circle cx={-0.36} cy={0.56} r={0.11} /><circle cx={0.02} cy={0.7} r={0.08} /><circle cx={0.68} cy={-0.32} r={0.09} />
   </g>
 );
 
-/** A planet's ring: `back` goes under the stone, `front` over its lower half (below the eyes). */
-export function PlanetRing({ cx, cy, r, color, part }: { cx: number; cy: number; r: number; color: string; part: 'back' | 'front' }) {
-  const d = part === 'back' ? 'M-1.42 .1A1.42 .42 0 0 1 1.42 .1' : 'M-1.42 .1A1.42 .42 0 0 0 1.42 .1';
+/** A planet's ring: `back` goes under the stone, `front` over its lower half (below the eyes). `slim` = the one worn while a board is being solved. */
+export function PlanetRing({ cx, cy, r, color, part, slim = false }: { cx: number; cy: number; r: number; color: string; part: 'back' | 'front'; slim?: boolean }) {
+  const w = slim ? 1.22 : 1.42, d = `M${-w} .1A${w} .42 0 0 ${part === 'back' ? 1 : 0} ${w} .1`; // slim: clear of the ✕ on the cell's edge
   return (
     <g transform={`translate(${cx} ${cy + r * 0.12}) rotate(-14) scale(${r})`} fill="none" pointerEvents="none">
-      <path d={d} stroke="#1b0a40" strokeWidth={0.27} strokeLinecap="round" opacity={0.7} />
-      <path d={d} stroke={color} strokeWidth={0.17} strokeLinecap="round" />
-      <path d={d} stroke="#ffffff" strokeWidth={0.045} strokeLinecap="round" opacity={0.75} />
+      <path d={d} stroke="#1b0a40" strokeWidth={slim ? 0.19 : 0.27} strokeLinecap="round" opacity={0.7} />
+      <path d={d} stroke={color} strokeWidth={slim ? 0.1 : 0.17} strokeLinecap="round" />
+      {!slim && <path d={d} stroke="#ffffff" strokeWidth={0.045} strokeLinecap="round" opacity={0.75} />}
     </g>
   );
 }
@@ -64,15 +64,18 @@ export const StarRays = ({ prefix, cx, cy, r }: { prefix: string; cx: number; cy
 );
 
 /**
- * A small star on a drawn line: each line of the board is a piece of a constellation. Solved boards light up (`lit`),
- * one star after another when motion is allowed. `color` for lines that have a colour of their own.
+ * A small star on a drawn line: each line of the board is a piece of a constellation. While solving, a line only throws
+ * a spark as it is drawn (with motion) and is then a plain line: a star left on it is one more thing to read past, and
+ * its colours look like they mean something. Solved boards light up (`lit`), one star after another when motion is
+ * allowed. `color` for lines that have a colour of their own.
  */
 export function StarBead({ x, y, k = 0, color = GEMS[k % GEMS.length], lit, motion, delay = 0, r = 0.12 }: { x: number; y: number; k?: number; color?: string; lit: boolean; motion: boolean; delay?: number; r?: number }) {
-  const style = lit && motion ? ({ '--slx-d': `${delay}ms` } as CSSProperties) : undefined;
+  if (!lit) return motion ? <g transform={`translate(${x} ${y})`} pointerEvents="none"><path className="gx-spark" d={glintPath(r * 1.7, 0.7)} fill="#ffffff" /></g> : null;
+  const style = motion ? ({ '--slx-d': `${delay}ms` } as CSSProperties) : undefined;
   return (
     <g transform={`translate(${x} ${y})`} pointerEvents="none">
-      {lit && <circle r={r * 2.3} fill={color} fillOpacity={0.34} className={motion ? 'slx-glow' : undefined} style={style} />}
-      <path d={glintPath(r * (lit ? 1.5 : 1), 0.9)} fill={lit ? '#ffffff' : color} stroke={lit ? color : '#2a0f5c'} strokeWidth={r * 0.17} strokeLinejoin="round" className={lit && motion ? 'slx-bulb' : undefined} style={style} />
+      <circle r={r * 2.3} fill={color} fillOpacity={0.34} className={motion ? 'slx-glow' : undefined} style={style} />
+      <path d={glintPath(r * 1.5, 0.9)} fill="#ffffff" stroke={color} strokeWidth={r * 0.17} strokeLinejoin="round" className={motion ? 'slx-bulb' : undefined} style={style} />
     </g>
   );
 }

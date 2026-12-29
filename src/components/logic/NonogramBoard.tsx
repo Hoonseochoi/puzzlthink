@@ -150,12 +150,13 @@ export default function NonogramBoard({ board, marks, tool, onMarks, readOnly = 
           const color = solvedGlow ? mosaic[(r + c) % mosaic.length] : showAnswer && marks[cell] !== 1 ? skin?.solution ?? '#f2b630' : undefined;
           const box = <rect key={cell} className={readOnly ? undefined : 'bd-pop'} x={x + 0.07} y={y + 0.07} width={0.86} height={0.86} rx={festive ? 0.12 : 0.2}
             style={{ fill: color ?? (festive ? 'url(#nono-gift)' : `url(#${stoneId})`), transition: `fill .35s ease ${solvedGlow ? (r + c) * 35 : 0}ms` }} />;
-          // Galaxy: a cut crystal, lit from the top left, with a glint in every other one.
+          // Galaxy: a cut crystal, lit from the top left, and a spark as it is filled; glints stay only on the finished
+          // picture (while solving they would look like marks).
           if (galaxy) return (
             <g key={cell}>
               {box}
               <path d={`M${x + 0.16} ${y + 0.62}V${y + 0.3}Q${x + 0.16} ${y + 0.16} ${x + 0.3} ${y + 0.16}H${x + 0.66}Z`} fill="#ffffff" opacity={0.3} />
-              {(r * 2 + c) % 3 === 0 && <path transform={`translate(${x + 0.68} ${y + 0.66})`} d={glintPath(0.17, 0.5)} fill="#ffffff" opacity={0.95} />}
+              {solvedGlow ? (r * 2 + c) % 3 === 0 && <path transform={`translate(${x + 0.68} ${y + 0.66})`} d={glintPath(0.17, 0.5)} fill="#ffffff" opacity={0.95} /> : !readOnly && <g transform={`translate(${x + 0.5} ${y + 0.5})`}><path className="gx-spark" d={glintPath(0.3, 0.6)} fill="#ffffff" /></g>}
             </g>
           );
           if (!festive) return box;

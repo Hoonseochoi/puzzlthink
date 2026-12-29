@@ -22,7 +22,7 @@ function Swatch({ theme }: { theme: SlitherTheme }) {
       {stars && <path d="M.5 .5H2.5V1.5M.5 .5V1.5H2.5" fill="none" stroke={b.glow} strokeWidth={0.26} strokeLinecap="round" strokeLinejoin="round" opacity={0.3} />}
       {loop.map(([h, r, c]) => <line key={`${h}${r}${c}`} x1={c + 0.5} y1={r + 0.5} x2={h ? c + 1.5 : c + 0.5} y2={h ? r + 0.5 : r + 1.5} stroke={b.line} strokeWidth={0.1} strokeLinecap="round" />)}
       {garland && loop.map(([h, r, c]) => <circle key={`b${h}${r}${c}`} cx={h ? c + 1 : c + 0.5} cy={h ? r + 0.5 : r + 1} r={0.09} fill={b.bulbs![bulbIndex(h, r, c, b.bulbs!.length)]} stroke="#fff" strokeWidth={0.02} />)}
-      {stars && loop.map(([h, r, c]) => <StarBead key={`b${h}${r}${c}`} x={h ? c + 1 : c + 0.5} y={h ? r + 0.5 : r + 1} k={bulbIndex(h, r, c, b.bulbs!.length)} lit={false} motion={false} />)}
+      {stars && loop.map(([h, r, c]) => <StarBead key={`b${h}${r}${c}`} x={h ? c + 1 : c + 0.5} y={h ? r + 0.5 : r + 1} k={bulbIndex(h, r, c, b.bulbs!.length)} lit motion={false} />)}
       {Array.from({ length: 9 }, (_, i) => <circle key={i} cx={(i % 3) + 0.5} cy={Math.floor(i / 3) + 0.5} r={0.075} fill={b.dot} />)}
     </svg>
   );
