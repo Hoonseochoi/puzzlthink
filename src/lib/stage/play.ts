@@ -7,8 +7,9 @@ export const WINDOW = { perfect: 40, great: 80, good: 130 } as const;
 /** Past this a note counts as missed and leaves the lane. */
 export const MISS_MS = WINDOW.good;
 
-/** How much of a note each judgement is worth, for the accuracy. */
-export const WORTH: Record<Judge, number> = { perfect: 1, great: 0.7, good: 0.35, miss: 0 };
+/** How much of a note each judgement is worth, for the accuracy and so the grade. GREAT까지는 다 맞은 것으로 쳐요 (owner 12/30); PERFECT는 점수에서 달라요.
+ *  stage_acc() on the server is the same rule. */
+export const WORTH: Record<Judge, number> = { perfect: 1, great: 1, good: 0.35, miss: 0 };
 /** Score of one note before the combo bonus and the fever. */
 export const VALUE: Record<Judge, number> = { perfect: 1200, great: 840, good: 400, miss: 0 };
 /** Added for every note of a combo, up to this many. */
@@ -30,7 +31,7 @@ export const FEVER_BARS = 8;
 
 export const GRADES = ['S', 'A', 'B', 'C', 'D'] as const;
 export type Grade = (typeof GRADES)[number];
-/** 등급은 노트를 맞춘 비율로 (acc = 0…1). */
+/** 등급은 노트를 맞춘 비율로 (acc = 0…1). stage_grade() on the server is the same rule. */
 export function gradeOf(acc: number): Grade {
   if (acc >= 0.95) return 'S';
   if (acc >= 0.88) return 'A';

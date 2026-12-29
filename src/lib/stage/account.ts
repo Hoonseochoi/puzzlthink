@@ -17,10 +17,11 @@ export async function readEarners(reward: string, from: number): Promise<{ rows:
   const rows = data as (Earner & { total: number })[];
   return { rows, total: rows[0]?.total ?? from };
 }
-/** 로그인한 회원의 최고 등급들과 받은 보상. */
-export async function readMine(): Promise<{ wins: Win[]; rewards: string[] } | null> {
+export type AccountBest = { song: string; diff: Diff; score: number; /** 0.01 % */ acc: number };
+/** 로그인한 회원의 최고 등급들과 받은 보상, 순위에 오른 최고 기록들. */
+export async function readMine(): Promise<{ wins: Win[]; rewards: string[]; bests: AccountBest[] } | null> {
   const { data, error } = await (getSupabase()?.rpc('stage_my_rewards') ?? { data: null, error: true });
   if (error || !data) return null;
-  const { wins, rewards } = data as { wins?: { song: string; diff: Diff; grade: Grade }[]; rewards?: string[] };
-  return { wins: (wins ?? []).filter((w) => songById(w.song) && DIFFS.includes(w.diff) && GRADES.includes(w.grade)), rewards: rewards ?? [] };
+  const { wins, rewards, bests } = data as { wins?: { song: string; diff: Diff; grade: Grade }[]; rewards?: string[]; bests?: AccountBest[] };
+  return { wins: (wins ?? []).filter((w) => songById(w.song) && DIFFS.includes(w.diff) && GRADES.includes(w.grade)), rewards: rewards ?? [], bests: bests ?? [] };
 }

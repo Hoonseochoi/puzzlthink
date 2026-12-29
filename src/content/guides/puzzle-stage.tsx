@@ -66,17 +66,17 @@ const guide: GameGuide = {
       { id: 'score', onGamePage: true, title: '판정, 등급, 피버', blocks: [
         { type: 'table', fit: true, head: ['판정', '어긋난 정도', '정확도', '점수'], rows: [
           ['PERFECT', '0.04초 안', '100%', '1,200'],
-          ['GREAT', '0.08초 안', '70%', '840'],
+          ['GREAT', '0.08초 안', '100%', '840'],
           ['GOOD', '0.13초 안', '35%', '400'],
           ['MISS', '그보다 멀 때', '0%', '0 · 콤보가 끊겨요'],
         ], caption: '점수에는 콤보 하나마다 3점이 더 붙어요 (콤보 200까지, 최대 600점).' },
-        { type: 'p', text: '**등급은 점수가 아니라 정확도로 정해요.** S는 95%, A는 88%, B는 78%, C는 60%부터이고 그 아래는 D예요. 피버를 많이 터뜨려도 등급은 그대로라서, 등급을 올리려면 한 개라도 더 PERFECT로 치는 것이 중요해요.' },
+        { type: 'p', text: '**등급은 점수가 아니라 정확도로 정해요.** S는 95%, A는 88%, B는 78%, C는 60%부터이고 그 아래는 D예요. 피버를 많이 터뜨려도 등급은 그대로라서, 등급을 올리려면 GOOD과 MISS를 줄이는 것이 중요해요. PERFECT와 GREAT의 차이는 점수와 순위에서 나요.' },
         { type: 'p', text: '**피버**는 콤보가 100, 200, 300…에 닿을 때 시작해서 **여덟 마디** 동안 이어져요. 그동안 점수가 두 배예요. 하나라도 놓치면 바로 끝나요.' },
       ] },
       { id: 's-grade', level: 'intermediate', title: 'S등급까지: 계산과 연습 순서', lead: '몇 개까지 틀려도 되는지 알면 덜 떨려요.', blocks: [
         { type: 'list', items: [
-          '모두 맞혔을 때 **GREAT가 여섯 개 중 하나를 넘지 않으면 S**예요. GREAT 하나는 정확도를 0.3개만큼 깎고, S까지 깎여도 되는 몫은 전체의 5%니까요.',
-          '**MISS 하나는 GREAT 세 개보다 아파요.** 어려운 자리에서는 정확하게 치려다 놓치는 것보다 GREAT로라도 치는 편이 나아요.',
+          '**GREAT까지는 다 맞은 것으로 쳐요.** 하나도 놓치지 않았다면 GOOD이 열세 개 중 하나를 넘지 않을 때 S예요. GOOD 하나는 정확도를 0.65개만큼 깎고, S까지 깎여도 되는 몫은 전체의 5%니까요.',
+          '**MISS가 가장 아파요.** 정확도를 한 개 통째로 깎고 콤보도 끊겨요. 어려운 자리에서는 정확하게 치려다 놓치는 것보다 GOOD으로라도 치는 편이 나아요.',
           '300개짜리 무대라면 MISS만으로 셀 때 15개까지가 S예요. 이음돌과 흐름돌은 머리와 꼬리를 따로 세니까 실제로는 노트 수보다 조금 더 많아요.',
         ] },
         { type: 'h3', text: '점수를 올리고 싶다면' },
@@ -190,17 +190,17 @@ const guide: GameGuide = {
       { id: 'score', onGamePage: true, title: 'Judgements, grades and fever', blocks: [
         { type: 'table', fit: true, head: ['Judgement', 'How far off', 'Accuracy', 'Points'], rows: [
           ['PERFECT', 'within 0.04 s', '100%', '1,200'],
-          ['GREAT', 'within 0.08 s', '70%', '840'],
+          ['GREAT', 'within 0.08 s', '100%', '840'],
           ['GOOD', 'within 0.13 s', '35%', '400'],
           ['MISS', 'further than that', '0%', '0, and the combo breaks'],
         ], caption: 'Each hit also earns 3 points for every step of the combo (up to a combo of 200, so 600 at most).' },
-        { type: 'p', text: '**Grades follow accuracy, not points.** S starts at 95%, A at 88%, B at 78% and C at 60%; below that it is D. Fever does nothing for the grade, so the way up is one more PERFECT.' },
+        { type: 'p', text: '**Grades follow accuracy, not points.** S starts at 95%, A at 88%, B at 78% and C at 60%; below that it is D. Fever does nothing for the grade, so the way up is fewer GOODs and misses. PERFECT and GREAT differ in points, and so in the rankings.' },
         { type: 'p', text: '**Fever** starts whenever the combo reaches 100, 200, 300 and so on, and runs for **eight bars**. Points are doubled while it lasts. A single miss ends it.' },
       ] },
       { id: 's-grade', level: 'intermediate', title: 'What an S grade takes, and how to practise', lead: 'It is calmer once you know how much you may miss.', blocks: [
         { type: 'list', items: [
-          'With nothing missed, **you get an S as long as no more than one hit in six is a GREAT**. A GREAT costs 0.3 of a note, and an S allows 5% of the whole to be lost.',
-          '**One MISS hurts more than three GREATs.** In a hard passage, a rough hit is better than waiting for a perfect one and missing it.',
+          '**A GREAT counts in full.** With nothing missed, you get an S as long as no more than one hit in thirteen is a GOOD. A GOOD costs 0.65 of a note, and an S allows 5% of the whole to be lost.',
+          '**A MISS hurts most.** It costs a whole note and breaks the combo. In a hard passage, even a GOOD is better than waiting for a perfect hit and missing it.',
           'On a stage of 300, misses alone may reach 15 before the S is gone. Holds and slides count twice, head and tail, so the real total is a little above the number of notes.',
         ] },
         { type: 'h3', text: 'If you are after points' },

@@ -36,6 +36,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
     items: [
       {
+        date: '12/30', icon: Sparkles,
+        ko: { title: 'GREAT까지 다 인정해서 등급이 후해졌어요', desc: '이제 GREAT도 PERFECT처럼 정확도 100%로 쳐서 S와 A가 더 잘 나와요. 점수와 순위는 그대로예요. 로그인하고 친 예전 기록도 새 기준으로 다시 매겼고, 새로 닿은 보상도 열어 뒀어요.' },
+        en: { title: 'Kinder grades: a GREAT now counts in full', desc: 'A GREAT is now worth 100% accuracy, the same as a PERFECT, so S and A come more easily. Scores and rankings stay as they were. Past runs played signed in are graded again, and any rewards they now reach are open.' },
+      },
+      {
         date: '12/29', icon: Hand,
         ko: { title: '음반을 아래로 끌면 전체 음반이 펼쳐져요', desc: '첫 화면의 음반을 아래로 끌어내리면 모든 음반이 한눈에 펼쳐지고, 누르면 바로 그 음반으로 가요. PC에서는 음반 아래 「전체 보기」를 누르면 돼요. 고른 난이도의 돌 개수와 내 등급도 같이 보여요.' },
         en: { title: 'Pull an album down to see them all', desc: 'Drag the album on the first screen downwards and every album spreads out; tap one to go straight to it. On a computer, press “All” under the album. Each one shows its difficulty and your grade.' },
