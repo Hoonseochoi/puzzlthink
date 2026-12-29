@@ -7517,7 +7517,7 @@
     "stDesc_kings-gambit": "「King’s Gambit」 어려움에서 A 이상을 받으면 받아요.",
     "stDesc_stage-never-end": "「Stage Never End」 어려움에서 A 이상을 받으면 받아요.",
     "stDesc_knock-knock": "「Knock Knock」 어려움에서 A 이상을 받으면 받아요.",
-    "stDesc_ride-the-light": "「Ride the Light」 어려움에서 A 이상을 받으면 받아요."
+    "stDesc_ride-the-light": "「눈부신 빛을 타고」 어려움에서 A 이상을 받으면 받아요."
   },
   "Icons": {
     "crownLostTitle": "{game} 1위를 {name}님께 빼앗겼어요",
@@ -7787,7 +7787,7 @@
     "st_kings-gambit": "왕의 첫 수",
     "st_stage-never-end": "꺼지지 않는 조명",
     "st_knock-knock": "똑똑, 누구세요?",
-    "st_ride-the-light": "빛을 타고",
+    "st_ride-the-light": "겨울 햇살",
     "stLine_debut": "조명이 켜졌다. 이제 시작이다.",
     "stLine_5b": "돌 다섯 개를 쳐 내자, 한 곡 더를 외친다.",
     "stLine_5a": "포스터에서 이름이 제일 크다.",

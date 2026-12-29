@@ -152,7 +152,7 @@ export const SONGS: readonly Song[] = [
   {
     id: 'ride-the-light',
     no: 8,
-    ko: { title: 'Ride the Light', genre: '겨울 댄스 팝' },
+    ko: { title: '눈부신 빛을 타고', genre: '겨울 댄스 팝' },
     en: { title: 'Ride the Light', genre: 'Winter dance pop' },
     bpm: 140,
     offset: 0.0905,
