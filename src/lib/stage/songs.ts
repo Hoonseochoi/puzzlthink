@@ -169,8 +169,8 @@ export const SONGS: readonly Song[] = [
   {
     id: 'glass-violin',
     no: 9,
-    ko: { title: 'Glass Violin', genre: '드라마틱 팝' },
-    en: { title: 'Glass Violin', genre: 'Dramatic pop' },
+    ko: { title: 'Glass Violin', genre: '바이올린 크로스오버' },
+    en: { title: 'Glass Violin', genre: 'Violin crossover' },
     bpm: 160,
     offset: 0.0373,
     until: 154.9,
@@ -183,8 +183,8 @@ export const SONGS: readonly Song[] = [
   {
     id: 'the-duel',
     no: 10,
-    ko: { title: 'The Duel', genre: '심포닉 댄스' },
-    en: { title: 'The Duel', genre: 'Symphonic dance' },
+    ko: { title: 'The Duel', genre: '바이올린 배틀' },
+    en: { title: 'The Duel', genre: 'Violin battle' },
     bpm: 172,
     offset: 0.0887,
     until: 173.3,
