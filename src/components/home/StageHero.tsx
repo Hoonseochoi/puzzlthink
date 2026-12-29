@@ -9,8 +9,8 @@ export const STAGE_BANNER: boolean = true;
 export const STAGE_HREF = '/puzzle-stage' as const;
 
 export const stageHeroText = (en: boolean) => en
-  ? { tag: 'BIG ORIGINAL', title: 'PUZZLSTAGE', sub: 'A rhythm game: tap the stones to the beat', subLong: 'Tap, hold and flick the stones to the beat. Hit a 100 combo and the whole stage bursts into fever.', cta: 'Play now' }
-  : { tag: '퍼즐띵크 오리지널 대작', title: '퍼즐스테이지', sub: '음악에 맞춰 두드리는 바둑알 리듬게임', subLong: '음악에 맞춰 바둑알을 두드리고, 누르고, 튕겨 보세요. 100콤보를 이으면 무대 전체가 피버로 터져요.', cta: '무대 오르기' };
+  ? { tag: 'BIG ORIGINAL', title: 'PUZZLSTAGE', sub: 'A browser rhythm game: tap the stones to the beat', subLong: 'Tap, hold and flick the stones to the beat. Hit a 100 combo and the whole stage bursts into fever.', cta: 'Play now' }
+  : { tag: '퍼즐띵크 오리지널 대작', title: '퍼즐스테이지', sub: '설치 없이 두드리는 바둑알 웹\u00a0리듬게임', subLong: '음악에 맞춰 바둑알을 두드리고, 누르고, 튕겨 보세요. 100콤보를 이으면 무대 전체가 피버로 터져요.', cta: '무대 오르기' };
 
 export const STAGE_BG = 'radial-gradient(62% 90% at 78% 46%, rgba(255,64,196,.62), transparent 70%), radial-gradient(48% 80% at 100% 4%, rgba(40,220,255,.55), transparent 72%), radial-gradient(52% 70% at 48% 108%, rgba(255,150,40,.6), transparent 72%), linear-gradient(115deg, #14043a 0%, #3a0a86 46%, #7a12b4 74%, #1b0a5c 100%)';
 export const STAGE_CTA = 'linear-gradient(100deg, #ffe45c 0%, #ffb03a 34%, #ff6fb1 72%, #b98bff 100%)';

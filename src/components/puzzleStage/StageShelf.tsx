@@ -84,7 +84,7 @@ export default function StageShelf({ song, diff, onPick, nameOf }: { song: Song;
             <div className="relative will-change-transform">
               <div aria-hidden className={`absolute inset-[3%] visible transition-opacity duration-200 ${spread === null ? '' : 'opacity-0'}`}><div className={`h-full w-full rounded-full bg-[repeating-radial-gradient(circle,#2b2b2e_0_3px,#161618_3px_6px)] ${mid && on ? 'animate-[spin_4s_linear_infinite] motion-reduce:animate-none' : ''}`}><i className="absolute inset-[33%] rounded-full" style={{ background: `conic-gradient(${s.art.main}, ${s.art.neon}, ${s.art.main})` }} /></div></div>
               <button type="button" aria-label={mid ? t(on ? 'previewOff' : 'previewOn', { name: nameOf(s) }) : nameOf(s)} aria-pressed={mid ? on : undefined} onClick={() => (mid ? toggle() : go(i))} className="relative block w-full overflow-hidden rounded-2xl shadow-[0_16px_34px_rgba(40,20,60,.3)]">
-                <StageCover song={s} className="block w-full" /><StageBy song={s} />
+                <StageCover song={s} lazy={Math.abs(i - now) > 2} className="block w-full" /><StageBy song={s} />
                 <span aria-hidden className={`absolute bottom-3 right-3 flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-opacity ${mid ? '' : 'opacity-0'}`}>{mid && on ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="translate-x-[1px]" />}</span>
               </button>
             </div>

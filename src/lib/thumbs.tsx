@@ -244,7 +244,7 @@ async function topicCard(ratio: ThumbRatio, c: { kicker: string; title: string; 
 /** 나의 퍼즐 결산: one picture for everybody (the numbers of a member are only ever drawn in their own browser). */
 async function recapCard(ratio: ThumbRatio, en: boolean) {
   const { width: w, height: h } = THUMB_SIZE[ratio], u = Math.min(w / 1200, h / 630);
-  const title = en ? 'My Puzzle Year' : '나의 퍼즐 결산', sub = en ? 'How many games did you play this year?' : '올해 몇 판이나 했을까요?';
+  const title = en ? 'My Puzzle Year' : '나의 퍼즐 결산', sub = en ? 'Who did you beat most this year?' : '올해 누구를 제일 많이 이겼을까요?';
   const horizon = h * 0.8, side = w * 0.5;
   const scene = recapScene({
     w, h, look: 'guest', horizon, sun: { x: side, y: horizon - 52 * u, r: 124 * u },

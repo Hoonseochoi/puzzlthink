@@ -1,13 +1,14 @@
 // 퍼즐스테이지 (PUZZLSTAGE) guide. Checked against src/lib/stage/play.ts (windows, score, fever, grades), level.ts
 // (difficulty rules, speed, stars), rewards.ts (what opens what), 20280101005100_stage_rank.sql (rankings) and src/components/puzzleStage/stageEngine.ts (holds,
-// flicks, slides), StagePlay.tsx (keys, pause). Albums keep being added: no album count or list here.
+// flicks, slides), StagePlay.tsx (keys, pause) and studio/StudioSettings.tsx (sound, vibration). Albums keep being added: no album count or list
+// here (the game page draws its own from songs.ts: components/puzzleStage/StageSongList.tsx).
 import type { GameGuide } from './types';
 import { KeysFigure, StoneFigure } from '@/components/puzzleStage/StageFigures';
 
 const guide: GameGuide = {
   game: 'puzzleStage',
   origin: { kind: 'original' },
-  updated: '2026-12-29',
+  updated: '2026-12-30',
   related: ['oxQuiz', 'puzzleHalf', 'blockstack', 'fogSlither'],
   ko: {
     meta: {
@@ -32,9 +33,18 @@ const guide: GameGuide = {
           { title: '튕김돌: 화살표 쪽으로 밀기', body: '**빨강은 왼쪽, 파랑은 오른쪽**이에요. 누른 순간으로 판정하고, 누르고 나서 짧게 밀어 주면 돼요. 누르기만 하고 안 밀면 아무리 정확해도 GOOD까지만 나와요.', figure: <StoneFigure kind="flick" /> },
           { title: '초록 흐름돌: 옆 줄로 따라가기', body: '누른 채로 길을 따라 **끝나는 줄까지** 옮겨 가요. 손가락을 밀어도 되고, 다른 손가락으로 끝나는 줄을 이어 눌러도 돼요. 못 옮기고 버티기만 하면 꼬리가 GOOD이에요.', figure: <StoneFigure kind="slide" /> },
         ] },
-        { type: 'h3', text: 'PC 키보드' },
+      ] },
+      { id: 'controls', onGamePage: true, title: '휴대폰과 PC 키보드에서 치는 법', lead: '네 줄은 똑같고, 치는 손만 달라요.', blocks: [
+        { type: 'h3', text: '휴대폰: 엄지 두 개' },
+        { type: 'list', items: [
+          '**왼쪽 두 줄은 왼손, 오른쪽 두 줄은 오른손 엄지**가 맡아요. 모든 무대를 엄지 두 개로 칠 수 있게 만들어서, 이 버릇만 들이면 손이 꼬이지 않아요.',
+          '앱을 받을 필요가 없어요. 주소를 열면 브라우저 안에서 바로 시작해요.',
+          '작업실 설정(톱니바퀴)에서 **치는 소리**를 켜고 끌 수 있어요. 진동을 지원하는 휴대폰에는 **누를 때 진동**도 나와요.',
+          '치다가 뒤로 가기를 건드려도 판이 날아가지 않아요. 잠깐 멈추고, 「이어서 하기」를 누르면 한 마디 앞에서 이어져요.',
+        ] },
+        { type: 'h3', text: 'PC: 키보드 네 개 (4키)' },
         { type: 'figure', node: <KeysFigure left="왼손" right="오른손" />, caption: '왼쪽 두 줄은 A · S, 오른쪽 두 줄은 K · L. 한글 자판 상태여도 그대로 돼요. Esc를 누르면 잠깐 멈춰요.' },
-        { type: 'p', text: '키보드에서는 튕김돌을 **누르기만** 하면 되고, 흐름돌은 끝나는 줄의 키를 이어 누르면 돼요.' },
+        { type: 'p', text: '키보드에서는 튕김돌을 **누르기만** 하면 되고, 흐름돌은 끝나는 줄의 키를 이어 누르면 돼요. 손 배치와 연습 순서는 [4키 리듬게임 잘하는 법](/board-games/4-key-rhythm-game)에 있어요.' },
       ] },
       { id: 'timing', onGamePage: true, level: 'beginner', title: '박자가 안 맞을 때: 이어폰과 박자 조절', lead: '점수가 안 나오는 까닭의 절반은 손이 아니라 소리 지연이에요.', blocks: [
         { type: 'p', text: '소리는 기기와 이어폰을 거치면서 조금 늦게 들려요. 특히 **블루투스 이어폰은 유선보다 많이 늦어요.** 귀에 들리는 대로 쳐도 게임에서는 「늦음」이 돼 버려요. 그래서 퍼즐스테이지는 내 기기에 맞춰 박자를 옮길 수 있게 했어요.' },
@@ -46,16 +56,15 @@ const guide: GameGuide = {
         { type: 'callout', tone: 'tip', title: '이어폰을 바꾸면 다시 맞춰요', text: '스피커, 유선 이어폰, 블루투스는 늦는 정도가 서로 달라요. 바꿔 끼웠다면 작업실 설정(톱니바퀴)의 「15초 튜토리얼로 맞추기」를 한 번 더 해 주세요. 가장 안정적인 것은 유선 이어폰이나 기기 스피커예요.' },
       ] },
       { id: 'difficulty', onGamePage: true, title: '난이도 고르는 법', blocks: [
-        { type: 'table', head: ['난이도', '어떤 무대예요?', '이럴 때 골라요'], rows: [
+        { type: 'table', fit: true, head: ['난이도', '어떤 무대예요?', '이럴 때 골라요'], rows: [
           ['쉬움', '큰 박에만 하나씩. 튕김돌과 흐름돌이 없어요. 돌이 천천히 내려와요.', '리듬게임이 처음일 때'],
-          ['중간', '반 박까지. 두 개를 같이 치는 곳과 튕김돌, 흐름돌이 가끔 나와요.', '쉬움에서 A가 나올 때'],
-          ['어려움', '노래에 들리는 소리를 가득 담았어요. 같이 치기와 튕김돌이 많고, 돌이 빨리 내려와요.', '중간이 손에 익었을 때'],
+          ['중간', '반 박까지. 튕김돌과 흐름돌이 가끔 나와요.', '쉬움에서 A가 나올 때'],
+          ['어려움', '노래에 들리는 소리를 가득 담았어요. 두 개를 같이 치는 곳이 나오고, 돌이 빨리 내려와요.', '중간이 손에 익었을 때'],
         ] },
-        { type: 'p', text: '난이도 옆의 **빨간 바둑알 다섯 개**는 그 무대가 얼마나 바쁜지예요. 사람이 매긴 별점이 아니라 1초에 손이 하는 일을 채보에서 계산한 값이라, 다른 음반끼리도 그대로 비교할 수 있어요. 같은 「어려움」이라도 음반에 따라 네 개일 수도 다섯 개일 수도 있어요.' },
-        { type: 'p', text: '모든 무대는 **엄지 두 개로 칠 수 있게** 만들었어요. 왼쪽 두 줄은 왼손, 오른쪽 두 줄은 오른손이 맡으면 손이 꼬이지 않아요.' },
+        { type: 'p', text: '난이도 옆의 **빨간 바둑알 다섯 개**는 그 무대가 얼마나 바쁜지예요. 사람이 매긴 별점이 아니라 1초에 손이 하는 일을 채보에서 계산한 값이라, 다른 음반끼리도 그대로 비교할 수 있어요. 같은 「어려움」이라도 음반에 따라 세 개일 수도 다섯 개일 수도 있어요.' },
       ] },
       { id: 'score', onGamePage: true, title: '판정, 등급, 피버', blocks: [
-        { type: 'table', head: ['판정', '어긋난 정도', '정확도', '점수'], rows: [
+        { type: 'table', fit: true, head: ['판정', '어긋난 정도', '정확도', '점수'], rows: [
           ['PERFECT', '0.04초 안', '100%', '1,200'],
           ['GREAT', '0.08초 안', '70%', '840'],
           ['GOOD', '0.13초 안', '35%', '400'],
@@ -64,7 +73,7 @@ const guide: GameGuide = {
         { type: 'p', text: '**등급은 점수가 아니라 정확도로 정해요.** S는 95%, A는 88%, B는 78%, C는 60%부터이고 그 아래는 D예요. 피버를 많이 터뜨려도 등급은 그대로라서, 등급을 올리려면 한 개라도 더 PERFECT로 치는 것이 중요해요.' },
         { type: 'p', text: '**피버**는 콤보가 100, 200, 300…에 닿을 때 시작해서 **여덟 마디** 동안 이어져요. 그동안 점수가 두 배예요. 하나라도 놓치면 바로 끝나요.' },
       ] },
-      { id: 's-grade', level: 'intermediate', title: 'S등급까지 가는 계산', lead: '몇 개까지 틀려도 되는지 알면 덜 떨려요.', blocks: [
+      { id: 's-grade', level: 'intermediate', title: 'S등급까지: 계산과 연습 순서', lead: '몇 개까지 틀려도 되는지 알면 덜 떨려요.', blocks: [
         { type: 'list', items: [
           '모두 맞혔을 때 **GREAT가 여섯 개 중 하나를 넘지 않으면 S**예요. GREAT 하나는 정확도를 0.3개만큼 깎고, S까지 깎여도 되는 몫은 전체의 5%니까요.',
           '**MISS 하나는 GREAT 세 개보다 아파요.** 어려운 자리에서는 정확하게 치려다 놓치는 것보다 GREAT로라도 치는 편이 나아요.',
@@ -75,8 +84,7 @@ const guide: GameGuide = {
           '콤보를 200까지 이어 두면 돌 하나에 600점이 더 붙어요. 그 상태의 PERFECT는 1,800점, 피버 중에는 3,600점이에요.',
           '한 번 놓치면 콤보가 0부터라서, 피버까지 다시 100개를 이어야 해요. 노래가 가장 바빠지는 후렴 앞에서는 욕심내지 말고 콤보를 지키세요.',
         ] },
-      ] },
-      { id: 'practice', level: 'intermediate', title: '빨리 느는 연습 순서', blocks: [
+        { type: 'h3', text: '빨리 느는 연습 순서' },
         { type: 'cards', items: [
           { title: '1. 돌보다 노래를 들어요', body: '돌은 노래에 들리는 소리에 맞춰 놓여 있어요. 눈으로 선만 보면 자꾸 빨라지기 쉬워요. 드럼을 듣고 손을 맡겨 보세요.' },
           { title: '2. 시선은 선보다 조금 위', body: '판정선을 뚫어지게 보면 다음 돌이 안 보여요. 화면 가운데쯤을 보면서 두세 개 뒤를 미리 읽어요.' },
@@ -114,7 +122,9 @@ const guide: GameGuide = {
     ],
     faq: [
       { q: '설치하거나 가입해야 하나요?', a: '아니요. 휴대폰과 PC의 브라우저에서 바로 할 수 있고, 로그인하지 않아도 모든 음반과 난이도를 칠 수 있어요. 무료예요.' },
-      { q: '몇 키 리듬게임인가요? 키보드로도 할 수 있나요?', a: '네 줄짜리 4키 리듬게임이에요. PC에서는 키보드 A · S · K · L로 치고, 휴대폰에서는 같은 네 줄을 손가락으로 쳐요.' },
+      { q: '몇 키 리듬게임인가요? 키보드로도 할 수 있나요?', a: '네 줄짜리 4키 리듬게임이에요. PC에서는 키보드 A · S · K · L로 치고, 휴대폰에서는 같은 네 줄을 손가락으로 쳐요. 키를 D · F · J · K로 바꾸는 설정은 아직 없어요.' },
+      { q: '5키, 6키, 7키로도 할 수 있나요?', a: '아니요. 퍼즐스테이지는 모든 무대가 4키예요. 6키나 7키가 되는 다른 웹 리듬게임은 보드게임 백과의 「웹 리듬게임 추천」 글에 정리해 두었어요.' },
+      { q: '휴대폰에서 하면 데이터를 많이 쓰나요?', a: '노래 파일은 한 곡에 3MB쯤이에요. 고른 노래만 받고, 다른 노래를 미리 다 내려받지는 않아요.' },
       { q: '블루투스 이어폰으로 해도 되나요?', a: '할 수 있어요. 다만 소리가 늦게 들리니 15초 튜토리얼로 박자를 먼저 맞춰 주세요. 그래도 들쭉날쭉하면 유선 이어폰이나 스피커가 나아요.' },
       { q: '노트가 내려오는 속도를 바꿀 수 있나요?', a: '따로 고르는 버튼은 없어요. 난이도와 노래의 빠르기에 맞춰 정해져 있어요. 빠르게 느껴지면 한 단계 쉬운 난이도로 해 보세요. 돌이 더 천천히 내려와요.' },
       { q: '중간에 많이 틀리면 게임이 끝나나요?', a: '아니요. 몇 개를 놓쳐도 노래가 끝날 때까지 칠 수 있어요. 콤보만 0부터 다시 시작해요.' },
@@ -134,7 +144,7 @@ const guide: GameGuide = {
     lead: 'Fast hands come second. First, make the beat match your device.',
     gamePageTitle: 'PUZZLSTAGE: a free 4 key rhythm game in your browser',
     intro: [
-      'PUZZLSTAGE is a **free rhythm game in which go stones fall to the music and you hit them on the beat**. It runs in the browser with nothing to install and no sign-up: fingers on a phone, four keys on a computer.',
+      'PUZZLSTAGE is a **free 4 key rhythm game in which go stones fall to the music and you hit them on the beat**. It runs in the browser with nothing to install and no sign-up: fingers on a phone, four keys on a computer.',
       'A song lasts two to three minutes, and every album has three stages, Easy, Normal and Hard. You play to the end of the song however much you miss, so there is nothing to be afraid of.',
       'This guide starts with the thing that stops most beginners, the feeling that the beat is off, and then moves on to grades and scores.',
     ],
@@ -147,9 +157,18 @@ const guide: GameGuide = {
           { title: 'Arrows: flick', body: '**Red goes left, blue goes right.** The moment you press is what is judged; then give it a short sweep. Press without sweeping and even a perfect press is only GOOD.', figure: <StoneFigure kind="flick" /> },
           { title: 'Green: slide', body: 'Keep holding and follow the path **to the lane where it ends**. Slide the same finger, or press the last lane with another one. If you only hold and never cross, the tail is GOOD.', figure: <StoneFigure kind="slide" /> },
         ] },
-        { type: 'h3', text: 'On a keyboard' },
+      ] },
+      { id: 'controls', onGamePage: true, title: 'Playing on a phone or with 4 keys', lead: 'The four lanes are the same. Only your hands change.', blocks: [
+        { type: 'h3', text: 'Phone: two thumbs' },
+        { type: 'list', items: [
+          '**Left thumb for the two left lanes, right thumb for the two right ones.** Every stage is made to be played that way, so keep to your own side and your hands will not tangle.',
+          'There is no app to download. Open the address and the game starts in the browser.',
+          'The Studio settings (the gear) turn the **hit sound** on and off. Phones that support vibration show a switch for that too.',
+          'Touching Back by accident does not throw the run away. The stage pauses, and Resume picks it up one bar earlier.',
+        ] },
+        { type: 'h3', text: 'Computer: four keys' },
         { type: 'figure', node: <KeysFigure left="Left hand" right="Right hand" />, caption: 'A and S for the two left lanes, K and L for the two right ones. Esc pauses.' },
-        { type: 'p', text: 'With keys, a flick stone **only needs a press**, and a slide is finished by pressing the key of its last lane.' },
+        { type: 'p', text: 'With keys, a flick stone **only needs a press**, and a slide is finished by pressing the key of its last lane. For hand position and practice, see [how to get better at 4-key rhythm games](/board-games/4-key-rhythm-game).' },
       ] },
       { id: 'timing', onGamePage: true, level: 'beginner', title: 'When the beat feels off: earphones and timing', lead: 'Half of all bad scores come from sound delay, not from your hands.', blocks: [
         { type: 'p', text: 'Sound reaches you a little late after passing through the device and the earphones, and **Bluetooth is much later than a cable**. You hit exactly what you hear, and the game still calls it late. So PUZZLSTAGE lets you shift the beat to fit your device.' },
@@ -161,16 +180,15 @@ const guide: GameGuide = {
         { type: 'callout', tone: 'tip', title: 'New earphones, new timing', text: 'Speakers, wired earphones and Bluetooth are all late by different amounts. After a change, run "Set it with the 15-second tutorial" in the Studio settings (the gear) again. Wired earphones or the device speaker are the steadiest.' },
       ] },
       { id: 'difficulty', onGamePage: true, title: 'Choosing a difficulty', blocks: [
-        { type: 'table', head: ['Difficulty', 'What is it like?', 'Pick it when'], rows: [
+        { type: 'table', fit: true, head: ['Difficulty', 'What is it like?', 'Pick it when'], rows: [
           ['Easy', 'One stone at a time, on the main beats. No flicks or slides. Stones fall slowly.', 'This is your first rhythm game'],
-          ['Normal', 'Half beats too, with a few double hits, flicks and slides.', 'You get an A on Easy'],
-          ['Hard', 'Filled with everything you hear in the song. Many doubles and flicks, and stones fall fast.', 'Normal feels comfortable'],
+          ['Normal', 'Half beats too, with a few flicks and slides.', 'You get an A on Easy'],
+          ['Hard', 'Filled with everything you hear in the song. Two stones at once appear, and stones fall fast.', 'Normal feels comfortable'],
         ] },
-        { type: 'p', text: 'The **five red stones** beside a difficulty show how busy that stage is. Nobody picked them by hand: they are worked out from the chart, as the amount of work your hands do each second. So you can compare them across albums. One album\'s Hard may be four stones and another\'s five.' },
-        { type: 'p', text: 'Every stage can be played **with two thumbs**. Leave the two left lanes to your left hand and the two right ones to your right, and your hands will not tangle.' },
+        { type: 'p', text: 'The **five red stones** beside a difficulty show how busy that stage is. Nobody picked them by hand: they are worked out from the chart, as the amount of work your hands do each second. So you can compare them across albums. One album\'s Hard may be three stones and another\'s five.' },
       ] },
       { id: 'score', onGamePage: true, title: 'Judgements, grades and fever', blocks: [
-        { type: 'table', head: ['Judgement', 'How far off', 'Accuracy', 'Points'], rows: [
+        { type: 'table', fit: true, head: ['Judgement', 'How far off', 'Accuracy', 'Points'], rows: [
           ['PERFECT', 'within 0.04 s', '100%', '1,200'],
           ['GREAT', 'within 0.08 s', '70%', '840'],
           ['GOOD', 'within 0.13 s', '35%', '400'],
@@ -179,7 +197,7 @@ const guide: GameGuide = {
         { type: 'p', text: '**Grades follow accuracy, not points.** S starts at 95%, A at 88%, B at 78% and C at 60%; below that it is D. Fever does nothing for the grade, so the way up is one more PERFECT.' },
         { type: 'p', text: '**Fever** starts whenever the combo reaches 100, 200, 300 and so on, and runs for **eight bars**. Points are doubled while it lasts. A single miss ends it.' },
       ] },
-      { id: 's-grade', level: 'intermediate', title: 'What an S grade takes', lead: 'It is calmer once you know how much you may miss.', blocks: [
+      { id: 's-grade', level: 'intermediate', title: 'What an S grade takes, and how to practise', lead: 'It is calmer once you know how much you may miss.', blocks: [
         { type: 'list', items: [
           'With nothing missed, **you get an S as long as no more than one hit in six is a GREAT**. A GREAT costs 0.3 of a note, and an S allows 5% of the whole to be lost.',
           '**One MISS hurts more than three GREATs.** In a hard passage, a rough hit is better than waiting for a perfect one and missing it.',
@@ -190,8 +208,7 @@ const guide: GameGuide = {
           'A combo of 200 adds 600 points to every hit. A PERFECT is then worth 1,800, or 3,600 during fever.',
           'After a miss the combo starts from zero, and fever is a hundred hits away again. Just before a busy chorus, protect the combo.',
         ] },
-      ] },
-      { id: 'practice', level: 'intermediate', title: 'How to improve quickly', blocks: [
+        { type: 'h3', text: 'How to improve quickly' },
         { type: 'cards', items: [
           { title: '1. Listen before you look', body: 'The stones sit on sounds in the song. Staring at the line makes most people rush. Follow the drums and let your hands go.' },
           { title: '2. Look a little above the line', body: 'If your eyes are glued to the line, the next stone surprises you. Look near the middle and read two or three stones ahead.' },
@@ -229,7 +246,9 @@ const guide: GameGuide = {
     ],
     faq: [
       { q: 'Do I need to install anything or sign up?', a: 'No. It runs in the browser on phones and computers, and every album and difficulty is open without signing in. It is free.' },
-      { q: 'How many keys does it use? Can I play on a keyboard?', a: 'It is a 4 key rhythm game with four lanes. On a computer you play with A, S, K and L; on a phone you tap the same four lanes with your fingers.' },
+      { q: 'How many keys does it use? Can I play on a keyboard?', a: 'It is a 4 key rhythm game with four lanes. On a computer you play with A, S, K and L; on a phone you tap the same four lanes with your fingers. There is no setting yet to change the keys to D, F, J and K.' },
+      { q: 'Is there a 5, 6 or 7 key mode?', a: 'No, every stage has 4 keys. Our article on free browser rhythm games lists others that offer 6 or 7 keys.' },
+      { q: 'Does it use a lot of mobile data?', a: 'A song file is about 3 MB. Only the song you pick is downloaded, not the whole list.' },
       { q: 'Can I use Bluetooth earphones?', a: 'Yes, but the sound arrives late, so set the timing with the 15-second tutorial first. If it still feels uneven, wired earphones or the speaker work better.' },
       { q: 'Can I change how fast the notes fall?', a: 'There is no separate setting. The speed comes from the difficulty and the tempo of the song. If it feels too fast, go one level easier and the stones fall more slowly.' },
       { q: 'Does the game stop if I miss a lot?', a: 'No. You always play to the end of the song. Only the combo goes back to zero.' },

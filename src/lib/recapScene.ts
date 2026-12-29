@@ -11,8 +11,8 @@ type Tone = { sky: [string, string, string, string]; stone: [string, string, str
 export const RECAP_TONE: Record<RecapLook, Tone> = {
   // violet night, a gold sun
   logic: { sky: ['#0c0730', '#35169a', '#9a45e8', '#ffb27a'], stone: ['#fff6c2', '#ffc53a', '#ef7d16'], pop: ['#ffd84d', '#ff86c8', '#8cf0ff'], ribbon: '#7a2ff2' },
-  // crimson night, a coral sun
-  board: { sky: ['#1b0626', '#7a1250', '#f0453f', '#ffc766'], stone: ['#ffe3c9', '#ff7a45', '#d6242c'], pop: ['#ffd84d', '#ff9a5a', '#ffffff'], ribbon: '#d3202f' },
+  // indigo night, a mint sun. No red sun, red sky or red dot here: with the rays behind it that reads as the Rising Sun flag.
+  board: { sky: ['#0a0a33', '#2a2a9c', '#5b6cf5', '#b8f0e0'], stone: ['#e6fff4', '#3fd9a4', '#0b8f78'], pop: ['#ffd84d', '#8cf0ff', '#ffffff'], ribbon: '#2f3fd0' },
   // sapphire night, a ruby sun
   mind: { sky: ['#04122e', '#0d3f9e', '#2f8df0', '#ffc9a0'], stone: ['#ffd3e0', '#ff4f86', '#b30f52'], pop: ['#ffd84d', '#7cf3ff', '#ff9ad5'], ribbon: '#c01460' },
   // emerald night, an amber sun
@@ -33,7 +33,7 @@ const WEAR: Record<RecapLook, string> = {
   // round glasses
   logic: `<g fill="#ffffff" fill-opacity=".34" stroke="${RECAP_INK}" stroke-width="9"><circle cx="-37" cy="-4" r="29"/><circle cx="37" cy="-4" r="29"/></g><path d="M-9 -8 Q0 -15 9 -8 M-66 -10 L-94 -20 M66 -10 L94 -20" fill="none" stroke="${RECAP_INK}" stroke-width="9" stroke-linecap="round"/>`,
   // a headband, knotted at the side
-  board: `<g stroke="${RECAP_INK}" stroke-width="7" stroke-linejoin="round"><path d="M88 -46 L136 -74 L128 -40 Z M88 -40 L140 -18 L112 0 Z" fill="#ffffff"/><path d="M-90 -44 Q0 -78 90 -44 L95 -20 Q0 -54 -95 -20 Z" fill="#ffffff"/></g><circle cx="0" cy="-50" r="9.5" fill="#e3222e"/>`,
+  board: `<g stroke="${RECAP_INK}" stroke-width="7" stroke-linejoin="round"><path d="M88 -46 L136 -74 L128 -40 Z M88 -40 L140 -18 L112 0 Z" fill="#ffd84d"/><path d="M-90 -44 Q0 -78 90 -44 L95 -20 Q0 -54 -95 -20 Z" fill="#ffd84d"/></g>`,
   // dark glasses
   mind: `<path d="M-72 -28 H72 L68 -4 Q60 22 36 20 Q12 18 6 -8 H-6 Q-12 18 -36 20 Q-60 22 -68 -4 Z" fill="${RECAP_INK}" stroke="${RECAP_INK}" stroke-width="7" stroke-linejoin="round"/><path d="M-72 -24 L-96 -30 M72 -24 L96 -30" stroke="${RECAP_INK}" stroke-width="9" stroke-linecap="round"/><path d="M-56 -16 L-40 8 M-44 -18 L-32 0 M22 -16 L38 8 M34 -18 L46 0" stroke="#ffffff" stroke-opacity=".75" stroke-width="6" stroke-linecap="round"/>`,
   // a beret

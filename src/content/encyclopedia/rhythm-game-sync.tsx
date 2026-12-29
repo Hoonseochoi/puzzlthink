@@ -79,7 +79,7 @@ const article: WikiArticle = {
       ] },
       { id: 'web', title: '웹 리듬게임도 싱크를 맞출 수 있나요?', blocks: [
         { type: 'p', text: '네. 요즘 브라우저는 소리가 나가는 데 걸리는 시간을 게임에 알려 줘요(outputLatency). 크롬 102, 파이어폭스 70, 사파리 18.4부터 있어요. 다만 어림값이라서 이것만 믿으면 조금 어긋날 수 있어요.' },
-        { type: 'p', text: '[퍼즐스테이지](/puzzle-stage)는 두 번에 나눠 맞춰요. 브라우저가 알려 준 지연을 먼저 빼고, 남은 차이는 15초 튜토리얼에서 여러분이 친 때를 재서 채워요. 한 판이 끝나면 「이 판에 맞게 조정하기」로 몇 ms인지 보면서 고칠 수 있어요. 자세한 순서는 [퍼즐스테이지 공략](/puzzle-stage/guide)에 있어요.' },
+        { type: 'p', text: '저희가 만든 [웹 리듬게임 퍼즐스테이지](/puzzle-stage)는 두 번에 나눠 맞춰요. 브라우저가 알려 준 지연을 먼저 빼고, 남은 차이는 15초 튜토리얼에서 여러분이 친 때를 재서 채워요. 한 판이 끝나면 「이 판에 맞게 조정하기」로 몇 ms인지 보면서 고칠 수 있어요. 자세한 순서는 [퍼즐스테이지 공략](/puzzle-stage/guide)에 있어요.' },
         { type: 'p', text: '싱크를 맞췄는데도 점수가 안 오르면 이제 손을 볼 차례예요. [4키 리듬게임 잘하는 법](/board-games/4-key-rhythm-game)에서 손 배치와 연습 순서를 이어서 볼 수 있어요.' },
       ] },
     ],
@@ -148,7 +148,7 @@ const article: WikiArticle = {
       ] },
       { id: 'web', title: 'Can you calibrate a browser rhythm game?', blocks: [
         { type: 'p', text: 'Yes. Browsers now report how long sound takes to leave the device (outputLatency), from Chrome 102, Firefox 70 and Safari 18.4. It is an estimate, so a game that relies on it alone can still be a little off.' },
-        { type: 'p', text: '[PUZZLSTAGE](/puzzle-stage) does it in two passes. It subtracts the delay the browser reports, then measures what is left from your own taps in a 15-second tutorial. After each song it shows how many milliseconds you leaned and offers to correct it. The [PUZZLSTAGE guide](/puzzle-stage/guide) goes through the buttons.' },
+        { type: 'p', text: '[PUZZLSTAGE, our browser rhythm game](/puzzle-stage), does it in two passes. It subtracts the delay the browser reports, then measures what is left from your own taps in a 15-second tutorial. After each song it shows how many milliseconds you leaned and offers to correct it. The [PUZZLSTAGE guide](/puzzle-stage/guide) goes through the buttons.' },
         { type: 'p', text: 'Calibrated and still stuck? Then it is time to work on your hands: see [how to get better at 4-key rhythm games](/board-games/4-key-rhythm-game).' },
       ] },
     ],

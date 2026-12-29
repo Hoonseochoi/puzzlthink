@@ -6,10 +6,10 @@ import type { GuideBlock, GuideCard, GuideSection } from '@/content/guides/types
 export const card = 'rounded-[18px] border border-white/10 bg-white/[0.035]';
 export const prose = 'break-keep text-[15px] leading-8 text-white/70';
 
-/** `[label](/path)`: a link to a page of ours. */
+/** `[label](/path)`: a link to a page of ours. `[label](https://…)`: another site, in a new tab. */
 function linked(text: string): ReactNode {
-  const parts = text.split(/\[([^\]]+)\]\((\/[^)\s]*)\)/g);
-  return parts.length === 1 ? text : parts.map((part, i) => (i % 3 === 2 ? null : i % 3 === 1 ? <Link key={i} href={parts[i + 1]} className="font-bold text-(--accent) underline decoration-(--accent)/40 underline-offset-4 hover:decoration-(--accent)">{part}</Link> : <Fragment key={i}>{part}</Fragment>));
+  const parts = text.split(/\[([^\]]+)\]\(((?:\/|https:\/\/)[^)\s]*)\)/g), look = 'font-bold text-(--accent) underline decoration-(--accent)/40 underline-offset-4 hover:decoration-(--accent)';
+  return parts.length === 1 ? text : parts.map((part, i) => (i % 3 === 2 ? null : i % 3 === 1 ? (parts[i + 1].startsWith('/') ? <Link key={i} href={parts[i + 1]} className={look}>{part}</Link> : <a key={i} href={parts[i + 1]} target="_blank" rel="noopener" className={look}>{part}</a>) : <Fragment key={i}>{part}</Fragment>));
 }
 /** `**bold**` and `[label](/path)` inside guide strings. */
 export function rich(text: string): ReactNode {

@@ -37,7 +37,7 @@ export const fallOf = (bpm: number, diff: Diff) => Math.min(RULES[diff].ceil, Ma
 export type Measure = { notes: number; seconds: number; perSecond: number; peak: number; gap: number; chords: number; /** 튕김돌과 흐름돌의 수 */ flicks: number; slides: number; work: number; rating: number };
 export function measure(notes: readonly Note[]): Measure {
   if (!notes.length) return { notes: 0, seconds: 0, perSecond: 0, peak: 0, gap: 0, chords: 0, flicks: 0, slides: 0, work: 0, rating: 0 };
-  const jobs: [number, number][] = [], lastIn = [-9, -9, -9, -9];
+  const jobs: [number, number][] = [], lastIn = [-9, -9, -9, -9], held = notes.filter((n) => n.end);
   let gap = Infinity, pairs = 0;
   notes.forEach((n, i) => {
     const p = notes[i - 1], same = !!p && n.t - p.t < 0.002;
@@ -45,7 +45,7 @@ export function measure(notes: readonly Note[]): Measure {
     let w = same ? 0.7 : 1;
     if (n.t - lastIn[n.lane] < 0.25) w += 0.3;
     if (n.kind === 'flick' || n.kind === 'slide') w += 0.3;
-    if (notes.some((o) => o.end && o !== n && o.t < n.t - 0.002 && o.end > n.t + 0.002)) w += 0.3;
+    if (held.some((o) => o.end && o !== n && o.t < n.t - 0.002 && o.end > n.t + 0.002)) w += 0.3;
     lastIn[n.lane] = n.t; jobs.push([n.t, w]);
     if (n.end) jobs.push([n.end, 0.3]);
   });

@@ -88,25 +88,6 @@ export async function cachedOg(
 
 // ---------- mini drawings (Satori: every multi-child div needs display:flex) ----------
 
-export function WallGoMini({ size = 300 }: { size?: number }) {
-  const cell = size / 7;
-  const walls: [number, number, 'h' | 'v'][] = [[1, 2, 'v'], [2, 2, 'v'], [3, 4, 'h'], [3, 5, 'h'], [4, 1, 'h'], [4, 2, 'h'], [5, 5, 'v']];
-  const pieces: [number, number, string][] = [[1, 3, '#e0283a'], [4, 4, '#6f86b8'], [5, 1, '#9aa1ad'], [2, 5, '#e0283a']];
-  return (
-    <div style={{ display: 'flex', position: 'relative', width: size, height: size, background: '#17181e', border: '3px solid #8d95a8', borderRadius: 10 }}>
-      {Array.from({ length: 6 }).map((_, i) => <div key={`v${i}`} style={{ position: 'absolute', left: cell * (i + 1), top: 0, width: 1, height: size, background: '#2a2c35' }} />)}
-      {Array.from({ length: 6 }).map((_, i) => <div key={`h${i}`} style={{ position: 'absolute', top: cell * (i + 1), left: 0, height: 1, width: size, background: '#2a2c35' }} />)}
-      {walls.map(([r, c, d]) => <div key={`w${r}${c}${d}`} style={{ position: 'absolute', left: d === 'v' ? cell * c - 4 : cell * c, top: d === 'v' ? cell * r : cell * r - 4, width: d === 'v' ? 8 : cell, height: d === 'v' ? cell : 8, borderRadius: 3, background: '#e6e9f0' }} />)}
-      {pieces.map(([r, c, color]) => (
-        <div key={`p${r}${c}`} style={{ position: 'absolute', left: cell * c + cell * 0.18, top: cell * r + cell * 0.18, width: cell * 0.64, height: cell * 0.64, borderRadius: 999, background: color, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: cell * 0.1 }}>
-          <div style={{ width: cell * 0.09, height: cell * 0.2, borderRadius: 99, background: '#fff', transform: 'rotate(-20deg)' }} />
-          <div style={{ width: cell * 0.08, height: cell * 0.18, borderRadius: 99, background: '#fff', transform: 'rotate(-20deg)' }} />
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function JanggiTile({ glyph, color, size = 110, flipped = false }: { glyph: string; color: string; size?: number; flipped?: boolean }) {
   return (
     <div style={{ display: 'flex', width: size, height: size, borderRadius: size * 0.2, background: 'linear-gradient(#fffdf7, #efe5cf)', boxShadow: '0 8px 20px rgba(0,0,0,.45)', justifyContent: 'center', alignItems: 'center', transform: flipped ? 'rotate(180deg)' : 'rotate(0deg)' }}>
@@ -400,11 +381,14 @@ export const SlitherSeasonArt = ({ size }: { size?: number }) => {
 export const trendText = (c: { kicker: string; hot: string; title: string; sub: string; modes: string[] }) => `PUZZLTHINK puzzlthink.com${c.kicker}${c.hot}${c.title}${c.sub}${c.modes.join('')}`;
 
 type WgPiece = { r: number; c: number; p: 0 | 1 | 2; shape?: 'circle' | 'square' };
-const WG_COLOR = ['#e0283a', '#6f86b8', '#a3a9b5'];
-const WG_TINT = ['rgba(224,40,58,0.30)', 'rgba(111,134,184,0.32)', 'rgba(163,169,181,0.22)'];
+// The game's own look (src/components/wallgo): a ground, seat colours with their sides, walls that stand up.
+const WG = {
+  1: { base: '#8ba6ad', foot: '#5b6d72', tile: '#f3f6f3', groove: '#bccdce', wall: '#33444c', side: '#17242a', seat: ['#f0502f', '#2f68e0', '#f0b01c'], dark: ['#95321d', '#1d408b', '#956d11'] },
+  2: { base: '#73757e', foot: '#4b4d53', tile: '#f9ddd2', groove: '#dc9f8c', wall: '#595d68', side: '#2b2e36', seat: ['#cf2f3c', '#2390c8', '#e0a51f'], dark: ['#801d25', '#16597c', '#8b6613'] },
+} as const;
 
 /**
- * A 벽바둑 game in progress: two corners already walled off and tinted as someone's ground, pieces with the
+ * A 벽바둑 game in progress: two corners already walled off and standing up as someone's land, pieces with the
  * eyes, a few loose walls. `variant` 2 draws 벽바둑 II's square and round pieces.
  */
 export function WallGoBoardArt({ size = 440, variant = 1 }: { size?: number; variant?: 1 | 2 }) {
@@ -421,17 +405,23 @@ export function WallGoBoardArt({ size = 440, variant = 1 }: { size?: number; var
   const pieces: WgPiece[] = variant === 2
     ? [{ r: 1, c: 1, p: 0, shape: 'square' }, { r: 2, c: 0, p: 0, shape: 'circle' }, { r: 5, c: 5, p: 1, shape: 'square' }, { r: 4, c: 6, p: 1, shape: 'circle' }, { r: 3, c: 4, p: 2, shape: 'square' }, { r: 1, c: 4, p: 2, shape: 'circle' }]
     : [{ r: 1, c: 1, p: 0 }, { r: 2, c: 0, p: 0 }, { r: 5, c: 5, p: 1 }, { r: 4, c: 6, p: 1 }, { r: 3, c: 4, p: 2 }, { r: 1, c: 4, p: 2 }];
+  const g = WG[variant], up = cell * 0.1, t = cell * 0.17;
+  const high = (r: number, c: number) => (owned.some(([y, x]) => y === r && x === c) ? up : 0);
   return (
-    <div style={{ display: 'flex', padding: 14, borderRadius: 18, background: 'linear-gradient(135deg, #3a3d47, #1c1e24 55%, #33363f)' }}>
-      <div style={{ display: 'flex', position: 'relative', width: size, height: size, background: '#15161b' }}>
-        {owned.map(([r, c, p]) => <div key={`o${r}${c}`} style={{ position: 'absolute', left: cell * c, top: cell * r, width: cell, height: cell, background: WG_TINT[p] }} />)}
-        {Array.from({ length: n - 1 }).map((_, i) => <div key={`v${i}`} style={{ position: 'absolute', left: cell * (i + 1), top: 0, width: 1, height: size, background: 'rgba(255,255,255,0.09)' }} />)}
-        {Array.from({ length: n - 1 }).map((_, i) => <div key={`h${i}`} style={{ position: 'absolute', top: cell * (i + 1), left: 0, height: 1, width: size, background: 'rgba(255,255,255,0.09)' }} />)}
-        {walls.map(([r, c, d]) => <div key={`w${r}${c}${d}`} style={{ position: 'absolute', left: d === 'v' ? cell * c - 5 : cell * c + 2, top: d === 'v' ? cell * r + 2 : cell * r - 5, width: d === 'v' ? 10 : cell - 4, height: d === 'v' ? cell - 4 : 10, borderRadius: 4, background: '#f1f3f7' }} />)}
+    <div style={{ display: 'flex', padding: 14, borderRadius: 18, background: g.base, boxShadow: `0 12px 0 ${g.foot}` }}>
+      <div style={{ display: 'flex', position: 'relative', width: size, height: size, background: g.tile, borderRadius: 4 }}>
+        {Array.from({ length: n - 1 }).map((_, i) => <div key={`v${i}`} style={{ position: 'absolute', left: cell * (i + 1) - 1.5, top: 0, width: 3, height: size, background: g.groove }} />)}
+        {Array.from({ length: n - 1 }).map((_, i) => <div key={`h${i}`} style={{ position: 'absolute', top: cell * (i + 1) - 1.5, left: 0, height: 3, width: size, background: g.groove }} />)}
+        {owned.map(([r, c, p]) => <div key={`s${r}${c}`} style={{ position: 'absolute', left: cell * c, top: cell * r, width: cell + 0.5, height: cell, background: g.dark[p] }} />)}
+        {owned.map(([r, c, p]) => <div key={`o${r}${c}`} style={{ position: 'absolute', left: cell * c, top: cell * r - up, width: cell + 0.5, height: cell + 0.5, background: g.seat[p] }} />)}
+        {[...walls].sort((a, b) => a[0] - b[0]).map(([r, c, d]) => {
+          const box = { position: 'absolute', left: cell * c - t / 2, width: d === 'v' ? t : cell + t, height: d === 'v' ? cell + t : t, borderRadius: 2 } as const;
+          return <div key={`w${r}${c}${d}`} style={{ display: 'flex' }}><div style={{ ...box, top: cell * r - t / 2, background: g.side }} /><div style={{ ...box, top: cell * r - t / 2 - t, background: g.wall }} /></div>;
+        })}
         {pieces.map(({ r, c, p, shape = 'circle' }) => (
-          <div key={`p${r}${c}`} style={{ position: 'absolute', left: cell * c + cell * 0.15, top: cell * r + cell * 0.15, width: cell * 0.7, height: cell * 0.7, borderRadius: shape === 'square' ? cell * 0.14 : 999, background: WG_COLOR[p], display: 'flex', justifyContent: 'center', alignItems: 'center', gap: cell * 0.1 }}>
-            <div style={{ width: cell * 0.1, height: cell * 0.22, borderRadius: 99, background: '#fff' }} />
-            <div style={{ width: cell * 0.1, height: cell * 0.22, borderRadius: 99, background: '#fff' }} />
+          <div key={`p${r}${c}`} style={{ position: 'absolute', left: cell * c + cell * 0.16, top: cell * r + cell * 0.16 - high(r, c), width: cell * 0.68, height: cell * 0.68, borderRadius: shape === 'square' ? cell * 0.16 : 999, background: g.seat[p], border: `${cell * 0.06}px solid #fff`, boxShadow: `0 ${cell * 0.05}px 0 ${g.dark[p]}`, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: cell * 0.1 }}>
+            <div style={{ width: cell * 0.08, height: cell * 0.18, borderRadius: 99, background: '#fff' }} />
+            <div style={{ width: cell * 0.08, height: cell * 0.18, borderRadius: 99, background: '#fff' }} />
           </div>
         ))}
       </div>

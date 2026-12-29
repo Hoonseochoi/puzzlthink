@@ -1,12 +1,12 @@
 // 웹 리듬게임과 옛날 온라인 리듬게임의 역사. 해마다 두 곳 넘게 맞춰 본 것만 적었어요. 출처끼리 엇갈린 것(소송의 결과, 오투잼 옛 온라인판이
-// 닫힌 날, 캔뮤직의 연도)은 뺐어요. 「지금 되는 것」은 2026-12-28에 각 사이트와 Steam 에서 확인했어요. 서비스는 바뀌니 고칠 때 다시 열어 보세요.
+// 닫힌 날, 캔뮤직의 연도)은 뺐어요. 「지금 되는 것」은 각 게임의 공식 페이지(2026-12-30)와 Steam(2026-12-28)에서 확인했고, 공식 페이지에 없는 것은 「안내 없음」으로 뒀어요. 서비스는 바뀌니 고칠 때 다시 열어 보세요.
 import { ControlsFigure } from '@/components/encyclopedia/RhythmFigures';
 import type { WikiArticle } from './types';
 
 const article: WikiArticle = {
   slug: 'browser-rhythm-games',
   category: 'rhythm',
-  updated: '2026-12-29',
+  updated: '2026-12-30',
   games: [{ game: 'puzzleStage', ko: '설치와 가입 없이 PC와 휴대폰에서 바로 하는 4키 웹 리듬게임이에요. PUZZLTHINK가 직접 만들었고, 노래는 AI로 만들었어요.', en: 'Our own 4-key rhythm game, with nothing to install and no account, on computers and phones. The songs are AI-made.' }],
   related: ['rhythm-game-terms', '4-key-rhythm-game', 'rhythm-game-sync'],
   sources: [
@@ -27,6 +27,12 @@ const article: WikiArticle = {
     { title: 'O2Jam : The Beginning', site: 'Steam', url: 'https://store.steampowered.com/app/4189880/' },
     { title: 'DJMAX RESPECT V', site: 'Steam', url: 'https://store.steampowered.com/app/960170/' },
     { title: 'EZ2ON REBOOT : R', site: 'Steam', url: 'https://store.steampowered.com/app/1477590/' },
+    { title: 'Rhythm Plus Wiki', site: 'Rhythm Plus', url: 'https://wiki.rhythm-plus.com/' },
+    { title: 'Song Select', site: 'Rhythm Plus', url: 'https://rhythm-plus.com/menu/' },
+    { title: '클래식 피아노 리듬 게임', site: '기관총앱스', url: 'https://app.mgunexcel.com/rhythm-game' },
+    { title: 'Web osu!mania FAQ', site: 'Web osu!mania', url: 'https://hectickiwi.github.io/Web-Osu-Mania/faq' },
+    { title: 'Web osu!mania (README)', site: 'GitHub', url: 'https://github.com/HecticKiwi/Web-Osu-Mania' },
+    { title: "Friday Night Funkin'", site: 'itch.io', url: 'https://ninja-muffin24.itch.io/funkin' },
     { title: 'Bemuse user guide', site: 'Bemuse', url: 'https://bemuse.ninja/project/docs/user-guide' },
     { title: 'Bemuse (README)', site: 'GitHub', url: 'https://github.com/bemusic/bemuse' },
     { title: 'あそびかた (하는 법, 일본어)', site: 'Sparebeat', url: 'https://sparebeat.com/howto' },
@@ -36,33 +42,51 @@ const article: WikiArticle = {
   ko: {
     meta: {
       title: '웹 리듬게임 사이트 추천, 옛날 온라인 리듬게임 역사까지 | PUZZLTHINK',
-      description: '설치 없이 지금 할 수 있는 무료 웹 리듬게임 사이트를 키 수와 모바일 여부로 비교하고, 비트매니아부터 이지투디제이, 오투잼, DJMAX 온라인, 팝스테이지, 알투비트까지 옛날 온라인 리듬게임이 언제 나와 어떻게 됐는지 정리했어요.',
-      keywords: ['웹 리듬게임', '웹 리듬게임 사이트', '리듬게임 사이트 추천', '무료 리듬게임 pc', '키보드 리듬게임 사이트', '옛날 온라인 리듬게임', '한국 온라인 리듬게임', '오투잼 온라인', '팝스테이지', '리듬스타'],
+      description: '설치 없이 지금 할 수 있는 무료 웹 리듬게임 사이트 일곱 곳을 키 수(4키·5키·6키·7키), 휴대폰 여부, 노래로 비교하고, 비트매니아부터 이지투디제이, 오투잼, DJMAX 온라인, 팝스테이지, 알투비트까지 옛날 온라인 리듬게임이 언제 나와 어떻게 됐는지 정리했어요.',
+      keywords: ['웹 리듬게임', '웹 리듬게임 사이트', '리듬게임 사이트 추천', '웹 리듬게임 모바일', '웹 리듬게임 7키', '무료 리듬게임 pc', '키보드 리듬게임 사이트', '옛날 온라인 리듬게임', '한국 온라인 리듬게임', '오투잼 온라인', '팝스테이지', '리듬스타'],
     },
     title: '웹 리듬게임 추천과 옛날 온라인 리듬게임의 역사',
     lead: '오락실의 다섯 건반에서 브라우저 창 하나까지, 30년 가까이 걸렸어요.',
     intro: [
-      '설치 없이 브라우저에서 바로 되는 무료 웹 리듬게임으로는 **퍼즐스테이지(4키, 한국어), Bemuse(5 · 7키), Sparebeat(4키), Friday Night Funkin\'(화살표 4개)**이 있어요. 퍼즐스테이지는 저희 PUZZLTHINK가 만든 게임이에요.',
+      '설치 없이 브라우저에서 바로 되는 웹 리듬게임으로는 **퍼즐스테이지, Rhythm Plus, Bemuse, Sparebeat, 클래식 피아노 리듬 게임, Web osu!mania, Friday Night Funkin\'**이 있어요. 퍼즐스테이지는 저희 PUZZLTHINK가 만든 게임이라, 저희 의견은 그만큼 덜어 듣고 골라 주세요.',
       '옛날 온라인 리듬게임 가운데 **DJMAX 온라인은 2008년 3월, 팝스테이지는 2012년 8월에 문을 닫았어요.** 다만 오투잼과 DJMAX는 이름을 이은 새 게임이 Steam에 나와 있어요. 언제 나와 어떻게 됐는지 아래에서 차례로 볼게요.',
     ],
     summary: '설치 없이 되는 웹 리듬게임 비교와 비트매니아, 오투잼, DJMAX 온라인, 팝스테이지, 알투비트의 역사.',
     cta: { text: '휴대폰과 PC에서 바로 열려요. 설치도 가입도 필요 없어요.', button: '퍼즐스테이지 바로 하기' },
     sections: [
-      { id: 'now', title: '지금 할 수 있는 웹 리듬게임 사이트', lead: '모두 무료이고 브라우저에서 열려요. 2026년 12월 28일에 확인했어요.', blocks: [
-        { type: 'table', fit: true, head: ['게임', '키', '휴대폰', '좋은 점'], rows: [
-          ['퍼즐스테이지', '4키 ASKL', '돼요', '한국어로 바로 시작'],
-          ['Bemuse', '5키, 7키', '돼요 (사파리, 크롬)', '많은 건반, BMS 파일'],
-          ['Sparebeat', '4키 DFJK', '돼요', 'DFJK에 익은 손 (일본어)'],
-          ['Friday Night Funkin\'', '화살표 4개', 'PC만', '노래 대결 (영어)'],
+      { id: 'now', title: '지금 할 수 있는 웹 리듬게임 사이트', lead: '모두 브라우저에서 바로 열려요. 2026년 12월 30일에 각 게임의 공식 페이지에서 확인했어요.', blocks: [
+        { type: 'table', fit: true, head: ['게임', '키', '휴대폰', '노래'], rows: [
+          ['퍼즐스테이지 (저희 게임)', '4키 ASKL', '돼요', '이 게임만의 노래 (AI로 제작)'],
+          ['Rhythm Plus', '4키 DFJK, 6키·8키 채보도', '돼요', '유저가 올린 채보'],
+          ['Bemuse', '5키, 7키', '돼요 (사파리, 크롬)', '온라인 곡, 내 BMS 파일'],
+          ['Sparebeat', '4키 DFJK', '돼요', '일본 곡'],
+          ['클래식 피아노 리듬 게임', '4키 DFJK, 7키', '돼요', '클래식 피아노곡'],
+          ['Web osu!mania', '여러 키 수', '돼요', 'osu! 유저 채보'],
+          ['Friday Night Funkin\'', '화살표 또는 WASD', '안내 없음', '이 게임만의 노래'],
         ] },
         { type: 'list', items: [
-          '**퍼즐스테이지**는 음반마다 쉬움 · 중간 · 어려움이 있고, 로그인하면 순위에 올라가요. 노래는 AI로 만들었어요. 하는 법은 [퍼즐스테이지 공략](/puzzle-stage/guide)에 있어요.',
-          '**Bemuse**는 누구나 코드를 볼 수 있는 오픈 소스 게임이에요. 휴대폰은 iOS 사파리와 안드로이드 크롬에서 돼요. 가지고 있는 BMS 폴더를 화면에 끌어다 놓으면 그 곡도 칠 수 있어요.',
-          '**Sparebeat**는 일본어 사이트예요. PC에서는 화살표 키로 노트 속도를 바꾸고, 타이밍은 시작 화면에서 맞춰요.',
-          '**Friday Night Funkin\'**은 2020년 게임 만들기 대회에서 시작했어요. 웹 버전은 Newgrounds와 itch.io에 있어요.',
+          '**[퍼즐스테이지](/puzzle-stage)**는 한국어로 되어 있고 가입 없이 모든 곡을 칠 수 있어요. 곡마다 쉬움 · 중간 · 어려움이 있고, 로그인하면 순위에 올라가요. 아쉬운 점도 있어요. 키 배치를 바꾸거나 노트 속도를 고르는 설정은 아직 없고, 내 채보를 올릴 수도 없어요.',
+          '**[Rhythm Plus](https://rhythm-plus.com/)**는 누구나 채보를 만들어 나누는 영어 사이트예요. 곡 목록이 길고 대부분 4키이며, 6키와 8키 채보가 함께 있는 곡도 있어요. 휴대폰에서는 흰 판정선을 톡 치면 돼요.',
+          '**[Bemuse](https://bemuse.ninja/)**는 누구나 코드를 볼 수 있는 오픈 소스 게임이에요. iOS 사파리와 안드로이드 크롬도 지원해요. 노트 속도와 소리 지연을 맞추는 설정이 있고, 가지고 있는 BMS 폴더를 화면에 끌어다 놓으면 그 곡도 칠 수 있어요. 순위에 남기려면 로그인해야 해요.',
+          '**[Sparebeat](https://sparebeat.com/)**는 일본어 사이트예요. 곡마다 세 가지 난이도가 있어요. PC에서는 화살표 키로 노트 속도를 바꾸고, 타이밍은 시작 화면에서 맞춰요.',
+          '**[클래식 피아노 리듬 게임](https://app.mgunexcel.com/rhythm-game)**은 기관총앱스가 만든 한국어 게임이에요. 가입과 설치가 없고, 쉬움은 4키, 어려움은 스페이스까지 쓰는 7키예요. 「엘리제를 위하여」 「터키 행진곡」처럼 귀에 익은 곡을 쳐요.',
+          '**[Web osu!mania](https://hectickiwi.github.io/Web-Osu-Mania/)**는 osu!의 건반 모드를 웹으로 옮긴 오픈 소스 게임이에요. osu!에 올라온 채보를 찾아 바로 칠 수 있고, 키 배치와 스크롤 속도를 바꿀 수 있어요. 터치 화면과 게임패드도 돼요. 순위는 온라인이 아니라 내 기기에 남아요.',
+          '**[Friday Night Funkin\'](https://ninja-muffin24.itch.io/funkin)**은 2020년 게임 만들기 대회에서 시작한 노래 대결 게임이에요. 웹에서 하거나 PC로 내려받을 수 있고, 값은 원하는 만큼 내는 방식이에요.',
         ] },
-        { type: 'callout', tone: 'tip', title: '고르기 전에 하나만', text: '웹 리듬게임은 기기마다 소리가 나오는 때가 달라요. 싱크를 맞추는 설정이 있는지부터 보세요. 위의 게임 중 소리가 안 맞는 것이 있다면 게임을 바꾸기 전에 싱크부터 맞춰 보세요.' },
-        { type: 'p', text: '맞추는 순서는 [리듬게임 싱크 맞추는 법](/board-games/rhythm-game-sync)에 있어요.' },
+        { type: 'callout', tone: 'tip', title: '고르기 전에 하나만', text: '웹 리듬게임은 기기마다 소리가 나오는 때가 달라요. 소리가 안 맞는다면 게임을 바꾸기 전에 [싱크부터 맞춰 보세요](/board-games/rhythm-game-sync).' },
+      ] },
+      { id: 'pick', title: '이런 웹 리듬게임을 찾는다면', lead: '검색할 때 많이 붙이는 조건으로 나눠 봤어요.', blocks: [
+        { type: 'table', fit: true, head: ['찾는 것', '먼저 열어 볼 곳'], rows: [
+          ['4키', '퍼즐스테이지, Rhythm Plus, Sparebeat, 클래식 피아노 리듬 게임의 쉬움'],
+          ['5키', 'Bemuse'],
+          ['6키', 'Rhythm Plus에서 6K라고 적힌 곡'],
+          ['7키', 'Bemuse, 클래식 피아노 리듬 게임의 어려움'],
+          ['휴대폰에서 앱 없이', '퍼즐스테이지, Rhythm Plus, Sparebeat, 클래식 피아노 리듬 게임, Web osu!mania'],
+          ['한국어', '퍼즐스테이지, 클래식 피아노 리듬 게임'],
+          ['내가 만든 채보', 'Rhythm Plus(사이트 안에서 만들기), Bemuse(BMS 파일)'],
+          ['가입 없이 바로', '퍼즐스테이지, 클래식 피아노 리듬 게임'],
+        ] },
+        { type: 'p', text: '리듬게임이 처음이라면 **키 수가 적은 4키의 가장 쉬운 난이도**부터 시작하세요. 어느 게임이든 손이 익는 순서는 같아요. 손 배치와 연습 순서는 [4키 리듬게임 잘하는 법](/board-games/4-key-rhythm-game)에, 퍼즐스테이지의 네 가지 노트는 [공략](/puzzle-stage/guide)에 있어요.' },
       ] },
       { id: 'arcade', title: '1996~1999: 오락실에서 시작된 건반', blocks: [
         { type: 'figure', wide: true, node: <ControlsFigure />, caption: '손에 쥐는 것이 곧 장르였어요. 왼쪽 위부터 비트매니아, DDR, 펌프 잇 업, 그리고 지금의 4키 자판' },
@@ -99,43 +123,62 @@ const article: WikiArticle = {
       ] },
     ],
     faq: [
-      { q: '설치 없이 할 수 있는 무료 리듬게임이 있나요?', a: '네. 퍼즐스테이지, Bemuse, Sparebeat, Friday Night Funkin\'의 웹 버전이 브라우저에서 무료로 열려요. 한국어로 되어 있고 휴대폰에서도 되는 것은 퍼즐스테이지예요.' },
+      { q: '설치 없이 할 수 있는 무료 리듬게임이 있나요?', a: '네. 퍼즐스테이지, Rhythm Plus, Bemuse, Sparebeat, 클래식 피아노 리듬 게임, Web osu!mania, Friday Night Funkin\'이 브라우저에서 바로 열려요. 이 가운데 한국어로 된 것은 퍼즐스테이지와 클래식 피아노 리듬 게임이에요.' },
+      { q: '휴대폰에서 앱 없이 할 수 있는 웹 리듬게임은요?', a: '퍼즐스테이지, Rhythm Plus, Sparebeat, 클래식 피아노 리듬 게임, Web osu!mania가 터치로 돼요. Bemuse는 iOS 사파리와 안드로이드 크롬을 지원해요.' },
       { q: '오투잼 온라인은 지금도 할 수 있나요?', a: '예전 온라인판은 끝났고, 2023년 Steam에 나온 오투잼 온라인도 그해 11월에 종료됐어요. 지금은 2026년 2월에 나온 O2Jam : The Beginning이 Steam에 있어요.' },
       { q: '팝스테이지는 다시 할 수 있나요?', a: '엠게임의 공식 서비스는 2012년 8월에 끝났어요. 다시 연다는 공식 소식은 찾지 못했어요.' },
       { q: '리듬스타는 웹이나 PC로 할 수 있나요?', a: '리듬스타: 뮤직 어드벤처는 아이폰과 안드로이드용 앱이에요. 웹에서 하는 공식 버전은 찾지 못했어요.' },
-      { q: '키보드로 하는 4키 웹 리듬게임은 무엇이 있나요?', a: '퍼즐스테이지는 A · S · K · L, Sparebeat는 D · F · J · K를 써요. 화살표 키가 편하면 Friday Night Funkin\'이 있어요.' },
+      { q: '키보드로 하는 4키 웹 리듬게임은 무엇이 있나요?', a: '퍼즐스테이지는 A · S · K · L, Rhythm Plus와 Sparebeat, 클래식 피아노 리듬 게임의 쉬움은 D · F · J · K를 써요. 화살표 키가 편하면 Friday Night Funkin\'이 있어요.' },
+      { q: '7키 웹 리듬게임도 있나요?', a: '네. Bemuse에 7키가 있고, 클래식 피아노 리듬 게임의 어려움이 S · D · F · 스페이스 · J · K · L 7키예요.' },
     ],
   },
   en: {
     meta: {
       title: 'Free Browser Rhythm Games (No Download): 4-Key, 7-Key and Mobile Picks',
-      description: 'Free rhythm games you can play in a browser with no download, compared by keys and phone support: PUZZLSTAGE, Bemuse, Sparebeat and Friday Night Funkin\'. Plus how the genre got here, from beatmania to the lost Korean online rhythm games.',
-      keywords: ['browser rhythm games', 'free browser rhythm games', 'browser rhythm games 4 keys', 'browser rhythm games mobile', 'rhythm game no download', 'online rhythm game website', 'online rhythm game 4k', 'O2Jam online', 'DJMAX Online', 'history of rhythm games'],
+      description: 'Free rhythm games you can play in a browser with no download, compared by keys (4, 5, 6 and 7), phone support and songs: PUZZLSTAGE, Rhythm Plus, Bemuse, Sparebeat, Web osu!mania and more. Plus how the genre got here, from beatmania to the lost Korean online rhythm games.',
+      keywords: ['browser rhythm games', 'free browser rhythm games', 'browser rhythm games 4 keys', 'browser rhythm games mobile', 'rhythm game no download', 'online rhythm game website', 'rhythm game online 4 keys', 'rhythm game online mobile', 'O2Jam online', 'DJMAX Online', 'history of rhythm games'],
     },
     title: 'Free browser rhythm games, and how the genre got here',
     lead: 'From five arcade keys to one browser tab, in just under thirty years.',
     intro: [
-      'Four free rhythm games that run in a browser with no download: **PUZZLSTAGE (4 keys, computer and phone), Bemuse (5 and 7 keys), Sparebeat (4 keys, computer and phone) and Friday Night Funkin\' (4 arrow keys)**. PUZZLSTAGE is ours, so weigh our opinion of it accordingly.',
+      'These rhythm games run in a browser with nothing to download: **PUZZLSTAGE, Rhythm Plus, Bemuse, Sparebeat, Web osu!mania, Friday Night Funkin\' and a Korean classical piano game**. PUZZLSTAGE is ours, so weigh our opinion of it accordingly.',
       'Further down is the story behind them: the arcade machines that set the rules, and the Korean online games that brought lanes and keys to home computers years before the browser could.',
     ],
-    summary: 'Four free rhythm games that run in a browser, compared, and the road from beatmania to the web.',
+    summary: 'Seven free rhythm games that run in a browser, compared, and the road from beatmania to the web.',
     cta: { text: 'Opens on a computer or a phone. No download, no account.', button: 'Play PUZZLSTAGE now' },
     sections: [
-      { id: 'now', title: 'Browser rhythm games you can play now', lead: 'All free. We checked each one on 28 December 2026.', blocks: [
-        { type: 'table', fit: true, head: ['Game', 'Keys', 'Phone', 'Good for'], rows: [
-          ['PUZZLSTAGE', '4: ASKL', 'Yes', 'A quick start'],
-          ['Bemuse', '5 or 7', 'Yes', 'More keys, BMS files'],
-          ['Sparebeat', '4: DFJK', 'Yes', 'DFJK hands'],
-          ['Friday Night Funkin\'', '4 arrows', 'No', 'Rap battles'],
+      { id: 'now', title: 'Browser rhythm games you can play now', lead: 'All of them open in a browser. We checked each game\'s own pages on 30 December 2026.', blocks: [
+        { type: 'table', fit: true, head: ['Game', 'Keys', 'Phone', 'Songs'], rows: [
+          ['PUZZLSTAGE (ours)', '4: ASKL', 'Yes', 'Its own, AI-made'],
+          ['Rhythm Plus', '4: DFJK, some 6 and 8', 'Yes', 'Charts by players'],
+          ['Bemuse', '5 or 7', 'Yes', 'Online songs, your BMS files'],
+          ['Sparebeat', '4: DFJK', 'Yes', 'Japanese songs'],
+          ['Web osu!mania', 'Several', 'Yes', 'osu! player charts'],
+          ['Friday Night Funkin\'', 'Arrows or WASD', 'Not stated', 'Its own'],
+          ['Classical piano game (Korean)', '4: DFJK, or 7', 'Yes', 'Piano classics'],
         ] },
         { type: 'list', items: [
-          '**PUZZLSTAGE** has Easy, Normal and Hard for every song, and a ranking if you sign in. The songs are AI-made. The [guide](/puzzle-stage/guide) covers the four note types.',
-          '**Bemuse** is open source. On phones it supports iOS Safari and Android Chrome. Drop a folder of BMS files on the window and you can play those too.',
-          '**Sparebeat** is a Japanese site. On a computer the arrow keys change the note speed, and the start screen has a timing setting.',
-          '**Friday Night Funkin\'** began as a game jam entry in 2020. The web version is on Newgrounds and itch.io.',
+          '**[PUZZLSTAGE](/puzzle-stage)** opens every song without an account, with Easy, Normal and Hard for each and a ranking if you sign in. What it lacks: you cannot change the keys or the note speed yet, and you cannot upload a chart.',
+          '**[Rhythm Plus](https://rhythm-plus.com/)** is built around charts that players make and share. The list is long and mostly 4K, and some songs also have 6K or 8K charts. On a phone you tap the white hit line.',
+          '**[Bemuse](https://bemuse.ninja/)** is open source. It supports iOS Safari and Android Chrome, has settings for note speed and audio delay, and plays a folder of BMS files if you drop one on the window. You need an account to be ranked.',
+          '**[Sparebeat](https://sparebeat.com/)** is a Japanese site with three levels for each song. On a computer the arrow keys change the note speed, and the start screen has a timing setting.',
+          '**[Web osu!mania](https://hectickiwi.github.io/Web-Osu-Mania/)** is an open-source browser version of osu!\'s key mode. Search for charts players have posted for osu! and play them at once. Keys and scroll speed can be changed, and touch screens and gamepads work. High scores are kept on your device.',
+          '**[Friday Night Funkin\'](https://ninja-muffin24.itch.io/funkin)** began as a game jam entry in 2020. Play it on the web or download it; you name your own price.',
+          '**[The classical piano rhythm game](https://app.mgunexcel.com/rhythm-game)** from the Korean site mgunexcel has 4 keys on easy and 7 on hard, with pieces such as Für Elise. No sign-up, but it is in Korean.',
         ] },
-        { type: 'callout', tone: 'tip', title: 'Check one thing first', text: 'Every device plays sound a little late, and the delay changes with your headphones. Look for a timing or offset setting before you decide that a game feels bad.' },
-        { type: 'p', text: '[Rhythm game offset](/board-games/rhythm-game-sync) explains how to set it.' },
+        { type: 'callout', tone: 'tip', title: 'Check one thing first', text: 'Every device plays sound a little late, and the delay changes with your headphones. Before you decide that a game feels bad, [set its offset](/board-games/rhythm-game-sync).' },
+      ] },
+      { id: 'pick', title: 'Which one fits what you want?', blocks: [
+        { type: 'table', fit: true, head: ['Looking for', 'Open first'], rows: [
+          ['4 keys', 'PUZZLSTAGE, Rhythm Plus, Sparebeat'],
+          ['5 keys', 'Bemuse'],
+          ['6 keys', 'Songs marked 6K on Rhythm Plus'],
+          ['7 keys', 'Bemuse, or the hard mode of the Korean piano game'],
+          ['A phone, with no app', 'PUZZLSTAGE, Rhythm Plus, Sparebeat, Web osu!mania'],
+          ['Charts you make', 'Rhythm Plus (made on the site), Bemuse (BMS files)'],
+          ['No account', 'PUZZLSTAGE, the Korean piano game'],
+        ] },
+        { type: 'p', text: 'New to the genre? Start with **four keys on the easiest level**, in whichever game you pick. [How to get better at 4-key rhythm games](/board-games/4-key-rhythm-game) covers hand position and practice, and the [PUZZLSTAGE guide](/puzzle-stage/guide) covers its four note types.' },
       ] },
       { id: 'arcade', title: '1996 to 1999: the arcade sets the rules', blocks: [
         { type: 'figure', wide: true, node: <ControlsFigure en />, caption: 'The controller was the genre. From the top left: beatmania, Dance Dance Revolution, Pump It Up, and the 4-key layout people use today.' },
@@ -170,9 +213,10 @@ const article: WikiArticle = {
       ] },
     ],
     faq: [
-      { q: 'What rhythm games can I play in a browser without downloading?', a: 'PUZZLSTAGE, Bemuse, Sparebeat and the web version of Friday Night Funkin\' all run in a browser for free.' },
-      { q: 'Are there browser rhythm games for mobile?', a: 'Yes. PUZZLSTAGE and Sparebeat work with touch, and Bemuse supports iOS Safari and Android Chrome.' },
-      { q: 'Which browser rhythm games use 4 keys?', a: 'PUZZLSTAGE uses A, S, K and L, and Sparebeat uses D, F, J and K. Friday Night Funkin\' uses the four arrow keys.' },
+      { q: 'What rhythm games can I play in a browser without downloading?', a: 'PUZZLSTAGE, Rhythm Plus, Bemuse, Sparebeat, Web osu!mania and the web version of Friday Night Funkin\' all run in a browser.' },
+      { q: 'Are there browser rhythm games for mobile?', a: 'Yes. PUZZLSTAGE, Rhythm Plus, Sparebeat and Web osu!mania work with touch, and Bemuse supports iOS Safari and Android Chrome.' },
+      { q: 'Which online rhythm games use 4 keys?', a: 'PUZZLSTAGE uses A, S, K and L. Rhythm Plus and Sparebeat use D, F, J and K. Friday Night Funkin\' uses the four arrow keys or WASD.' },
+      { q: 'Is there a 7 key rhythm game online?', a: 'Yes. Bemuse has a 7-key mode, and the classical piano game on the Korean site mgunexcel uses 7 keys on hard.' },
       { q: 'Can I still play O2Jam online?', a: 'Not the original. The 2023 Steam version, O2Jam Online, closed that November. O2Jam : The Beginning, a separate game, has been on Steam since February 2026.' },
       { q: 'What was the first rhythm game?', a: 'Guinness World Records gives the title of first rhythm-action video game to PaRappa the Rapper, from 1996. beatmania, in 1997, set the pattern of notes falling down lanes.' },
     ],

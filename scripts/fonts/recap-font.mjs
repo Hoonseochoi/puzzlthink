@@ -5,7 +5,7 @@
 //   node scripts/fonts/recap-font.mjs          (needs uv)
 //   node scripts/fonts/recap-font.mjs --check  (only says which letters are missing)
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -34,7 +34,11 @@ for r in list(f['name'].names):
 f.flavor = 'woff2'; f.save(out)
 print(''.join(c for c in text if ord(c) not in cmap))
 `;
-const run = (mode, src) => execFileSync('uvx', ['--quiet', '--from', 'fonttools[woff]', 'python', '-c', py, mode, src, out, text], { encoding: 'utf8' }).trim();
+/** public/fonts/recap-names.woff2 ("PT Recap Names"): the rest of the 2,350 everyday Korean syllables, for a friend's nickname on the card. */
+const namesOut = join(root, 'public/fonts/recap-names.woff2');
+const everyday = (() => { const d = new TextDecoder('euc-kr'); let t = ''; for (let a = 0xb0; a <= 0xc8; a++) for (let b = 0xa1; b <= 0xfe; b++) t += d.decode(new Uint8Array([a, b])); return t; })();
+const rest = [...everyday].filter((c) => !text.includes(c)).join('');
+const run = (mode, src, to = out, letters = text) => execFileSync('uvx', ['--quiet', '--from', 'fonttools[woff]', 'python', '-c', py, mode, src, to, letters], { encoding: 'utf8' }).trim();
 if (process.argv.includes('--check')) {
   const missing = run('check', out);
   console.log(missing ? `missing: ${missing}` : 'every letter is there');
@@ -44,6 +48,8 @@ if (process.argv.includes('--check')) {
   if (!res.ok) throw new Error(`font: ${res.status}`);
   writeFileSync(ttf, Buffer.from(await res.arrayBuffer()));
   const missing = run('cut', ttf);
+  mkdirSync(join(root, 'public/fonts'), { recursive: true });
+  run('cut', ttf, namesOut, rest);
   rmSync(dir, { recursive: true });
-  console.log(`${out}: ${readFileSync(out).length} bytes, ${[...text].length} letters${missing ? `; not in Black Han Sans: ${missing}` : ''}`);
+  console.log(`${out}: ${readFileSync(out).length} bytes, ${[...text].length} letters; names ${readFileSync(namesOut).length} bytes${missing ? `; not in Black Han Sans: ${missing}` : ''}`);
 }

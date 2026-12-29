@@ -47,7 +47,7 @@ const show: Show = {
     lead: '14명, 7일, 피스가 곧 목숨. 생활동과 감옥동, 그리고 매일 밤의 데스룸. 시즌 2의 게임을 방송 순서대로 모았어요.',
     intro: [
       '「데블스 플랜: 데스룸」은 넷플릭스 두뇌 서바이벌 「데블스 플랜」의 두 번째 시즌이에요. 2025년 5월 6일부터 20일까지 공개됐고 모두 12부작이에요. 참가자 14명이 6박 7일 동안 합숙하며 매일 메인 매치와 감옥 매치를 치러요.',
-      '이 페이지는 시즌 2의 게임 15개를 **방송 순서대로** 정리한 목차예요. 게임마다 따로 페이지를 두고 규칙, 승부를 가르는 지점, 비슷한 보드게임을 담았어요. 감옥 매치로 나온 **벽바둑**은 PUZZLTHINK에서 바로 둘 수 있어요.',
+      '이 페이지는 시즌 2의 게임 15개를 **방송 순서대로** 정리한 목차예요. 게임마다 따로 페이지를 두고 규칙, 승부를 가르는 지점, 비슷한 보드게임을 담았어요. 감옥 매치로 나온 **[벽바둑](/wallgo)**은 PUZZLTHINK에서 바로 둘 수 있어요.',
     ],
     summary: '2025년 5월 공개된 시즌 2. 피스가 0개면 즉시 탈락하는 규칙 아래, 메인 매치 6개와 데스룸 감옥 매치 6개, 결승 3판.',
     format: [
@@ -83,7 +83,7 @@ const show: Show = {
     lead: 'Fourteen players, seven days, and pieces that are your life. The living quarters, the prison, and every night the Death Room — season 2 in broadcast order.',
     intro: [
       "The Devil's Plan: Death Room is the second season of Netflix's Korean brain-survival show The Devil's Plan. Its 12 episodes were released from 6 to 20 May 2025. Fourteen players live together for seven days and play a main match and a prison match every day.",
-      'This page lists the season’s fifteen games **in broadcast order**, each with its own page of rules, what decides it, and similar board games. **Wall Go**, one of its prison matches, can be played on PUZZLTHINK.',
+      'This page lists the season’s fifteen games **in broadcast order**, each with its own page of rules, what decides it, and similar board games. **[Wall Go](/wallgo)**, one of its prison matches, can be played on PUZZLTHINK.',
     ],
     summary: 'Season 2, released May 2025: six main matches, six Death Room prison matches and a three-game final, with zero pieces meaning instant elimination.',
     format: [
