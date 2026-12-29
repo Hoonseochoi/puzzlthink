@@ -79,7 +79,7 @@ export default async function TitleScreen({ locale, id, tone = 'dark', art, extr
             {isOriginal(id) ? <OriginalMark size="sm" /> : <span className={`${chip} border-(--accent)/45 bg-(--accent)/15 text-(--accent)`}>{GENRE_LABEL[GENRE[id]][en ? 'en' : 'ko']}</span>}
             {t.has(`${key}.series`) && <span className={`${chip} ${dark ? 'border-white/12 bg-white/5 text-white/60' : 'border-black/10 bg-white/70 text-black/55'}`}>{t(`${key}.series`)}</span>}
           </div>
-          <h1 className={`mt-2.5 break-keep text-[2.75rem] font-black leading-[1.04] tracking-[-0.055em] md:text-[4.25rem] ${dark ? LOGO[theme.logo ?? 'glow'] : 'text-[#17201e]'}`}>{tc(id)}</h1>
+          <h1 className={`mt-2.5 break-keep text-[2.75rem] font-black leading-[1.04] tracking-[-0.055em] md:text-[4.25rem] ${dark ? LOGO[theme.logo ?? 'glow'] : 'text-[#17201e]'}`}>{tc(id)}{t.has(`${key}.nameNote`) && <>{' '}<span className={`mt-1.5 block text-[15px] font-extrabold leading-[1.3] tracking-[-0.02em] [text-shadow:none] md:text-[19px] ${dark ? 'text-white/80' : 'text-black/65'}`}>{t(`${key}.nameNote`)}</span></>}</h1>
           {tEn && tEn(id) !== tc(id) && <p aria-hidden className="mt-1.5 font-mono text-[11px] font-extrabold uppercase tracking-[0.42em] text-(--accent) opacity-85 md:text-[13px]">{tEn(id)}</p>}
           {t.has(`${key}.hook`) && <p className={`mx-auto mt-2.5 max-w-[340px] break-keep text-[15px] leading-[1.55] md:mx-0 md:max-w-[460px] md:text-[17px] ${dark ? 'text-white/65 [&_b]:text-white' : 'text-black/60 [&_b]:text-black'}`}>{t.rich(`${key}.hook`, { b: (s) => <b className="font-extrabold">{s}</b> })}</p>}
           {/* A one-line way in under the hook (English logic puzzles): what it is called elsewhere, free, no sign-up. */}

@@ -76,7 +76,7 @@ const article: WikiArticle = {
       ]),
       sec('today', '지금 바둑을 즐기는 법', [
         p('19줄 판이 부담스럽다면 9줄이나 13줄 판으로 시작하는 것이 일반적이에요. 판이 작으면 한 판이 짧고, 돌을 따내고 살리는 기본기를 빨리 익힐 수 있어요. 바둑의 핵심 감각인 **경계 짓기**와 **선수 잡기**는 다른 영역 게임에도 그대로 통해요.'),
-        tip('PUZZLTHINK와 연결하기', '벽바둑은 바둑의 영역 개념을 벽으로 옮긴 게임이에요. 바둑의 “큰 곳보다 급한 곳”이라는 격언을 그대로 적용해 보세요. 상대가 다음 수에 깰 수 있는 경계부터 닫는 습관이 승률을 올려 줘요.'),
+        tip('PUZZLTHINK와 연결하기', '[벽바둑](/wallgo)은 바둑의 영역 개념을 벽으로 옮긴 게임이에요. 바둑의 “큰 곳보다 급한 곳”이라는 격언을 그대로 적용해 보세요. 상대가 다음 수에 깰 수 있는 경계부터 닫는 습관이 승률을 올려 줘요.'),
       ]),
     ],
   },
@@ -134,7 +134,7 @@ const article: WikiArticle = {
       ]),
       sec('today', 'Enjoying go today', [
         p('If 19 lines feel daunting, the usual start is a 9×9 or 13×13 board. Games are short, and you learn capturing and making groups live quickly. Go’s core instincts — **drawing borders** and **keeping the initiative** — carry over to other territory games.'),
-        tip('Connecting it to PUZZLTHINK', 'Wall Go moves go’s idea of territory onto walls. Apply the go proverb “urgent before big”: close the border your opponent could break next move first, and your results improve.'),
+        tip('Connecting it to PUZZLTHINK', '[Wall Go](/wallgo) moves go’s idea of territory onto walls. Apply the go proverb “urgent before big”: close the border your opponent could break next move first, and your results improve.'),
       ]),
     ],
   },
