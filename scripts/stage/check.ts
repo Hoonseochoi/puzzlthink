@@ -8,6 +8,7 @@ import { isSkinId } from '../../src/components/puzzleStage/stageSkins';
 import { STAGE_ALBUM_TIERS, isStageTier } from '../../src/components/puzzleStage/StageIcons';
 import { REWARDS, keyOf, songOfSkin, tableBreaks } from '../../src/lib/stage/rewards';
 import { DIFFS, DIFF_KO, PRACTICE, SONGS, notesOf } from '../../src/lib/stage/songs';
+import { SONG_TITLES } from '../../src/lib/stage/titles';
 
 let bad = 0;
 for (const song of SONGS) {
@@ -23,6 +24,7 @@ for (const song of SONGS) {
     for (const w of wrong) console.log(`     ✗ ${w}`);
   }
 }
+for (const s of SONGS) if (SONG_TITLES[s.id]?.ko !== s.ko.title || SONG_TITLES[s.id]?.en !== s.en.title) { bad += 1; console.log(`\n${s.id}: 알림 팝업이 쓰는 이름표(src/lib/stage/titles.ts)에 같은 이름을 넣어 주세요`); }
 const stuck = hands(notesOf(PRACTICE, 'easy')).stuck;
 if (stuck.length) { bad += 1; console.log(`\n15초 연습: 엄지 두 개로 못 치는 노트가 ${stuck.length}개예요`); }
 // 보상마다 그림이 있고, 두 말로 이름이 있는지

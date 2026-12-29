@@ -3,12 +3,13 @@
 /** What the home pages share: the event cards, the races, the live feed and the podium pieces (HomeApp, HomeWeb and the
  *  rebuilt HomeToday read them from here). */
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
-import { Crown, Flame, Lightbulb, Play, Puzzle, Skull, Swords, Trophy, Zap, Search, TowerControl } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Crown, Flame, Lightbulb, Play, Puzzle, Skull, Swords, Trophy, Zap, Search, TowerControl, Music2, Target } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { type CatalogGame, type GameId } from '@/lib/gameCatalog';
 import { usePlayApp } from '@/components/playApp/usePlayApp';
 import { CERT_GAMES } from '@/lib/hardClear';
+import { type LiveNews, liveHref, liveText } from '@/lib/liveNews';
 import { getSupabase } from '@/lib/supabase';
 import type { GameId as StatsGameId } from '@/lib/stats';
 import { kstMonthDay, piecePeriodBounds, piecePeriodOf } from '@/lib/pieceWallet';
@@ -119,10 +120,12 @@ export function RacePodium({ rows, icon, accent, count = (n) => `×${n}` }: { ro
   );
 }
 
-export type FeedKind = 'crown' | 'hall' | 'hell' | 'hard' | 'open' | 'slither';
+export type FeedKind = 'crown' | 'stage' | 'hall' | 'hell' | 'feat' | 'hard' | 'open' | 'slither';
 export type FeedItem = { key: string; kind: FeedKind; name: string; text: string; at: number; href: string };
 export const FEED_STYLE: Record<FeedKind, { chip: string; icon: ReactNode }> = {
   crown: { chip: 'bg-[#f2c53d] text-[#3b2604]', icon: <Crown size={10} className="fill-[#3b2604]" /> },
+  stage: { chip: 'bg-[#ff8ad8] text-[#3b0a2c]', icon: <Music2 size={10} /> },
+  feat: { chip: 'bg-[#6fd8ff] text-[#06263a]', icon: <Target size={10} /> },
   hall: { chip: 'bg-[#ffd36e] text-[#3b2604]', icon: <Trophy size={10} /> },
   hell: { chip: 'bg-[#ff3355] text-white', icon: <Skull size={10} /> },
   hard: { chip: 'bg-[#3fd67a] text-[#06231a]', icon: <Flame size={10} className="fill-[#06231a]" /> },
@@ -130,20 +133,26 @@ export const FEED_STYLE: Record<FeedKind, { chip: string; icon: ReactNode }> = {
   slither: { chip: 'bg-[#b48cff] text-[#1c0b3a]', icon: <Zap size={10} className="fill-[#1c0b3a]" /> },
 };
 const FEED_PER_KIND = 3;
+/** Where each kind of live news goes. top_rank is not here: game_crowns_public() already tells every game's #1. */
+const FEED_OF: Record<string, FeedKind> = {
+  stage_top: 'stage', stage_all: 'stage', stage_full: 'stage', stage_clear: 'stage', day_top: 'crown', half_exact: 'feat', ox_score: 'feat', cube_solve: 'feat', tower_floor: 'feat',
+  hall_rank: 'hall', hell_clear: 'hell', hard_clear: 'hard', open_win: 'open', slither_take: 'slither', map_take: 'slither',
+};
 
-/** The day's news, newest first within each kind and the kinds dealt in turn: 1위 변동, 명예의 전당, 헬모드, 어려움 클리어, 오픈대전 승리, 맵 뺏기. */
+/** The day's news, newest first within each kind and the kinds dealt in turn: 1위 변동, 퍼즐스테이지, 헬모드, 명예의 전당, 오늘의 도전, 오픈대전 승리, 어려움 클리어, 맵 뺏기. */
 export function useFeed(): FeedItem[] {
   const tl = useTranslations('Live');
   const th = useTranslations('HomeApp');
   const tc = useTranslations('Common');
-  const [rows, setRows] = useState<{ crowns: { game: string; nickname: string; since: string }[]; events: { id: number; kind: string; game: string | null; name: string; other: string | null; value: number | null; created_at: string }[] }>({ crowns: [], events: [] });
+  const locale = useLocale();
+  const [rows, setRows] = useState<{ crowns: { game: string; nickname: string; since: string }[]; events: (LiveNews & { created_at: string })[] }>({ crowns: [], events: [] });
   useEffect(() => {
     const supabase = getSupabase();
     if (!supabase) return;
     let alive = true;
     const load = () => Promise.all([
       supabase.rpc('game_crowns_public'),
-      supabase.from('live_events').select('id, kind, game, name, other, value, created_at').in('kind', ['hall_rank', 'hell_clear', 'hard_clear', 'open_win', 'slither_take']).order('id', { ascending: false }).limit(60),
+      supabase.from('live_events').select('*').in('kind', Object.keys(FEED_OF)).order('created_at', { ascending: false }).limit(120), // '*': `note` came later than this page may have
     ]).then(([crowns, events]) => {
       if (alive) setRows({ crowns: Array.isArray(crowns.data) ? crowns.data : [], events: Array.isArray(events.data) ? events.data : [] });
     }).catch(() => {});
@@ -155,7 +164,7 @@ export function useFeed(): FeedItem[] {
   return useMemo(() => {
     const gameName = (g: string | null) => (g && GAME_LABEL[g as StatsGameId] ? tc(GAME_LABEL[g as StatsGameId]) : '');
     const hrefOf = (g: string | null) => (g && CERT_GAMES[g as StatsGameId]?.href) || '/';
-    const byKind: Record<FeedKind, FeedItem[]> = { crown: [], hall: [], hell: [], hard: [], open: [], slither: [] };
+    const byKind: Record<FeedKind, FeedItem[]> = { crown: [], stage: [], hall: [], hell: [], feat: [], hard: [], open: [], slither: [] };
     const dayAgo = Date.parse(rows.events[0]?.created_at ?? '') - 86_400_000 || 0;
     for (const c of [...rows.crowns].sort((a, b) => b.since.localeCompare(a.since))) {
       if (!CERT_GAMES[c.game as StatsGameId]) continue;
@@ -166,24 +175,21 @@ export function useFeed(): FeedItem[] {
     }
     const seen = new Set<string>();
     for (const e of rows.events) {
-      const kind: FeedKind | null = e.kind === 'hall_rank' ? 'hall' : e.kind === 'hell_clear' ? 'hell' : e.kind === 'hard_clear' ? 'hard' : e.kind === 'open_win' ? 'open' : e.kind === 'slither_take' ? 'slither' : null;
-      if (!kind || byKind[kind].length >= FEED_PER_KIND) continue;
-      const dedupe = `${kind}-${e.name}-${e.game}`;
+      const kind = FEED_OF[e.kind];
+      if (e.kind === 'hard_clear' && (e.value ?? 1) > 10) continue; // only while a game's hard is still new
+      if (!kind || byKind[kind].length >= (kind === 'crown' ? 6 : FEED_PER_KIND)) continue;
+      const dedupe = `${kind}-${e.name}-${e.game}-${e.note ?? ''}`;
       if (seen.has(dedupe)) continue;
       seen.add(dedupe);
-      const game = gameName(e.game);
-      const text = kind === 'hall' ? tl('hallRank', { name: e.name, game, rank: e.value ?? 1 })
-        : kind === 'hell' ? tl('hellClear', { name: e.name, game, n: e.value ?? 1 })
-          : kind === 'hard' ? tl('hardClear', { name: e.name, game, n: e.value ?? 1 })
-            : kind === 'open' ? tl('openWin', { name: e.name, game })
-              : e.other ? tl('slitherTake', { name: e.name, other: e.other }) : tl('slitherTakeAnon', { name: e.name });
-      byKind[kind].push({ key: `e-${e.id}`, kind, name: e.name, text, at: Date.parse(e.created_at), href: kind === 'slither' ? '/slitherlink' : hrefOf(e.game) });
+      const text = liveText(e, tl, tc, locale);
+      if (text) byKind[kind].push({ key: `e-${e.id}`, kind, name: e.name, text, at: Date.parse(e.created_at), href: kind === 'slither' && e.game === 'slitherlink' ? '/slitherlink' : liveHref(e) });
     }
+    byKind.crown.sort((a, b) => b.at - a.at);
     const out: FeedItem[] = [];
-    const order: FeedKind[] = ['crown', 'hell', 'hall', 'open', 'hard', 'slither'];
+    const order: FeedKind[] = ['crown', 'stage', 'hell', 'hall', 'feat', 'open', 'hard', 'slither'];
     for (let i = 0; i < 6; i++) for (const k of order) if (byKind[k][i]) out.push(byKind[k][i]);
     return out;
-  }, [rows, tl, th, tc]);
+  }, [rows, tl, th, tc, locale]);
 }
 
 export function LiveFeed({ items, className = 'mx-4 mt-2.5' }: { items: FeedItem[]; className?: string }) {
