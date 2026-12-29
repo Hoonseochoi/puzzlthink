@@ -9,7 +9,7 @@
 --   stage_full   a hard chart without a miss, first time   note = song
 --   stage_clear  the first S on a hard chart               note = song, other = grade
 --   day_top      #1 of today's board (half, ox, cube)      value = players
---   half_exact (two or more), ox_score (10 or more), cube_solve, tower_floor (every tenth from the 50th)   value = count, score, ms, floor
+--   half_exact (two or more), ox_score (10 or more), cube_solve, tower_floor (the 50th, 60th, 70th, and every floor from the 80th)   value = count, score, ms, floor
 --   map_take     Snug, ice, parking: a map taken from its holder, once in 3 hours for one person and game
 -- And hard_clear, which every clear used to send, is now only for the first ten clears of a game.
 --
@@ -107,10 +107,10 @@ begin
 exception when others then return new;
 end $$;
 
--- 4. the tower: every tenth floor from the 50th.
+-- 4. the tower: the 50th, 60th and 70th floor, and every floor from the 80th.
 create or replace function public.live2_tower() returns trigger language plpgsql security definer set search_path to 'public' as $$
 begin
-  perform public.live_tell('tower_floor', 'puzzle_tower', new.user_id, p_value => new.best, p_gap => interval '1 minute');
+  perform public.live_tell('tower_floor', 'puzzle_tower', new.user_id, p_value => new.best, p_gap => interval '0');
   return new;
 exception when others then return new;
 end $$;
@@ -140,7 +140,7 @@ create trigger live2_stage after insert or update of score on public.stage_bests
 drop trigger if exists live2_daily on public.game_results;
 create trigger live2_daily after insert on public.game_results for each row when (new.game in ('puzzle_half', 'ox_quiz', 'puzzle_cube') and new.mode = 'solo') execute function public.live2_daily();
 drop trigger if exists live2_tower on public.tower_progress;
-create trigger live2_tower after update of best on public.tower_progress for each row when (new.best > old.best and new.best >= 50 and new.best % 10 = 0) execute function public.live2_tower();
+create trigger live2_tower after update of best on public.tower_progress for each row when (new.best > old.best and (new.best >= 80 or new.best in (50, 60, 70))) execute function public.live2_tower();
 drop trigger if exists live2_map on public.snug_events;
 create trigger live2_map after insert on public.snug_events for each row when (new.user_id is not null and new.rival is not null and new.kind in ('steal', 'hole')) execute function public.live2_map('puzzle_snug');
 drop trigger if exists live2_map on public.ice_events;
