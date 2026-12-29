@@ -37,6 +37,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/29', icon: Music2,
+        ko: { title: '신곡 「The Duel」이 나왔어요', desc: '붉은 활과 푸른 활이 맞붙는 172 BPM 심포닉 댄스예요. 두 바이올린이 주고받는 곳에서는 왼손과 오른손도 번갈아 바빠져요. 어려움에서 A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
+        en: { title: 'New song: “The Duel”', desc: 'A crimson bow against a silver one: 172 BPM symphonic dance. Where the two violins trade phrases, your left and right hands take turns too. An A or better on Hard opens its own icon and stage skin.' },
+      },
+      {
+        date: '12/29', icon: Music2,
         ko: { title: '신곡 「Glass Violin」이 나왔어요', desc: '달빛 아래 금이 간 유리 바이올린, 160 BPM으로 몰아치는 드라마틱 팝이에요. 쉬움 · 중간 · 어려움으로 칠 수 있고, 어려움에서 A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
         en: { title: 'New song: “Glass Violin”', desc: 'A cracked glass violin under the moon: dramatic pop that races along at 160 BPM, in Easy, Normal and Hard. An A or better on Hard opens its own icon and stage skin.' },
       },

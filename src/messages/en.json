@@ -7497,7 +7497,8 @@
     "stDesc_stage-never-end": "Get A or better on “Stage Never End” Hard.",
     "stDesc_knock-knock": "Get A or better on “Knock Knock” Hard.",
     "stDesc_ride-the-light": "Get A or better on “Ride the Light” Hard.",
-    "stDesc_glass-violin": "Get A or better on “Glass Violin” Hard."
+    "stDesc_glass-violin": "Get A or better on “Glass Violin” Hard.",
+    "stDesc_the-duel": "Get A or better on “The Duel” Hard."
   },
   "Icons": {
     "crownLostTitle": "{name} took your #1 in {game}",
@@ -7769,6 +7770,7 @@
     "st_knock-knock": "Who’s There?",
     "st_ride-the-light": "Light Rider",
     "st_glass-violin": "Moonlight Violinist",
+    "st_the-duel": "Rivals",
     "stLine_debut": "The lights are on. This is where it starts.",
     "stLine_5b": "Five stones down, and the crowd wants one more.",
     "stLine_5a": "The biggest name on the poster.",
@@ -7781,7 +7783,8 @@
     "stLine_stage-never-end": "The last song is still a long way off.",
     "stLine_knock-knock": "Kept knocking on the beat until the door opened.",
     "stLine_ride-the-light": "Rode a single ray of light across the snow.",
-    "stLine_glass-violin": "The clearest note came from cracked glass."
+    "stLine_glass-violin": "The clearest note came from cracked glass.",
+    "stLine_the-duel": "Neither gave ground until the last stroke of the bow."
   },
   "PuzzleCrimeRanking": {
     "title": "Deduction ranking",

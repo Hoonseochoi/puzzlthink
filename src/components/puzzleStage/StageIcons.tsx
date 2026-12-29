@@ -6,10 +6,10 @@
 //   st-{음반}  A on an album's hard chart: a stone made of that album, its record sliding out behind it
 // The composer's icon (someone whose song became an album) is not here and keeps the notes, pens and sheet music for itself.
 // A new album: its id in STAGE_ALBUM_TIERS and its colours in RAMPS, a branch in the drawing, its words in the messages (st_, stLine_, stDesc_), a
-// migration (copy 20280101007300_stage_glass_violin.sql). scripts/stage/check.ts says so if one is missing.
+// migration (copy 20280101007400_stage_the_duel.sql). scripts/stage/check.ts says so if one is missing.
 // This file is drawn all over the site, so it must not import songs.ts (every chart would come with it).
 export const STAGE_GRADE_TIERS = ['debut', '5b', '5a', '5s'] as const;
-export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock', 'ride-the-light', 'glass-violin'] as const;
+export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock', 'ride-the-light', 'glass-violin', 'the-duel'] as const;
 export const STAGE_TIERS = [...STAGE_GRADE_TIERS, ...STAGE_ALBUM_TIERS] as const;
 export type StageTier = (typeof STAGE_TIERS)[number];
 export const isStageTier = (s: string): s is StageTier => (STAGE_TIERS as readonly string[]).includes(s);
@@ -23,6 +23,7 @@ const RAMPS: Record<StageTier, Ramp> = {
   'puzzle-panic': ['#ffb3ba', '#f0263f', '#7d0418'], 'kings-gambit': ['#e6f5ff', '#3f8fe0', '#0c2a66'],
   'stage-never-end': ['#ffd0f4', '#e83cc0', '#6a0f8a'], 'knock-knock': ['#fff0f6', '#ff9cc4', '#c4286a'],
   'ride-the-light': ['#f4fbff', '#9fd4ff', '#3956cf'], 'glass-violin': ['#f4f6ff', '#8f9bf2', '#2b2478'],
+  'the-duel': ['#ffd0da', '#e8274f', '#5c0620'],
 };
 const n = (v: number) => Math.round(v * 10) / 10;
 const star = (x: number, y: number, r: number, thin = 0.24) => `M${x} ${n(y - r)} L${n(x + r * thin)} ${n(y - r * thin)} L${n(x + r)} ${y} L${n(x + r * thin)} ${n(y + r * thin)} L${x} ${n(y + r)} L${n(x - r * thin)} ${n(y + r * thin)} L${n(x - r)} ${y} L${n(x - r * thin)} ${n(y - r * thin)} Z`;
@@ -230,6 +231,24 @@ export function StageIconStone({ id, name, size, tier }: { id: string; name: str
           </g>
           {/* the bow across it */}
           <path d="M27 92 L95 62" stroke={K} strokeWidth="7" strokeLinecap="round" /><path d="M27 92 L95 62" stroke={GOLD} strokeWidth="3.6" strokeLinecap="round" />
+        </>
+      ) : tier === 'the-duel' ? (
+        <>
+          <Record label="#a3123c" line="#6f9bff" />
+          <defs><clipPath id={`${u}l`}><path d="M53 0 L45 38 L55 58 L43 78 L47 110 H-10 V0 Z" /></clipPath><radialGradient id={`${u}b`} gradientUnits="userSpaceOnUse" cx="64" cy="38" r="54"><stop offset="0%" stopColor="#f2f8ff" /><stop offset="44%" stopColor="#5b8cff" /><stop offset="100%" stopColor="#0f2a78" /></radialGradient></defs>
+          <g transform="translate(0 2)">
+            {/* one stone, two players: silver blue on the right, crimson on the left */}
+            <circle cx={CX} cy={CY + 3} r={R} fill="#0f2a78" stroke={K} strokeWidth="2.2" /><circle cx={CX} cy={CY} r={R} fill={`url(#${u}b)`} stroke={K} strokeWidth="2.2" /><g clipPath={`url(#${u}l)`}>{stone}</g>
+            <path d="M52 23 L45 38 L55 58 L43 78 L45 93" fill="none" stroke={K} strokeWidth="5.6" strokeLinejoin="round" /><path d="M52 23 L45 38 L55 58 L43 78 L45 93" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinejoin="round" />
+            {shine(0.85)}
+            {/* glaring at each other */}
+            <path d="M25 47 L41 53 M75 47 L61 53" stroke={K} strokeWidth="4.4" strokeLinecap="round" /><rect x="31" y="54" width="7.4" height="12" rx="3.7" fill={K} /><rect x="62" y="54" width="7.4" height="12" rx="3.7" fill={K} /><circle cx="36.2" cy="57.6" r="1.7" fill="#fff" /><circle cx="64.4" cy="57.6" r="1.7" fill="#fff" />
+          </g>
+          {/* the crossed bows and the spark between them */}
+          {([['M8 96 L66 73', '#ff5c86'], ['M92 96 L34 73', '#9fc4ff']] as const).map(([d, c]) => <g key={d}><path d={d} stroke={K} strokeWidth="8" strokeLinecap="round" /><path d={d} stroke={c} strokeWidth="4.2" strokeLinecap="round" /></g>)}
+          <circle cx="11" cy="95" r="4.6" fill={GOLD} stroke={K} strokeWidth="2.1" /><circle cx="89" cy="95" r="4.6" fill={GOLD} stroke={K} strokeWidth="2.1" />
+          <path className="st-s-glint" d={star(50, 79, 14, 0.26)} fill="#fff" stroke={K} strokeWidth="2.2" strokeLinejoin="round" />
+          <path d="M10 30 L4 23 M18 20 L14 11" stroke="#ff5c86" strokeWidth="3.6" strokeLinecap="round" />
         </>
       ) : (
         <>
