@@ -24,7 +24,7 @@ import { SITE_URL, breadcrumbJsonLd, pageMetadata, thumbImages } from '@/lib/seo
 const COPY = {
   ko: {
     metaTitle: 'PUZZLTHINK ORIGINAL — 퍼즐 크라임 방탈출과 PUZZLTHINK가 직접 만든 게임',
-    metaDescription: 'PUZZLTHINK가 규칙부터 직접 만든 오리지널 게임. 바둑알 리듬게임 「퍼즐스테이지」, 크라임씬·언록에서 영감받은 모바일 웹 방탈출 「퍼즐 크라임」, 히든 워드: 라이어, 명제 바둑, 뒤집기 오목, 마방진 스왑.',
+    metaDescription: 'PUZZLTHINK가 규칙부터 직접 만든 오리지널 게임. 바둑알 웹 리듬게임 「퍼즐스테이지」, 크라임씬·언록에서 영감받은 모바일 웹 방탈출 「퍼즐 크라임」, 히든 워드: 라이어, 명제 바둑, 뒤집기 오목, 마방진 스왑.',
     keywords: ['PUZZLTHINK 오리지널', '퍼즐 크라임', '모바일 방탈출', '창작 보드게임', '창작 퍼즐', '명제 바둑', '뒤집기 오목'],
     title: 'PUZZLTHINK ORIGINAL',
     lead: '어디서도 본 적 없는 게임을, 여기서 처음.',
@@ -43,7 +43,7 @@ const COPY = {
   },
   en: {
     metaTitle: 'PUZZLTHINK ORIGINAL — Puzzle Crime escape games and games PUZZLTHINK made itself',
-    metaDescription: 'Games whose rules PUZZLTHINK made: PUZZLSTAGE, a go-stone rhythm game; Puzzle Crime, a mobile-web escape room inspired by Crime Scene and Unlock!, plus Hidden Word: Liar, Proposition Go, Flip Omok and Magic Square Swap.',
+    metaDescription: 'Games whose rules PUZZLTHINK made: PUZZLSTAGE, a browser rhythm game with go stones; Puzzle Crime, a mobile-web escape room inspired by Crime Scene and Unlock!, plus Hidden Word: Liar, Proposition Go, Flip Omok and Magic Square Swap.',
     keywords: ['PUZZLTHINK original', 'Puzzle Crime', 'mobile escape room', 'original board game', 'original puzzle', 'Proposition Go', 'Flip Omok'],
     title: 'PUZZLTHINK ORIGINAL',
     lead: 'Games you have not seen anywhere else, first played here.',

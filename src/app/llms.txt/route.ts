@@ -62,7 +62,7 @@ export async function GET() {
     link('Sudoku variants', SUDOKU_LAB_PATH, 'rules and worked examples for killer, jigsaw, thermo, sandwich and more'),
     '',
     '## Rhythm game',
-    link('PUZZLSTAGE, a free browser rhythm game', '/puzzle-stage', 'a 4 key rhythm game that runs in the browser on computers (keys A, S, K, L) and phones (touch). Free, no download, no sign-up. Three difficulties for every song, timing offset calibration, song rankings.'),
+    link('PUZZLSTAGE, a free browser rhythm game', '/puzzle-stage', 'a 4 key rhythm game that runs in the browser on computers (keys A, S, K, L) and phones (touch). Free, no download, no sign-up. Three difficulties for every song, timing offset calibration, song rankings. The page lists every song with its genre, tempo, length and note counts.'),
     link('PUZZLSTAGE guide', '/puzzle-stage/guide', 'how each note is hit, how to fix the timing with Bluetooth earphones, how grades and score work'),
     ko('퍼즐스테이지: 설치 없이 하는 무료 웹 리듬게임', '/puzzle-stage', 'PC 키보드(A·S·K·L)와 휴대폰 터치로 하는 4키 리듬게임'),
     '',
