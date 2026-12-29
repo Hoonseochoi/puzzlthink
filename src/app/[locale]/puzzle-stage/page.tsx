@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import JsonLd from '@/components/JsonLd';
 import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
 import StageApp from '@/components/puzzleStage/StageApp';
+import StageSongList from '@/components/puzzleStage/StageSongList';
 import { SITE_URL, breadcrumbJsonLd, faqJsonLd, gameJsonLd, pageMetadata } from '@/lib/seo';
 import { STAGE_PATH, albumPath, makePath, previewImage, readStageQuery } from '@/lib/stage/share';
 
@@ -51,7 +52,7 @@ export default async function PuzzleStagePage({ params, searchParams }: Props) {
         ...(faq && !make ? [faqJsonLd(faq)] : []),
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: ko ? '오리지널' : 'Originals', path: '/originals' }, { name, path: STAGE_PATH }]),
       ] }} />
-      <StageApp first={song?.id} make={make} article={<GameArticle locale={locale} game="puzzleStage" ads={false} />} />
+      <StageApp first={song?.id} make={make} article={<GameArticle locale={locale} game="puzzleStage" ads={false} extra={<StageSongList locale={locale} />} />} />
     </>
   );
 }

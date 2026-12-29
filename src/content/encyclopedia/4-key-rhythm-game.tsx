@@ -84,7 +84,7 @@ const article: WikiArticle = {
           ['알맞은 분', '처음 하는 분, 4키 이하', '어려운 난이도를 노리는 분'],
         ] },
         { type: 'p', text: '4키라면 엄지 두 개로도 충분히 높은 난이도까지 가요. 엄지로 칠 때는 휴대폰을 새끼손가락으로 받치고, 엄지를 화면에서 멀리 떼지 마세요. 검지로 바꾼다면 미끄러지지 않게 받침을 깔고, 손가락 끝이 아니라 **지문이 있는 쪽**으로 치면 오래 쳐도 덜 아파요.' },
-        { type: 'p', text: '[퍼즐스테이지](/puzzle-stage)의 무대는 모두 엄지 두 개로 칠 수 있게 만들었고, 선 아래 칸은 어디를 눌러도 똑같이 인정돼요.' },
+        { type: 'p', text: '[4키 웹 리듬게임 퍼즐스테이지](/puzzle-stage)의 무대는 모두 엄지 두 개로 칠 수 있게 만들었고, 선 아래 칸은 어디를 눌러도 똑같이 인정돼요.' },
       ] },
     ],
     faq: [
@@ -160,7 +160,7 @@ const article: WikiArticle = {
           ['Suits', 'Beginners, 4 lanes or fewer', 'Players after the hardest charts'],
         ] },
         { type: 'p', text: 'With four lanes, thumbs will take you a long way. Support the phone with your little fingers and keep your thumbs close to the glass. If you switch to index fingers, put something under the phone so that it does not slide, and tap with **the pad of the finger**, not the tip.' },
-        { type: 'p', text: 'Every stage in [PUZZLSTAGE](/puzzle-stage) is built to be playable with two thumbs, and anywhere below the line counts as that lane.' },
+        { type: 'p', text: 'Every stage in [PUZZLSTAGE, our 4-key browser rhythm game,](/puzzle-stage) is built to be playable with two thumbs, and anywhere below the line counts as that lane.' },
       ] },
     ],
     faq: [

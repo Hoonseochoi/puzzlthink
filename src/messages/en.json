@@ -549,7 +549,7 @@
     "puzzleCubeMeta": "Daily cube · Guided practice · 3×3",
     "iceDeliveryDescription": "Push Santa and he slides all the way. Deliver a present to every house: 33 houses a day, the fastest delivery owns each one, and Space Santa under the Milky Way.",
     "iceDeliveryMeta": "33 a day · Space Santa · Practice",
-    "puzzleStageDescription": "A free rhythm game: tap, hold and flick go stones to the music. Nothing to install, on a phone or a computer.",
+    "puzzleStageDescription": "A free browser rhythm game: tap, hold and flick go stones to the music. Nothing to install, on a phone or a computer.",
     "puzzleStageMeta": "1 player · 3 minutes a song · 3 levels",
     "oxQuizDescription": "Twenty questions a day, ten seconds each. From common knowledge to facts too odd to believe. One miss and it is over.",
     "oxQuizMeta": "20 a day · daily ranking · solo accuracy"
@@ -3343,7 +3343,7 @@
         "origin": "A PUZZLTHINK Christmas original built on the ice-sliding puzzle genre. Every map's fewest pushes is proved by a solver."
       },
       "puzzleStage": {
-        "tagline": "A free rhythm game in your browser: go stones fall to the music and you tap, hold, flick and slide them. Nothing to install. Fingers on a phone, keys on a computer.",
+        "tagline": "A free 4 key rhythm game in your browser: go stones fall to the music and you tap, hold, flick and slide them. Nothing to install. Fingers on a phone, keys on a computer.",
         "hook": "<b>Tap</b> as the stone meets the line. A 100 combo starts fever.",
         "players": "1 player",
         "pace": "About 3 minutes a song",
