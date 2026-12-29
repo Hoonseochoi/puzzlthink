@@ -7,7 +7,7 @@
 //    셋 다 엄지 두 개로 칠 수 있어야 해요: 왼쪽 두 줄은 왼손, 오른쪽 두 줄은 오른손. 한 손이 다음 노트까지 쉬는 시간(hand)을 지키고, 누르고 있는 손으로는 다른 것을 치지 않아요.
 //    튕김돌과 흐름돌은 쉬움에 없고, 중간에는 드물게, 어려움에 제대로 나와요. 손가락이 옆으로 가 버리는 노트라 다음까지 더 쉬어야 해요 (REST).
 //    흐름돌이 넘어갈 줄은 끝날 때까지 비워 두고, 가운데를 건너 반대편으로 가는 것은 그쪽 손이 쉴 때만이에요.
-// 2. 내려오는 속도 (fallOf): 박 수로 정해요. 빠른 곡은 저절로 빨라지고, 눈이 못 따라갈 만큼 빨라지지는 않게 바닥을 뒀어요.
+// 2. 내려오는 속도 (fallOf): 박 수로 정해요. 빠른 곡은 저절로 빨라지고, 눈이 못 따라갈 만큼 빨라지지는 않게 바닥을, 느린 곡이 늘어지지 않게 천장을 뒀어요.
 // 3. 별점 1~5 (ratingOf): 1초에 손이 하는 일의 양이에요. 곡 전체 평균과 가장 바쁜 8초를 반씩 봐요.
 //      노트 하나 1 · 동시에 치는 둘째 노트 0.7 · 이음돌 떼기 0.3 · 튕기기와 옮겨 가기 +0.3 · 누른 채 다른 줄 치기 +0.3 · 같은 줄을 0.25초 안에 다시 치기 +0.3
 import type { Note } from './chart';
@@ -18,18 +18,18 @@ export const RATING_MAX = 5;
 const STEPS = [1.2, 2.6, 4.2, 6.6];
 const WINDOW_S = 8;
 
-export const RULES: Record<Diff, { gap: number; hand: number; perSecond: [number, number]; chords: number; moves: number; beats: number; floor: number }> = {
-  /** gap 가장 좁은 사이(초) · hand 한 손이 이어 치는 가장 좁은 사이(초) · perSecond 1초에 몇 개 · chords 동시치기 비율의 위쪽 끝 · moves 튕김돌과 흐름돌을 더한 비율의 위쪽 끝 · beats 몇 박에 걸쳐 내려오나 · floor 아무리 빨라도 이 시간(초) */
-  easy: { gap: 0.3, hand: 0.3, perSecond: [0.9, 1.9], chords: 0, moves: 0, beats: 4.4, floor: 1.5 },
-  normal: { gap: 0.163, hand: 0.163, perSecond: [2, 3.8], chords: 0.1, moves: 0.06, beats: 3.2, floor: 1.1 },
-  hard: { gap: 0.083, hand: 0.15, perSecond: [4, 9], chords: 0.35, moves: 0.16, beats: 2.2, floor: 0.85 },
+export const RULES: Record<Diff, { gap: number; hand: number; perSecond: [number, number]; chords: number; moves: number; beats: number; floor: number; ceil: number }> = {
+  /** gap 가장 좁은 사이(초) · hand 한 손이 이어 치는 가장 좁은 사이(초) · perSecond 1초에 몇 개 · chords 동시치기 비율의 위쪽 끝 · moves 튕김돌과 흐름돌을 더한 비율의 위쪽 끝 · beats 몇 박에 걸쳐 내려오나 · floor 아무리 빨라도 이 시간(초) · ceil 아무리 느려도 이 시간(초) */
+  easy: { gap: 0.3, hand: 0.3, perSecond: [0.9, 1.9], chords: 0, moves: 0, beats: 4.4, floor: 1.5, ceil: 2 },
+  normal: { gap: 0.163, hand: 0.163, perSecond: [2, 3.8], chords: 0.1, moves: 0.06, beats: 3.2, floor: 1.1, ceil: 1.46 },
+  hard: { gap: 0.083, hand: 0.15, perSecond: [4, 9], chords: 0.35, moves: 0.16, beats: 2.2, floor: 0.85, ceil: 1 },
 };
 
 /** 튕기거나 옆 줄로 옮겨 간 손이 다음 노트까지 쉬는 시간 (초). */
 export const REST = 0.3;
 
 /** 노트가 레일 끝에서 판정선까지 오는 시간 (초). */
-export const fallOf = (bpm: number, diff: Diff) => Math.max(RULES[diff].floor, (60 / bpm) * RULES[diff].beats);
+export const fallOf = (bpm: number, diff: Diff) => Math.min(RULES[diff].ceil, Math.max(RULES[diff].floor, (60 / bpm) * RULES[diff].beats));
 
 export type Measure = { notes: number; seconds: number; perSecond: number; peak: number; gap: number; chords: number; /** 튕김돌과 흐름돌의 수 */ flicks: number; slides: number; work: number; rating: number };
 export function measure(notes: readonly Note[]): Measure {
