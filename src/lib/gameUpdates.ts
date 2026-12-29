@@ -1831,6 +1831,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '벽바둑', en: 'Wall Go' },
     items: [
       {
+        date: '12/30', icon: Sparkles,
+        ko: { title: '차지한 땅이 솟아올라요', desc: '벽은 홈에 묵직하게 내려앉고, 닫힌 땅은 칸마다 솟아오르며 몇 칸인지 보여 줘요. 첫 화면부터 친구 방, 복기까지 새 모습으로 바뀌었고, 효과음과 진동은 위쪽 버튼으로 끌 수 있어요.' },
+        en: { title: 'Your land rises', desc: 'Walls drop into their grooves with weight, and closed land comes up square by square with its size on it. Every screen has the new look, from the start to friend rooms and replays, and sound and vibration have their own buttons at the top.' },
+      },
+      {
+        date: '12/30', icon: History,
+        ko: { title: '벽 세우기가 쉬워지고, 승부를 가른 한 수를 보여 줘요', desc: '말 옆을 누른 채 돌리면 벽이 설 자리가 미리 보이고, 손을 떼면 세워져요. 게임이 끝나면 승부를 가른 한 수가 나오고, 누르면 그 장면부터 복기해요.' },
+        en: { title: 'Easier walls, and the move that decided it', desc: 'Press beside your piece and slide around it to see where the wall will stand, then let go to build. When the game ends you see the deciding move; tap it to replay from there.' },
+      },
+      {
         date: '12/26', icon: Wrench,
         ko: { title: '친구 방 화면이 폰에서 잘리던 문제를 고쳤어요', desc: '폰에서 친구 방에 들어가면 대기실과 판이 화면보다 넓게 그려져 오른쪽이 잘려 보였어요. 이제 화면 폭에 맞게 나와요.' },
         en: { title: 'Friend rooms fit the phone screen again', desc: 'On phones the friend-room lobby and board were drawn wider than the screen, so the right side was cut off. They now fit the screen width.' },
@@ -1865,6 +1875,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   wallgo2: {
     name: { ko: '벽바둑 II', en: 'Wall Go II' },
     items: [
+      {
+        date: '12/30', icon: Sparkles,
+        ko: { title: '차지한 땅이 솟아올라요', desc: '분홍 돌판 위로 벽이 묵직하게 내려앉고, 닫힌 땅은 칸마다 솟아오르며 몇 칸인지 보여 줘요. 첫 화면부터 친구 방, 복기까지 새 모습으로 바뀌었고, 효과음과 진동은 위쪽 버튼으로 끌 수 있어요.' },
+        en: { title: 'Your land rises', desc: 'Walls drop with weight onto the coral board, and closed land comes up square by square with its size on it. Every screen has the new look, from the start to friend rooms and replays, and sound and vibration have their own buttons at the top.' },
+      },
+      {
+        date: '12/30', icon: History,
+        ko: { title: '벽 세우기가 쉬워지고, 승부를 가른 한 수를 보여 줘요', desc: '말 옆을 누른 채 돌리면 벽이 설 자리가 미리 보이고, 손을 떼면 세워져요. 벽을 부숴야 갈 수 있는 칸에는 망치가 그려지고, 게임이 끝나면 승부를 가른 한 수부터 복기할 수 있어요.' },
+        en: { title: 'Easier walls, and the move that decided it', desc: 'Press beside your piece and slide around it to see where the wall will stand, then let go to build. Tiles that need a wall break carry a hammer, and after the game you can replay from the deciding move.' },
+      },
       {
         date: '12/26', icon: Wrench,
         ko: { title: '친구 방 화면이 폰에서 잘리던 문제를 고쳤어요', desc: '폰에서 친구 방에 들어가면 대기실과 판이 화면보다 넓게 그려져 오른쪽이 잘려 보였어요. 이제 화면 폭에 맞게 나와요.' },

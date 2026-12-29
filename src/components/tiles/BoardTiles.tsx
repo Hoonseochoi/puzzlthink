@@ -6,76 +6,26 @@ import JanggiPiece from '../janggi/JanggiPiece';
 import type { PieceType, Side } from '@/lib/janggi';
 import { glyph, markGuess } from '@/lib/equationSignal';
 import { LAMP } from '../equationSignal/copy';
-import { FacePiece, INK, PieceShadow, SvgTile, useTileIds } from './TileFrame';
+import { SceneArt, type SceneSpec } from '../wallgo/WallScene';
+import { INK, PieceShadow, SvgTile, useTileIds } from './TileFrame';
 
 const SERIF = "Georgia, 'Times New Roman', serif";
 const ROUND = 'ui-rounded, system-ui, sans-serif';
 
-/** 벽바둑: mid-game on the 7×7 board — red has walled off a corner, blue is one wall away from closing its own. */
-export function WallGoTile() {
-  const O = 8, C = 12, at = (k: number) => O + C * k + C / 2;
-  const R = '#ff6b4a', B = '#4b7bff';
-  return (
-    <SvgTile background="radial-gradient(ellipse at 30% 20%, #ffffff, #f4f0e6 70%)">
-      <rect x={O} y={O} width={C * 7} height={C * 7} rx={1.5} fill="#fbfaf5" stroke={INK} strokeOpacity={0.22} strokeWidth={0.7} />
-      <rect x={O} y={O} width={C * 3} height={C * 2} fill={R} opacity={0.16} />
-      <rect x={O + C * 4} y={O + C * 5} width={C * 3} height={C * 2} fill={B} opacity={0.11} />
-      <g stroke={INK} strokeOpacity={0.1} strokeWidth={0.5}>
-        {Array.from({ length: 6 }, (_, i) => <g key={i}><line x1={O + C * (i + 1)} y1={O} x2={O + C * (i + 1)} y2={O + C * 7} /><line x1={O} y1={O + C * (i + 1)} x2={O + C * 7} y2={O + C * (i + 1)} /></g>)}
-      </g>
-      <g fill="none" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
-        <path d={`M${O} ${O + C * 2}H${O + C * 3}V${O}`} stroke="#e4532f" />
-        <path d={`M${O + C * 3} ${O + C * 4}V${O + C * 5}`} stroke="#e4532f" />
-        <path d={`M${O + C * 6} ${O + C * 5}H${O + C * 4}V${O + C * 7}`} stroke="#3a64e0" />
-        <path d={`M${O + C * 4} ${O + C * 3}H${O + C * 5}`} stroke="#3a64e0" />
-        {/* the wall blue is about to place */}
-        <path d={`M${O + C * 6} ${O + C * 5}H${O + C * 7}`} stroke="#3a64e0" strokeOpacity={0.45} strokeDasharray="2.2 2.4" />
-      </g>
-      <FacePiece x={at(1)} y={at(1)} r={5.1} color={R} />
-      <FacePiece x={at(2)} y={at(4)} r={5.1} color={R} look={0.5} />
-      <FacePiece x={at(4)} y={at(2)} r={5.1} color={B} shape="square" look={-0.5} />
-      <FacePiece x={at(6)} y={at(6)} r={5.1} color={B} shape="square" />
-    </SvgTile>
-  );
-}
-
-/** 벽바둑 II: the broadcast's coral board in its grey frame, three players, a round piece turning its corner. */
-export function WallGo2Tile() {
-  const O = 9, C = 82 / 7, at = (k: number) => O + C * k + C / 2, ln = (k: number) => O + C * k;
-  const RED = '#e2474f', BLUE = '#2b9fd8', YEL = '#e0ab2c';
-  const piece = (c: number, r: number, color: string, square: boolean) => {
-    const x = at(c), y = at(r), s = 3.9;
-    return <g key={`${c}${r}`}>
-      <PieceShadow x={x} y={y} r={s} />
-      {square ? <rect x={x - s} y={y - s} width={s * 2} height={s * 2} rx={1.6} fill={color} stroke="#fff" strokeOpacity={0.85} strokeWidth={0.7} />
-        : <circle cx={x} cy={y} r={s} fill={color} stroke="#fff" strokeOpacity={0.85} strokeWidth={0.7} />}
-      <ellipse cx={x - 1.3} cy={y - 1.6} rx={1.5} ry={0.8} fill="#fff" opacity={0.35} transform={`rotate(-28 ${x - 1.3} ${y - 1.6})`} />
-    </g>;
-  };
-  return (
-    <SvgTile background="linear-gradient(145deg, #7b7e87, #5c5f67)">
-      <rect x={O - 1.2} y={O - 1.2} width={84.4} height={84.4} rx={2.4} fill="#f3c6ba" />
-      <rect x={O} y={O} width={82} height={82} rx={1.4} fill="#e79b8a" />
-      <rect x={O} y={O} width={C * 2} height={C * 3} fill={RED} opacity={0.26} />
-      <rect x={ln(5)} y={ln(4)} width={C * 2} height={C * 3} fill={BLUE} opacity={0.24} />
-      <g stroke="#c97b6b" strokeWidth={0.5}>
-        {Array.from({ length: 6 }, (_, i) => <g key={i}><line x1={ln(i + 1)} y1={O} x2={ln(i + 1)} y2={O + 82} /><line x1={O} y1={ln(i + 1)} x2={O + 82} y2={ln(i + 1)} /></g>)}
-      </g>
-      <g fill="none" stroke="#2f3136" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
-        <path d={`M${O} ${ln(3)}H${ln(2)}V${O}`} />
-        <path d={`M${O + 82} ${ln(4)}H${ln(5)}V${O + 82}`} />
-        <path d={`M${ln(5)} ${ln(2)}H${ln(6)}`} />
-        <path d={`M${ln(2)} ${ln(4)}V${ln(5)}`} />
-      </g>
-      {/* the round piece's bent move: one step right, one step down */}
-      <path d={`M${at(3)} ${at(2)}H${at(4)}V${at(3) - 4.4}`} fill="none" stroke="#fff" strokeWidth={1} strokeDasharray="1.6 1.6" strokeLinecap="round" opacity={0.95} />
-      <circle cx={at(4)} cy={at(3)} r={3.9} fill="none" stroke="#fff" strokeWidth={0.8} strokeDasharray="1.4 1.2" />
-      {piece(0, 1, RED, true)}{piece(4, 5, RED, false)}
-      {piece(6, 5, BLUE, true)}{piece(1, 4, BLUE, false)}
-      {piece(5, 1, YEL, true)}{piece(3, 2, YEL, false)}
-    </SvgTile>
-  );
-}
+/** 벽바둑 and 벽바둑 II: mid-game on their own boards, two corners closed and standing up, a third player in the open. */
+const rect = (c0: number, r0: number, c1: number, r1: number) => Array.from({ length: (c1 - c0 + 1) * (r1 - r0 + 1) }, (_, i): [number, number] => [c0 + (i % (c1 - c0 + 1)), r0 + Math.floor(i / (c1 - c0 + 1))]);
+const WALLGO: SceneSpec = {
+  cols: 7, rows: 7, land: [[0, rect(0, 0, 2, 2)], [1, rect(4, 4, 6, 6)]],
+  walls: [
+    { d: 'v', at: [3, 0] }, { d: 'v', at: [3, 1] }, { d: 'v', at: [5, 1] }, { d: 'h', at: [5, 2] }, { d: 'v', at: [3, 2], by: 0 }, { d: 'h', at: [0, 3] }, { d: 'h', at: [1, 3] }, { d: 'h', at: [2, 3] }, { d: 'v', at: [2, 4] },
+    { d: 'h', at: [4, 4] }, { d: 'h', at: [5, 4] }, { d: 'h', at: [6, 4] }, { d: 'v', at: [4, 4] }, { d: 'v', at: [4, 5] }, { d: 'v', at: [4, 6] },
+  ],
+  pieces: [[0, 2, 1], [0, 1, 5], [1, 5, 5], [1, 4, 2], [2, 3, 3], [2, 5, 0]],
+};
+const WALLGO2: SceneSpec = { ...WALLGO, pieces: WALLGO.pieces!.map(([p, c, r], i) => [p, c, r, i % 2 ? 'circle' : 'square']) };
+const wallTile = (variant: 1 | 2, spec: SceneSpec, background: string) => <SvgTile background={background}><svg x={6} y={6} width={88} height={88} viewBox="-10 -10 300 308"><SceneArt variant={variant} spec={spec} /></svg></SvgTile>;
+export const WallGoTile = () => wallTile(1, WALLGO, '#c9dce0');
+export const WallGo2Tile = () => wallTile(2, WALLGO2, '#e9b6a6');
 
 /** 십이장기: red's 子 has just taken green's 子 (now in red's hand), and green's 相 eyes the square. */
 const JG: [number, number, PieceType, Side][] = [[0, 0, 'jang', 1], [0, 1, 'wang', 1], [0, 2, 'sang', 1], [1, 1, 'ja', 0], [3, 0, 'sang', 0], [3, 1, 'wang', 0], [3, 2, 'jang', 0]];

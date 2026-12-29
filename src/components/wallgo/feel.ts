@@ -1,12 +1,13 @@
 // Weight for 벽바둑's moves: low thuds made from filtered noise and a falling sine (no bright notes), and a short buzz on
 // phones that can. Each has its own switch, apart from the background music's.
 import { useSyncExternalStore } from 'react';
-import type { LookId } from './types';
 
 const KEYS = { sound: 'puzzlthink_wallgo_sfx', buzz: 'puzzlthink_wallgo_buzz' } as const;
 type Switch = keyof typeof KEYS;
 const listeners = new Set<() => void>();
-const read = (k: Switch) => { try { return localStorage.getItem(KEYS[k]) !== '0'; } catch { return true; } };
+/** Until its own switch is touched, the sound follows the music's: whoever turned the music off wants quiet. */
+const MUSIC = 'puzzlthink_game_music';
+const read = (k: Switch) => { try { return (localStorage.getItem(KEYS[k]) ?? (k === 'sound' ? localStorage.getItem(MUSIC) : null)) !== '0'; } catch { return true; } };
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
 export const useFeel = (k: Switch) => useSyncExternalStore(subscribe, () => read(k), () => true);
 export function setFeel(k: Switch, on: boolean) { try { localStorage.setItem(KEYS[k], on ? '1' : '0'); } catch { /* this tab only */ } listeners.forEach((f) => f()); }
@@ -39,16 +40,13 @@ function knock(c: AudioContext, o: { f: number; to: number; len: number; vol: nu
   ng.gain.setValueAtTime(o.air, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + o.airLen);
   n.connect(lp).connect(ng).connect(c.destination); n.start(t, Math.random() * 0.5, o.airLen + 0.02);
 }
-const WALL: Record<LookId, Parameters<typeof knock>[1]> = {
-  rise: { f: 132, to: 48, len: 0.26, vol: 0.42, cut: 1300, air: 0.26, airLen: 0.08 }, // a slab in its groove
-  print: { f: 104, to: 58, len: 0.16, vol: 0.34, cut: 2100, air: 0.3, airLen: 0.055 }, // a stamp on paper
-  lamp: { f: 92, to: 36, len: 0.42, vol: 0.46, cut: 700, air: 0.24, airLen: 0.2 }, // a heavy door
-};
+/** A slab dropping into its groove. */
+const WALL: Parameters<typeof knock>[1] = { f: 132, to: 48, len: 0.26, vol: 0.42, cut: 1300, air: 0.26, airLen: 0.08 };
 export const LAND_AT = 260, LAND_STEP = 62; // ms: when new land starts to fill after its wall lands, and the gap per step
 
-export function playWall(look: LookId, mine: boolean) {
+export function playWall(mine: boolean) {
   const c = audio();
-  if (c) { const w = WALL[look]; knock(c, mine ? w : { ...w, vol: w.vol * 0.62, air: w.air * 0.6 }); }
+  if (c) knock(c, mine ? WALL : { ...WALL, vol: WALL.vol * 0.62, air: WALL.air * 0.6 });
   if (mine) buzz(18);
 }
 export function playStep() { const c = audio(); if (c) knock(c, { f: 180, to: 92, len: 0.08, vol: 0.14, cut: 900, air: 0.09, airLen: 0.05 }); }

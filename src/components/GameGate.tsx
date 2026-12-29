@@ -236,7 +236,7 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
       style={{ ...accentVars(accent, ink), ...(title ? { '--title-bg': gameTheme(game).bg ?? (dark ? '#0b0b0e' : '#f3f0e8'), background: `linear-gradient(180deg, var(--title-bg) 0, ${dark ? '#0b0b0e' : '#f3f0e8'} 1200px)` } : {}) } as React.CSSProperties}>
       <TitleGateContext.Provider value={title ? titleGate : null}>
       {/* A soft wash of the game's colour behind the title. */}
-      <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,color-mix(in_srgb,var(--accent)_22%,transparent),transparent_70%)] ${dark ? '' : 'opacity-60'}`} />
+      {gameTheme(game).stage !== 'transparent' && <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,color-mix(in_srgb,var(--accent)_22%,transparent),transparent_70%)] ${dark ? '' : 'opacity-60'}`} />}
       <section className="relative px-4 pb-10 pt-4 sm:px-5 sm:pt-6">
         <div className="relative mx-auto max-w-4xl">
           {/* Desktop: an ad in the empty right margin, 150px clear of the entry screen's buttons. It ends with this

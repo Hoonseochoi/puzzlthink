@@ -22,10 +22,11 @@ import TitleActions from './TitleActions';
 import { ANIMATED_ART, KeyArt } from './KeyArt';
 import { StillArt } from './StillArt';
 
-const LOGO: Record<'glow' | 'lamp' | 'steel', string> = {
+const LOGO = {
   glow: 'text-white [text-shadow:0_0_34px_color-mix(in_srgb,var(--accent)_60%,transparent)]',
   lamp: 'text-[#fff1c9] [text-shadow:0_0_26px_rgba(255,181,71,.6),0_0_2px_rgba(255,241,201,.6)]',
   steel: 'bg-[linear-gradient(180deg,#fff_0%,#e6e8ee_45%,#8a909e_100%)] bg-clip-text text-transparent drop-shadow-[0_2px_14px_color-mix(in_srgb,var(--accent)_35%,transparent)]',
+  block: 'text-(--accent) [--s:color-mix(in_srgb,var(--accent)_58%,#000)] [text-shadow:0_1px_0_var(--s),0_2px_0_var(--s),0_3px_0_var(--s),0_4px_0_var(--s),0_5px_0_var(--s),0_10px_12px_rgba(0,0,0,.18)]',
 };
 
 /**
@@ -48,7 +49,7 @@ export default async function TitleScreen({ locale, id, tone = 'dark', art, extr
   const key = `games.${id}` as const;
   const rules = t.raw(`${key}.rules`) as string[];
   const dark = tone === 'dark';
-  const theme = gameTheme(id);
+  const theme = gameTheme(id), bare = theme.stage === 'transparent'; // the art stands on the page itself
   const guide = anyGuidePath(id);
   const en = locale === 'en';
   const card = dark ? 'border-white/10 bg-white/[0.035]' : 'border-black/[0.07] bg-white/60';
@@ -64,14 +65,14 @@ export default async function TitleScreen({ locale, id, tone = 'dark', art, extr
     <div className="@container">
       <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-10">
         {/* The stage: the board playing a short scene. Full width on a phone, the right half from md. */}
-        <div className="relative -mx-4 -mt-[66px] grid h-[366px] place-items-center overflow-hidden pt-[54px] sm:-mx-5 md:order-2 md:mx-0 md:mt-0 md:h-[460px] md:pt-0 md:rounded-[32px] md:border md:border-white/10 md:shadow-[0_30px_80px_-30px_rgba(0,0,0,.8)]"
+        <div className={`relative -mx-4 -mt-[66px] grid h-[366px] place-items-center overflow-hidden pt-[54px] sm:-mx-5 md:order-2 md:mx-0 md:mt-0 md:h-[460px] md:pt-0 ${bare ? '' : 'md:rounded-[32px] md:border md:border-white/10 md:shadow-[0_30px_80px_-30px_rgba(0,0,0,.8)]'}`}
           style={{ background: theme.stage ?? (dark ? 'radial-gradient(ellipse 60% 70% at 50% 45%, color-mix(in srgb, var(--accent) 30%, #0b0b0e) 0%, color-mix(in srgb, var(--accent) 10%, #0b0b0e) 55%, transparent 100%)' : 'radial-gradient(ellipse 60% 70% at 50% 45%, color-mix(in srgb, var(--accent) 22%, #fff) 0%, transparent 100%)') }}>
           {/* The art and the buttons are separate client parts: art that fails to load must not stop the buttons. */}
           <Island name="key-art"><KeyArtStage loop={!art && ANIMATED_ART.has(id) ? theme.loop : undefined} className="h-[236px] w-[236px] md:h-[380px] md:w-[380px]">
             {art ?? (ANIMATED_ART.has(id) ? <KeyArt id={id} /> : <StillArt id={id} />)}
           </KeyArtStage></Island>
           {replay && <div className="absolute right-4 top-[14px] z-10 md:right-5 md:top-5"><LogicReplayButton game={replay} variant="chip" /></div>}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-(--title-bg) md:hidden" />
+          {!bare && <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-(--title-bg) md:hidden" />}
         </div>
 
         <div className="relative mt-1 text-center md:mt-0 md:text-left">
@@ -79,7 +80,7 @@ export default async function TitleScreen({ locale, id, tone = 'dark', art, extr
             {isOriginal(id) ? <OriginalMark size="sm" /> : <span className={`${chip} border-(--accent)/45 bg-(--accent)/15 text-(--accent)`}>{GENRE_LABEL[GENRE[id]][en ? 'en' : 'ko']}</span>}
             {t.has(`${key}.series`) && <span className={`${chip} ${dark ? 'border-white/12 bg-white/5 text-white/60' : 'border-black/10 bg-white/70 text-black/55'}`}>{t(`${key}.series`)}</span>}
           </div>
-          <h1 className={`mt-2.5 break-keep text-[2.75rem] font-black leading-[1.04] tracking-[-0.055em] md:text-[4.25rem] ${dark ? LOGO[theme.logo ?? 'glow'] : 'text-[#17201e]'}`}>{tc(id)}{t.has(`${key}.nameNote`) && <>{' '}<span className={`mt-1.5 block text-[15px] font-extrabold leading-[1.3] tracking-[-0.02em] [text-shadow:none] md:text-[19px] ${dark ? 'text-white/80' : 'text-black/65'}`}>{t(`${key}.nameNote`)}</span></>}</h1>
+          <h1 className={`mt-2.5 break-keep text-[2.75rem] font-black leading-[1.04] tracking-[-0.055em] md:text-[4.25rem] ${dark || theme.logo === 'block' ? LOGO[theme.logo ?? 'glow'] : 'text-[#17201e]'}`}>{tc(id)}{t.has(`${key}.nameNote`) && <>{' '}<span className={`mt-1.5 block text-[15px] font-extrabold leading-[1.3] tracking-[-0.02em] [text-shadow:none] md:text-[19px] ${dark ? 'text-white/80' : 'text-black/65'}`}>{t(`${key}.nameNote`)}</span></>}</h1>
           {tEn && tEn(id) !== tc(id) && <p aria-hidden className="mt-1.5 font-mono text-[11px] font-extrabold uppercase tracking-[0.42em] text-(--accent) opacity-85 md:text-[13px]">{tEn(id)}</p>}
           {t.has(`${key}.hook`) && <p className={`mx-auto mt-2.5 max-w-[340px] break-keep text-[15px] leading-[1.55] md:mx-0 md:max-w-[460px] md:text-[17px] ${dark ? 'text-white/65 [&_b]:text-white' : 'text-black/60 [&_b]:text-black'}`}>{t.rich(`${key}.hook`, { b: (s) => <b className="font-extrabold">{s}</b> })}</p>}
           {/* A one-line way in under the hook (English logic puzzles): what it is called elsewhere, free, no sign-up. */}

@@ -3,9 +3,10 @@
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { MyPieces } from '@/components/PieceStone';
-import WallGoBoard from '@/components/WallGoBoard';
-import { WallGoVariant } from '@/components/WallGoCharacter';
-import { FOG, PLAYER_COLORS, V2_PLAYER_COLORS } from '@/components/wallgoTheme';
+import WallBoard from '@/components/wallgo/WallBoard';
+import { readTurns } from '@/components/wallgo/turns';
+import '@/components/wallgo/wallgo.css';
+import { FOG, SEATS } from '@/components/wallgoTheme';
 import { decodeWallGo, safely } from '@/lib/replay/decode';
 import type { ReviewPoint } from '@/lib/replay/review/types';
 import { type PlayerId, type Variant, getTerritory, modesOf } from '@/lib/wallgo';
@@ -27,11 +28,11 @@ export default function WallGoViewer({ match }: ViewerProps) {
   const sides = useSides(match);
   const variant: Variant = match.game === 'wallgo2' ? 2 : 1;
   const data = useMemo(() => safely(() => decodeWallGo(match.moves ?? match.legacy, variant)), [match, variant]);
+  const turns = useMemo(() => (data ? readTurns(data.frames, modesOf(variant)[data.mode]) : []), [data, variant]);
   if (!data) return <NoMoves match={match} />;
   const { me, frames } = data, mode = modesOf(variant)[data.mode], last = frames.length - 1;
   const others = mode.players.filter((p) => p !== me);
   const name = (p: PlayerId) => (p === me ? sides.you : others.length === 1 ? sides.rival : t(match.kind === 'ai' ? 'aiN' : 'rivalN', { n: others.indexOf(p) + 1 }));
-  const names = ([0, 1, 2] as PlayerId[]).map((p) => (mode.players.includes(p) ? name(p) : ''));
   const land = (at: number) => getTerritory(frames[at].pieces.length >= mode.totalPieces ? frames[at].pieces : [], new Set(frames[at].walls), mode.totalPieces);
   const square = (p: { row: number; col: number }) => `${'ABCDEFG'[p.col]}${p.row + 1}`;
   const better = ({ better: b }: ReviewPoint) => (b.g !== 'wallgo' ? '' : b.move.brokenWall ? t('rvWallBreak', { from: square(b.move.from), to: square(b.move.to) })
@@ -43,16 +44,18 @@ export default function WallGoViewer({ match }: ViewerProps) {
     return t(({ place: 'wgPlace', move: 'wgMove', both: 'wgBoth', wall: 'wgWall', break: 'wgBreak' } as const)[f.kind ?? 'wall'], { who, at: cell });
   };
   return (
-    <WallGoVariant.Provider value={variant}>
-      <MyPieces seat={me}>
+    <MyPieces seat={me}>
         <ReplayShell match={match} total={last} look={{ accent: '#e0283a', image: FOG }} caption={caption} better={better} turn={(at) => (frames[at + 1]?.by != null ? name(frames[at + 1].by!) : null)}
           extra={(at) => {
             const { scores } = land(at);
-            return <div className="mt-3 flex flex-wrap justify-center gap-2 text-[11px] font-bold text-white/70">{mode.players.map((p) => <span key={p} className="flex items-center gap-1.5 rounded-md border border-white/10 bg-black/40 px-2.5 py-1.5"><i className="h-2 w-2 rounded-full" style={{ background: (variant === 2 ? V2_PLAYER_COLORS : PLAYER_COLORS)[p] }} />{name(p)} · {t('wgArea')} {scores[p]}</span>)}</div>;
+            return <div className="mt-3 flex flex-wrap justify-center gap-2 text-[11px] font-bold text-white/70">{mode.players.map((p) => <span key={p} className="flex items-center gap-1.5 rounded-md border border-white/10 bg-black/40 px-2.5 py-1.5"><i className="h-2 w-2 rounded-full" style={{ background: SEATS[variant][p] }} />{name(p)} · {t('wgArea')} {scores[p]}</span>)}</div>;
           }}>
-          {(at, hint) => <BoardMarks hint={hint} marksOf={marksOf}><WallGoBoard pieces={frames[at].pieces} walls={new Set(frames[at].walls.filter((w) => hint?.better.g !== 'wallgo' || w !== hint.better.move.brokenWall))} cellOwners={land(at).cellOwners} selectedPieceId={null} moves={[]} wallPieceId={null} playerNames={names} interactivePlayer={me} canPlace={false} onCellClick={() => {}} onWall={() => {}} /></BoardMarks>}
+          {(at, hint) => (
+            <BoardMarks hint={hint} marksOf={marksOf}>
+              <WallBoard variant={variant} pieces={frames[at].pieces} walls={new Set(frames[at].walls.filter((w) => hint?.better.g !== 'wallgo' || w !== hint.better.move.brokenWall))} owners={land(at).cellOwners} turns={turns.filter((x) => x.end <= at)} />
+            </BoardMarks>
+          )}
         </ReplayShell>
-      </MyPieces>
-    </WallGoVariant.Provider>
+    </MyPieces>
   );
 }

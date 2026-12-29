@@ -19,10 +19,10 @@ export const hasTitleScreen = (id: GameId) => TITLE_SCREEN.has(id);
 export type GameTheme = {
   /** Page background behind the title screen (the plain game page is #0b0b0e). */
   bg?: string;
-  /** Background of the key-art stage. */
+  /** Background of the key-art stage; 'transparent': no stage, the art stands on the page's own colour. */
   stage?: string;
-  /** How the big name is drawn: a soft glow in the accent (default), lamplight, or brushed steel. */
-  logo?: 'glow' | 'lamp' | 'steel';
+  /** How the big name is drawn: a soft glow in the accent (default), lamplight, or brushed steel; on a light page plain ink, or `block`: letters standing up. */
+  logo?: 'glow' | 'lamp' | 'steel' | 'block';
   /** Loop length of the animated key art in seconds (the art restarts each loop while it is on screen). */
   loop?: number;
 };
@@ -37,7 +37,8 @@ export const GAME_THEME: Partial<Record<GameId, GameTheme>> = {
   parking: { bg: '#06070c', stage: 'radial-gradient(ellipse 60% 70% at 50% 40%, #2a1640 0%, #0c0f1e 55%, transparent 100%)', loop: 7 },
   threeDoors: { bg: '#0b0806', stage: 'radial-gradient(ellipse 60% 70% at 50% 45%, #4a2e18 0%, #1c120a 55%, transparent 100%)', logo: 'lamp', loop: 6 },
   fogSlither: { bg: '#0b121d', stage: 'radial-gradient(ellipse 60% 70% at 50% 40%, #2a3b52 0%, #16202e 55%, transparent 100%)', logo: 'lamp', loop: 11 },
-  wallgo2: { bg: '#120b0d', stage: 'radial-gradient(ellipse 60% 70% at 50% 45%, #3a1c22 0%, #1e1013 55%, transparent 100%)', logo: 'steel', loop: 8 },
+  wallgo: { bg: '#c9dce0', stage: 'transparent', logo: 'block' },
+  wallgo2: { bg: '#e9b6a6', stage: 'transparent', logo: 'block' },
   hiddenWord: { bg: '#0a120b', stage: 'radial-gradient(ellipse 60% 70% at 50% 45%, #1f3a1c 0%, #101d10 55%, transparent 100%)', loop: 9 },
   // animated logic scenes (src/components/titleScreen/LogicScenes.tsx): loop = the scene plus a few seconds on the solved board
   nonogram: { loop: 8 }, starbattle: { loop: 8 }, binairo: { loop: 7 }, colorlink: { loop: 8 },
@@ -45,7 +46,7 @@ export const GAME_THEME: Partial<Record<GameId, GameTheme>> = {
   nurikabe: { loop: 8 }, hitori: { loop: 7 }, magicswap: { loop: 7 }, merge2048: { loop: 6 }, hexslither: { loop: 8 }, blockstack: { loop: 7 },
   propositionGo: { loop: 6 }, equationTower: { loop: 6 },
   // animated board scenes (src/components/titleScreen/BoardScenes.tsx)
-  flipOmok: { loop: 7 }, blindGomoku: { loop: 7 }, pointOmok: { loop: 7 }, nineMensMorris: { loop: 6 }, laserJanggi: { loop: 6 }, monorail: { loop: 7 }, wallgo: { loop: 6 },
+  flipOmok: { loop: 7 }, blindGomoku: { loop: 7 }, pointOmok: { loop: 7 }, nineMensMorris: { loop: 6 }, laserJanggi: { loop: 6 }, monorail: { loop: 7 },
   janggi: { loop: 6 }, russianJanggi: { loop: 5 }, cardJanggi: { loop: 6 }, colorLinkDuel: { loop: 7 }, threeStoryOmok: { loop: 6 }, fourThree: { loop: 6 }, mineOblivion: { loop: 7 },
   // animated brain and word scenes (src/components/titleScreen/BrainScenes.tsx)
   equationSignal: { loop: 7 }, mysterySign: { loop: 6 }, gyulhap: { loop: 6 }, nemoCount: { loop: 6 }, hexagon: { loop: 6 }, piggyBank: { loop: 6 }, hiddenWordPlus: { loop: 6 },

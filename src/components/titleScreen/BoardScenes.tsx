@@ -171,27 +171,6 @@ export function MonorailArt() {
   );
 }
 
-// 벽바둑: red moves two squares, puts up a wall and closes its land ---------------------------------------------------------------
-export function WallGoArt() {
-  const n = 7, step = 36, x0 = 24, P = (v: number) => x0 + v * step;
-  const RED = '#e0283a', BLUE = '#2f6bff';
-  const walls: [Pt, Pt, string][] = [[[3, 0], [3, 2], RED], [[0, 3], [2, 3], RED], [[4, 4], [7, 4], BLUE], [[4, 4], [4, 7], BLUE]];
-  const s = 1.4;
-  return (
-    <Svg>
-      <rect x={x0 - 8} y={x0 - 8} width={n * step + 16} height={n * step + 16} rx={18} fill="#f6efe2" stroke="#17201e" strokeWidth={3} />
-      {range(n + 1).map((i) => <g key={i} stroke="#17201e" strokeOpacity={0.12}><line x1={P(i)} y1={P(0)} x2={P(i)} y2={P(n)} /><line x1={P(0)} y1={P(i)} x2={P(n)} y2={P(i)} /></g>)}
-      {range(9).map((i) => <rect key={`r${i}`} className="ka-fade" style={at(s + 1.2 + i * 0.04)} x={P(i % 3) + 1} y={P(Math.floor(i / 3)) + 1} width={step - 2} height={step - 2} fill={RED} fillOpacity={0.16} />)}
-      {range(9).map((i) => <rect key={`b${i}`} x={P(4 + (i % 3)) + 1} y={P(4 + Math.floor(i / 3)) + 1} width={step - 2} height={step - 2} fill={BLUE} fillOpacity={0.14} />)}
-      {walls.map(([a, b, c], i) => <line key={i} x1={P(a[0])} y1={P(a[1])} x2={P(b[0])} y2={P(b[1])} stroke={c} strokeWidth={6} strokeLinecap="round" />)}
-      <path className="ka-draw" style={draw(step, s + 0.7, 0.4)} d={`M${P(3)} ${P(2)}V${P(3)}`} stroke={RED} strokeWidth={6} strokeLinecap="round" />
-      <path className="ka-draw" style={draw(step, s + 0.9, 0.4)} d={`M${P(2)} ${P(3)}H${P(3)}`} stroke={RED} strokeWidth={6} strokeLinecap="round" />
-      <g className="ka-move" style={move(2 * step, 0, s, 0.55)}><Face x={P(0.5)} y={P(2.5)} color={RED} r={13} /></g>
-      <Face x={P(5.5)} y={P(5.5)} color={BLUE} r={13} />
-    </Svg>
-  );
-}
-
 // 십이장기: the red 子 steps forward, takes the green 子 and the 王 walks into the enemy camp ----------------------------------------
 function JgPiece({ x, y, ch, red }: { x: number; y: number; ch: string; red: boolean }) {
   return <g>
