@@ -37,8 +37,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/29', icon: Music2,
-        ko: { title: '첫 참여곡 「Ride the Light」가 나왔어요', desc: '클로버🍀님이 보내 주신 첫 번째 참여곡이에요. 눈밭을 달리는 140 BPM 겨울 댄스 팝을 쉬움 · 중간 · 어려움으로 칠 수 있어요. 여러분이 만든 노래도 보내 주세요.' },
-        en: { title: 'First player song: “Ride the Light”', desc: 'The very first song sent in by a player, 클로버🍀: a 140 BPM winter dance pop run through the snow, in Easy, Normal and Hard. Send in a song of your own, too.' },
+        ko: { title: '첫 참여곡 「Ride the Light」가 나왔어요', desc: '클로버🍀님이 보내 주신 첫 번째 참여곡이에요. 눈밭을 달리는 140 BPM 겨울 댄스 팝을 쉬움 · 중간 · 어려움으로 칠 수 있고, 어려움에서 A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요. 여러분이 만든 노래도 보내 주세요.' },
+        en: { title: 'First player song: “Ride the Light”', desc: 'The very first song sent in by a player, 클로버🍀: a 140 BPM winter dance pop run through the snow, in Easy, Normal and Hard. An A or better on Hard opens its own icon and stage skin. Send in a song of your own, too.' },
       },
       {
         date: '12/29', icon: Music2,

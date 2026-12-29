@@ -6,10 +6,10 @@
 //   st-{음반}  A on an album's hard chart: a stone made of that album, its record sliding out behind it
 // The composer's icon (someone whose song became an album) is not here and keeps the notes, pens and sheet music for itself.
 // A new album: its id in STAGE_ALBUM_TIERS and its colours in RAMPS, a branch in the drawing, its words in the messages (st_, stLine_, stDesc_), a
-// migration (copy 20280101006100_stage_knock_knock.sql). scripts/stage/check.ts says so if one is missing.
+// migration (copy 20280101006200_stage_ride_the_light.sql). scripts/stage/check.ts says so if one is missing.
 // This file is drawn all over the site, so it must not import songs.ts (every chart would come with it).
 export const STAGE_GRADE_TIERS = ['debut', '5b', '5a', '5s'] as const;
-export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock'] as const;
+export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock', 'ride-the-light'] as const;
 export const STAGE_TIERS = [...STAGE_GRADE_TIERS, ...STAGE_ALBUM_TIERS] as const;
 export type StageTier = (typeof STAGE_TIERS)[number];
 export const isStageTier = (s: string): s is StageTier => (STAGE_TIERS as readonly string[]).includes(s);
@@ -22,6 +22,7 @@ const RAMPS: Record<StageTier, Ramp> = {
   'orange-summer': ['#ffe9a0', '#ff9a3d', '#d4451a'], 'velocity-of-hammer': ['#7d7a9c', '#2b2840', '#0a0812'], 'our-galaxy': ['#f6ecff', '#b89bff', '#5a3ac0'],
   'puzzle-panic': ['#ffb3ba', '#f0263f', '#7d0418'], 'kings-gambit': ['#e6f5ff', '#3f8fe0', '#0c2a66'],
   'stage-never-end': ['#ffd0f4', '#e83cc0', '#6a0f8a'], 'knock-knock': ['#fff0f6', '#ff9cc4', '#c4286a'],
+  'ride-the-light': ['#f4fbff', '#9fd4ff', '#3956cf'],
 };
 const n = (v: number) => Math.round(v * 10) / 10;
 const star = (x: number, y: number, r: number, thin = 0.24) => `M${x} ${n(y - r)} L${n(x + r * thin)} ${n(y - r * thin)} L${n(x + r)} ${y} L${n(x + r * thin)} ${n(y + r * thin)} L${x} ${n(y + r)} L${n(x - r * thin)} ${n(y + r * thin)} L${n(x - r)} ${y} L${n(x - r * thin)} ${n(y - r * thin)} Z`;
@@ -37,6 +38,9 @@ const Headphones = ({ band, cup, glow }: { band: string; cup: string; glow: stri
   </>);
 /** The album's record, half out of its sleeve behind the stone. */
 const Record = ({ label, line }: { label: string; line: string }) => <g><circle cx="67" cy="38" r="31" fill="#17151f" stroke={K} strokeWidth="2.2" />{[26, 21.5, 17].map((r) => <circle key={r} cx="67" cy="38" r={r} fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="1.2" />)}<path d="M67 38 L88 16 A31 31 0 0 1 97 30 Z" fill="#fff" opacity=".2" /><circle cx="67" cy="38" r="30" fill="none" stroke={line} strokeWidth="1.8" /><circle cx="67" cy="38" r="12.4" fill={label} /></g>;
+
+/** Fur around a hood, as puffs on a circle, from one cheek over the head to the other. */
+const FUR = Array.from({ length: 17 }, (_, i) => { const a = Math.PI * (0.8 + i * 0.0875); return [n(CX + Math.cos(a) * 34), n(CY + Math.sin(a) * 34)] as const; });
 
 const CSS = `.st-s-spin{animation:st-s-spin 9s linear infinite;transform-origin:50px 50px;transform-box:view-box}@keyframes st-s-spin{to{transform:rotate(360deg)}}
 .st-s-bar{animation:st-s-bar .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}@keyframes st-s-bar{from{transform:scaleY(.72)}to{transform:scaleY(1.08)}}
@@ -188,6 +192,23 @@ export function StageIconStone({ id, name, size, tier }: { id: string; name: str
           <path d="M73 36 L70 29 M81 35 L82 27 M88 40 L94 34" stroke={K} strokeWidth="6.4" strokeLinecap="round" /><path d="M73 36 L70 29 M81 35 L82 27 M88 40 L94 34" stroke="#ffe27a" strokeWidth="3.2" strokeLinecap="round" />
           {/* the door knob and its heart */}
           <circle cx="86" cy="66" r="4.8" fill={GOLD} stroke={K} strokeWidth="2" /><path d="M86 71 V76" stroke={K} strokeWidth="2" /><path d="M86 92 Q74 83 77.4 77.4 Q82 72.6 86 78.4 Q90 72.6 94.6 77.4 Q98 83 86 92 Z" fill="#ff4f9a" stroke={K} strokeWidth="2.2" strokeLinejoin="round" /><path d="M81 79.4 l1.6 -1" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
+        </>
+      ) : tier === 'ride-the-light' ? (
+        <>
+          <Record label="#ffa9d4" line="#8fd0ff" />
+          {/* the ray of light it rides */}
+          <path d="M2 80 Q44 97 98 60 L97 74 Q48 106 4 91 Z" fill={GOLD} stroke={K} strokeWidth="2.3" strokeLinejoin="round" /><path d="M9 86 Q46 97 91 69" fill="none" stroke="#fffbe0" strokeWidth="3" strokeLinecap="round" />
+          <g transform="translate(3 5) scale(.82)">
+            {/* a pink hood with a fur rim */}
+            <path d="M4 72 Q-3 34 22 17 Q38 5 62 4 Q76 1 86 -5 Q86 7 82 16 Q103 38 96 72 Q90 92 50 96 Q10 92 4 72 Z" fill="#ff8fc6" stroke={K} strokeWidth="2.7" strokeLinejoin="round" /><path d="M12 38 Q20 20 40 14" fill="none" stroke="#ffd6ea" strokeWidth="4" strokeLinecap="round" />
+            {stone}
+            {FUR.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="7" fill={K} />)}{FUR.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="5" fill="#fff" />)}
+            <Eyes c="#14245c" y={52} gap={11} /><circle cx="31.6" cy="68" r="4.4" fill="#ff7ab8" opacity=".75" /><circle cx="68.4" cy="68" r="4.4" fill="#ff7ab8" opacity=".75" /><path d="M43 67 Q50 78 57 67 Z" fill="#7a1440" stroke="#14245c" strokeWidth="2.4" strokeLinejoin="round" />
+            {/* the bow under the chin */}
+            <g transform="translate(50 88)"><path d="M0 0 Q-8 -10 -15 -6 Q-18 0 -15 7 Q-8 10 0 0 Z M0 0 Q8 -10 15 -6 Q18 0 15 7 Q8 10 0 0 Z" fill="#ff5fae" stroke={K} strokeWidth="2.3" strokeLinejoin="round" /><circle r="4.2" fill="#ffd6ea" stroke={K} strokeWidth="2.1" /></g>
+          </g>
+          {/* snow */}
+          {[[10, 12, 8], [90, 87, 7]].map(([x, y, r]) => <g key={x} transform={`translate(${x} ${y})`}>{[[K, 5.6], ['#d6efff', 2.6]].map(([c, w]) => <path key={c} d={[0, 60, 120].map((d) => { const a = (d * Math.PI) / 180 + Math.PI / 2, X = n(Math.cos(a) * r), Y = n(Math.sin(a) * r); return `M${-X} ${-Y} L${X} ${Y}`; }).join(' ')} stroke={c as string} strokeWidth={w} strokeLinecap="round" />)}</g>)}
         </>
       ) : (
         <>
