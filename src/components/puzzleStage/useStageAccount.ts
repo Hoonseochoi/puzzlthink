@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { readMine } from '@/lib/stage/account';
 import { STAGE_ACCOUNT_OPEN } from '@/lib/stage/open';
-import { setAccountRewards, setAccountWins } from './stageStore';
+import { mendBests, setAccountRewards, setAccountWins } from './stageStore';
 
 export default function useStageAccount(studio: boolean, onLoad: () => void) {
   const uid = useAuth().user?.id, done = useRef(onLoad);
@@ -12,9 +12,9 @@ export default function useStageAccount(studio: boolean, onLoad: () => void) {
   useEffect(() => {
     if (!STAGE_ACCOUNT_OPEN) return;
     let alive = true;
-    void (uid ? readMine() : Promise.resolve({ wins: [], rewards: [] })).then((mine) => {
+    void (uid ? readMine() : Promise.resolve({ wins: [], rewards: [], bests: [] })).then((mine) => {
       if (!alive || !mine) return;
-      setAccountWins(mine.wins); setAccountRewards(mine.rewards); done.current();
+      setAccountWins(mine.wins); setAccountRewards(mine.rewards); mendBests(mine.bests); done.current();
     });
     return () => { alive = false; };
   }, [uid, studio]);

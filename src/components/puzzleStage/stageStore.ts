@@ -1,5 +1,6 @@
 // 이 브라우저에 남기는 것: 박자 조절 값, 고른 난이도, 치는 소리와 진동, 내 최고 기록, 연 보상과 고른 꾸미기.
-import { GRADES, type Grade } from '@/lib/stage/play';
+import type { AccountBest } from '@/lib/stage/account';
+import { GRADES, gradeOf, type Grade } from '@/lib/stage/play';
 import { REWARDS, keyOf, openedBy, reaches, type Reward, type Win } from '@/lib/stage/rewards';
 import { DIFFS, SONGS, type Diff } from '@/lib/stage/songs';
 import { PLAIN, type Look } from './stageDraw';
@@ -42,6 +43,10 @@ export type Best = { score: number; acc: number; grade: Grade };
 export function getBest(key: string): Best | null { try { return JSON.parse(read(`best_${key}`) ?? 'null') as Best | null; } catch { return null; } }
 /** 더 높으면 남기고 true. */
 export function keepBest(key: string, b: Best): boolean { const old = getBest(key); if (b.score <= (old?.score ?? 0)) return false; write(`best_${key}`, JSON.stringify(b)); return true; }
+/** 등급 규칙이 바뀌기 전에 남긴 기록: 서버에 같은 판이 있으면 (점수가 같으면) 다시 매긴 정확도와 등급으로 고쳐요. */
+export function mendBests(bests: readonly AccountBest[]) {
+  for (const { song, diff, score, acc } of bests) { const key = `${song}:${diff}`, had = getBest(key), now = acc / 10000; if (had?.score === score && Math.abs(had.acc - now) > 0.0001) write(`best_${key}`, JSON.stringify({ score, acc: now, grade: gradeOf(now) })); }
+}
 
 // ─── 보상과 꾸미기 ───────────────────────────────────────────────────────────────
 // 열림은 이 기기의 기록으로 봐요. 순위가 열리면 계정의 기록을 setAccountWins 로 넣어 주면 둘을 합쳐서 봐요.

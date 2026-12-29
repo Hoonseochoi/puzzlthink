@@ -3372,7 +3372,7 @@
           "Stones fall in four lanes. Press the lane as the stone meets the line; anywhere below the line counts.",
           "Hold a purple stone to its end, then let go. A stone with an arrow is pressed and flicked that way.",
           "Keep holding a green stone and follow it to the next lane. On a keyboard the keys are A, S and K, L.",
-          "The closer, the better: PERFECT, GREAT, GOOD, or MISS. An S grade starts at 95% accuracy.",
+          "The closer, the better: PERFECT, GREAT, GOOD, or MISS. A GREAT counts in full for accuracy, and an S grade starts at 95%.",
           "A 100 combo starts eight bars of fever. Points are doubled, and a miss ends it."
         ],
         "origin": "Made by PUZZLTHINK, with go stones for notes. The songs are AI-generated (Google Gemini)."
