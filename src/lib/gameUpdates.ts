@@ -36,6 +36,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
     items: [
       {
+        date: '12/29', icon: Music2,
+        ko: { title: '신곡 「Glass Violin」이 나왔어요', desc: '달빛 아래 금이 간 유리 바이올린, 160 BPM으로 몰아치는 드라마틱 팝이에요. 쉬움 · 중간 · 어려움으로 칠 수 있고, 어려움에서 A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
+        en: { title: 'New song: “Glass Violin”', desc: 'A cracked glass violin under the moon: dramatic pop that races along at 160 BPM, in Easy, Normal and Hard. An A or better on Hard opens its own icon and stage skin.' },
+      },
+      {
         date: '12/29', icon: Hand,
         ko: { title: '어려움에서 옆으로 미는 노트를 줄였어요', desc: '휴대폰에서 치기 어렵다는 의견을 듣고, 어려움의 미는 노트를 전체의 3분의 1 정도만 남기고 치는 노트와 길게 누르는 노트로 바꿨어요. 노트 수와 박자, 지금까지의 순위와 기록은 그대로예요.' },
         en: { title: 'Fewer sideways notes on Hard', desc: 'They were tough on a phone, so only about a third of the sideways notes on Hard remain; the rest are now plain taps and holds. The note count, the rhythm, the rankings and your records all stay the same.' },

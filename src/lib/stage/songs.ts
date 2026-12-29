@@ -12,6 +12,7 @@ import { kingsGambit } from './charts/kings-gambit';
 import { stageNeverEnd } from './charts/stage-never-end';
 import { knockKnock } from './charts/knock-knock';
 import { rideTheLight } from './charts/ride-the-light';
+import { glassViolin } from './charts/glass-violin';
 import { PRACTICE_BARS, practice } from './charts/practice';
 import { velocityOfHammer } from './charts/velocity-of-hammer';
 
@@ -163,6 +164,20 @@ export const SONGS: readonly Song[] = [
     cover: true,
     art: { sky: '#d8e7ff', paper: '#f7faff', sand: '#ffe2ef', ink: '#101c3c', sub: '#46557a', main: '#3956cf', cool: '#a1306f', soft: '#e6eeff', stage: '#070d1f', line: '#ffa9d4', neon: '#8fd0ff' },
     charts: rideTheLight,
+  },
+  {
+    id: 'glass-violin',
+    no: 9,
+    ko: { title: 'Glass Violin', genre: '드라마틱 팝' },
+    en: { title: 'Glass Violin', genre: 'Dramatic pop' },
+    bpm: 160,
+    offset: 0.0373,
+    until: 154.9,
+    length: 157.33,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#d9def2', paper: '#f7f8fd', sand: '#e7e2f6', ink: '#11152f', sub: '#4b5276', main: '#4a3f9f', cool: '#2c5c86', soft: '#e8ebf8', stage: '#060916', line: '#e4ebff', neon: '#8b9dff' },
+    charts: glassViolin,
   },
 ];
 

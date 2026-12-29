@@ -9,4 +9,5 @@ export const SONG_TITLES: Record<string, { ko: string; en: string }> = {
   'stage-never-end': { ko: 'Stage Never End', en: 'Stage Never End' },
   'knock-knock': { ko: 'Knock Knock', en: 'Knock Knock' },
   'ride-the-light': { ko: '눈부신 빛을 타고', en: 'Ride the Light' },
+  'glass-violin': { ko: 'Glass Violin', en: 'Glass Violin' },
 };
