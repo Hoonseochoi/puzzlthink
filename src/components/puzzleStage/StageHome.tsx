@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ChevronRight, Share2 } from 'lucide-react';
 import { ratingOf } from '@/lib/stage/level';
-import { DIFFS, DIFF_EN, DIFF_KO, SONGS, notesOf, type Diff, type Song } from '@/lib/stage/songs';
+import { DIFFS, DIFF_EN, DIFF_KO, notesOf, type Diff, type Song } from '@/lib/stage/songs';
 import { albumPath, previewImage } from '@/lib/stage/share';
 import { RANK_ON } from '@/lib/stage/rank';
 import StageAdSpace, { StageHomeAd } from './StageAdSpace';
@@ -26,14 +26,13 @@ export default function StageHome({ song, diff, ready, onSong, onDiff, onPlay, o
         <img src="/puzzle-stage/mark.webp" alt="" width={44} height={44} className="h-11 w-11 drop-shadow-[0_4px_10px_rgba(90,26,156,.35)]" />
         <h1 className="text-[27px] font-black italic leading-none tracking-tight">PUZZL<span className="text-[#6a22b8]">STAGE</span></h1>
       </header>
-      <StageShelf key={ready ? 'saved' : 'first'} song={song} onPick={onSong} nameOf={(s) => nameOf(s, ko)} />
+      <StageShelf key={ready ? 'saved' : 'first'} song={song} diff={diff} onPick={onSong} nameOf={(s) => nameOf(s, ko)} />
       <div className="mx-auto max-w-md px-5 text-center">
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
           <h2 className="text-[22px] font-black leading-tight">{nameOf(song, ko)}</h2>
           {song.by && <span data-stage-by className="max-w-full truncate rounded-full bg-(--main) px-2.5 py-1 text-[13px] font-black leading-tight text-white">{song.by}</span>}
         </div>
         <p className="mt-0.5 text-[13px] font-bold text-(--sub)">{ko ? song.ko.genre : song.en.genre} · {Math.round(song.bpm)} BPM · {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</p>
-        <div aria-hidden className="mt-2 flex justify-center gap-1.5">{SONGS.map((s) => <i key={s.id} className={`h-1.5 rounded-full transition-all ${s === song ? 'w-5 bg-(--main)' : 'w-1.5 bg-black/20'}`} />)}</div>
         <div role="radiogroup" aria-label={t('pick')} className="mt-3 grid grid-cols-3 gap-2">
           {DIFFS.map((d) => { const n = ratingOf(notesOf(song, d)), on = d === diff, b = ready ? getBest(`${song.id}:${d}`) : null; return (
             <button key={d} type="button" role="radio" aria-checked={on} onClick={() => onDiff(d)} className={`relative flex h-[62px] flex-col items-center justify-center gap-1.5 rounded-2xl border-2 bg-white shadow-sm ${on ? 'border-(--main)' : 'border-transparent'}`}>

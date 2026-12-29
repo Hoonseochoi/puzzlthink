@@ -36,6 +36,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
     items: [
       {
+        date: '12/29', icon: Hand,
+        ko: { title: '음반을 아래로 끌면 전체 음반이 펼쳐져요', desc: '첫 화면의 음반을 아래로 끌어내리면 모든 음반이 한눈에 펼쳐지고, 누르면 바로 그 음반으로 가요. PC에서는 음반 아래 「전체 보기」를 누르면 돼요. 고른 난이도의 돌 개수와 내 등급도 같이 보여요.' },
+        en: { title: 'Pull an album down to see them all', desc: 'Drag the album on the first screen downwards and every album spreads out; tap one to go straight to it. On a computer, press “All” under the album. Each one shows its difficulty and your grade.' },
+      },
+      {
         date: '12/29', icon: Music2,
         ko: { title: '신곡 「The Duel」이 나왔어요', desc: '붉은 활과 푸른 활이 맞붙는 172 BPM 바이올린 곡이에요. 두 바이올린이 주고받는 곳에서는 왼손과 오른손도 번갈아 바빠져요. 어려움에서 A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
         en: { title: 'New song: “The Duel”', desc: 'A crimson bow against a silver one: a 172 BPM violin battle. Where the two violins trade phrases, your left and right hands take turns too. An A or better on Hard opens its own icon and stage skin.' },
