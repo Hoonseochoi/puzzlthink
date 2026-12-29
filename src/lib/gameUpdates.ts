@@ -1831,6 +1831,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '벽바둑', en: 'Wall Go' },
     items: [
       {
+        date: '12/30', icon: Crown,
+        ko: { title: '「1위 스타일」 AI와 둘 수 있어요', desc: '1:1 난이도에 「1위 스타일」이 생겼어요. 매우 어려움 AI를 가장 많이 이긴 플레이어의 버릇을 배운 AI예요. 초반부터 말에 붙어 길을 막고 하나씩 가둬요. 판이 끝나면 스타일대로 둔 장면도 하나 보여 드려요.' },
+        en: { title: 'Play the “No. 1’s style” AI', desc: 'A new 1:1 difficulty that learned the habits of the player with the most wins over the Very Hard AI. It closes in early and shuts your pieces in one by one. After the game you also see one moment in its style.' },
+      },
+      {
         date: '12/30', icon: Sparkles,
         ko: { title: '차지한 땅이 솟아올라요', desc: '벽은 홈에 묵직하게 내려앉고, 닫힌 땅은 칸마다 솟아오르며 몇 칸인지 보여 줘요. 첫 화면부터 친구 방, 복기까지 새 모습으로 바뀌었고, 효과음과 진동은 위쪽 버튼으로 끌 수 있어요.' },
         en: { title: 'Your land rises', desc: 'Walls drop into their grooves with weight, and closed land comes up square by square with its size on it. Every screen has the new look, from the start to friend rooms and replays, and sound and vibration have their own buttons at the top.' },
@@ -1875,6 +1880,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   wallgo2: {
     name: { ko: '벽바둑 II', en: 'Wall Go II' },
     items: [
+      {
+        date: '12/30', icon: Crown,
+        ko: { title: '「1위 스타일」 AI와 둘 수 있어요', desc: '1:1 난이도에 「1위 스타일」이 생겼어요. 어려움 AI를 가장 많이 이긴 플레이어의 버릇을 배운 AI예요. 초반부터 말 옆에 붙어 앞에 벽을 세우며 움직일 자리를 줄여요. 판이 끝나면 스타일대로 둔 장면도 하나 보여 드려요.' },
+        en: { title: 'Play the “No. 1’s style” AI', desc: 'A new 1:1 difficulty that learned the habits of the player with the most wins over the Hard AI. It moves right up to your pieces early and builds walls in front of them. After the game you also see one moment in its style.' },
+      },
       {
         date: '12/30', icon: Sparkles,
         ko: { title: '차지한 땅이 솟아올라요', desc: '분홍 돌판 위로 벽이 묵직하게 내려앉고, 닫힌 땅은 칸마다 솟아오르며 몇 칸인지 보여 줘요. 첫 화면부터 친구 방, 복기까지 새 모습으로 바뀌었고, 효과음과 진동은 위쪽 버튼으로 끌 수 있어요.' },

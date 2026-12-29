@@ -1,9 +1,10 @@
-// Runs the 벽바둑 "매우 어려움" search in a Web Worker (falls back to the main thread if workers are unavailable).
-import type { HellRequest, HellResult } from './wallgoHell';
+// Runs the 벽바둑 "매우 어려움" search and the "1위 스타일" AI built on it in a Web Worker (falls back to the main thread if workers are unavailable).
+import type { HellRequest } from './wallgoHell';
+import type { StyleResult } from './wallgoStyle';
 
 let worker: Worker | null = null;
 let seq = 0;
-const pending = new Map<number, (result: HellResult | 'failed') => void>();
+const pending = new Map<number, (result: StyleResult | 'failed') => void>();
 
 /** About 1.5 s of thinking on desktop, 1 s on phones and tablets. */
 export const hellTimeMs = () => (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? 1000 : 1500);
@@ -20,7 +21,7 @@ function getWorker(): Worker | null {
   if (typeof Worker === 'undefined') return null;
   try {
     worker = new Worker(new URL('./wallgoHell.worker.ts', import.meta.url), { type: 'module' });
-    worker.onmessage = (event: MessageEvent<{ id: number; result: HellResult }>) => {
+    worker.onmessage = (event: MessageEvent<{ id: number; result: StyleResult }>) => {
       const resolve = pending.get(event.data.id);
       pending.delete(event.data.id);
       resolve?.(event.data.result);
@@ -33,18 +34,20 @@ function getWorker(): Worker | null {
   }
 }
 
-async function onMainThread(request: HellRequest) {
+async function onMainThread(request: HellRequest, style: boolean): Promise<StyleResult> {
+  if (style) return (await import('./wallgoStyle')).styleSearch(request);
   const { hellSearch } = await import('./wallgoHell');
   return hellSearch(request);
 }
 
-export async function askHell(request: Omit<HellRequest, 'timeMs'>): Promise<HellResult> {
+/** `style`: the 1위 스타일 AI instead of 매우 어려움. */
+export async function askHell(request: Omit<HellRequest, 'timeMs'>, style = false): Promise<StyleResult> {
   const full: HellRequest = { ...request, timeMs: hellTimeMs() };
   const target = getWorker();
-  if (!target) return onMainThread(full);
+  if (!target) return onMainThread(full, style);
   const id = ++seq;
-  const result = await new Promise<HellResult | 'failed'>((resolve) => { pending.set(id, resolve); target.postMessage({ id, request: full }); });
-  return result === 'failed' ? onMainThread(full) : result;
+  const result = await new Promise<StyleResult | 'failed'>((resolve) => { pending.set(id, resolve); target.postMessage({ id, request: full, style }); });
+  return result === 'failed' ? onMainThread(full, style) : result;
 }
 
 /** Stops a search nobody is waiting for any more (new game, left the page). */

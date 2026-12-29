@@ -1,6 +1,7 @@
 // AI-vs-AI matches for 벽바둑 / 벽바둑 II 1:1: "hell" (매우 어려움) against another level, sides alternating.
 //
-//   node scripts/wallgo-selfplay.ts --games 200 --variant 1 --ms 1500 --opponent hard --jobs 8
+//   node --import ./scripts/puzzle-cube/ts.mjs scripts/wallgo-selfplay.ts --games 200 --variant 1 --ms 1500 --opponent hard --jobs 8
+//   … --hero top --opponent hell      the "1위 스타일" AI (wallgoStyle.ts) in the counted seat instead
 //
 // Each game uses the same rules as the AI game screen (src/lib/wallgo.ts): random first player via the
 // placement order, placements, then turns until the board is separated or nobody can move.
@@ -13,8 +14,10 @@ import {
   getWallOptions, modeWinners, noOneCanMove, placementOrder, sameMove,
 } from '../src/lib/wallgo.ts';
 import { hellSearch } from '../src/lib/wallgoHell.ts';
+import { styleSearch } from '../src/lib/wallgoStyle.ts';
+import { STYLE_WEIGHTS } from '../src/lib/wallgoStyleWeights.ts';
 
-type Level = AiDifficulty | 'hell';
+type Level = AiDifficulty;
 type GameResult = { hellSeat: PlayerId; first: PlayerId; winners: PlayerId[]; scores: number[]; turns: number; hellDepth: number[] };
 
 const args = new Map<string, string>();
@@ -23,14 +26,18 @@ const games = Number(args.get('games') ?? 20);
 const variant = Number(args.get('variant') ?? 1) as Variant;
 const ms = Number(args.get('ms') ?? 1500);
 const opponent = (args.get('opponent') ?? 'hard') as Level;
+const hero = (args.get('hero') ?? 'hell') as Level; // whose wins are counted
 const jobs = Number(args.get('jobs') ?? 1);
 const offset = Number(args.get('offset') ?? 0);
+// --margin place,early,late tries other margins for the 1위 스타일 AI than the ones in wallgoStyleWeights.ts.
+const tried = args.get('margin');
+if (tried) { const [place, early, late] = tried.split(',').map(Number); STYLE_WEIGHTS[variant].margin = { place, early, late }; }
 
 function choose(level: Level, pieces: Piece[], walls: Set<string>, player: PlayerId, queue: PlayerId[], first: PlayerId, depths: number[]) {
   const mode = (variant === 2 ? MODES2 : MODES).two;
-  if (level === 'hell') {
-    const result = hellSearch({ variant, pieces, walls: [...walls], toMove: player, placeQueue: queue, firstMover: first, timeMs: ms });
-    if (result) depths.push(result.depth);
+  if (level === 'hell' || level === 'top') {
+    const result = (level === 'top' ? styleSearch : hellSearch)({ variant, pieces, walls: [...walls], toMove: player, placeQueue: queue, firstMover: first, timeMs: ms });
+    if (result && level === hero) depths.push(result.depth);
     return result;
   }
   if (queue.length) {
@@ -45,7 +52,7 @@ function playGame(index: number): GameResult {
   const mode = (variant === 2 ? MODES2 : MODES).two;
   const hellSeat = (index % 2) as PlayerId; // alternate seats
   const first = (Math.floor(index / 2) % 2) as PlayerId; // and who goes first
-  const levels: Level[] = hellSeat === 0 ? ['hell', opponent] : [opponent, 'hell'];
+  const levels: Level[] = hellSeat === 0 ? [hero, opponent] : [opponent, hero];
   const order = placementOrder(mode, first);
   let pieces: Piece[] = mode.fixedPieces.map((piece) => ({ ...piece }));
   let walls = new Set<string>();
@@ -95,7 +102,7 @@ function summarize(results: GameResult[]) {
   const n = results.length;
   const avgDepth = depths.reduce((a, b) => a + b, 0) / Math.max(1, depths.length);
   console.log(JSON.stringify({
-    variant, opponent, ms, games: n, win, draw, loss, winRate: +(win / n * 100).toFixed(1),
+    variant, hero, opponent, ms, games: n, win, draw, loss, winRate: +(win / n * 100).toFixed(1),
     hellFirst: `${bySeat.first[0]}/${bySeat.first[1]}`, hellSecond: `${bySeat.second[0]}/${bySeat.second[1]}`,
     avgMargin: +(margin / n).toFixed(2), avgDepth: +avgDepth.toFixed(2), avgTurns: +(results.reduce((a, r) => a + r.turns, 0) / n).toFixed(1),
   }));
@@ -113,7 +120,7 @@ if (process.env.WALLGO_CHILD) {
   const per = Math.ceil(games / jobs);
   const tasks = Array.from({ length: jobs }, (_, j) => ({ start: j * per, count: Math.max(0, Math.min(per, games - j * per)) })).filter((t) => t.count);
   const all = await Promise.all(tasks.map((t) => new Promise<GameResult[]>((resolve, reject) => {
-    const child = fork(fileURLToPath(import.meta.url), ['--games', `${t.count}`, '--variant', `${variant}`, '--ms', `${ms}`, '--opponent', opponent, '--offset', `${t.start}`], { env: { ...process.env, WALLGO_CHILD: '1' } });
+    const child = fork(fileURLToPath(import.meta.url), ['--games', `${t.count}`, '--variant', `${variant}`, '--ms', `${ms}`, '--hero', hero, '--opponent', opponent, '--offset', `${t.start}`, ...(tried ? ['--margin', tried] : [])], { env: { ...process.env, WALLGO_CHILD: '1' } });
     child.on('message', (m) => resolve(m as GameResult[]));
     child.on('exit', (code) => { if (code) reject(new Error(`job exited ${code}`)); });
   })));

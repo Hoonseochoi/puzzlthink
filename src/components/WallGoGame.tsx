@@ -37,9 +37,11 @@ import {
   sameMove,
 } from '@/lib/wallgo';
 import { askHell, cancelHell } from '@/lib/wallgoHellClient';
+import type { StyleResult } from '@/lib/wallgoStyle';
 import LanguageSwitcher from './LanguageSwitcher';
 import GameMusic from '@/components/gameMusic';
 import ResultActions from './ResultActions';
+import WallGoStyleScene, { type StyleScene } from './WallGoStyleScene';
 import { MyPieces } from './PieceStone';
 import WallGoTutorial from './WallGoTutorial';
 import { ReplayButton } from './ui/ReplayBar';
@@ -52,8 +54,9 @@ import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 import { TowerActions, TowerBackLink, TowerTitle } from './puzzleTower/TowerHeaderBits';
 
 const DIFFICULTIES: AiDifficulty[] = ['easy', 'normal', 'hard'];
-/** The AIs that play 1:1 only, each a row of its own under the three levels (as many as there are). */
-const DUEL_LEVELS = [{ level: 'hell', hint: 'difficultyHellHint' }] as const;
+/** The AIs that play 1:1 only, each a row of its own under the three levels (as many as there are). Both search in the worker (wallgoHellClient.ts). */
+const DUEL_LEVELS = [{ level: 'hell', hint: 'difficultyHellHint' }, { level: 'top', hint: 'difficultyTopHint', about: 'difficultyTopDesc' }] as const;
+const searches = (level: AiDifficulty) => level === 'hell' || level === 'top';
 type MatchRecord = { id: number; won: boolean; score: number; difficulty: AiDifficulty; date: string; mode?: ModeId };
 
 /** 벽바둑 (variant 1) and 벽바둑 II (variant 2) vs AI. II: square/round pieces, no staying put, the wall break crosses a wall on the path. */
@@ -98,6 +101,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
   const [showTutorial, setShowTutorial] = useState(false);
   const [gameNo, setGameNo] = useState(0); // bumps on every new game, so the replay starts over
   const [replaying, setReplaying] = useState(false);
+  const [styleScene, setStyleScene] = useState<StyleScene | null>(null); // the 1위 스타일 AI's most typical turn so far
   // 전체 모드 from the start; once the first stone is down, leaving loses the game (src/components/focus).
   const begun = phase === 'playing' || (phase === 'placement' && placementIndex > 0);
   useFocusPlay(phase !== 'finished', phase !== 'finished' && begun ? 'game' : false);
@@ -159,13 +163,13 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
 
   const resetGame = (wantedDifficulty: AiDifficulty = difficulty, nextModeId: ModeId = modeId) => {
     const nextMode = MODES[nextModeId];
-    const nextDifficulty: AiDifficulty = wantedDifficulty === 'hell' && nextModeId !== 'two' ? 'hard' : wantedDifficulty;
+    const nextDifficulty: AiDifficulty = searches(wantedDifficulty) && nextModeId !== 'two' ? 'hard' : wantedDifficulty;
     cancelHell();
     // A tower floor starts with me, unless its challenge is to play second (the AI places and moves first).
     const first: PlayerId = nextModeId === 'two' ? (tower ? (tower.challenge?.kind === 'second' ? 1 : 0) : Math.random() < 0.5 ? 0 : 1) : 0;
     const nextOrder = placementOrder(nextMode, first);
     if (!tower) try { localStorage.setItem(MODE_KEY, nextModeId); } catch { /* Optional preference. */ }
-    setGameNo((n) => n + 1); setReplaying(false);
+    setGameNo((n) => n + 1); setReplaying(false); setStyleScene(null);
     setModeId(nextModeId); setOrder(nextOrder);
     setDifficulty(nextDifficulty); setPieces(nextMode.fixedPieces); setWalls(new Set()); setPlacementIndex(0); setPhase('placement');
     setCurrentPlayer(nextOrder[0]); setTurnStep('move'); setSelectedPieceId(null); setMovedPieceId(null);
@@ -182,9 +186,9 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
       const params = new URLSearchParams(window.location.search);
       const requested = params.get('mode');
       const wanted = requested === 'two' || requested === 'three' ? requested : localStorage.getItem(MODE_KEY);
-      // ?difficulty=hell (헬모드 links) starts the 1:1 매우 어려움 game directly.
-      const hell = params.get('difficulty') === 'hell' && wanted === 'two';
-      if (wanted === 'two') resetGame(hell ? 'hell' : difficulty, 'two');
+      // ?difficulty=hell (헬모드 links) starts the 1:1 매우 어려움 game directly; ?difficulty=top the 1위 스타일 one.
+      const linkedLevel = wanted === 'two' ? (['hell', 'top'] as const).find((level) => level === params.get('difficulty')) : undefined;
+      if (wanted === 'two') resetGame(linkedLevel ?? difficulty, 'two');
       const linked = params.has('difficulty');
       params.delete('difficulty');
       if (requested || linked) { params.delete('mode'); window.history.replaceState(null, '', `${window.location.pathname}${params.size ? `?${params}` : ''}${window.location.hash}`); }
@@ -194,6 +198,12 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /** Remembers the AI's turn if it showed the style more than any before it. */
+  const keepScene = (result: StyleResult, scene: Omit<StyleScene, 'habit' | 'score' | 'turn'>) => {
+    const { habit, habitScore: score = 0 } = result ?? {};
+    if (habit) setStyleScene((kept) => (kept && kept.score >= score ? kept : { ...scene, habit, score, turn: phase === 'placement' ? 0 : turnNumber }));
+  };
 
   const finishOrAdvance = (nextPieces: Piece[], nextWalls: Set<string>, actingPlayer: PlayerId, log: string) => {
     const nextTerritory = getTerritory(nextPieces, nextWalls, mode.totalPieces);
@@ -230,18 +240,20 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
       advancePlacement(nextPieces);
     };
     const timer = window.setTimeout(() => {
-      if (difficulty === 'hell' && modeId === 'two') {
+      if (searches(difficulty) && modeId === 'two') {
         searching = true;
-        void askHell({ variant, pieces, walls: [], toMove: player, placeQueue: order.slice(placementIndex), firstMover: order[0] }).then((result) => {
+        void askHell({ variant, pieces, walls: [], toMove: player, placeQueue: order.slice(placementIndex), firstMover: order[0] }, difficulty === 'top').then((result) => {
           searching = false;
           if (cancelled) return;
-          if (result?.type === 'place' && !isOccupied(pieces, result.position)) place(result.position, result.kind ?? chooseBotKind(mode, pieces, player));
-          else place(chooseBotPlacement(pieces, player, 'hard', mode), chooseBotKind(mode, pieces, player));
+          if (result?.type === 'place' && !isOccupied(pieces, result.position)) {
+            keepScene(result, { pieces: [...pieces, { id: 'scene', player, ...result.position }], walls: [], pieceId: 'scene', to: result.position });
+            place(result.position, result.kind ?? chooseBotKind(mode, pieces, player));
+          } else place(chooseBotPlacement(pieces, player, 'hard', mode), chooseBotKind(mode, pieces, player));
         });
         return;
       }
       place(chooseBotPlacement(pieces, player, difficulty, mode), chooseBotKind(mode, pieces, player));
-    }, difficulty === 'easy' ? 380 : difficulty === 'hell' ? 260 : 560);
+    }, difficulty === 'easy' ? 380 : searches(difficulty) ? 260 : 560);
     return () => { cancelled = true; window.clearTimeout(timer); if (searching) cancelHell(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, placementIndex, pieces, order]);
@@ -263,22 +275,23 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
       }));
     };
     const timer = window.setTimeout(() => {
-      if (difficulty === 'hell' && modeId === 'two') {
+      if (searches(difficulty) && modeId === 'two') {
         searching = true;
-        void askHell({ variant, pieces, walls: [...walls], toMove: currentPlayer, placeQueue: [], firstMover: order[0] }).then((result) => {
+        void askHell({ variant, pieces, walls: [...walls], toMove: currentPlayer, placeQueue: [], firstMover: order[0] }, difficulty === 'top').then((result) => {
           searching = false;
           if (cancelled) return;
           // The search works on its own board copy: check its answer against the rules before playing it.
           const legal = result?.type === 'move' ? getMoveOptions(pieces, walls, currentPlayer, false, mode.variant).find((move) => sameMove(move, result.move.pieceId, result.move.to)) : undefined;
           const moved = legal && applyMove(pieces, walls, legal);
           if (result?.type === 'move' && legal && moved && getWallOptions(moved.pieces, moved.walls, legal.pieceId).some((option) => option.key === result.wall)) {
+            keepScene(result, { pieces: moved.pieces, walls: [...moved.walls, result.wall], pieceId: legal.pieceId, wall: result.wall, from: legal.from, to: legal.to });
             act({ move: legal, wall: result.wall, direction: result.direction, pieces: moved.pieces, walls: new Set(moved.walls).add(result.wall), value: result.score });
           } else act(chooseBotAction(pieces, walls, currentPlayer, false, 'hard', mode));
         });
         return;
       }
       act(chooseBotAction(pieces, walls, currentPlayer, canBreak(currentPlayer), difficulty, mode));
-    }, difficulty === 'easy' ? 420 : difficulty === 'hell' ? 300 : difficulty === 'hard' ? 900 : 700);
+    }, difficulty === 'easy' ? 420 : searches(difficulty) ? 300 : difficulty === 'hard' ? 900 : 700);
     return () => { cancelled = true; window.clearTimeout(timer); if (searching) cancelHell(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, currentPlayer, pieces, walls, breakAvailable, difficulty, modeId]);
@@ -407,7 +420,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
             <h2>{t('difficulty')}</h2>
             <div className="wgl-picks" data-thirds="">
               {DIFFICULTIES.map((level) => <button key={level} type="button" aria-pressed={difficulty === level} onClick={() => resetGame(level)}>{levelName(level)}</button>)}
-              {modeId === 'two' && DUEL_LEVELS.map(({ level, hint }) => <button key={level} type="button" data-row="" aria-pressed={difficulty === level} onClick={() => resetGame(level)}>{levelName(level)}<small>{t(hint)}</small></button>)}
+              {modeId === 'two' && DUEL_LEVELS.map(({ level, hint, ...more }) => <button key={level} type="button" data-row="" aria-pressed={difficulty === level} onClick={() => resetGame(level)}>{levelName(level)}<small>{tv(hint)}</small>{'about' in more && <small>{tv(more.about)}</small>}</button>)}
             </div>
           </section>}
           <section className="wgl-card" data-focus-hide><h2>{t('howToPlay')}</h2><WallRules keys={modeId === 'two' ? DUEL_RULES : SOLO_RULES} word={tv} /></section>
@@ -422,7 +435,10 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
       {phase === 'finished' && winners.length > 0 && (
         <WallResult variant={variant} mode={mode} gameKey={`${gameNo}`} winners={winners} names={playerNames} title={title} note={tied ? t('v2TieBreak') : null}
           frames={frames} replay={replay} replaying={replaying} setReplaying={setReplaying}>
-          {(openReplay) => <ResultActions replay={frames.length > 1 && <ReplayButton onClick={openReplay} />} won={winners.includes(0)} onAgain={tower ? undefined : () => resetGame()} gamePath={PATH} primaryClass={WALL_PRIMARY} />}
+          {(openReplay) => <>
+            {difficulty === 'top' && styleScene && <WallGoStyleScene variant={variant} scene={styleScene} name={playerNames[1]} />}
+            <ResultActions replay={frames.length > 1 && <ReplayButton onClick={openReplay} />} won={winners.includes(0)} onAgain={tower ? undefined : () => resetGame()} gamePath={PATH} primaryClass={WALL_PRIMARY} />
+          </>}
         </WallResult>
       )}
     </WallPage></MyPieces>
