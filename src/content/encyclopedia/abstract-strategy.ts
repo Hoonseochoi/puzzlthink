@@ -88,7 +88,7 @@ const article: WikiArticle = {
         p('반대로 왁자지껄한 분위기나 역전의 짜릿함을 원한다면 블러핑이나 파티 게임이 더 잘 맞을 수 있어요. 실력 차이가 크면 추상 전략 게임은 거의 늘 실력이 높은 쪽이 이겨서, 처음 배우는 사람과 고수가 함께 즐기기는 쉽지 않아요.'),
       ]),
       sec('puzzlthink', 'PUZZLTHINK의 추상 전략 게임', [
-        p('PUZZLTHINK에는 순수한 추상 전략 게임이 여럿 있어요. **벽바둑**과 **벽바둑 II**는 말을 옮긴 뒤 반드시 벽을 하나 세우는 게임이라, 한 수 한 수가 영역 싸움이 돼요. **십이장기**와 **러시아장기**는 아주 작은 판에서 끝까지 계산해 볼 수 있는 미니 전략 게임이고, **레이저 장기**는 거울로 빛의 길을 설계하는 독특한 게임이에요.'),
+        p('PUZZLTHINK에는 순수한 추상 전략 게임이 여럿 있어요. **[벽바둑](/wallgo)**과 **[벽바둑 2](/wallgo-2)**는 말을 옮긴 뒤 반드시 벽을 하나 세우는 게임이라, 한 수 한 수가 영역 싸움이 돼요. **십이장기**와 **러시아장기**는 아주 작은 판에서 끝까지 계산해 볼 수 있는 미니 전략 게임이고, **레이저 장기**는 거울로 빛의 길을 설계하는 독특한 게임이에요.'),
         p('반면 **카드 장기**는 행마 카드의 순서를 몰래 정하기 때문에 숨은 정보가 섞여 있고, **블라인드 오목**은 돌의 진영이 보이지 않아서 기억력이 필요해요. 둘 다 판 위의 전략이 중심이지만, 엄밀하게는 추상 전략 게임 바깥쪽 경계에 있는 게임이에요. 이런 차이를 알고 두면 각 게임에서 무엇을 연습해야 하는지가 더 분명해져요.'),
         tip('처음이라면', '규칙이 짧은 게임부터 AI와 두어 보세요. 진 판에서 결정적인 실수 한 수만 찾아내는 습관을 들이면, 어떤 추상 전략 게임이든 빠르게 늘어요.'),
       ]),
@@ -157,7 +157,7 @@ const article: WikiArticle = {
         p('If you want noise and dramatic comebacks, bluffing or party games may suit you better. When skill levels differ a lot, an abstract game is almost always won by the stronger player, which makes mixed groups hard.'),
       ]),
       sec('puzzlthink', 'Abstract games on PUZZLTHINK', [
-        p('PUZZLTHINK has several pure abstract games. In **Wall Go** and **Wall Go II** every move must end with a wall, so each turn is a fight over territory. **12 Janggi** and **Russian Janggi** are miniature games you can calculate almost to the end, and **Laser Janggi** has you design the path of a beam with mirrors.'),
+        p('PUZZLTHINK has several pure abstract games. In **[Wall Go](/wallgo)** and **[Wall Go 2](/wallgo-2)** every move must end with a wall, so each turn is a fight over territory. **12 Janggi** and **Russian Janggi** are miniature games you can calculate almost to the end, and **Laser Janggi** has you design the path of a beam with mirrors.'),
         p('**Card Janggi**, by contrast, has you secretly order your move cards, so hidden information enters; **Blind Gomoku** hides which side each stone belongs to, so memory matters. Both are board-strategy games at heart, but strictly they sit at the outer edge of the genre. Knowing the difference makes it clearer what each game trains.'),
         tip('Starting out', 'Pick a game with short rules and play the AI. After each loss, find just the one decisive mistake. That habit improves you quickly in any abstract game.'),
       ]),

@@ -61,41 +61,133 @@ const TRAP: DiagramSpec = {
   danger: [['D4', 'down']],
   moves: [['D6', 'D5']],
 };
+// Where one free piece can go: 12 squares within two steps (staying put is the 13th choice).
+const REACH: DiagramSpec = {
+  pieces: [[0, 'D4']],
+  zones: [{ player: 0, cells: ['D2', 'C3', 'D3', 'E3', 'B4', 'C4', 'E4', 'F4', 'C5', 'D5', 'E5', 'D6'] }],
+};
+// The end of two real AI-vs-AI games (어려움 on every side), exactly as the engine scored them:
+// 1:1, red 30 to blue 19; three players, red 18, blue 7, grey 19 and 5 squares nobody owns.
+const END_DUEL: DiagramSpec = {
+  pieces: [[0, 'D7'], [0, 'G6'], [1, 'E2'], [1, 'B5'], [1, 'F4'], [0, 'C1'], [0, 'G5'], [1, 'F5']],
+  zones: [{ player: 0, cells: ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'B1', 'B2', 'B3', 'B4', 'B6', 'B7', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'D4', 'D5', 'D6', 'D7', 'F6', 'F7', 'G4', 'G5', 'G6', 'G7'] }, { player: 1, cells: ['B5', 'D1', 'D2', 'D3', 'E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'F1', 'F2', 'F3', 'F4', 'F5', 'G1', 'G2', 'G3'] }],
+  walls: [['C1', 'right'], ['D1', 'right'], ['F1', 'down'], ['G1', 'down'], ['B2', 'down'], ['C2', 'right'], ['D2', 'right'], ['E2', 'down'], ['F2', 'down'], ['A3', 'down'], ['B3', 'right'], ['C3', 'right'], ['C3', 'down'], ['D3', 'down'], ['F3', 'right'], ['F3', 'down'], ['G3', 'down'], ['A4', 'right'], ['B4', 'down'], ['D4', 'right'], ['F4', 'right'], ['F4', 'down'], ['A5', 'right'], ['B5', 'right'], ['B5', 'down'], ['C5', 'down'], ['D5', 'right'], ['D5', 'down'], ['E5', 'right'], ['F5', 'right'], ['F5', 'down'], ['G5', 'down'], ['A6', 'right'], ['B6', 'right'], ['D6', 'right'], ['E6', 'right'], ['F6', 'down'], ['C7', 'right'], ['D7', 'right'], ['E7', 'right']],
+};
+const END_THREE: DiagramSpec = {
+  pieces: [[0, 'E5'], [1, 'G3'], [2, 'C7'], [2, 'B1'], [1, 'B4'], [0, 'E7']],
+  zones: [{ player: 0, cells: ['C5', 'D3', 'D4', 'D5', 'D6', 'D7', 'E3', 'E4', 'E5', 'E6', 'E7', 'F4', 'F5', 'F6', 'F7', 'G5', 'G6', 'G7'] }, { player: 1, cells: ['B2', 'B3', 'B4', 'C2', 'C3', 'F3', 'G3'] }, { player: 2, cells: ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'B1', 'B5', 'B6', 'B7', 'C1', 'C6', 'C7', 'D1', 'D2', 'E2', 'F2', 'G2'] }],
+  walls: [['B1', 'down'], ['C1', 'down'], ['D1', 'right'], ['E1', 'down'], ['F1', 'down'], ['G1', 'down'], ['A2', 'right'], ['A2', 'down'], ['C2', 'right'], ['D2', 'down'], ['E2', 'down'], ['F2', 'down'], ['G2', 'down'], ['A3', 'right'], ['B3', 'right'], ['C3', 'right'], ['C3', 'down'], ['E3', 'right'], ['F3', 'down'], ['G3', 'down'], ['A4', 'right'], ['B4', 'right'], ['B4', 'down'], ['C4', 'right'], ['C4', 'down'], ['D4', 'right'], ['E4', 'right'], ['F4', 'right'], ['G4', 'down'], ['A5', 'right'], ['B5', 'right'], ['C5', 'down'], ['D5', 'down'], ['E5', 'right'], ['E5', 'down'], ['B6', 'right'], ['C6', 'right'], ['E6', 'down'], ['F6', 'right'], ['G6', 'down'], ['A7', 'right'], ['C7', 'right']],
+};
 
 const guide: GameGuide = {
   game: 'wallgo',
-  origin: { kind: 'show', show: 'dp3' },
-  updated: '2026-11-26',
+  origin: { kind: 'show', show: 'dp2' },
+  updated: '2026-12-30',
   related: ['wallgo2', 'pointOmok', 'colorLinkDuel', 'blindGomoku'],
   ko: {
     meta: {
-      title: '벽바둑 공략 — 규칙 예외부터 배치·끝내기 계산까지 총정리 | PUZZLTHINK',
-      description: '데블스플랜 벽바둑, 규칙은 알겠는데 자꾸 진다면? 이동·벽 규칙의 예외 상황, 3인전과 1:1 배치 요령, 문 닫기 싸움, 내 땅을 잘라 먹는 실수, 끝내기 칸 수 계산과 AI 난이도별 공략을 정리했어요.',
-      keywords: ['벽바둑 공략', '벽바둑 전략', '벽바둑 규칙', '벽바둑 필승법', '벽바둑 이기는 법', '벽바둑 1대1', '벽바둑 3인전', '데블스플랜 벽바둑', '벽바둑 벽 부수기'],
+      title: '벽바둑 필승법과 규칙 총정리: 배치·벽 세우기·끝내기 그림 공략',
+      description: '벽바둑 필승법 다섯 가지와 규칙(룰)을 판 그림으로 정리했어요. 제자리·벽 부수기·동점 같은 헷갈리는 규칙, 1:1 첫 배치를 엔진으로 둬 본 결과, 문 닫기와 끝내기 칸 수 계산, AI 난이도별 공략까지.',
+      keywords: ['벽바둑 필승법', '벽바둑 공략', '벽바둑 규칙', '벽바둑 룰', '데블스플랜 벽바둑 룰', '벽바둑 이기는 법', '벽바둑 전략', '벽바둑 배치', '벽바둑 벽 부수기'],
     },
-    title: '벽바둑 공략',
+    title: '벽바둑 필승법과 규칙 공략',
     lead: '벽 한 장이 집이 되고, 벽 한 장이 감옥이 돼요.',
     intro: [
       '벽바둑은 7×7 판 위에서 말을 움직이고, 움직인 말 옆에 벽을 하나씩 세워 서로의 공간을 갈라 놓는 영역 싸움이에요. 마지막에 **내 말이 들어 있는 구역의 칸 수**가 가장 많은 사람이 이겨요. 바둑처럼 집을 다투지만, 돌을 놓는 대신 칸과 칸 사이에 경계를 긋는다는 점이 다르죠.',
-      '이 공략은 게임 화면 아래의 짧은 설명을 이미 읽었다고 보고, 그다음 단계를 다뤄요. 규칙이 헷갈리는 예외 상황을 먼저 정리하고, 입문·중급·고급으로 나눠 배치, 길 막기, 문 닫기 싸움, 끝내기 계산을 차례로 설명해요. 판 그림의 좌표는 가로 A~G, 세로 1~7(위에서부터)이에요.',
+      '먼저 이기는 습관 다섯 가지를 짧게 보고, 규칙(룰)과 헷갈리는 상황을 그림으로 정리해요. 그다음 1:1 배치, 길 막기, 문 닫기 싸움, 끝내기 계산을 차례로 다뤄요. 판 그림의 좌표는 가로 A~G, 세로 1~7(위에서부터)이에요. 읽다가 바로 둬 보고 싶으면 [벽바둑 온라인](/wallgo)에서 AI와 시작할 수 있어요.',
     ],
-    gamePageTitle: '벽바둑 온라인 — 데블스플랜 그 게임을 웹에서',
-    summary: '이동·벽 규칙의 예외, 배치 요령, 문 닫기 싸움, 끝내기 칸 수 계산까지.',
+    gamePageTitle: '벽바둑 온라인 사이트, 설치 없이 바로 두기',
+    summary: '이기는 습관 다섯 가지와 그림 규칙, 1:1 배치 실험, 문 닫기, 끝내기 칸 수 계산까지.',
+    gamePage: {
+      intro: '앱을 받거나 가입하지 않아도 이 페이지에서 바로 벽바둑을 둘 수 있어요. 휴대폰과 PC 모두 되고 **무료**예요. 아래에는 누구와 어떻게 둘지, 화면에서 무엇을 누르는지, 판이 어떻게 끝나는지를 정리했어요.',
+      guideLink: '벽바둑 규칙과 필승법 자세히 보기',
+      sections: [
+        {
+          id: 'ways',
+          title: '벽바둑 온라인으로 두는 세 가지 방법',
+          blocks: [
+            { type: 'cards', columns: 1, items: [
+              { tag: 'AI', title: '혼자라면 AI와 바로', body: '맨 위의 시작 버튼을 누르면 기다림 없이 시작해요. 3인전은 AI 두 명과, 1:1은 AI 한 명과 둬요.' },
+              { tag: '친구', title: '친구와는 링크 하나로', body: '1:1이나 1:1:1 방을 만들면 초대 링크와 4자리 초대코드가 나와요. 친구는 링크를 열거나 이 화면에서 코드를 넣으면 들어와요.' },
+              { tag: '공개방', title: '모르는 사람과는 공개방에서', body: '누구나 들어올 수 있는 방이에요. 결과가 서로의 전적으로 남아서, 공개방만 로그인이 필요해요.' },
+            ] },
+            { type: 'h3', text: 'AI 난이도 고르기' },
+            { type: 'table', head: ['난이도', '이런 분께', '모드'], rows: [
+              ['쉬움', '규칙을 막 읽은 분. AI가 실수를 자주 해요.', '3인전 · 1:1'],
+              ['보통', '몇 판 둬 본 분. 처음 골라져 있는 난이도예요.', '3인전 · 1:1'],
+              ['어려움', '보통을 이기기 시작한 분. 내 다음 수까지 내다봐요.', '3인전 · 1:1'],
+              ['매우 어려움', '끝내기까지 겨뤄 보고 싶은 분. 몇 차례 앞을 읽어요.', '1:1만'],
+            ] },
+            { type: 'p', text: '난이도는 게임 화면에서 바꿔요. 매우 어려움은 [AI 헬모드](/hell)에서 바로 시작할 수도 있어요.' },
+          ],
+        },
+        {
+          id: 'first-game',
+          title: '처음 두는 판, 화면에서 이렇게 눌러요',
+          lead: '한 차례는 90초예요. 말을 옮기고, 벽을 세우면 끝나요.',
+          blocks: [
+            { type: 'steps', items: [
+              { title: '빈 칸을 눌러 말 놓기', body: '3인전은 말 2개를, 1:1은 이미 놓인 2개에 더해 2개를 놓아요. 처음이라면 가운데 쪽이 길이 많아 편해요.' },
+              { title: '말을 고르고 빛나는 칸 누르기', body: '주변이 비어 있으면 한 말이 갈 수 있는 칸은 그림처럼 12칸이에요. 옮기지 않고 벽만 세우고 싶다면, 고른 말을 한 번 더 누르면 제자리에 머물러요.', figure: fig(REACH, '벽바둑 말 하나가 갈 수 있는 12칸') },
+              { title: '말 옆의 빛나는 면을 눌러 벽 세우기', body: '벽은 방금 옮긴 말의 옆면에만 세울 수 있어요. 마음이 바뀌었다면 벽을 세우기 전에 내 말을 눌러 이동을 무를 수 있어요.' },
+              { title: '3인전이라면 망치도 한 번', body: '벽이 길을 막고 있으면, 말을 고른 뒤 옆 벽의 망치를 눌러 그 벽을 부수고 움직여요. 한 판에 한 번이에요.' },
+            ] },
+          ],
+        },
+        {
+          id: 'how-to-win',
+          title: '실제로 끝난 판으로 보는 승패',
+          blocks: [
+            { type: 'cards', columns: 1, items: [
+              { tag: '30 대 19', title: '빨강이 이긴 1:1 판', body: '어려움 AI 둘이 끝까지 둔 판이에요. 색이 칠해진 칸이 각자의 땅이고, 칸 수를 더하면 빨강 30칸, 파랑 19칸이에요. B5의 파란 말은 네 면이 막혀 땅이 1칸뿐이에요.', figure: fig(END_DUEL, '벽바둑 1:1이 끝난 판의 영역') },
+            ] },
+            { type: 'p', text: '서로 다른 사람의 말이 벽으로 모두 갈라지면 그 순간 끝나요. 49칸짜리 판이라 1:1에서는 **25칸을 차지하면 무조건 이겨요.** 매 차례 벽을 꼭 세워야 해서, 판이 좁아질수록 내 땅을 자르지 않고 벽을 세울 자리를 찾는 싸움이 돼요.' },
+            { type: 'p', text: '자꾸 진다면 [벽바둑 필승법과 규칙 공략](/wallgo/guide)에서 문 닫기와 끝내기 계산을, [벽바둑에서 지는 이유](/devlog/lose-wallgo)에서 흔한 실수 세 가지를 볼 수 있어요.' },
+          ],
+        },
+        {
+          id: 'which-mode',
+          title: '3인전, 1:1, 벽바둑 2는 무엇이 다른가요',
+          blocks: [
+            { type: 'p', text: '벽바둑은 넷플릭스 「데블스 플랜: 데스룸」(데블스플랜2)의 5일차 감옥 매치로 알려졌고, 후속작 벽바둑 2는 데블스플랜3에 나왔어요. 세 가지 모두 여기서 둘 수 있어요.' },
+            { type: 'table', head: ['', '벽바둑 3인전', '벽바둑 1:1', '벽바둑 2'], rows: [
+              ['말', '2개씩', '4개씩 (2개는 자리 고정)', '사각 말과 원형 말'],
+              ['움직임', '0~2칸, 꺾어도 돼요', '0~2칸, 꺾어도 돼요', '사각은 곧게, 원형은 꺾어서'],
+              ['제자리', '돼요', '돼요', '안 돼요'],
+              ['벽 부수기', '한 판에 한 번', '없어요', '3인전에서 한 번'],
+              ['동점', '공동 승리', '공동 승리', '가장 넓은 방이 큰 쪽'],
+            ] },
+            { type: 'p', text: '처음이라면 말이 적은 3인전으로 규칙을 익히고, 수읽기를 하고 싶어지면 1:1로 넘어가 보세요. 말마다 움직임이 다른 쪽이 궁금하면 [벽바둑 2](/wallgo-2)도 바로 둘 수 있어요.' },
+          ],
+        },
+      ],
+      faq: [
+        { q: '벽바둑 온라인은 무료인가요?', a: '네. 설치와 가입 없이 브라우저에서 무료로 둘 수 있어요. AI 대전과 친구 방은 로그인하지 않아도 되고, 공개방만 로그인이 필요해요.' },
+        { q: '벽바둑을 휴대폰에서도 할 수 있나요?', a: '네. 휴대폰과 PC 브라우저에서 모두 돼요. 칸과 벽을 손가락으로 눌러서 둬요.' },
+        { q: '벽바둑은 몇 명이 하나요?', a: '두 명이나 세 명이에요. 혼자라면 AI가 나머지 자리를 맡아요.' },
+        { q: '벽바둑은 어느 방송에 나온 게임인가요?', a: '넷플릭스 「데블스 플랜: 데스룸」(데블스플랜2)의 5일차 감옥 매치예요. PUZZLTHINK의 벽바둑은 방송사와 관계없는 비공식 팬 제작 버전이에요.' },
+        { q: '벽바둑 규칙은 어디에서 자세히 볼 수 있나요?', a: '이 페이지 위쪽에 핵심 규칙이 있고, 그림이 있는 자세한 규칙과 예외 상황은 벽바둑 필승법과 규칙 공략 페이지에 있어요.' },
+      ],
+    },
     sections: [
       {
-        id: 'background',
-        onGamePage: true,
-        title: '벽바둑은 어떤 게임인가요',
+        id: 'essentials',
+        title: '벽바둑 필승법 다섯 가지',
+        lead: '무조건 이기는 수순은 알려져 있지 않아요. 대신 이길 확률을 크게 바꾸는 습관은 있어요.',
         blocks: [
-          { type: 'p', text: '벽바둑은 넷플릭스 두뇌 서바이벌 예능 「데블스 플랜: 데스룸」(시즌 2)의 5일차 감옥 매치로 나와 알려진 게임이에요. PUZZLTHINK의 벽바둑은 방송에 나온 핵심 규칙인 이동, 벽 세우기, 영역 계산을 그대로 살려 웹에서 혼자서도, 친구와도 둘 수 있게 만든 팬 제작 버전이에요.' },
-          { type: 'p', text: '모드는 두 가지예요. 세 명이 말 2개씩 들고 겨루는 **3인전**(벽 부수기 있음)과, 두 명이 말 4개씩 들고 겨루는 **1:1 2인전**(벽 부수기 없음)이에요. 같은 이름의 후속작으로, 말 종류가 둘로 나뉘고 제자리 이동이 없는 「벽바둑 II」도 따로 있어요. 이 글은 원래 벽바둑을 다뤄요.' },
-          { type: 'p', text: '이 게임의 재미는 **벽이 의무**라는 데서 나와요. 매 차례 반드시 벽을 하나 세워야 하니, 판이 좁아질수록 세우고 싶지 않은 벽까지 세우게 돼요. 그래서 "어디에 벽을 세울까"만큼 "어디에 벽을 세우게 만들까"가 중요해요.' },
+          { type: 'list', ordered: true, items: [
+            '**네 말을 골고루 움직이기**: 같은 프로그램끼리 둔 모의 대국에서, 한쪽이 말 하나만 쓰게 하니 이긴 판이 47%에서 4%로 떨어졌어요. 가장 오래 쉰 말부터 살펴보세요.',
+            '**벽 방향까지 고민하기**: 좋은 칸에 가고도 벽을 아무 쪽에나 세우면 이긴 판이 8%로 줄었어요. 상대 말과 내 말 사이가 첫 후보예요.',
+            '**작은 방은 천천히 닫기**: 확실한 3칸을 서둘러 닫는 쪽은 36%만 이겼어요. 초반에는 상대가 나갈 길을 줄이는 벽이 더 커요.',
+            '**문 양쪽 칸 세기**: 두 땅을 잇는 마지막 틈은 옆 칸에 먼저 닿는 쪽이 닫아요. 아래 중급 전략에서 그림으로 볼 수 있어요.',
+            '**벽 너머에 내 말이 있는지 보기**: 말이 없는 땅은 0칸이에요. 벽을 세우기 전에 한 번만 확인해도 큰 실수가 사라져요.',
+          ] },
+          { type: 'p', text: '숫자는 [벽바둑에서 지는 이유](/devlog/lose-wallgo)에서 습관마다 400판씩 돌린 결과예요. 사람의 승률이 아니라, 그 습관이 얼마나 손해인지를 보여 주는 값이에요.' },
         ],
       },
       {
         id: 'rules',
-        onGamePage: true,
-        title: '규칙 정리 — 한 차례에 하는 일',
+        title: '벽바둑 규칙: 한 차례에 하는 일',
         lead: '한 차례는 언제나 "말 하나 이동 → 그 말 옆에 벽 하나" 두 단계예요.',
         blocks: [
           { type: 'list', ordered: true, items: [
@@ -106,13 +198,16 @@ const guide: GameGuide = {
             '**끝**: 모든 말을 놓은 뒤, 모든 구역이 한 사람의 말만 담게 되면(=서로 완전히 갈리면) 끝나요. 아무도 움직일 수 없게 되어도 끝나요.',
             '**점수**: 내 말만 들어 있는 구역의 칸 수를 모두 더해요. 가장 많은 사람이 이기고, 같으면 공동 승리예요.',
           ] },
-          { type: 'figure', node: fig(DUEL_START, '1:1 2인전 시작 배치'), caption: '1:1 2인전의 고정 말. 빨강(나) B2·F6, 파랑(상대) F2·B6. 남은 2개씩은 직접 배치해요.' },
+          { type: 'cards', items: [
+            { tag: '시작', title: '1:1은 두 개가 먼저 놓여 있어요', body: '빨강(나)은 B2·F6, 파랑(상대)은 F2·B6이에요. 남은 2개씩은 직접 배치해요.', figure: fig(DUEL_START, '벽바둑 1:1 시작 배치') },
+            { tag: '끝', title: '3인전이 끝난 판과 점수', body: '회색 19칸, 빨강 18칸, 파랑 7칸으로 회색이 이겼어요. 색이 없는 5칸(E1·F1·G1·C4·G4)은 벽 안에 말이 없어서 누구의 점수도 아니에요.', figure: fig(END_THREE, '벽바둑 3인전이 끝난 판의 영역') },
+          ] },
+          { type: 'callout', tone: 'note', title: '종이나 보드게임으로 둘 때', text: '7×7 칸을 그리고, 말은 3인전이면 한 사람에 2개, 1:1이면 4개를 준비해요. 벽은 펜으로 칸 사이에 선을 그으면 되고, 벽 부수기를 쓰면 그 선에 X를 쳐요. 벽 조각을 만든다면 60개쯤이 좋아요. AI끼리 둔 1:1에서는 한 판에 보통 44개를 썼고, 스무 판 가운데 열아홉 판은 64개 안에서 끝났어요.' },
         ],
       },
       {
         id: 'edge-cases',
-        onGamePage: true,
-        title: '헷갈리는 규칙 — 이럴 땐 어떻게 되나요',
+        title: '헷갈리는 벽바둑 룰: 이럴 땐 어떻게 되나요',
         blocks: [
           { type: 'cards', items: [
             { title: '제자리(0칸)는 언제나 되나요?', body: '아니요. 제자리에 머물려면 그 말이 **최소 한 칸은 움직일 수 있는 상태**여야 해요. 사방이 벽·말·테두리로 막힌 말은 머무는 것도, 벽을 세우는 것도 할 수 없어요.' },
@@ -126,7 +221,7 @@ const guide: GameGuide = {
       },
       {
         id: 'walkthrough',
-        title: '한 차례 따라 해 보기',
+        title: '그림으로 따라 하는 한 차례',
         lead: '말 하나를 골라 움직이고 벽을 세우는 한 차례를 그림으로 따라가 봐요.',
         blocks: [
           { type: 'steps', items: [
@@ -137,9 +232,23 @@ const guide: GameGuide = {
         ],
       },
       {
+        id: 'opening',
+        title: '1:1 첫 배치, 어디가 좋을까요? 엔진으로 둬 봤어요',
+        lead: '첫 말을 놓을 수 있는 칸은 45칸이지만, 뒤집거나 돌리면 같은 자리를 빼면 14가지예요.',
+        blocks: [
+          { type: 'p', text: '매우 어려움 AI와 같은 엔진 둘을 붙이고, 선공의 첫 말만 14가지 자리에 차례로 고정한 뒤 끝까지 두게 했어요. 모두 2,240판이고, 한 수에 0.015초만 생각하게 해서 실제 매우 어려움보다는 약해요.' },
+          { type: 'table', caption: '첫 말의 자리에 따른 선공의 결과 (같은 엔진끼리)', head: ['첫 말 자리', '판 수', '선공 승', '비김'], fit: true, rows: [
+            ['테두리 (A1~G1 쪽)', '1,120', '45%', '5%'],
+            ['안쪽 둘째 줄', '480', '49%', '5%'],
+            ['가운데 9칸', '640', '46%', '5%'],
+          ] },
+          { type: 'p', text: '테두리가 조금 낮게 나왔지만 세 줄의 차이는 오차(±3~4%포인트) 안이에요. **첫 자리 하나로 판이 정해지지는 않았어요.** 먼저 두는 쪽의 이득도 뚜렷하지 않았고요. 자리를 외우는 것보다 놓은 뒤에 네 말을 어떻게 쓰느냐가 더 중요하다는 뜻으로 읽을 수 있어요.' },
+          { type: 'callout', tone: 'note', title: '그래도 배치에서 볼 것', text: '엔진은 갇힐 위험을 스스로 계산해서 피해요. 사람은 놓치기 쉬우니, 처음에는 나갈 길이 많은 가운데가 편해요. 매우 어려움을 이긴 플레이어가 두 말을 AI 말 옆에 바짝 붙여 놓은 실제 판은 [킬러님의 공략법](/devlog/ranker-killer)에서 볼 수 있어요.' },
+        ],
+      },
+      {
         id: 'beginner',
         level: 'beginner',
-        onGamePage: true,
         title: '입문 전략 — 갇히지 않고 넓게',
         blocks: [
           { type: 'p', text: '처음 몇 판은 "넓게 차지하기"보다 "갇히지 않기"가 먼저예요. 벽바둑에서 가장 크게 지는 방법은 말 하나가 귀퉁이 몇 칸에 갇히는 거예요.' },
@@ -147,7 +256,7 @@ const guide: GameGuide = {
             { tag: '위험', title: '벽 3개 자리에 들어가지 않기', body: '세 면이 막힌 칸에 서면, 상대가 남은 한 면에 벽을 세우는 순간 그 말은 1칸짜리 감옥에 갇혀요. 그림처럼 D4의 위·왼쪽·오른쪽이 막혔는데 파랑이 D5로 다가오면 다음 벽으로 끝이에요. 3인전에서는 상대가 둘이라 **벽 2개 자리도** 한 바퀴 안에 막힐 수 있어요.', figure: fig(TRAP, '벽 3개에 둘러싸인 말') },
           ] },
           { type: 'list', items: [
-            '**배치는 가운데 쪽으로**: 7×7 판에서 C3~E5의 가운데 9칸은 사방으로 두 칸씩 움직일 수 있어 기동력이 가장 좋아요. 테두리 칸은 처음부터 한 면이 막혀 있는 셈이에요.',
+            '**배치는 가운데 쪽으로**: 7×7 판에서 C3~E5의 가운데 9칸은 사방으로 두 칸씩 움직일 수 있어 길이 가장 많아요. 테두리 칸은 처음부터 한 면이 막혀 있는 셈이라, 갇히기 쉬운 처음 몇 판에는 가운데가 편해요.',
             '**내 말끼리 너무 붙이지 않기**: 두 말이 붙어 있으면 서로의 길을 막고, 한 번에 같이 갇히기 쉬워요. 3인전에서는 두 말을 서로 다른 방향으로 벌려 두는 편이 안전해요.',
             '**말도 벽이에요**: 다른 말이 있는 칸은 아무도 지나갈 수 없어요. 상대가 넓은 쪽으로 빠져나가려는 길목에 말을 세워 두면 벽을 세우지 않고도 길을 막을 수 있어요.',
             '**점수판을 보면서 두기**: 화면의 확보 칸 수는 이미 갈라진 구역만 세요. 아직 열린 땅은 "누가 먼저 닿느냐"로 생각하면 돼요.',
@@ -214,18 +323,16 @@ const guide: GameGuide = {
         ],
       },
       {
-        id: 'modes',
-        title: '모드별 메모 — AI, 친구, 오픈 대전',
+        id: 'levels',
+        title: 'AI 난이도별로 이기는 법',
         blocks: [
-          { type: 'table', head: ['모드', '알아 둘 점'], rows: [
-            ['AI 3인전', 'AI 두 명과 겨뤄요. 내가 배치를 처음과 마지막(1번째·6번째)에 하고, 첫 이동도 내가 해요. 벽 부수기는 세 사람 모두 한 번씩 있어요.'],
-            ['AI 1:1', '말 4개, 그중 2개는 고정 자리예요. 추첨으로 선공을 정하고, 배치를 먼저 한 사람이 첫 이동도 해요. 벽 부수기는 없어요.'],
-            ['쉬움 · 보통', '쉬움은 괜찮은 수들 가운데 꽤 자유롭게 골라 실수가 잦아요. 보통은 가장 좋아 보이는 몇 수 중에서 골라요. 두 난이도 모두 내 문 닫기 수를 바로 알아채지는 못할 때가 있어요.'],
-            ['어려움', '다음 사람의 가장 좋은 대응까지 생각하고 둬요. 3인전에서는 세 번째 사람의 대응까지 읽어요. 문을 열어 두면 바로 닫으러 와요.'],
-            ['매우 어려움 (1:1 전용)', '한 차례(이동+벽)를 한 수로 보고 몇 차례 앞까지 읽어요. 다툼이 남은 칸이 적어지면 끝까지 계산해서, 끝내기에서는 실수를 거의 하지 않아요. AI 헬모드 페이지에서도 바로 시작할 수 있어요.'],
-            ['친구 방', '링크나 4자리 초대 코드로 1:1 또는 1:1:1 방을 만들어요. 규칙과 90초 제한은 AI 대전과 같아요.'],
-            ['오픈 대전', '지금 접속한 사람과 바로 붙어요. 결과가 양쪽 모두에게 기록되도록 로그인이 필요해요.'],
+          { type: 'cards', items: [
+            { tag: '쉬움', title: '넓게 벌리면 이겨요', body: '괜찮은 수의 절반 가운데 아무거나 골라서, 이기는 수가 있어도 지나칠 때가 있어요. 말을 벌려 놓고 갇히지만 않으면 돼요.' },
+            { tag: '보통', title: '한 번의 실수를 기다리기', body: '바로 끝낼 수 있는 수는 놓치지 않지만, 그 밖에는 가장 좋아 보이는 세 수 중 하나를 무작위로 둬요. 무리하지 말고 두다가 틈이 보일 때 판을 크게 가르세요.' },
+            { tag: '어려움', title: '두 차례 뒤를 노리기', body: '내 다음 수까지는 읽지만 그 뒤는 못 봐요. 벽 두 장이 있어야 닫히는 방을 미리 준비하면 늦게 알아채요. 열린 문은 바로 닫으러 오니 오래 비워 두지 마세요.' },
+            { tag: '매우 어려움', title: '끝내기 전에 앞서기', body: '주인이 정해지지 않은 칸이 14개 이하로 줄면 끝까지 계산하려고 해요. 끝내기로 뒤집기는 어려우니 판이 넓은 중반에 차이를 만들어야 해요. 1:1에서만 고를 수 있어요.' },
           ] },
+          { type: 'p', text: 'AI가 수를 고르는 과정은 [벽바둑 AI는 어떻게 두나](/devlog/ai-wallgo)에 그대로 적어 뒀어요.' },
         ],
       },
       {
@@ -250,42 +357,102 @@ const guide: GameGuide = {
       { q: '벽은 아무 데나 세울 수 있나요?', a: '아니요. 이번 차례에 움직인(또는 제자리에 머문) 말의 네 면 중 벽이 없는 면에만 세울 수 있어요. 판 테두리 쪽에는 세울 수 없어요.' },
       { q: '말이 한 칸도 못 움직이면 어떻게 되나요?', a: '그 말은 제자리 벽도 세울 수 없어요. 움직일 수 있는 내 말이 하나도 없으면 그 차례는 자동으로 넘어가요.' },
       { q: '벽 부수기는 1:1에서도 쓸 수 있나요?', a: '아니요. 벽 부수기는 3인전에서만, 각자 게임당 한 번 쓸 수 있어요.' },
-      { q: '점수가 같으면 어떻게 되나요?', a: '벽바둑에서는 공동 승리예요. 후속작 벽바둑 II는 동점이면 더 넓은 단일 구역을 가진 사람이 앞서요.' },
-      { q: '매우 어려움 AI는 3인전에서도 고를 수 있나요?', a: '매우 어려움은 1:1 전용이에요. 3인전에서는 쉬움·보통·어려움 중에서 골라요.' },
+      { q: '점수가 같으면 어떻게 되나요?', a: 'PUZZLTHINK 벽바둑에서는 공동 승리예요. 방송에서는 가장 넓은 방 하나를 비교했고, 후속작 벽바둑 2도 그렇게 가려요.' },
+      { q: '벽바둑에 무조건 이기는 필승법이 있나요?', a: '알려진 필승 수순은 없어요. 운이 없는 게임이라 수읽기로 정해지고, 이 글의 다섯 가지는 이길 확률을 올리는 습관이에요. 말 네 개를 고루 쓰는 것부터 시작해 보세요.' },
+      { q: '1:1에서는 먼저 두는 쪽이 유리한가요?', a: '뚜렷하지 않아요. 같은 엔진끼리 2,240판을 두게 했더니 먼저 둔 쪽이 46%, 나중에 둔 쪽이 48%를 이겼고 나머지는 비겼어요.' },
     ],
-    cta: { title: '이제 한 판 둬 볼까요?', body: '문 닫기 계산은 직접 해 봐야 감이 와요. AI 1:1 보통으로 시작해서, 이기면 어려움으로 올려 보세요.', button: '벽바둑 두러 가기' },
+    cta: { title: '이제 한 판 둬 볼까요?', body: '문 닫기 계산은 직접 해 봐야 감이 와요. AI 1:1 보통으로 시작해서, 이기면 어려움으로 올려 보세요.', button: '벽바둑 온라인으로 두기' },
     disclaimer: 'PUZZLTHINK는 데블스 플랜 및 관련 방송사와 무관한 비공식 팬 제작 프로젝트예요. 프로그램 이름은 게임을 소개하기 위해서만 사용했어요.',
   },
   en: {
     meta: {
-      title: 'How to Play Wall Go — Rules, Setup & Strategy',
-      description: "Wall Go rules from Netflix's The Devil's Plan in plain English: setup for 2 or 3 players, moving, walls and scoring, then strategy for openings, gates and endgames.",
+      title: 'Wall Go Rules: How to Play, Setup, Scoring & Strategy',
+      description: "Wall Go rules from Netflix's The Devil's Plan with board diagrams: setup for 2 or 3 players, moving, walls, wall breaks and scoring, then openings, gates and endgames.",
       keywords: ['Wall Go rules', 'how to play Wall Go', 'Wall Go strategy', 'Wallgo strategy', 'Wallgo guide', 'Wallgo rules', 'how to win Wallgo', 'Wallgo 1v1', "Devil's Plan Wallgo", 'Wallgo wall break'],
     },
-    title: 'How to play Wall Go: rules and strategy',
+    title: 'Wall Go rules and strategy: how to play',
     lead: 'One wall makes a home; one wall makes a prison.',
     intro: [
       'Wall Go is a territory game for 2 or 3 players on a 7×7 board. **On your turn you move one piece up to two squares, then build one wall beside it.** Little by little the walls cut the board apart, and when no two players share an area any more, whoever has the most **squares in the areas holding their pieces** wins. It is about territory like Go, but instead of placing stones you draw borders between squares.',
-      'This page has the full rules first: setup, moving, walls, scoring and the tricky cases. After that comes strategy in three levels: placement, blocking, the fight over gates and endgame counting. Board diagrams use columns A–G and rows 1–7 from the top.',
+      'This page has the full rules first: setup, moving, walls, scoring and the tricky cases. After that comes strategy: five habits that win games, an opening experiment, the fight over gates and endgame counting. Board diagrams use columns A–G and rows 1–7 from the top. To try a turn as you read, [play Wall Go online](/wallgo) against the AI.',
     ],
-    updated: '2026-12-24',
-    gamePageTitle: "Wall Go online — the Devil's Plan game, on the web",
-    summary: 'Edge cases of the rules, placement, the gate fight and endgame counting.',
+    gamePageTitle: 'Play Wall Go online, free in your browser',
+    summary: 'The full rules with diagrams, five winning habits, an opening experiment, gates and endgame counting.',
+    gamePage: {
+      intro: 'You can play Wall Go right on this page, on a phone or a computer, **free**, with nothing to install and no account. Below: who you can play with, what to tap in your first game, and how a finished board is counted.',
+      guideLink: 'Wall Go rules and strategy in full',
+      sections: [
+        {
+          id: 'ways',
+          title: 'Three ways to play Wall Go online',
+          blocks: [
+            { type: 'cards', columns: 1, items: [
+              { tag: 'AI', title: 'On your own, against the AI', body: 'Press the big start button and the game begins at once: two AIs in the 3-player game, one in the 1:1 duel.' },
+              { tag: 'FRIENDS', title: 'With friends, by link', body: 'Open a 1:1 or 1:1:1 room and you get an invite link and a 4-digit code. Friends open the link, or type the code on this page.' },
+              { tag: 'OPEN ROOMS', title: 'With whoever is online', body: 'Anyone can join an open room. The result goes on both players’ records, so this is the only mode that needs a sign-in.' },
+            ] },
+            { type: 'h3', text: 'Which AI level to pick' },
+            { type: 'table', head: ['Level', 'Good for', 'Modes'], rows: [
+              ['Easy', 'You have just read the rules. The AI slips often.', '3-player · 1:1'],
+              ['Normal', 'You have played a few games. This is the level you start on.', '3-player · 1:1'],
+              ['Hard', 'You are beating Normal. It looks ahead to your next move.', '3-player · 1:1'],
+              ['Very Hard', 'You want a real endgame fight. It reads several turns ahead.', '1:1 only'],
+            ] },
+            { type: 'p', text: 'Change the level on the game screen. Very Hard can also be started from [AI Hell Mode](/hell).' },
+          ],
+        },
+        {
+          id: 'first-game',
+          title: 'Your first game, tap by tap',
+          lead: 'You have 90 seconds a turn: move, then build a wall.',
+          blocks: [
+            { type: 'steps', items: [
+              { title: 'Tap an empty square to place a piece', body: 'You place 2 pieces in the 3-player game; in 1:1 you add 2 to the pair already on the board. The middle has the most ways out.' },
+              { title: 'Pick a piece, then a glowing square', body: 'With nothing in the way, one piece can reach the 12 squares in the picture. To stay put and only build a wall, tap the chosen piece again.', figure: fig(REACH, 'The 12 squares one Wall Go piece can reach') },
+              { title: 'Tap a glowing side to build the wall', body: 'Walls go only beside the piece you just moved. Changed your mind? Tap your piece before you build and the move is taken back.' },
+              { title: 'In a 3-player game, one hammer', body: 'If a wall is in your way, pick a piece, tap the hammer on the wall beside it, and move through. You can do this once a game.' },
+            ] },
+          ],
+        },
+        {
+          id: 'how-to-win',
+          title: 'Who won? A finished game, counted',
+          blocks: [
+            { type: 'cards', columns: 1, items: [
+              { tag: '30–19', title: 'A 1:1 game won by red', body: 'Two Hard AIs played this one to the end. Coloured squares are each side’s land: 30 for red, 19 for blue. The blue piece on B5 is walled in on all four sides and owns a single square.', figure: fig(END_DUEL, 'Areas at the end of a 1:1 Wall Go game') },
+            ] },
+            { type: 'p', text: 'The game stops the moment walls separate every rival piece. The board has 49 squares, so in 1:1 **25 squares always wins**. Every turn must end with a wall, so as space runs out the fight is about finding one that does not cut your own land.' },
+            { type: 'p', text: 'Losing a lot? The [Wall Go rules and strategy guide](/wallgo/guide) covers gates and endgame counting, and [why you lose at Wall Go](/devlog/lose-wallgo) shows three common mistakes.' },
+          ],
+        },
+        {
+          id: 'which-mode',
+          title: '3-player, 1:1 or Wall Go 2: what is different?',
+          blocks: [
+            { type: 'p', text: "Wall Go became known as the day 5 prison match of Netflix's The Devil's Plan: Death Room (season 2). Its sequel, Wall Go 2, came in season 3. All of them can be played here." },
+            { type: 'table', head: ['', 'Wall Go, 3 players', 'Wall Go, 1:1', 'Wall Go 2'], rows: [
+              ['Pieces', '2 each', '4 each (2 on fixed squares)', 'Square and round pieces'],
+              ['Moves', '0–2 squares, may turn', '0–2 squares, may turn', 'Square: straight. Round: turns'],
+              ['Staying put', 'Yes', 'Yes', 'No'],
+              ['Wall break', 'Once a game', 'None', 'Once, 3-player only'],
+              ['Ties', 'Shared win', 'Shared win', 'Bigger single area'],
+            ] },
+            { type: 'p', text: 'New to it? Learn the rules in the 3-player game, where you have fewer pieces, then move to 1:1 for deeper reading. For pieces that move differently, try [Wall Go 2](/wallgo-2).' },
+          ],
+        },
+      ],
+      faq: [
+        { q: 'Where can I play Wall Go online for free?', a: 'Right here on PUZZLTHINK, in your browser, with no download and no sign-up. It is a fan-made version and not an official one.' },
+        { q: 'Can I play Wall Go with friends online?', a: 'Yes. Make a 1:1 or three-player room and send the invite link or the 4-digit code.' },
+        { q: 'Can I play Wall Go alone?', a: 'Yes, against the AI: one opponent in 1:1 or two in the 3-player game. There are four levels, the hardest for 1:1 only.' },
+        { q: 'Does Wall Go work on a phone?', a: 'Yes. It runs in the browser on phones and computers; you tap squares and walls.' },
+        { q: 'Do I need an account to play Wall Go?', a: 'Not for AI games or friend rooms. Only open rooms need a sign-in, because results are kept on both players’ records.' },
+      ],
+    },
     sections: [
       {
-        id: 'background',
-        onGamePage: true,
-        title: 'What kind of game is Wall Go?',
-        blocks: [
-          { type: 'p', text: "Wall Go became known as the day 5 prison match of the Netflix brain-survival show The Devil's Plan: Death Room (season 2). PUZZLTHINK's Wall Go keeps the core rules seen on the show — moving, building walls and scoring territory — in a fan-made web version you can play alone or with friends." },
-          { type: 'p', text: 'There are two modes: a **3-player game** with 2 pieces each (with a wall break), and a **1:1 duel** with 4 pieces each (no wall break). The sequel, **Wall Go II (Wall Go 2)** from season 3, has square and round pieces and no staying put, and has its own page and guide; this guide covers the original Wall Go.' },
-          { type: 'p', text: 'The game is interesting because **walls are compulsory**. Every turn you must build one, so as the board shrinks you end up building walls you would rather not. Where you make your opponent build matters as much as where you build.' },
-        ],
-      },
-      {
         id: 'rules',
-        onGamePage: true,
-        title: 'The rules — what happens on a turn',
+        title: 'Wall Go rules: what happens on a turn',
         lead: 'A turn is always two steps: move one piece, then build one wall next to that piece.',
         blocks: [
           { type: 'list', ordered: true, items: [
@@ -296,13 +463,16 @@ const guide: GameGuide = {
             '**End**: once every piece is placed, the game ends as soon as every area holds pieces of only one player — or when no one can move.',
             '**Score**: add up the squares of every area that holds only your pieces. Most squares wins; a tie is a shared win.',
           ] },
-          { type: 'figure', node: fig(DUEL_START, '1:1 starting position'), caption: 'The fixed pieces in a 1:1 duel: red (you) on B2 and F6, blue on F2 and B6. The other two each are placed by the players.' },
+          { type: 'cards', items: [
+            { tag: 'SETUP', title: 'In 1:1, two pieces are already down', body: 'Red (you) starts on B2 and F6, blue on F2 and B6. Each player places the other two.', figure: fig(DUEL_START, 'Wall Go 1:1 starting position') },
+            { tag: 'SCORING', title: 'A finished 3-player game, scored', body: 'Grey wins with 19 squares; red has 18 and blue 7. The 5 uncoloured squares (E1, F1, G1, C4, G4) have no piece inside their walls, so they count for nobody.', figure: fig(END_THREE, 'Areas at the end of a 3-player Wall Go game') },
+          ] },
+          { type: 'callout', tone: 'note', title: 'Playing on paper or a home-made board', text: 'Draw a 7×7 grid and take 2 pieces each for three players, or 4 each for two. Draw walls as pen lines between squares, and cross one out when it is broken. If you make wall pieces, about 60 is a good number: AI-vs-AI duels used 44 in a typical game, and 19 games in 20 stayed within 64.' },
         ],
       },
       {
         id: 'edge-cases',
-        onGamePage: true,
-        title: 'Tricky rules — what happens if…',
+        title: 'Tricky Wall Go rules: what happens if…',
         blocks: [
           { type: 'cards', items: [
             { title: 'Can I always stay put?', body: 'No. A piece may stay only if it **could move at least one square**. A piece boxed in by walls, pieces and the edge can neither stay nor build.' },
@@ -327,9 +497,38 @@ const guide: GameGuide = {
         ],
       },
       {
+        id: 'essentials',
+        title: 'How to win at Wall Go: five habits',
+        lead: 'No guaranteed winning line is known, but some habits change your chances a lot.',
+        blocks: [
+          { type: 'list', ordered: true, items: [
+            '**Use all four pieces**: when we made one side of two equal programs move only a single piece, its wins fell from 47% to 4%. Look first at the piece that has rested longest.',
+            '**Choose the wall, not just the square**: good moves with walls on a random side won only 8%. The side between a rival piece and yours is the first candidate.',
+            '**Close small rooms late**: a side that hurried to lock three sure squares won 36%. Early on, a wall that cuts a rival’s way out is worth more.',
+            '**Count both squares of a gate**: whoever reaches a square beside the last gap first can close it. The intermediate section shows how.',
+            '**Look behind the wall**: land with no piece of yours scores zero. Check before every wall.',
+          ] },
+          { type: 'p', text: 'The numbers come from [why you lose at Wall Go](/devlog/lose-wallgo), 400 simulated games per habit. They show what each habit costs, not how often people win.' },
+        ],
+      },
+      {
+        id: 'opening',
+        title: 'Where should the first piece go? An engine test',
+        lead: 'There are 45 open squares for the first piece in 1:1, but only 14 different ones once you turn and flip the board.',
+        blocks: [
+          { type: 'p', text: 'We played the engine behind the Very Hard AI against itself, fixing only the first player’s first piece on each of the 14 squares in turn: 2,240 games in all. It had just 0.015 seconds per turn, so it is weaker here than the real Very Hard.' },
+          { type: 'table', caption: 'Results for the first player, by first square (same engine on both sides)', head: ['First piece', 'Games', 'Wins', 'Ties'], fit: true, rows: [
+            ['Edge', '1,120', '45%', '5%'],
+            ['Second row in', '480', '49%', '5%'],
+            ['Centre nine', '640', '46%', '5%'],
+          ] },
+          { type: 'p', text: 'The edge came out slightly lower, but the gaps are within the margin of error (3 to 4 points either way). **The first square did not decide the game by itself**, and going first gave no clear edge. One reading: how you use four pieces afterwards matters more than a memorised opening.' },
+          { type: 'callout', tone: 'note', title: 'Still worth watching when you place', text: 'The engine calculates its way out of traps; people miss them. Early on, the middle, with its many exits, is easier. For a real win over Very Hard with both pieces placed right beside the AI’s, see [킬러’s playbook](/devlog/ranker-killer).' },
+        ],
+      },
+      {
         id: 'beginner',
         level: 'beginner',
-        onGamePage: true,
         title: 'Beginner strategy — stay free, spread out',
         blocks: [
           { type: 'p', text: 'For your first games, not getting trapped matters more than grabbing space. The biggest way to lose Wall Go is one piece shut into a few corner squares.' },
@@ -337,7 +536,7 @@ const guide: GameGuide = {
             { tag: 'DANGER', title: 'Never step into a three-wall square', body: 'On a square closed on three sides, one more wall from an opponent locks that piece in a one-square cell. In the picture D4 is closed above, left and right, and blue is coming to D5 to build the last wall. In a 3-player game there are two opponents, so even a **two-wall square** can be sealed within one round.', figure: fig(TRAP, 'A piece inside three walls') },
           ] },
           { type: 'list', items: [
-            '**Place toward the middle**: the nine centre squares C3–E5 can move two squares in every direction. An edge square starts the game with one side already closed.',
+            '**Place toward the middle**: the nine centre squares C3–E5 can move two squares in every direction. An edge square starts with one side already closed, so the middle is the easier place for your first games.',
             '**Keep your pieces apart**: two pieces side by side block each other and are easy to trap together. In 3-player games spread your two pieces in different directions.',
             '**Pieces are walls too**: no one can pass through a square with a piece on it. Park a piece in the corridor an opponent needs and you block it without spending a wall.',
             '**Read the score strip**: the squares shown there count only areas already sealed. For open ground, think "who gets there first".',
@@ -404,18 +603,16 @@ const guide: GameGuide = {
         ],
       },
       {
-        id: 'modes',
-        title: 'Mode notes — AI, friends and open matches',
+        id: 'levels',
+        title: 'How to beat each AI level',
         blocks: [
-          { type: 'table', head: ['Mode', 'Worth knowing'], rows: [
-            ['AI 3-player', 'You face two AIs. You place first and last (1st and 6th) and make the first move. Everyone has one wall break.'],
-            ['AI 1:1', '4 pieces each, 2 on fixed squares. A draw decides who starts; whoever places first also moves first. No wall break.'],
-            ['Easy · Normal', 'Easy picks fairly freely among decent moves and slips often. Normal chooses among the few moves that look best. Neither always spots a gate you are about to close.'],
-            ['Hard', 'Considers the next player’s best reply before moving; in 3-player games it also reads the third player’s reply. Leave a gate open and it comes to close it.'],
-            ['Very Hard (1:1 only)', 'Treats a whole turn (move and wall) as one step and reads several turns ahead. When few contested squares remain it calculates to the end, so it rarely errs in the endgame. You can also start it from the AI Hell Mode page.'],
-            ['Friend rooms', 'Create a 1:1 or 1:1:1 room and share the link or 4-digit code. Same rules and the same 90-second turns as the AI games.'],
-            ['Open matches', 'Play whoever is online right now. Sign-in is required so the result is recorded for both players.'],
+          { type: 'cards', items: [
+            { tag: 'EASY', title: 'Spread out', body: 'It picks freely from the better half of its moves and can walk past a winning one. Place your pieces apart and avoid being boxed in.' },
+            { tag: 'NORMAL', title: 'Wait for one slip', body: 'It never misses a move that wins at once, but otherwise plays one of its three best-looking moves at random. Stay solid, then cut the board when a gap appears.' },
+            { tag: 'HARD', title: 'Aim two turns ahead', body: 'It reads your next reply and no further. Prepare a room that needs two walls to close and it notices late. It does come to shut open gates, so do not leave yours open.' },
+            { tag: 'VERY HARD', title: 'Lead before the endgame', body: 'Once 14 or fewer squares are undecided it tries to calculate to the end. Late comebacks are rare, so build your lead while the board is open. It is offered in 1:1 only.' },
           ] },
+          { type: 'p', text: 'How the AI picks its moves is written up in [how the Wall Go AI plays](/devlog/ai-wallgo).' },
         ],
       },
       {
@@ -438,13 +635,12 @@ const guide: GameGuide = {
     faq: [
       { q: 'How do you play Wall Go?', a: 'Place your pieces on the 7×7 board. Each turn, move one piece 0–2 squares and build a wall on one open side of it. The game ends when every area holds pieces of only one player, and the most squares wins.' },
       { q: 'How many players is Wall Go for?', a: 'Two or three. The 3-player game gives each player 2 pieces and one wall break; the 1:1 duel gives each player 4 pieces and no wall break.' },
-      { q: 'Where can I play Wall Go online?', a: 'On PUZZLTHINK, free in the browser with no sign-up: against the AI at four levels, or with friends by link or 4-digit code. It is a fan-made version and not an official one.' },
       { q: 'How many squares do I need to win Wall Go?', a: 'In 1:1, 25 of the 49 squares always wins. Areas that belong to nobody lower that number. In the 3-player game there is no fixed number; you need more than the larger of your two opponents.' },
       { q: 'Can I build a wall anywhere?', a: 'No. Only on an open side of the piece you moved (or kept in place) this turn, and never along the board edge.' },
       { q: 'What happens if a piece cannot move at all?', a: 'It can neither stay nor build. If none of your pieces can move, your turn is skipped automatically.' },
       { q: 'Is there a wall break in 1:1?', a: 'No. The wall break exists only in the 3-player game, once per player per game.' },
-      { q: 'What if scores are tied?', a: 'In Wall Go it is a shared win. In the sequel, Wall Go II, a tie goes to whoever has the larger single area.' },
-      { q: 'Can I choose the Very Hard AI in the 3-player game?', a: 'Very Hard is 1:1 only. In 3-player games choose Easy, Normal or Hard.' },
+      { q: 'What if scores are tied?', a: 'On PUZZLTHINK it is a shared win. The show compared the single largest area instead, and so does the sequel, Wall Go 2.' },
+      { q: 'Does going first help in 1:1?', a: 'Not clearly. In 2,240 games between two copies of the same engine, the first player won 46% and the second 48%; the rest were ties.' },
     ],
     cta: { title: 'Ready for a game?', body: 'Gate counting only clicks once you try it. Start with a 1:1 game on Normal, and move up to Hard once you win.', button: 'Play Wall Go' },
     disclaimer: "PUZZLTHINK is an unofficial fan project and is not affiliated with The Devil's Plan or its broadcaster. Show names are used only to describe the game.",

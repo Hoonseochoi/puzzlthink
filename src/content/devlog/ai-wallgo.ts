@@ -15,7 +15,7 @@ const article: DevlogArticle = {
     title: '벽바둑 AI는 어떻게 두나',
     lead: '점수식 하나로 시작해서, 끝까지 읽는 탐색 AI가 되기까지.',
     intro: [
-      '벽바둑은 PUZZLTHINK가 처음으로 만든 보드게임이에요. 그래서 AI도 가장 여러 번 갈아엎었어요. 이 글은 벽바둑과 벽바둑 II의 AI가 난이도마다 실제로 무엇을 계산하는지, 왜 그렇게 바꿨는지를 커밋 기록을 따라 정리한 개발 노트예요.',
+      '벽바둑은 PUZZLTHINK가 처음으로 만든 보드게임이에요. 그래서 AI도 가장 여러 번 갈아엎었어요. 이 글은 [벽바둑](/wallgo)과 [벽바둑 2](/wallgo-2)의 AI가 난이도마다 실제로 무엇을 계산하는지, 왜 그렇게 바꿨는지를 커밋 기록을 따라 정리한 개발 노트예요.',
       '난이도별 계산을 숨기지 않고 그대로 적었어요. 매우 어려움 AI가 어디까지 읽고 어디서 읽기를 멈추는지도요. 이기고 싶다면 마지막 장의 "사람이 파고들 수 있는 틈"부터 읽어도 좋아요.',
     ],
     summary: '"먼저 닿는 칸" 영역 추정에서 알파베타·치환표 탐색까지. 벽바둑과 벽바둑 II AI가 난이도마다 하는 계산과 그 틈.',
@@ -116,7 +116,7 @@ const article: DevlogArticle = {
     title: 'How the Wall Go AI plays',
     lead: 'From one scoring formula to a search that reads to the end of the game.',
     intro: [
-      'Wall Go was the first board game built for PUZZLTHINK, and its AI was rewritten more often than any other. This note follows the commit history to explain what each Wall Go and Wall Go II difficulty actually computes, and why it changed.',
+      'Wall Go was the first board game built for PUZZLTHINK, and its AI was rewritten more often than any other. This note follows the commit history to explain what each [Wall Go](/wallgo) and [Wall Go 2](/wallgo-2) difficulty actually computes, and why it changed.',
       "Nothing is hidden: every level's calculation is written out, including where the Very Hard AI stops reading. If you only want to win, skip to the last section, \"Gaps a human can use\".",
     ],
     summary: 'From a reach-first territory estimate to alpha-beta with a transposition table: what each Wall Go AI level computes, and where it is weak.',

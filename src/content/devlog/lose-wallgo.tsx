@@ -49,7 +49,7 @@ const article: DevlogArticle = {
     title: '벽바둑, 말 하나만 움직이면 져요',
     lead: '네 개의 말 중 몇 개가 일하고 있나요?',
     intro: [
-      'AI와 1:1로 둔 벽바둑은 보통에서 절반 가까이, 어려움에서 열 판 중 일곱 판, 매우 어려움에서 열 판 중 아홉 판을 져요. 그런데 진 판을 보면 땅이 아예 없는 게 아니에요. 진 사람도 49칸 중 보통 19칸을 가져가요. **몇 칸 차이**로 지는 거예요.',
+      'AI와 1:1로 둔 [벽바둑](/wallgo)은 보통에서 절반 가까이, 어려움에서 열 판 중 일곱 판, 매우 어려움에서 열 판 중 아홉 판을 져요. 그런데 진 판을 보면 땅이 아예 없는 게 아니에요. 진 사람도 49칸 중 보통 19칸을 가져가요. **몇 칸 차이**로 지는 거예요.',
       '그 몇 칸은 어디서 새어 나갈까요? 진 판의 수순은 저장되지 않아서 "사람들이 이 실수를 몇 번 했다"고는 말할 수 없어요. 대신 같은 실력의 프로그램 둘을 붙이고 **한쪽에만 나쁜 습관을 하나씩** 넣어 봤어요. 습관마다 값이 얼마나 비싼지는 이렇게 잴 수 있어요.',
     ],
     summary: '진 사람도 19칸은 가져가요. 몇 칸을 새게 하는 습관은 노는 말, 방향 없는 벽, 너무 이른 방이에요.',
@@ -88,7 +88,7 @@ const article: DevlogArticle = {
       checklist('ko', {
         items: ['네 말 중 가장 오래 쉰 말은 어디 있지?', '나갈 길이 하나뿐인 내 말이 있나?', '이 벽은 상대 길을 막나, 내 길을 막나?', '벽을 세운 뒤에도 내 말의 길이 둘 이상인가?', '지금 닫는 방, 정말 이번 차례에 닫아야 하나?'],
         limits: '진 판의 수순은 저장되지 않아서, 사람들이 어떤 실수를 가장 자주 하는지는 몰라요. 여기 있는 건 "그 습관을 가지면 얼마나 손해인가"예요. 이긴 사람들의 늦은 방도 이긴 이유라고 단정할 수는 없어요.',
-        links: [{ href: '/wallgo', label: '벽바둑 두기', sub: '보통 난이도부터 1:1로' }, { href: '/wallgo/guide', label: '벽바둑 공략', sub: '규칙, 길목, 방의 모양' }, { href: '/devlog/ranker-killer', label: '킬러님의 공략법', sub: '매우 어려움을 이긴 수순' }],
+        links: [{ href: '/wallgo', label: '벽바둑 온라인으로 두기', sub: '보통 난이도부터 1:1로' }, { href: '/wallgo/guide', label: '벽바둑 필승법과 규칙', sub: '1:1 배치, 문 닫기, 방의 모양' }, { href: '/devlog/ranker-killer', label: '킬러님의 공략법', sub: '매우 어려움을 이긴 수순' }],
       }),
     ],
     sources: losingSources('ko', [
@@ -106,7 +106,7 @@ const article: DevlogArticle = {
     title: 'Wall Go: move one piece and you lose',
     lead: 'How many of your four pieces are working?',
     intro: [
-      'One-on-one against the AI, people lose close to half their Wall Go games on Normal, seven in ten on Hard and nine in ten on Very Hard. Yet the losers are not wiped out: they typically end with 19 of the 49 squares. Games are lost **by a few squares**.',
+      'One-on-one against the AI, people lose close to half their [Wall Go](/wallgo) games on Normal, seven in ten on Hard and nine in ten on Very Hard. Yet the losers are not wiped out: they typically end with 19 of the 49 squares. Games are lost **by a few squares**.',
       'Where do those squares leak away? Lost games are not stored move by move, so we can\'t say how often people make each mistake. Instead we set two equal programs against each other and gave **one side a single bad habit** at a time. That measures what each habit costs.',
     ],
     summary: 'Even losers keep about 19 squares. The few that leak away go to idle pieces, aimless walls and rooms closed too soon.',
@@ -145,7 +145,7 @@ const article: DevlogArticle = {
       checklist('en', {
         items: ['Which of my four pieces has rested longest?', 'Is one of mine down to a single way out?', "Does this wall block the rival's way or mine?", 'Does my piece still have two ways out after the wall?', 'Does this room really have to be closed this turn?'],
         limits: "Lost games keep no moves, so we don't know which mistake people make most. What you see here is how much each habit costs. The winners' late rooms may not be the reason they won, either.",
-        links: [{ href: '/wallgo', label: 'Play Wall Go', sub: 'One-on-one from Normal' }, { href: '/wallgo/guide', label: 'Wall Go guide', sub: 'Rules, gates, room shapes' }, { href: '/devlog/ranker-killer', label: "킬러's playbook", sub: 'Moves that beat Very Hard' }],
+        links: [{ href: '/wallgo', label: 'Play Wall Go online', sub: 'One-on-one from Normal' }, { href: '/wallgo/guide', label: 'Wall Go rules and strategy', sub: 'Openings, gates, room shapes' }, { href: '/devlog/ranker-killer', label: "킬러's playbook", sub: 'Moves that beat Very Hard' }],
       }),
     ],
     sources: losingSources('en', [

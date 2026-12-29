@@ -555,7 +555,7 @@
     "oxQuizMeta": "20 a day · daily ranking · solo accuracy"
   },
   "WallGo": {
-    "metaTitle": "Wall Go Online — Play the Devil's Plan Board Game Free",
+    "metaTitle": "Wall Go Online: Play the Devil's Plan Board Game Free",
     "metaDescription": "Play Wall Go free online, no sign-up: the board game from The Devil's Plan 2. Move up to 2 squares, build a wall, hold the most land. AI or friends by link.",
     "roundSolo": "ROUND 01 · SOLO",
     "placement": "Choose an empty tile for your character",
@@ -695,7 +695,7 @@
     "v2ModeThreeDesc": "Square + round · wall break",
     "v2ModeTwoDesc": "4 pieces · round fixed",
     "seriesNextKicker": "NEW · SEQUEL",
-    "seriesNextTitle": "Wall Go II — the prison match episode 10 game",
+    "seriesNextTitle": "Wall Go 2 (Wall Go II): the prison match of episode 10",
     "seriesNextDesc": "Square pieces go straight, round pieces turn, and ties go to the bigger room. Play Wall Go II now.",
     "seriesPrevKicker": "ORIGINAL",
     "seriesPrevTitle": "Wall Go — the original, from The Devil's Plan 2",
@@ -2708,6 +2708,7 @@
       },
       "wallgo": {
         "tagline": "Move your characters, build walls, and claim more territory than anyone else.",
+        "nameNote": "Play online, free",
         "answer": "Wall Go is a territory board game for 2 or 3 players on a 7×7 board. Each turn you move one piece up to two squares, then build a wall next to it. Once the walls have separated every player, whoever holds the most squares wins. It comes from Netflix's The Devil's Plan 2 (Death Room). This unofficial fan-made version is free in your browser with no sign-up, against the AI or friends by link.",
         "hook": "Move two squares, build one wall, and claim <b>the most territory</b>.",
         "players": "2–3 (3-player · 1:1)",

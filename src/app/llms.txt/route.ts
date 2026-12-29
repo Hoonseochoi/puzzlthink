@@ -55,6 +55,8 @@ export async function GET() {
     '',
     '## Games from the shows',
     ...SHOW_GAMES.map(game),
+    ko('벽바둑 온라인: 설치 없이 바로 두는 벽바둑', '/wallgo', '데블스플랜2에 나온 벽바둑을 AI(3인전, 1:1)나 친구와 무료로 두는 곳'),
+    ko('벽바둑 필승법과 규칙', '/wallgo/guide', '판 그림으로 보는 규칙, 헷갈리는 룰, 1:1 배치, 문 닫기와 끝내기 계산'),
     '',
     '## Logic puzzles',
     ...PUZZLES.map(game),

@@ -58,9 +58,9 @@ const game: ShowGame = {
     ],
     siteDiff: [
       { type: 'list', items: [
-        'PUZZLTHINK 벽바둑은 7×7 판에서 방송과 같은 이동(0–2칸, 되돌아오기 가능)과 벽 세우기, 3인전(말 2개, 벽 부수기 1회)과 1:1(말 4개 중 2개 고정 시작, 벽 부수기 없음), 동점 처리를 구현했어요.',
+        'PUZZLTHINK 벽바둑은 7×7 판에서 방송과 같은 이동(0–2칸, 되돌아오기 가능)과 벽 세우기, 3인전(말 2개, 벽 부수기 1회)과 1:1(말 4개 중 2개 고정 시작, 벽 부수기 없음)을 구현했어요. 동점은 방송과 달리 공동 승리예요.',
         'AI 3인전·1:1과 링크 하나로 하는 친구전이 있고, 1:1에는 매우 어려움(헬모드) AI도 있어요.',
-        '말이 사각·원형 두 종류로 나뉘고 제자리 이동이 없는 후속작 **벽바둑 2**는 시즌 3 감옥 매치로 나왔고, PUZZLTHINK에도 있어요.',
+        '말이 사각·원형 두 종류로 나뉘고 제자리 이동이 없는 후속작 **[벽바둑 2](/wallgo-2)**는 시즌 3 감옥 매치로 나왔고, PUZZLTHINK에도 있어요.',
       ] },
     ],
     similar: [
@@ -119,9 +119,9 @@ const game: ShowGame = {
     ],
     siteDiff: [
       { type: 'list', items: [
-        'PUZZLTHINK’s Wall Go plays on a 7×7 board with the broadcast movement (0–2 cells, doubling back allowed), the wall after every move, the three-player round (two pieces, one wall break) and the 1:1 (four pieces, two fixed, no wall break), and the tie-break.',
+        'PUZZLTHINK’s Wall Go plays on a 7×7 board with the broadcast movement (0–2 cells, doubling back allowed), the wall after every move, the three-player round (two pieces, one wall break) and the 1:1 (four pieces, two fixed, no wall break). A tie is a shared win here, unlike on the show.',
         'Play the AI in the three-player game or 1:1, or friends by link; the 1:1 also has a very hard (Hell Mode) AI.',
-        'The sequel **Wall Go II**, with square and round pieces and no staying put, was a season-3 prison match and is also on PUZZLTHINK.',
+        'The sequel **[Wall Go 2](/wallgo-2)**, with square and round pieces and no staying put, was a season-3 prison match and is also on PUZZLTHINK.',
       ] },
     ],
     similar: [

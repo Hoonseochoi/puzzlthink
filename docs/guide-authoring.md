@@ -37,6 +37,10 @@ the glossary stay on the guide page only. Set `gamePageTitle` to the game page's
 inline guide's `title` message). Write `intro[0]` so it reads on its own; later intro paragraphs appear only on the
 guide page.
 
+When both pages still compete for the same search (벽바둑), give the guide a `gamePage` (`src/content/guides/types.ts`):
+its own intro, sections and FAQ take the place of the shared ones on the game page, and the guide keeps `sections` and
+`faq` to itself. Write the game page for "play it now" and the guide for rules and strategy, with no section in both.
+
 Wiring the game page (your own game's `src/app/[locale]/<slug>/page.tsx`, no shared file):
 
 ```tsx

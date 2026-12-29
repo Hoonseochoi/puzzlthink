@@ -67,6 +67,11 @@ export type GuideCopy = {
   cta: { title: string; body: string; button: string };
   /** The <h1> of the condensed article on the game page; defaults to `title`. Keep the game page's search-tuned heading here. */
   gamePageTitle?: string;
+  /**
+   * The game page's own article (GameArticle), for a game whose two pages should not repeat each other: it takes the
+   * place of the first intro paragraph, the onGamePage sections and the FAQ there. `guideLink` names the button to the guide.
+   */
+  gamePage?: { intro: string; guideLink: string; sections: GuideSection[]; faq: GuideFaq[] };
   /** Fan-project notice for show games; omit for classic/original games. */
   disclaimer?: string;
   /** YYYY-MM-DD, when this language's text was revised after the guide's own `updated` date (the other language keeps that one). */

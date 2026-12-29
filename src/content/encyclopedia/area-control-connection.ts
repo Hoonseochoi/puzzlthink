@@ -79,7 +79,7 @@ const article: WikiArticle = {
         p('공간을 머릿속에 그리는 걸 좋아하고, 한 번의 싸움보다 판 전체의 흐름을 운영하는 걸 즐기는 사람에게 잘 맞아요. 잡고 잡히는 게임보다 분위기가 덜 날카로워서, 공격적인 게임이 부담스러운 사람에게도 좋아요. 대신 끝날 때까지 결과가 잘 보이지 않는 경우가 많으니, 형세를 어림하는 연습이 필요해요.'),
       ]),
       sec('puzzlthink', 'PUZZLTHINK에서는', [
-        p('**벽바둑**은 영역 게임의 핵심을 아주 짧은 규칙에 담은 게임이에요. 말을 0~2칸 옮긴 뒤 반드시 벽 하나를 세우고, 모든 플레이어의 공간이 분리되면 내 말이 있는 공간의 칸 수로 승부를 내요. 벽 하나가 곧 경계선이라서, “이 벽이 닫히면 누구 땅이 되나”를 계속 따지게 돼요. **벽바둑 II**는 말마다 움직이는 방식이 달라 같은 경계를 더 정교하게 다퉈요.'),
+        p('**[벽바둑](/wallgo)**은 영역 게임의 핵심을 아주 짧은 규칙에 담은 게임이에요. 말을 0~2칸 옮긴 뒤 반드시 벽 하나를 세우고, 모든 플레이어의 공간이 분리되면 내 말이 있는 공간의 칸 수로 승부를 내요. 벽 하나가 곧 경계선이라서, “이 벽이 닫히면 누구 땅이 되나”를 계속 따지게 돼요. **[벽바둑 2](/wallgo-2)**는 말마다 움직이는 방식이 달라 같은 경계를 더 정교하게 다퉈요.'),
         p('**모노레일**은 연결 게임이에요. 직선과 ㄱ자 철로 타일을 번갈아 놓다가, 마지막 타일로 기차역에서 출발해 돌아오는 순환선을 완성하는 사람이 이겨요. **컬러 링크** 대결은 같은 색끼리 겹치지 않게 이을 수 있는 판을 지키는 게임이고, 혼자 하는 **컬러 잇기**는 연결 퍼즐로 이 감각을 연습하기에 좋아요.'),
         note('알아 두면 좋은 점', '벽바둑은 3인전과 1:1이 있어요. 셋이 하면 둘이 한 명을 견제하는 흐름이 생겨서, 순수한 영역 계산에 약간의 정치가 더해져요.'),
       ]),
@@ -144,7 +144,7 @@ const article: WikiArticle = {
         p('People who like picturing space and prefer managing the flow of the whole board over single fights. These games feel less sharp than capture games, which suits players who find aggressive games stressful. On the other hand the result often stays unclear until the end, so practise estimating the position.'),
       ]),
       sec('puzzlthink', 'On PUZZLTHINK', [
-        p('**Wall Go** packs the core of territory play into very short rules: move a piece 0–2 cells, then you must build a wall; when everyone’s spaces are separated, the cells in the spaces holding your pieces are your score. Each wall is a border, so you keep asking whose land it seals. **Wall Go II** gives each piece a different way of moving, so the same borders are fought over more finely.'),
+        p('**[Wall Go](/wallgo)** packs the core of territory play into very short rules: move a piece 0–2 cells, then you must build a wall; when everyone’s spaces are separated, the cells in the spaces holding your pieces are your score. Each wall is a border, so you keep asking whose land it seals. **[Wall Go 2](/wallgo-2)** gives each piece a different way of moving, so the same borders are fought over more finely.'),
         p('**Monorail** is a connection game: players lay straight and curved track tiles, and whoever places the last tile of a loop leaving and returning to the station wins. The **Color Link Duel** is about keeping a board where every colour pair can still be joined, and the solo **Color Link** puzzle is a good way to train the feel for connections.'),
         note('Worth knowing', 'Wall Go has a three-player mode and a one-on-one mode. With three, two players tend to hold back the leader, so a little politics joins the pure territory arithmetic.'),
       ]),

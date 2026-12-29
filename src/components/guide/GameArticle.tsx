@@ -16,11 +16,15 @@ const UI = {
 } as const;
 
 /** FAQ of a game's guide, for the game page's FAQPage JSON-LD (it must match the FAQ GameArticle shows). */
-export const guideFaq = (game: GameId, locale: string) => guideByGame(game)?.[guideLocale(locale)].faq ?? null;
+export function guideFaq(game: GameId, locale: string) {
+  const c = guideByGame(game)?.[guideLocale(locale)];
+  return c ? c.gamePage?.faq ?? c.faq : null;
+}
 
 /**
  * The condensed guide on a game page, built from the same src/content/guides file as /<game>/guide: intro, the
  * sections marked onGamePage (origin, rules, edge cases, first strategy), the FAQ and a link to the full guide.
+ * A guide with its own `gamePage` text shows that instead, so the two pages share no section (벽바둑).
  * It goes in GameGate's `guide` slot — below the start panel and tutorial, and not rendered while a game is running —
  * in place of the short TextGuide. Server component; no client JS.
  */
@@ -31,8 +35,9 @@ export default function GameArticle({ locale, game, extra, ads = true }: { local
   const c = guide[loc];
   const ui = UI[loc];
   const path = guidePath(game);
+  const own = c.gamePage;
   const flagged = c.sections.filter((s) => s.onGamePage);
-  const shown = flagged.length ? flagged : c.sections.slice(0, 3);
+  const shown = own ? own.sections : flagged.length ? flagged : c.sections.slice(0, 3);
   const rest = c.sections.filter((s) => !shown.includes(s));
   // One unit every 2 sections (SectionAd): the in-article unit at the first spot (never at the top, right under the
   // entry screen and tutorial), thin banners after it. A lone section still gets the unit.
@@ -52,8 +57,8 @@ export default function GameArticle({ locale, game, extra, ads = true }: { local
         <span className="text-[10px] font-black tracking-[0.2em] text-(--accent)">{ui.eyebrow}</span>
         <Title className="mt-3 break-keep text-3xl font-black tracking-[-0.04em] sm:text-4xl">{c.gamePageTitle ?? c.title}</Title>
         {/* Only the first intro paragraph: the rest introduces the long page. */}
-        <p className={`mt-5 ${prose} text-white/60`}>{rich(c.intro[0])}</p>
-        <Link href={path} className="mt-6 inline-flex items-center gap-2 rounded-full border border-(--accent)/50 bg-(--accent)/15 px-4 py-2 text-sm font-black text-(--accent) transition hover:bg-(--accent)/25"><BookOpen size={15} />{ui.open} →</Link>
+        <p className={`mt-5 ${prose} text-white/60`}>{rich(own?.intro ?? c.intro[0])}</p>
+        <Link href={path} className="mt-6 inline-flex items-center gap-2 rounded-full border border-(--accent)/50 bg-(--accent)/15 px-4 py-2 text-sm font-black text-(--accent) transition hover:bg-(--accent)/25"><BookOpen size={15} />{own?.guideLink ?? ui.open} →</Link>
         {extra}
 
         {shown.map((section, i) => (
@@ -75,7 +80,7 @@ export default function GameArticle({ locale, game, extra, ads = true }: { local
         )}
 
         <h2 className="mt-16 text-2xl font-black tracking-[-0.03em]">{ui.faq}</h2>
-        <dl className="mt-5 space-y-5">{c.faq.map((f) => <div key={f.q}><dt className="font-black">{f.q}</dt><dd className="mt-1 break-keep text-sm leading-7 text-white/60">{rich(f.a)}</dd></div>)}</dl>
+        <dl className="mt-5 space-y-5">{(own?.faq ?? c.faq).map((f) => <div key={f.q}><dt className="font-black">{f.q}</dt><dd className="mt-1 break-keep text-sm leading-7 text-white/60">{rich(f.a)}</dd></div>)}</dl>
         <RhythmReads game={game} locale={locale} />
         {c.disclaimer && <p className="mt-12 text-[11px] leading-5 text-white/30">{c.disclaimer}</p>}
       </article>
