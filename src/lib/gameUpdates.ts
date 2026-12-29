@@ -36,6 +36,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
     items: [
       {
+        date: '12/29', icon: Hand,
+        ko: { title: '어려움에서 옆으로 미는 노트를 줄였어요', desc: '휴대폰에서 치기 어렵다는 의견을 듣고, 어려움의 미는 노트를 전체의 3분의 1 정도만 남기고 치는 노트와 길게 누르는 노트로 바꿨어요. 노트 수와 박자, 지금까지의 순위와 기록은 그대로예요.' },
+        en: { title: 'Fewer sideways notes on Hard', desc: 'They were tough on a phone, so only about a third of the sideways notes on Hard remain; the rest are now plain taps and holds. The note count, the rhythm, the rankings and your records all stay the same.' },
+      },
+      {
         date: '12/29', icon: Wrench,
         ko: { title: '다시 칠 때 무대가 비어 보이던 문제를 고쳤어요', desc: '한 번 친 곡을 이어서 다시 열면 노트와 레일 없이 배경만 나오고 멈추는 일이 있었어요. 이제 몇 번을 다시 쳐도 바로 시작돼요. 불편을 드려 죄송해요.' },
         en: { title: 'Fixed an empty stage when playing again', desc: 'Opening a song a second time could show only the background, with no notes or lanes. You can now replay as often as you like. Sorry for the trouble.' },
