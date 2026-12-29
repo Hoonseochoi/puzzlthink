@@ -55,6 +55,7 @@ import PlayAreaAd from '@/components/PlayAreaAd';
 import PlayerStrip from './ui/PlayerStrip';
 import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 import { TowerActions, TowerBackLink, TowerTitle } from './puzzleTower/TowerHeaderBits';
+import type { WallGoTrial } from './wallgoLook/types';
 
 const DIFFICULTIES: AiDifficulty[] = ['easy', 'normal', 'hard'];
 /** 매우 어려움 is 1:1 only. */
@@ -63,7 +64,11 @@ const HELL_BUTTON_IDLE = 'border border-[#ff1f3d]/35 bg-[#120205] text-[#ff4d5e]
 type MatchRecord = { id: number; won: boolean; score: number; difficulty: AiDifficulty; date: string; mode?: ModeId };
 
 /** 벽바둑 (variant 1) and 벽바둑 II (variant 2) vs AI. II: square/round pieces, no staying put, the wall break crosses a wall on the path. */
-export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
+export default function WallGoGame({ variant = 1, trial }: {
+  variant?: Variant;
+  /** A look on trial (/wallgo-look): its own screen over this game's rules and AI. Nothing is saved, sent or counted. */
+  trial?: WallGoTrial;
+}) {
   const t = useTranslations('WallGo');
   const tc = useTranslations('Common');
   const locale = useLocale();
@@ -134,8 +139,10 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
 
 
   // 복기: one snapshot per placement, move and wall (a turn's move and wall are separate steps).
-  const frames = useReplayFrames(`${gameNo}`, { pieces, walls: [...walls], breaks: breakAvailable, caption: history[0] ?? '' },
+  const recorded = useReplayFrames(`${gameNo}`, { pieces, walls: [...walls], breaks: breakAvailable, caption: history[0] ?? '' },
     `${pieces.map((p) => `${p.id}${p.row}${p.col}`).join('')}|${[...walls].sort().join()}`);
+  const opening = trial?.scene?.frames; // the turns before a trial scene
+  const frames = useMemo(() => (opening ? [...opening.slice(0, -1), ...recorded] : recorded), [opening, recorded]);
   const replay = useReplayPlayer(Math.max(0, frames.length - 1), replaying);
   const frame = replaying ? frames[replay.at] : null;
   const shownPieces = frame?.pieces ?? pieces;
@@ -146,6 +153,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
   const addLog = (message: string) => setHistory((items) => [message, ...items].slice(0, 8));
 
   const saveRecord = (result: PlayerId[], resultTerritory: ReturnType<typeof getTerritory>, finalPieces: Piece[], finalWalls: Set<string>) => {
+    if (trial) return;
     const record: MatchRecord = { id: Date.now(), won: result.includes(0), score: resultTerritory.scores[0], difficulty, date: new Date().toISOString(), mode: modeId };
     const outcome = !result.includes(0) ? 'loss' : result.length > 1 ? 'draw' : 'win';
     reportGame(`${GAME}-ai-${record.id}`, GAME, 'ai', outcome, { players: MODES[modeId].players.length, difficulty, score: resultTerritory.scores[0], replay: wallgoReplay([...frames, { pieces: finalPieces, walls: [...finalWalls] }]) },
@@ -173,7 +181,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
     // A tower floor starts with me, unless its challenge is to play second (the AI places and moves first).
     const first: PlayerId = nextModeId === 'two' ? (tower ? (tower.challenge?.kind === 'second' ? 1 : 0) : Math.random() < 0.5 ? 0 : 1) : 0;
     const nextOrder = placementOrder(nextMode, first);
-    if (!tower) try { localStorage.setItem(MODE_KEY, nextModeId); } catch { /* Optional preference. */ }
+    if (!tower && !trial) try { localStorage.setItem(MODE_KEY, nextModeId); } catch { /* Optional preference. */ }
     setGameNo((n) => n + 1); setReplaying(false);
     setModeId(nextModeId); setOrder(nextOrder);
     setDifficulty(nextDifficulty); setPieces(nextMode.fixedPieces); setWalls(new Set()); setPlacementIndex(0); setPhase('placement');
@@ -186,6 +194,15 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
     const timer = window.setTimeout(() => {
       // A tower floor ignores links, saved mode, records and the first-visit tutorial.
       if (towerLevel) { resetGame(towerLevel, 'two'); return; }
+      if (trial) {
+        resetGame(trial.difficulty ?? 'normal', trial.mode);
+        const last = trial.scene?.frames.at(-1);
+        if (trial.scene && last) {
+          setOrder(placementOrder(MODES[trial.mode], trial.scene.first)); setPlacementIndex(99); setPhase('playing'); setCurrentPlayer(0); setHistory([]);
+          setPieces(last.pieces); setWalls(new Set(last.walls)); setBreakAvailable(trial.scene.breaks); setTurnNumber(Math.ceil(trial.scene.frames.length / MODES[trial.mode].players.length));
+        }
+        return;
+      }
       try { setRecords(JSON.parse(localStorage.getItem(RECORD_KEY) || '[]')); } catch { /* Optional local history. */ }
       // ?mode= from the home screen wins over the last mode played here.
       const params = new URLSearchParams(window.location.search);
@@ -378,7 +395,24 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
         : turnStep === 'move' ? (selectedPieceId ? t(selectedMoves.some((move) => move.distance === 0) ? 'chooseMoveStay' : 'chooseMove') : t('selectPiece')) : t('placeWall');
 
 
-  const closeTutorial = () => { localStorage.setItem(TUTORIAL_KEY, '1'); setShowTutorial(false); };
+  const closeTutorial = () => { if (!trial) localStorage.setItem(TUTORIAL_KEY, '1'); setShowTutorial(false); };
+
+  if (trial) {
+    const { View } = trial;
+    return <WallGoVariant.Provider value={variant}><MyPieces seat={0}>
+      {showTutorial && <WallGoTutorial onClose={closeTutorial} variant={variant} />}
+      <View
+        variant={variant} mode={mode} modeId={modeId} difficulty={difficulty} phase={phase} gameNo={gameNo}
+        pieces={shownPieces} walls={shownWalls} territory={shownTerritory} currentPlayer={currentPlayer} turnStep={turnStep} turnNumber={turnNumber} seconds={seconds}
+        winners={winners.length ? winners : winner !== null ? [winner] : []} selectedPieceId={selectedPieceId} moves={selectedMoves} movable={[...new Set(allMoves.map((move) => move.pieceId))]}
+        wallPieceId={turnStep === 'wall' ? movedPieceId : null} breakOptions={turnStep === 'move' ? breakOptions : []} pendingBreak={activeBreak} breaks={frame?.breaks ?? breakAvailable}
+        kindsLeft={v2 && phase === 'placement' && currentPlayer === 0 ? myKindsLeft : []} kind={humanKind} onKind={setPlaceKind}
+        names={playerNames} instruction={instruction} log={history} frames={frames} replay={replay} replaying={replaying} setReplaying={setReplaying}
+        onCell={handleCellClick} onWall={placeHumanWall} onBreak={(key) => setPendingBreak((current) => (current === key ? null : key))}
+        onNew={resetGame} onHowTo={() => setShowTutorial(true)}
+      />
+    </MyPieces></WallGoVariant.Provider>;
+  }
 
   return <WallGoVariant.Provider value={variant}><MyPieces seat={0}><div className="relative min-h-screen overflow-hidden bg-[#0b0b0e] text-[#e6e9f0]" style={{ ...accentVars('#e0283a'), backgroundImage: FOG }}>
     <Shards />

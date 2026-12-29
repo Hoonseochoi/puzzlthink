@@ -86,4 +86,5 @@ export const ROUTE_NAMESPACES: Readonly<Record<string, readonly string[]>> = {
   'two-sided-poker': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
   'wallgo': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo', 'WallGo', 'WallGoOnline'],
   'wallgo-2': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo', 'WallGo', 'WallGoOnline'],
+  'wallgo-look': ['BugReport', 'GameGate', 'OpenPractice', 'PlayerStrip', 'WallGo'],
 };
