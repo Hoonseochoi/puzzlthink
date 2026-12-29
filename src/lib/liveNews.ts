@@ -10,7 +10,7 @@ type T = (key: string, values?: Record<string, string | number>) => string;
 
 /** Every kind this page can word. Any other kind comes from a newer deploy and is left out. */
 const ICON: Record<string, string> = {
-  slither_claim: '🔗', slither_take: '⚔️', open_win: '🔥', hall_rank: '🏆', hard_clear: '👑', hell_clear: '💀',
+  slither_take: '⚔️', open_win: '🔥', hall_rank: '🏆', hard_clear: '👑', hell_clear: '💀',
   top_rank: '🥇', stage_top: '🎧', stage_all: '🎤', stage_full: '💯', stage_clear: '🎵', day_top: '🥇', half_exact: '✂️', ox_score: '⭕', cube_solve: '🧊', tower_floor: '🗼', map_take: '⚔️',
 };
 export const liveIcon = (kind: string): string | undefined => (Object.hasOwn(ICON, kind) ? ICON[kind] : undefined);
@@ -24,7 +24,6 @@ export function liveText(e: LiveNews, t: T, tc: T, locale: string): string {
   const titles = e.note && Object.hasOwn(SONG_TITLES, e.note) ? SONG_TITLES[e.note] : null;
   const song = titles ? titles[locale === 'en' ? 'en' : 'ko'] : game;
   switch (e.kind) {
-    case 'slither_claim': return t('slitherClaim', { name, time: e.value ? clock(e.value) : '' });
     case 'slither_take': return !other ? t('slitherTakeAnon', { name }) : n >= 2 ? t('slitherTakeN', { name, other, n }) : t('slitherTake', { name, other });
     case 'open_win': return t('openWin', { name, game });
     case 'hall_rank': return t('hallRank', { name, game, rank: n });
