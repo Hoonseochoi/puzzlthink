@@ -19,7 +19,7 @@ $R scripts/wallgo-selfplay.ts --hero top --opponent hell --variant 1 --ms 1500 -
 ```
 
 벽바둑 II는 어려움 기보로 같은 일을 해요. `export WALLGO_STYLE_DIR=<비공개 폴더>/hard`를 먼저 하고 `extract.sh "$WALLGO_STYLE_DIR" hard`,
-`--players 2:1`(비교할 사람은 `2:2` 뒤로, 수순이 남은 사람만), `fit.ts --who 2:1`로 돌려요. `--who`에 없는 게임의 가중치는 그대로 남아요.
+`--players 2:1`(비교할 사람은 `2:2` 뒤로, 수순이 남은 사람만), `fit.ts --who 2:1 --margin 3,2,1`로 돌려요. (폭을 벽바둑처럼 6,3,2로 두면 눈에 띄게 약해져요.) `--who`에 없는 게임의 가중치는 그대로 남아요.
 
 1. `extract.sh`: 라이브 DB를 읽기 전용으로 읽어 1:1 매우 어려움 기보를 비공개 폴더에 뽑아요. `players.tsv`의 1번이 기준이 되는 사람이에요.
 2. `rank.ts`: 그 사람이 두던 자리마다 엔진이 보는 수의 점수를 매겨요. 이어서 돌릴 수 있어요. 기보를 새로 뽑았으면 `ranks.jsonl`을 먼저 다른 이름으로 옮기세요.
