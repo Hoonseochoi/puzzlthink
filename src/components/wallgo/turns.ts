@@ -1,8 +1,10 @@
 // Reads the turns out of a game's recorded positions: who moved what where, which wall went up, which land it closed.
-// Everything the looks show about a move (the last one, the wave over new land, the move that decided the game) is
+// Everything the screen shows about a move (the last one, the wave over new land, the move that decided the game) is
 // worked out from here, so none of it touches the game's own state.
 import { type GameMode, type Piece, type PlayerId, type Position, estimateTerritory, getTerritory, nextPlayerOf } from '@/lib/wallgo';
-import type { Frame } from './types';
+
+/** One recorded position: after a piece went down, after a move, after its wall. */
+export type Frame = { pieces: Piece[]; walls: string[]; breaks?: boolean[] };
 
 export type Turn = {
   player: PlayerId; pieceId: string; from: Position; to: Position; wall: string; broken?: string;

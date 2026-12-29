@@ -4,6 +4,8 @@ import GameGate from '@/components/GameGate';
 import GameIntroHero from '@/components/GameIntroHero';
 import { WallGoTutorialSteps } from '@/components/WallGoTutorial';
 import WallGoGame from '@/components/WallGoGame';
+import WallDemo from '@/components/wallgo/WallDemo';
+import { WALLGO_ACCENT } from '@/components/wallgoTheme';
 import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
 import JsonLd from '@/components/JsonLd';
 import WallGoSeriesLink from '@/components/WallGoSeriesLink';
@@ -29,7 +31,7 @@ export default async function WallGo2Page({ params }: { params: Promise<{ locale
         faqJsonLd(faq),
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: tc('wallgo2'), path: '/wallgo-2' }]),
       ] }} />
-      <GameGate game="wallgo2" accent="#e0283a" tutorialKey="puzzlthink_wallgo2_tutorial_seen" hero={<GameIntroHero locale={locale} id="wallgo2" />} tutorial={<WallGoTutorialSteps variant={2} />} guide={<GameArticle locale={locale} game="wallgo2" extra={<WallGoSeriesLink locale={locale} to="wallgo" />} />}>
+      <GameGate game="wallgo2" accent={WALLGO_ACCENT[2]} tone="light" tutorialKey="puzzlthink_wallgo2_tutorial_seen" hero={<GameIntroHero locale={locale} id="wallgo2" tone="light" art={<WallDemo variant={2} />} />} tutorial={<WallGoTutorialSteps variant={2} />} guide={<GameArticle locale={locale} game="wallgo2" extra={<WallGoSeriesLink locale={locale} to="wallgo" />} />}>
         <WallGoGame variant={2} />
       </GameGate>
     </>

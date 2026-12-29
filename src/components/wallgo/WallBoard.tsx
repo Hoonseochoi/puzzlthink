@@ -5,9 +5,9 @@ import { useTranslations } from 'next-intl';
 import { Hammer } from 'lucide-react';
 import { BOARD_SIZE, type Direction, type MoveOption, type Piece, type PlayerId, type Variant, DIRECTIONS, getWallOptions } from '@/lib/wallgo';
 import { usePieceMotion } from '../ui/pieceMotion';
-import LookPiece, { SEATS } from './LookPiece';
+import { SEATS } from '../wallgoTheme';
+import WallPiece from './WallPiece';
 import { type Turn, regionsOf, wallAt } from './turns';
-import type { LookId } from './types';
 
 const N = BOARD_SIZE, CELL = 100 / N;
 const pct = (n: number) => `${n * CELL}%`;
@@ -20,18 +20,18 @@ type Play = {
 };
 
 /**
- * The board of every look. The layers are the same (floor, closed land, walls, pieces, what can be tapped) and look.css
- * dresses them per [data-look]; `play` is left out where the board is only shown (start screen, result, replay).
+ * The board of 벽바둑 and 벽바둑 II: a model of the land. Walls stand in its grooves and closed land comes up as a block
+ * (wallgo.css). `play` is left out where the board is only shown (start screen, result, replay).
  */
-export default function LookBoard({ look, variant, pieces, walls, owners, turns, turn = null, play, frameRef, numbers = true, className = '' }: {
-  look: LookId; variant: Variant; pieces: Piece[]; walls: Set<string>; owners: Record<string, PlayerId | null>;
+export default function WallBoard({ variant, pieces, walls, owners, turns, turn = null, play, frameRef, numbers = true, className = '' }: {
+  variant: Variant; pieces: Piece[]; walls: Set<string>; owners: Record<string, PlayerId | null>;
   turns: Turn[]; /** whose turn it is: the frame wears that colour */ turn?: PlayerId | null;
   play?: Play; frameRef?: RefObject<HTMLDivElement | null>; numbers?: boolean; className?: string;
 }) {
   const t = useTranslations('WallGo');
   const grid = useRef<HTMLDivElement>(null);
   usePieceMotion(grid, pieces.map((p) => ({ id: p.id, cell: p.row * N + p.col })));
-  const seats = SEATS[look][variant];
+  const seats = SEATS[variant];
   const last = turns.at(-1);
   // Which step of its wave each square came up on, from the turn that closed it.
   const steps = useMemo(() => { const m = new Map<string, number>(); for (const x of turns) for (const g of x.gained) m.set(g.cell, g.step); return m; }, [turns]);
@@ -42,17 +42,15 @@ export default function LookBoard({ look, variant, pieces, walls, owners, turns,
   const fell = last?.broken ? wallAt(last.broken) : null;
 
   return (
-    <div ref={frameRef} data-look={look} data-v={variant} data-turn={turn ?? undefined} className={`wgl-board ${className}`}
-      style={{ '--p0': seats[0], '--p1': seats[1], '--p2': seats[2], '--turn': turn === null ? undefined : seats[turn] } as CSSProperties}>
+    <div ref={frameRef} data-focus-board={frameRef ? '' : undefined} data-v={variant} data-turn={turn ?? undefined} className={`wgl-board ${className}`}
+      style={{ '--p0': seats[0], '--p1': seats[1], '--p2': seats[2], '--me': seats[play?.me ?? 0] } as CSSProperties}>
       <div className="wgl-field">
         <div aria-hidden className="wgl-floor" />
         <div aria-hidden className="wgl-layer">
           {Array.from({ length: N * N }, (_, i) => {
             const row = Math.floor(i / N), col = i % N, owner = owners[`${row},${col}`];
             if (owner === null || owner === undefined) return null;
-            // How far the square is from its owner's nearest piece: 불 켜진 방 dims with it.
-            const far = Math.min(...pieces.filter((p) => p.player === owner).map((p) => Math.abs(p.row - row) + Math.abs(p.col - col)));
-            return <i key={`${i}:${owner}`} className="wgl-land" data-p={owner} style={{ left: pct(col), top: pct(row), '--n': steps.get(`${row},${col}`) ?? 0, '--far': Math.min(far, 6) } as CSSProperties} />;
+            return <i key={`${i}:${owner}`} className="wgl-land" data-p={owner} style={{ left: pct(col), top: pct(row), '--n': steps.get(`${row},${col}`) ?? 0 } as CSSProperties} />;
           })}
           {numbers && regions.map((r) => r.label && r.size > 1 && (
             <span key={`${r.label.row},${r.label.col}:${r.size}`} className="wgl-count" data-p={r.owner} style={{ left: pct(r.label.col), top: pct(r.label.row), '--n': r.step } as CSSProperties}>{r.size}</span>
@@ -80,7 +78,7 @@ export default function LookBoard({ look, variant, pieces, walls, owners, turns,
                 {...(play ? { role: 'button', tabIndex: live ? 0 : -1, 'aria-label': cellName(row, col), onClick: tap, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } } } : {})}>
                 {place && <span aria-hidden className="wgl-spot" />}
                 {move && <span aria-hidden className="wgl-dest" data-stay={move.distance === 0 ? '' : undefined} data-break={move.brokenWall ? '' : undefined}>{move.brokenWall && <Hammer />}</span>}
-                {piece && <LookPiece look={look} variant={variant} player={piece.player} kind={piece.kind} label={name}
+                {piece && <WallPiece variant={variant} player={piece.player} kind={piece.kind} label={name}
                   data-can={can ? '' : undefined} data-on={selected || piece.id === play?.wallPiece ? '' : undefined} data-last={!play?.selected && last?.pieceId === piece.id ? '' : undefined} />}
                 {piece && selected && play?.breakOptions.map((o) => (
                   <button key={o.key} type="button" aria-label={`${t(o.direction)} ${t('breakWallLabel')}`} aria-pressed={play.pendingBreak === o.key} data-to={o.direction} className="wgl-hammer"

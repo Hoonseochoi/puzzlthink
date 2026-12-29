@@ -5,15 +5,14 @@ import StoneIconToggle from '@/components/StoneIconToggle';
 import InviteCode from '@/components/ui/InviteCode';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowLeft, Check, Clock3, Copy, Crown, Eye, Loader2, Lock, Play, Share2, Users, WifiOff } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Crown, Eye, Loader2, Lock, Play, Share2, WifiOff } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { type Direction, type PieceKind, type PlayerId, type Variant, getBreakOptions, getMoveOptions, getTerritory, kindsToPlace, modesOf } from '@/lib/wallgo';
 import type { LogEntry } from '@/lib/wallgoRoom';
 import { useWallGo2Room, useWallGoRoom } from '@/hooks/useWallGoRoom';
-import { KindPicker } from './WallGoGame';
+import { DUEL_RULES, SOLO_RULES, WALL_PRIMARY, WallRules } from './WallGoGame';
 import { useGameCounter, useReplayFrames, useReplayPlayer } from '@/hooks/useReplayFrames';
-import { ReplayButton, ReplayControls, ReplayHeader } from './ui/ReplayBar';
-import { accentVars, MODAL_BACKDROP } from './ui/gameUi';
+import { ReplayButton } from './ui/ReplayBar';
 import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import RoomAlerts from './RoomAlerts';
 import { reportGame } from '@/lib/stats';
@@ -21,14 +20,12 @@ import { encodeWallGo } from '@/lib/replay/encode';
 import { takeSeq, useSeqLog } from '@/lib/replay/log';
 import LanguageSwitcher from './LanguageSwitcher';
 import GameMusic from '@/components/gameMusic';
-import WallGoBoard from './WallGoBoard';
 import ResultActions from './ResultActions';
-import { EndRevealGate } from './ui/EndReveal';
-import WallGoScoreStrip from './WallGoScoreStrip';
-import WallGoCharacter, { WallGoVariant } from './WallGoCharacter';
 import { RoomPieces } from './PieceStone';
-import Shards from './WallGoShards';
-import { cinzel, FOG, PANEL, PANEL_TITLE, STEEL_TEXT } from './wallgoTheme';
+import WallPiece from './wallgo/WallPiece';
+import WallResult from './wallgo/WallResult';
+import WallTable, { WallPage, WallTools } from './wallgo/WallTable';
+import { WALLGO_ACCENT } from './wallgoTheme';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import PlayerStrip, { roomPlayers } from './ui/PlayerStrip';
@@ -97,7 +94,6 @@ export default function WallGoRoom({ code, variant = 1 }: { code: string; varian
   // Territory only means something once every piece is on the board.
   const territory = useMemo(() => getTerritory(scoring ? state!.pieces : [], walls, mode?.totalPieces ?? 6), [scoring, state, walls, mode?.totalPieces]);
   const frameWalls = useMemo(() => new Set(frame?.walls ?? []), [frame]);
-  const frameTerritory = useMemo(() => (frame ? getTerritory(frame.pieces.length >= (mode?.totalPieces ?? 6) ? frame.pieces : [], frameWalls, mode?.totalPieces ?? 6) : null), [frame, frameWalls, mode?.totalPieces]);
   const myTurn = !!state && mySeat !== null && state.current === mySeat && (state.phase === 'placement' || state.phase === 'playing');
   const myMoves = useMemo(() => (
     state && mode && myTurn && state.phase === 'playing' && state.step === 'move'
@@ -160,150 +156,100 @@ export default function WallGoRoom({ code, variant = 1 }: { code: string; varian
     last: !over && state.log[0] ? logLine(state.log[0]) : null,
   } : null);
 
+  const running = state?.phase === 'placement' || state?.phase === 'playing';
+  const say = !state ? '' : over ? tw('nowOver') : !myTurn ? tw('nowWait', { player: plainName(state.current) })
+    : state.phase === 'placement' ? tw('nowPlace') : state.step === 'wall' ? tw('nowWall') : tw(selectedPieceId ? 'nowGo' : 'nowPick');
+  const title = winners.length > 1 ? tw('coWin', { players: winners.map((p) => plainName(p)).join(' · ') }) : winners[0] === mySeat ? tw('youWin') : t('winnerTitle', { player: plainName(winners[0]) });
+
   return (
-    <WallGoVariant.Provider value={variant}>
-    <RoomPieces seats={state?.seats} me={mySeat}>
-    <div className="relative min-h-screen overflow-hidden bg-[#0b0b0e] text-[#e6e9f0]" style={{ ...accentVars('#e0283a'), backgroundImage: FOG }}>
-      <Shards />
-      <RoomAlerts alerts={alerts} accent="#ff4d5e" joinText={(name) => t('joined', { name })} leaveText={(name) => t('left', { name })} />
-      
-      <header className="relative z-10 flex min-h-16 items-center justify-between gap-3 border-b border-white/10 bg-black/50 px-4 py-2 backdrop-blur md:px-8">
-        <div className="flex min-w-[17px] shrink-[1000] items-center gap-2 overflow-hidden sm:gap-3">
-          <Link href={PATH} className="flex shrink-0 items-center gap-2 text-sm font-bold text-white/70 hover:text-white"><ArrowLeft size={17} /><span className="hidden sm:inline">{tc(GAME)}</span></Link>
-          <span className="h-5 w-px shrink-0 bg-white/15" />
-          <strong className={`min-w-0 truncate ${locale === 'ko' ? 'font-black' : cinzel.className} ${STEEL_TEXT} text-[17px] tracking-[0.03em] sm:text-xl sm:tracking-[0.12em]`}>{locale === 'ko' ? tc(GAME) : v2 ? 'WALLGO II' : 'WALLGO'}</strong>
-          <span className="hidden shrink-0 text-[9px] font-bold tracking-[0.16em] text-[#ff4d5e]/70 sm:inline">ONLINE · {mode ? `${mode.id === 'two' ? '1:1' : '1:1:1'} · ` : ''}{code.toUpperCase()}</span>
-        </div>
-        <div className="-my-2 -ml-1.5 -mr-2 flex min-w-0 items-center gap-1 overflow-x-auto py-2 pl-1.5 pr-2 sm:gap-1.5 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><GameMusic game={GAME} playing={state?.phase === 'placement' || state?.phase === 'playing'} /><GameUpdates game={GAME} /><BugReport /><StoneIconToggle tight /><LanguageSwitcher compact dark /></div>
+    <RoomPieces seats={state?.seats} me={mySeat}><WallPage variant={variant}>
+      <RoomAlerts alerts={alerts} accent={WALLGO_ACCENT[variant]} joinText={(name) => t('joined', { name })} leaveText={(name) => t('left', { name })} />
+      <header className="wgl-head">
+        <Link href={PATH} className="wgl-back" aria-label={tc(GAME)}><ArrowLeft size={17} /></Link>
+        <strong className="wgl-name">{tc(GAME)}</strong>
+        <span className="wgl-sub hidden sm:inline">{mode ? `${mode.id === 'two' ? '1:1' : '1:1:1'} · ` : ''}{code.toUpperCase()}</span>
+        <div className="wgl-tools"><GameMusic game={GAME} playing={running} dark={false} /><WallTools /><GameUpdates game={GAME} /><BugReport dark={false} /><StoneIconToggle tight dark={false} /><LanguageSwitcher compact /></div>
       </header>
-      <PlayerStrip players={roomPlayers(state)} me={mySeat} />
+      <PlayerStrip players={roomPlayers(state)} me={mySeat} tone="light" />
 
-      {notice && <div className="relative z-10 mx-auto mt-4 flex max-w-[1180px] items-center gap-2 px-4 text-xs text-[#ffb3ba] lg:px-6"><WifiOff size={14} />{notice}</div>}
+      {notice && <div className="wgl-notice"><WifiOff size={15} className="shrink-0" />{notice}</div>}
 
-      {!state ? (
-        <main className="relative z-10 flex min-h-[60vh] items-center justify-center px-4">
-          {!notice && <p className="flex items-center gap-2 text-sm text-white/50"><Loader2 size={16} className="animate-spin" />{t('connecting')}</p>}
-          {notice && <Link href={PATH} className="rounded-md bg-[#e0283a] px-4 py-2.5 text-sm font-bold text-white">{t('backToGame')}</Link>}
+      {!state || !mode ? (
+        <main className="wgl-main place-items-center py-40">
+          {notice ? <Link href={PATH} className="wgl-btn" data-main="">{t('backToGame')}</Link> : <p className="wgl-notice"><Loader2 size={16} className="animate-spin" />{t('connecting')}</p>}
         </main>
       ) : (
-        <main className="relative z-10 mx-auto grid w-full max-w-[1180px] grid-cols-1 gap-4 px-3 py-3 sm:gap-6 sm:px-4 sm:py-5 lg:grid-cols-[minmax(0,760px)_320px] lg:px-6 lg:py-8">
-          <section className="rounded-[14px] border border-white/10 bg-[#121217]/85 p-3 shadow-[0_30px_80px_rgba(0,0,0,0.6)] backdrop-blur sm:p-5">
-            <div className="mb-4 flex items-center justify-between gap-3 px-1 sm:px-2">
-              <div className="min-w-0">
-                <p className="mb-1 font-mono text-[10px] font-bold tracking-[0.25em] text-[#ff4d5e]">{state.phase === 'lobby' ? 'LOBBY' : `TURN ${String(state.turn).padStart(2, '0')}`}</p>
-                <h2 className="text-base font-extrabold tracking-tight text-[#eef1f7] sm:text-xl">{instruction}</h2>
-              </div>
-              {(state.phase === 'placement' || state.phase === 'playing') && (
-                <div className={`flex min-w-[82px] items-center justify-center gap-2 rounded-md px-3 py-2.5 font-mono text-base font-bold ${seconds <= 15 && myTurn ? 'animate-pulse bg-[#e0283a] text-white shadow-[0_0_20px_rgba(224,40,58,.6)]' : 'border border-white/15 bg-black/60 text-[#c9cfdc]'}`}>
-                  <Clock3 size={16} />{`${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`}
+        <main className="wgl-main">
+          {state.phase === 'lobby' ? (
+            <section className="wgl-stage wgl-lobby">
+              <h2 className="wgl-big">{t('lobbyTitle')}</h2>
+              <div className="wgl-card">
+                <h2>{t('inviteTitle')}</h2>
+                <p className="wgl-hint">{t('inviteDesc', { count: mode.players.length - 1 })}</p>
+                <InviteCode code={code} host={me?.name} url={shareUrl} tone="light" />
+                <div className="wgl-row mt-3">
+                  <span className="wgl-field-in">{shareUrl}</span>
+                  <button type="button" onClick={copyLink} className="wgl-btn">{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? t('copied') : t('copy')}</button>
+                  <button type="button" onClick={shareLink} className="wgl-btn" data-main=""><Share2 size={14} />{t('share')}</button>
                 </div>
-              )}
+              </div>
+              <form onSubmit={(event) => { event.preventDefault(); rename(nameDraft); setNameDraft(''); }} className="wgl-row">
+                <input value={nameDraft} onChange={(event) => setNameDraft(event.target.value)} maxLength={16} placeholder={me?.name ?? ''} aria-label={t('nickname')} className="wgl-field-in" />
+                <button type="submit" className="wgl-btn">{t('changeName')}</button>
+              </form>
+              {me?.isHost ? <>
+                <button type="button" onClick={() => dispatch({ t: 'start' })} disabled={!full} className="wgl-btn" data-main="" data-wide="">
+                  {full ? <Play size={16} fill="currentColor" /> : <Lock size={15} />}{full ? t('start') : t('waitingPlayers', { count: state.seats.filter((seat) => !seat).length })}
+                </button>
+                {!full && <p className="text-center text-[12px] font-bold text-(--dim)">{t('startLockedHint')}</p>}
+              </> : <p className="text-center text-sm font-extrabold text-(--dim)">{mySeat === null ? t('roomFull') : t('waitingHost')}</p>}
+            </section>
+          ) : (
+            <div className="min-w-0">
+              <WallTable
+                variant={variant} mode={mode} phase={state.phase} gameKey={`${state.sid}-${gameNo}`} names={state.seats.map((seat, i) => seat?.name ?? t('emptySeat', { n: i + 1 }))} me={mySeat} say={say}
+                pieces={frame?.pieces ?? state.pieces} walls={frame ? frameWalls : walls} breaks={frame?.breaks ?? state.breaks} current={state.current} seconds={seconds} clock={running}
+                selected={selectedPieceId} moves={selectedMoves} movable={[...new Set(myMoves.map((move) => move.pieceId))]} wallPiece={myTurn && state.step === 'wall' ? state.moved : null}
+                breakOptions={myTurn && state.step === 'move' ? breakOptions : []} pendingBreak={activeBreak} kindsLeft={v2 && myTurn ? myKindsLeft : []} kind={myKind} onKind={setPlaceKind}
+                onCell={handleCellClick} onWall={placeWall} onBreak={(key) => setPendingBreak((current) => (current === key ? null : key))}
+                frames={frames} replay={showReplay ? replay : null} caption={replay.at === 0 || !frame?.log ? tc('replayStart') : logLine(frame.log)} onReplayClose={() => setReplaying(false)}
+              />
+              {mySeat === null && <p className="wgl-notice"><Eye size={15} />{t('spectating')}</p>}
             </div>
+          )}
+          <PlayAreaAd grid tone="light" bar="var(--bg)" />
 
-            {state.phase === 'lobby' ? (
-              <div className="mx-auto max-w-[560px] space-y-5 py-4">
-                <div className="rounded-[12px] border border-[#e0283a]/30 bg-black/50 p-5">
-                  <p className={PANEL_TITLE}>{t('inviteTitle')}</p>
-                  <p className="mt-2 text-sm text-white/60">{t('inviteDesc', { count: (mode?.players.length ?? 2) - 1 })}</p>
-                  <InviteCode code={code} host={me?.name} url={shareUrl} />
-                  <div className="mt-4 flex items-center gap-2 rounded-md border border-white/10 bg-[#0b0b0e] p-2">
-                    <span className="min-w-0 flex-1 truncate px-2 font-mono text-xs text-white/70">{shareUrl}</span>
-                    <button onClick={copyLink} className="flex shrink-0 items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold hover:bg-white/10">{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? t('copied') : t('copy')}</button>
-                    <button onClick={shareLink} className="flex shrink-0 items-center gap-1.5 rounded-md bg-[#e0283a] px-3 py-2 text-xs font-bold text-white hover:bg-[#f0354a]"><Share2 size={14} />{t('share')}</button>
-                  </div>
-                </div>
-                <form onSubmit={(event) => { event.preventDefault(); rename(nameDraft); setNameDraft(''); }} className="flex items-center gap-2">
-                  <input value={nameDraft} onChange={(event) => setNameDraft(event.target.value)} maxLength={16} placeholder={me?.name ?? ''} aria-label={t('nickname')} className="min-w-0 flex-1 rounded-md border border-white/10 bg-[#0b0b0e] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#e0283a]/60" />
-                  <button type="submit" className="shrink-0 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-bold hover:bg-white/10">{t('changeName')}</button>
-                </form>
-                {me?.isHost ? (
-                  <div className="space-y-2">
-                    <button onClick={() => dispatch({ t: 'start' })} disabled={!full} style={{ ['--ready-glow' as string]: 'rgba(224,40,58,.6)' }} className={`flex w-full items-center justify-center gap-2 rounded-md py-3.5 text-sm font-extrabold transition ${full ? 'animate-[readyGlow_1.6s_ease-in-out_infinite] bg-[#e0283a] text-white hover:bg-[#f0354a]' : 'cursor-not-allowed border border-dashed border-white/20 bg-white/[0.04] text-white/40'}`}>
-                      {full ? <Play size={15} /> : <Lock size={15} />}{full ? t('start') : t('waitingPlayers', { count: state.seats.filter((seat) => !seat).length })}
-                    </button>
-                    <p className={`text-center text-[11px] ${full ? 'font-bold text-[#ff4d5e]' : 'text-white/40'}`}>{full ? t('startReady') : t('startLockedHint')}</p>
-                  </div>
-                ) : (
-                  <p className="text-center text-sm text-white/50">{mySeat === null ? t('roomFull') : t('waitingHost')}</p>
-                )}
-              </div>
-            ) : (
-              frame && frameTerritory ? <>
-                <ReplayHeader player={replay} caption={replay.at === 0 || !frame.log ? tc('replayStart') : logLine(frame.log)} onClose={() => setReplaying(false)} />
-                <WallGoScoreStrip players={mode?.players ?? [0, 1, 2]} current={state.current} active={false} names={state.seats.map((seat, i) => seat?.name ?? t('emptySeat', { n: i + 1 }))} scores={frameTerritory.scores} pieces={(mode?.players ?? []).map((p) => frame.pieces.filter((piece) => piece.player === p).length)} total={(mode?.totalPieces ?? 6) / (mode?.players.length ?? 3)} breaks={mode?.wallBreak ? frame.breaks : null} unit={tw('unitTiles')} />
-                <WallGoBoard
-                  pieces={frame.pieces} walls={frameWalls} cellOwners={frameTerritory.cellOwners} selectedPieceId={null} moves={[]}
-                  wallPieceId={null} playerNames={names} interactivePlayer={null}
-                  canPlace={false} onCellClick={() => {}} onWall={() => {}} breakOptions={[]} pendingBreak={null} onBreak={() => {}}
-                />
-                <ReplayControls player={replay} onShowResult={() => setReplaying(false)} />
-              </> : <>
-                <WallGoScoreStrip players={mode?.players ?? [0, 1, 2]} current={state.current} active={state.phase === 'placement' || state.phase === 'playing'} names={state.seats.map((seat, i) => seat?.name ?? t('emptySeat', { n: i + 1 }))} scores={territory.scores} pieces={(mode?.players ?? []).map((p) => state.pieces.filter((piece) => piece.player === p).length)} total={(mode?.totalPieces ?? 6) / (mode?.players.length ?? 3)} breaks={mode?.wallBreak ? state.breaks : null} unit={tw('unitTiles')} />
-                {v2 && myTurn && state.phase === 'placement' && myKindsLeft.length > 0 && <KindPicker left={myKindsLeft} value={myKind!} onChange={setPlaceKind} label={tw('v2PlaceKind')} names={{ square: tw('v2Square'), circle: tw('v2Circle') }} />}
-                <WallGoBoard
-                  pieces={state.pieces} walls={walls} cellOwners={territory.cellOwners} selectedPieceId={selectedPieceId} moves={selectedMoves}
-                  wallPieceId={myTurn && state.step === 'wall' ? state.moved : null} playerNames={names} interactivePlayer={mySeat}
-                  canPlace={myTurn && state.phase === 'placement'} onCellClick={handleCellClick} onWall={placeWall}
-                  breakOptions={myTurn && state.step === 'move' ? breakOptions : []} pendingBreak={activeBreak}
-                  onBreak={(key) => setPendingBreak((current) => (current === key ? null : key))}
-                />
-                {mySeat === null && <p className="mt-4 flex items-center justify-center gap-2 text-xs text-white/45"><Eye size={14} />{t('spectating')}</p>}
-              </>
-            )}
-          </section>
-          <PlayAreaAd grid />
-
-          <aside className="flex flex-col gap-4">
-            <section className={`${state.phase === 'lobby' ? '' : 'hidden lg:block'} ${PANEL}`}>
-              <div className="mb-3 flex items-center justify-between"><h2 className={PANEL_TITLE}>{tw('players')}</h2><span className="flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1 text-[10px] font-bold text-white/60"><Users size={12} />{state.seats.filter(Boolean).length}/{state.seats.length}</span></div>
-              <div className="space-y-2">
+          <aside className="wgl-side">
+            <section className="wgl-card">
+              <h2>{tw('players')} {state.seats.filter(Boolean).length}/{state.seats.length}</h2>
+              <ul className="wgl-people">
                 {state.seats.map((seat, index) => {
-                  const player = index as PlayerId;
-                  const active = state.current === player && (state.phase === 'placement' || state.phase === 'playing');
+                  const player = index as PlayerId, here = !!seat && online.has(seat.id);
                   return (
-                    <div key={index} data-chat-seat={seat?.id} className={`flex items-center gap-3 rounded-[10px] border p-3 ${active ? 'border-[#e0283a]/50 bg-white/[0.04] shadow-[inset_0_0_20px_rgba(224,40,58,.08)]' : 'border-transparent'} ${seat ? '' : 'opacity-50'}`}>
-                      <WallGoCharacter player={player} className="h-10 shrink-0" />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <p className="truncate text-sm font-extrabold">{names[index]}</p>
-                          {index === 0 && <Crown size={12} className="shrink-0 text-[#f2c14e]" aria-label={t('host')} />}
-                          {seat && <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${online.has(seat.id) ? 'bg-[#3ddc97]' : 'bg-white/25'}`} aria-label={online.has(seat.id) ? t('online') : t('offline')} />}
-                        </div>
-                        <p className="text-[11px] text-white/45">{state.phase === 'lobby' ? (seat ? t('ready') : t('waiting')) : tw('areaPieces', { area: territory.scores[player], pieces: state.pieces.filter((piece) => piece.player === player).length, total: (mode?.totalPieces ?? 6) / (mode?.players.length ?? 3) })}</p>
+                    <li key={index} data-chat-seat={seat?.id} data-empty={seat ? undefined : ''}>
+                      <WallPiece variant={variant} player={player} />
+                      <div className="min-w-0">
+                        <b><span>{names[index]}</span>{index === 0 && <Crown size={13} className="shrink-0" aria-label={t('host')} />}</b>
+                        <small>{state.phase === 'lobby' ? (seat ? t('ready') : t('waiting')) : tw('areaPieces', { area: territory.scores[player], pieces: state.pieces.filter((piece) => piece.player === player).length, total: mode.totalPieces / mode.players.length })}</small>
                       </div>
-                      {mode?.wallBreak && state.phase !== 'lobby' && <div className="text-right"><p className="text-[9px] font-bold text-white/35">{tw('break')}</p><p className={`text-xs font-black ${state.breaks[player] ? 'text-[#ff4d5e]' : 'text-white/25'}`}>{tw(state.breaks[player] ? 'ready' : 'used')}</p></div>}
-                    </div>
+                      {seat && <i className="wgl-dot" data-on={here ? '' : undefined} role="img" aria-label={here ? t('online') : t('offline')} />}
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             </section>
-            <section className="rounded-[14px] border border-[#e0283a]/30 bg-black/60 p-5">
-              <h2 className={PANEL_TITLE}>{tw('howToPlay')}</h2>
-              <ol className="mt-3 space-y-3 text-xs leading-relaxed text-white/65">{(mode?.id === 'two' ? ['duelRule1', 'rule1', 'rule2', 'duelRule3'] : ['rule1', 'rule2', 'rule3']).map((key, index) => <li key={key} className="flex gap-3"><span className="font-mono text-[#ff4d5e]">0{index + 1}</span><span>{tv(key)}</span></li>)}</ol>
-            </section>
-            <section className={`min-h-[142px] ${PANEL}`}>
-              <h2 className={`mb-3 ${PANEL_TITLE}`}>{tw('matchLog')}</h2>
-              <div className="space-y-2">{state.log.slice(0, 6).map((entry, index) => <div key={`${state.v}-${index}`} className="flex gap-2 text-[11px] leading-relaxed text-white/55">{index === 0 ? <span className="mt-1 h-1.5 w-1.5 shrink-0 rotate-45 bg-[#e0283a]" /> : <Check size={11} className="mt-0.5 shrink-0 text-white/25" />}<span>{logLine(entry)}</span></div>)}</div>
-            </section>
+            <section className="wgl-card"><h2>{tw('howToPlay')}</h2><WallRules keys={mode.id === 'two' ? DUEL_RULES : SOLO_RULES} word={tv} /></section>
+            {state.log.length > 0 && <section className="wgl-card wgl-log"><h2>{tw('matchLog')}</h2><ul>{state.log.slice(0, 6).map((entry, index) => <li key={`${state.v}-${index}`}>{logLine(entry)}</li>)}</ul></section>}
           </aside>
         </main>
       )}
 
-      {state?.phase === 'finished' && state.winner !== null && !showReplay && (
-        <EndRevealGate endKey={`${state.sid}-${gameNo}`} text={winners.length > 1 ? tw('coWin', { players: winners.map((p) => plainName(p)).join(' · ') }) : state.winner === mySeat ? tw('youWin') : t('winnerTitle', { player: plainName(state.winner) })}>
-        <div className={MODAL_BACKDROP}>
-          <div className="w-full max-w-sm rounded-[16px] border border-white/10 bg-[#121217] p-7 text-center shadow-[0_0_80px_rgba(224,40,58,.25)]">
-            <div className="flex justify-center gap-2">{winners.map((p) => <WallGoCharacter key={p} player={p} className="h-20" />)}</div>
-            <p className={`${cinzel.className} mt-5 text-xs font-bold tracking-[0.3em] text-[#ff4d5e]`}>{tw('gameOver')}</p>
-            <h2 className={`mt-1 text-3xl font-black tracking-tight ${STEEL_TEXT}`}>{winners.length > 1 ? tw('coWin', { players: winners.map((p) => plainName(p)).join(' · ') }) : state.winner === mySeat ? tw('youWin') : t('winnerTitle', { player: plainName(state.winner) })}</h2>
-            <p className="mt-2 text-sm text-white/50">{tw('finalScore', { score: territory.scores[state.winner], largest: territory.largest[state.winner] })}</p>
-            <ResultActions replay={frames.length > 1 && <ReplayButton onClick={() => setReplaying(true)} />} won={mySeat === null ? undefined : winners.length ? winners.includes(mySeat) : state.winner === mySeat} onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined} waitingLabel={t('rematchWait')} gamePath={PATH} primaryClass="rounded-md bg-[#e0283a] text-white shadow-[0_0_20px_rgba(224,40,58,.45)] hover:bg-[#f0354a]" />
-          </div>
-        </div>
-        </EndRevealGate>
+      {state && mode && state.phase === 'finished' && winners.length > 0 && (
+        <WallResult variant={variant} mode={mode} gameKey={`${state.sid}-${gameNo}`} winners={winners} names={names} title={title}
+          frames={frames} replay={replay} replaying={showReplay} setReplaying={setReplaying}>
+          {(openReplay) => <ResultActions replay={frames.length > 1 && <ReplayButton onClick={openReplay} />} won={mySeat === null ? undefined : winners.includes(mySeat)} onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined} waitingLabel={t('rematchWait')} gamePath={PATH} primaryClass={WALL_PRIMARY} />}
+        </WallResult>
       )}
-    </div>
-    </RoomPieces>
-    </WallGoVariant.Provider>
+    </WallPage></RoomPieces>
   );
 }

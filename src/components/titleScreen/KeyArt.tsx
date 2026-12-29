@@ -11,7 +11,7 @@ import { SnugKeyArt } from '@/components/puzzleSnug/SnugShowcase';
 import { IceKeyArt } from '@/components/iceDelivery/IceShowcase';
 import { BinairoArt, BlockStackArt, ColorLinkArt, EquationTowerArt, HexSlitherArt, HitoriArt, KenKenArt, LightUpArt, MagicSwapArt, MasyuArt, Merge2048Art, NonogramArt, NurikabeArt, OneStrokeArt, PropositionGoArt, StarBattleArt, SudokuArt } from './LogicScenes';
 import SeasonHexArt from './SeasonHexArt';
-import { BlindGomokuArt, CardJanggiArt, ColorLinkDuelArt, FlipOmokArt, FourThreeArt, JanggiArt, LaserJanggiArt, MineOblivionArt, MonorailArt, MorrisArt, PointOmokArt, RussianJanggiArt, ThreeStoryOmokArt, WallGoArt } from './BoardScenes';
+import { BlindGomokuArt, CardJanggiArt, ColorLinkDuelArt, FlipOmokArt, FourThreeArt, JanggiArt, LaserJanggiArt, MineOblivionArt, MonorailArt, MorrisArt, PointOmokArt, RussianJanggiArt, ThreeStoryOmokArt } from './BoardScenes';
 import { EquationSignalArt, GyulhapArt, HexagonArt, HiddenWordPlusArt, MysterySignArt, NemoCountArt, PiggyBankKeyArt } from './BrainScenes';
 import { BlackWhite2Art, BlackWhiteArt, ChoiceHoldemArt, GoldSilverBronzeArt, GradationArt, Heavy13KeyArt, HitStayArt, IndianPokerKeyArt, RussianRouletteArt, SniperHoldemKeyArt, TimeAuctionArt, TwoSidedPokerArt } from './MindScenes';
 
@@ -23,10 +23,10 @@ import { BlackWhite2Art, BlackWhiteArt, ChoiceHoldemArt, GoldSilverBronzeArt, Gr
  */
 /** Games whose key art below is animated (the others show their still art: StillArt.tsx). */
 export const ANIMATED_ART: ReadonlySet<GameId> = new Set<GameId>([
-  'slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord', 'puzzleCube', 'puzzleSnug', 'parking', 'threeDoors', 'iceDelivery', 'puzzleHalf', 'oxQuiz',
+  'slitherlink', 'fogSlither', 'hiddenWord', 'puzzleCube', 'puzzleSnug', 'parking', 'threeDoors', 'iceDelivery', 'puzzleHalf', 'oxQuiz',
   'nonogram', 'starbattle', 'binairo', 'colorlink', 'onestroke', 'masyu', 'sudoku', 'kenken', 'lightup', 'kakuro',
   'nurikabe', 'hitori', 'magicswap', 'merge2048', 'hexslither', 'blockstack', 'propositionGo', 'equationTower',
-  'flipOmok', 'blindGomoku', 'pointOmok', 'nineMensMorris', 'laserJanggi', 'monorail', 'wallgo',
+  'flipOmok', 'blindGomoku', 'pointOmok', 'nineMensMorris', 'laserJanggi', 'monorail',
   'janggi', 'russianJanggi', 'cardJanggi', 'colorLinkDuel', 'threeStoryOmok', 'fourThree', 'mineOblivion',
   'equationSignal', 'mysterySign', 'gyulhap', 'nemoCount', 'hexagon', 'piggyBank', 'hiddenWordPlus',
   'indianPoker', 'twoSidedPoker', 'sniperHoldem', 'choiceHoldem', 'hitStay', 'heavy13', 'timeAuction', 'goldSilverBronze', 'russianRoulette', 'blackWhite', 'blackWhite2', 'gradation',
@@ -37,7 +37,6 @@ export function KeyArt({ id }: { id: GameId }): ReactNode {
     case 'slitherlink': return <SlitherArt />;
     case 'fogSlither': return <FogArt />;
     case 'threeDoors': return <TdKeyArt />;
-    case 'wallgo2': return <WallGo2Art />;
     case 'hiddenWord': return <HiddenWordArt />;
     case 'nonogram': return <NonogramArt />;
     case 'starbattle': return <StarBattleArt />;
@@ -69,7 +68,6 @@ export function KeyArt({ id }: { id: GameId }): ReactNode {
     case 'nineMensMorris': return <MorrisArt />;
     case 'laserJanggi': return <LaserJanggiArt />;
     case 'monorail': return <MonorailArt />;
-    case 'wallgo': return <WallGoArt />;
     case 'janggi': return <JanggiArt />;
     case 'russianJanggi': return <RussianJanggiArt />;
     case 'cardJanggi': return <CardJanggiArt />;
@@ -218,53 +216,6 @@ function FogArt() {
       </svg>
       <Keeper size={78} className="absolute -bottom-5 -left-5" />
     </div>
-  );
-}
-
-// 벽바둑 II ---------------------------------------------------------------------------------------------------
-const WG = (() => {
-  const n = 7, pad = 26, step = (300 - 2 * pad) / n;
-  return { n, pad, step, P: (v: number) => pad + v * step };
-})();
-const RED = '#e2474f', BLUE = '#2b9fd8', GOLD = '#e0ab2c';
-const WG_TERR: [string, Pt[], boolean][] = [
-  [RED, [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]], false],
-  [BLUE, [[5, 4], [6, 4], [5, 5], [6, 5], [5, 6], [6, 6]], false],
-  [GOLD, [[0, 5], [0, 6], [1, 6]], true],
-];
-// [x1, y1, x2, y2, colour, when it goes up: 0 = already there, 1 or 2 = after the gold square's move]
-const WG_WALLS: [number, number, number, number, string, number][] = [
-  [3, 0, 3, 2, RED, 0], [0, 2, 3, 2, RED, 0], [5, 4, 7, 4, BLUE, 0], [5, 4, 5, 7, BLUE, 0],
-  [0, 5, 1, 5, GOLD, 1], [1, 5, 1, 6, GOLD, 1], [1, 6, 2, 6, GOLD, 2], [2, 6, 2, 7, GOLD, 2],
-  [3, 3, 4, 3, RED, 0], [4, 3, 4, 4, BLUE, 0], [2, 4, 2, 5, GOLD, 0],
-];
-
-function WallGo2Art() {
-  const { P, step, pad, n } = WG;
-  const sq = (x: number, y: number, c: string) => { const s = step * 0.58; return <rect x={P(x + 0.5) - s / 2} y={P(y + 0.5) - s / 2} width={s} height={s} rx={4} fill={c} className="ka-wg-pc" />; };
-  const rd = (x: number, y: number, c: string) => <circle cx={P(x + 0.5)} cy={P(y + 0.5)} r={step * 0.31} fill={c} className="ka-wg-pc" />;
-  return (
-    <svg viewBox="0 0 300 300" className="h-full w-full overflow-visible" aria-hidden>
-      <style>{`
-        .ka-wg-pc{stroke:rgba(0,0,0,.35);stroke-width:1.5;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
-        .ka-wg-late{opacity:0;animation:kaWgFade .6s 3.1s forwards}
-        .ka-wg-pop{stroke-dasharray:40;stroke-dashoffset:40;animation:kaWgDraw .35s forwards}
-        .ka-wg-move{animation:kaWgSlide 1s 1s cubic-bezier(.5,0,.2,1) both}
-        @keyframes kaWgFade{to{opacity:.5}}
-        @keyframes kaWgDraw{to{stroke-dashoffset:0}}
-        @keyframes kaWgSlide{from{transform:translateX(${(3 * step).toFixed(1)}px)}to{transform:none}}
-      `}</style>
-      <rect x={pad - 13} y={pad - 13} width={300 - 2 * pad + 26} height={300 - 2 * pad + 26} rx={14} fill="#6d6763" stroke="#8d8580" strokeWidth={2} />
-      <rect x={pad} y={pad} width={300 - 2 * pad} height={300 - 2 * pad} rx={3} fill="#f19a84" />
-      {WG_TERR.map(([c, cells, late]) => cells.map(([x, y]) => <rect key={`${x},${y}`} x={P(x)} y={P(y)} width={step} height={step} fill={c} opacity={late ? undefined : 0.45} className={late ? 'ka-wg-late' : undefined} />))}
-      {range(n - 1).map((i) => <g key={i} stroke="rgba(120,40,30,.28)" strokeWidth={1.2}>
-        <line x1={P(i + 1)} y1={P(0)} x2={P(i + 1)} y2={P(n)} /><line x1={P(0)} y1={P(i + 1)} x2={P(n)} y2={P(i + 1)} />
-      </g>)}
-      {WG_WALLS.map(([x1, y1, x2, y2, c, when]) => <line key={`${x1},${y1},${x2},${y2}`} x1={P(x1)} y1={P(y1)} x2={P(x2)} y2={P(y2)} stroke={c} strokeWidth={6} strokeLinecap="round"
-        className={when ? 'ka-wg-pop' : undefined} style={when ? { animationDelay: when === 1 ? '2.1s' : '2.5s' } : undefined} />)}
-      {sq(1, 1, RED)}{rd(2, 3, RED)}{sq(5, 5, BLUE)}{rd(4, 5, BLUE)}{rd(3, 4, GOLD)}
-      <g className="ka-wg-move">{sq(0, 6, GOLD)}</g>
-    </svg>
   );
 }
 
