@@ -112,7 +112,7 @@ const guide: GameGuide = {
               { tag: '공개방', title: '모르는 사람과는 공개방에서', body: '누구나 들어올 수 있는 방이에요. 결과가 서로의 전적으로 남아서, 공개방만 로그인이 필요해요.' },
             ] },
             { type: 'h3', text: 'AI 난이도 고르기' },
-            { type: 'table', head: ['난이도', '이런 분께', '모드'], rows: [
+            { type: 'table', head: ['난이도', '이런 분께', '모드'], fit: true, rows: [
               ['쉬움', '규칙을 막 읽은 분. AI가 실수를 자주 해요.', '3인전 · 1:1'],
               ['보통', '몇 판 둬 본 분. 처음 골라져 있는 난이도예요.', '3인전 · 1:1'],
               ['어려움', '보통을 이기기 시작한 분. 내 다음 수까지 내다봐요.', '3인전 · 1:1'],
@@ -150,7 +150,7 @@ const guide: GameGuide = {
           title: '3인전, 1:1, 벽바둑 2는 무엇이 다른가요',
           blocks: [
             { type: 'p', text: '벽바둑은 넷플릭스 「데블스 플랜: 데스룸」(데블스플랜2)의 5일차 감옥 매치로 알려졌고, 후속작 벽바둑 2는 데블스플랜3에 나왔어요. 세 가지 모두 여기서 둘 수 있어요.' },
-            { type: 'table', head: ['', '벽바둑 3인전', '벽바둑 1:1', '벽바둑 2'], rows: [
+            { type: 'table', head: ['', '벽바둑 3인전', '벽바둑 1:1', '벽바둑 2'], fit: true, rows: [
               ['말', '2개씩', '4개씩 (2개는 자리 고정)', '사각 말과 원형 말'],
               ['움직임', '0~2칸, 꺾어도 돼요', '0~2칸, 꺾어도 돼요', '사각은 곧게, 원형은 꺾어서'],
               ['제자리', '돼요', '돼요', '안 돼요'],
@@ -234,7 +234,7 @@ const guide: GameGuide = {
       {
         id: 'opening',
         title: '1:1 첫 배치, 어디가 좋을까요? 엔진으로 둬 봤어요',
-        lead: '첫 말을 놓을 수 있는 칸은 45칸이지만, 뒤집거나 돌리면 같은 자리를 빼면 14가지예요.',
+        lead: '첫 말을 놓을 수 있는 칸은 45칸이지만, 뒤집거나 돌려서 겹치는 자리를 빼면 14가지예요.',
         blocks: [
           { type: 'p', text: '매우 어려움 AI와 같은 엔진 둘을 붙이고, 선공의 첫 말만 14가지 자리에 차례로 고정한 뒤 끝까지 두게 했어요. 모두 2,240판이고, 한 수에 0.015초만 생각하게 해서 실제 매우 어려움보다는 약해요.' },
           { type: 'table', caption: '첫 말의 자리에 따른 선공의 결과 (같은 엔진끼리)', head: ['첫 말 자리', '판 수', '선공 승', '비김'], fit: true, rows: [
@@ -392,7 +392,7 @@ const guide: GameGuide = {
               { tag: 'OPEN ROOMS', title: 'With whoever is online', body: 'Anyone can join an open room. The result goes on both players’ records, so this is the only mode that needs a sign-in.' },
             ] },
             { type: 'h3', text: 'Which AI level to pick' },
-            { type: 'table', head: ['Level', 'Good for', 'Modes'], rows: [
+            { type: 'table', head: ['Level', 'Good for', 'Modes'], fit: true, rows: [
               ['Easy', 'You have just read the rules. The AI slips often.', '3-player · 1:1'],
               ['Normal', 'You have played a few games. This is the level you start on.', '3-player · 1:1'],
               ['Hard', 'You are beating Normal. It looks ahead to your next move.', '3-player · 1:1'],
@@ -430,7 +430,7 @@ const guide: GameGuide = {
           title: '3-player, 1:1 or Wall Go 2: what is different?',
           blocks: [
             { type: 'p', text: "Wall Go became known as the day 5 prison match of Netflix's The Devil's Plan: Death Room (season 2). Its sequel, Wall Go 2, came in season 3. All of them can be played here." },
-            { type: 'table', head: ['', 'Wall Go, 3 players', 'Wall Go, 1:1', 'Wall Go 2'], rows: [
+            { type: 'table', head: ['', 'Wall Go, 3 players', 'Wall Go, 1:1', 'Wall Go 2'], fit: true, rows: [
               ['Pieces', '2 each', '4 each (2 on fixed squares)', 'Square and round pieces'],
               ['Moves', '0–2 squares, may turn', '0–2 squares, may turn', 'Square: straight. Round: turns'],
               ['Staying put', 'Yes', 'Yes', 'No'],
