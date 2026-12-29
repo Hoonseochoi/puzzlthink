@@ -36,6 +36,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
     items: [
       {
+        date: '12/29', icon: BellRing,
+        ko: { title: '1위와 풀콤보 소식이 퍼즐띵 전체에 떠요', desc: '어려움에서 곡 1위나 종합 1위에 오르거나, 풀콤보나 S를 처음 달성하면 화면 맨 위 알림과 메인의 새 소식에 닉네임이 나와요. 명예의 전당에서 이름을 숨긴 분은 나오지 않아요.' },
+        en: { title: 'New #1s and full combos are now site news', desc: 'On Hard, taking #1 on a song or overall, your first full combo or your first S shows your nickname in the alert at the top of every page and in the news on the home page. Players who hide their name from the Hall of Fame are never shown.' },
+      },
+      {
         date: '12/29', icon: Music2,
         ko: { title: '새 음반 「Knock Knock」이 나왔어요', desc: '문을 똑똑 두드리는 100 BPM 걸그룹 댄스 팝이에요. 어려움도 옆으로 미는 노트를 줄여서 박자를 타며 두드리기 좋고, 어려움에서 A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
         en: { title: 'New album: “Knock Knock”', desc: 'A 100 BPM girl-group dance pop song that comes knocking at your door. Even Hard has only a few sideways notes, so just tap along to the groove; an A or better on Hard opens its own icon and stage skin.' },

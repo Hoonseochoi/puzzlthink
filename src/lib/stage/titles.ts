@@ -1,0 +1,11 @@
+// 음반 이름만 따로 둔 표: 모든 페이지에 뜨는 알림 팝업이 써요. songs.ts 는 채보까지 데려와서 거기서는 못 불러요.
+// 음반을 더하면 여기에도 한 줄 더해요 (빠뜨리면 scripts/stage/check.ts 가 알려 줘요).
+export const SONG_TITLES: Record<string, { ko: string; en: string }> = {
+  'orange-summer': { ko: 'Orange Summer', en: 'Orange Summer' },
+  'velocity-of-hammer': { ko: 'Velocity of Hammer', en: 'Velocity of Hammer' },
+  'our-galaxy': { ko: 'Our Galaxy', en: 'Our Galaxy' },
+  'puzzle-panic': { ko: 'Puzzle Panic', en: 'Puzzle Panic' },
+  'kings-gambit': { ko: 'King’s Gambit', en: 'King’s Gambit' },
+  'stage-never-end': { ko: 'Stage Never End', en: 'Stage Never End' },
+  'knock-knock': { ko: 'Knock Knock', en: 'Knock Knock' },
+};
