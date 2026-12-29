@@ -14,8 +14,11 @@ import type { Note } from './chart';
 import type { Diff } from './songs';
 
 export const RATING_MAX = 5;
-/** 손이 하는 일이 1초에 이만큼을 넘으면 별이 하나씩 늘어요 (2점, 3점, 4점, 5점). */
-const STEPS = [1.2, 2.6, 4.2, 6.6];
+/**
+ * 손이 하는 일이 1초에 이만큼을 넘으면 별이 하나씩 늘어요 (2점, 3점, 4점, 5점).
+ * 난이도 이름이 아니라 채보로 매겨요: 느긋한 「Knock Knock」은 어려움도 3점이고, 한 단계 아래인 1 · 2 · 3이에요.
+ */
+const STEPS = [1.6, 2.8, 5.1, 6.6];
 const WINDOW_S = 8;
 
 export const RULES: Record<Diff, { gap: number; hand: number; perSecond: [number, number]; chords: number; moves: number; beats: number; floor: number; ceil: number }> = {
