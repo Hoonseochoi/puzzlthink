@@ -1,20 +1,20 @@
 "use client";
 
 /**
- * The home page ("오늘 판", 12/25): what is on today → today's challenges → a game in one tap → what others play → the
+ * The home page ("오늘 판", 12/25): what is on today → today's challenges → games just updated → what others play → the
  * shows → new games → PUZZLTHINK ORIGINAL → two shelves → 지금 → every game. One tree for phones and desktop: below 1024px
  * a single column (`order` puts the rail's 지금 in its place), from 1024px a main column with a rail beside it and
  * full-width rows under both. src/lib/homeToday.ts has the switch back to the old home (HomeClient).
  */
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ChevronRight, Play, Plus } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { joinLobby } from '@/lib/aiLobby';
 import { GAMES, type GameId } from '@/lib/gameCatalog';
 import { GENRE, GENRE_LABEL } from '@/lib/gameGenre';
 import { PUZZLE } from '@/lib/gameGroups';
-import { HOME_SEARCH_EVENT, ICE_SEASON_END, QUICK, byChart, isNewGame, newGames, releaseDay, topsByGame } from '@/lib/homeToday';
+import { HOME_SEARCH_EVENT, ICE_SEASON_END, byChart, isNewGame, newGames, releaseDay, topsByGame } from '@/lib/homeToday';
 import { PUZZLE_CRIME_ART } from '@/lib/puzzleCrime';
 import { type Glance, fetchGlance } from '@/lib/regionWar';
 import { useNow } from '@/lib/useNow';
@@ -36,7 +36,7 @@ import { BlackPiece } from '../hell/BlackPiece';
 import { MiniMark } from '../showHub/MiniMark';
 import TowerArt from '../puzzleTower/TowerArt';
 import { TOWER_SKIN } from '../puzzleTower/TowerBanner';
-import { type Races, pushRecent, useMe, useRaces } from './homeData';
+import { type Races, useMe, useRaces } from './homeData';
 import { homeClick } from './homeClick';
 import HomeCatalogue, { type Pick } from './HomeCatalogue';
 import HomeDaily from './HomeDaily';
@@ -45,6 +45,7 @@ import HomeHero from './HomeHero';
 import HomeNow, { useRooms } from './HomeNow';
 import HomeProof from './HomeProof';
 import HomeSeasonSlot from './HomeSeasonSlot';
+import HomeUpdates from './HomeUpdates';
 import StageBanner from './StageBanner';
 import { ChartTile, GameArt, GameTile, MORE, PAD, SectionHead, Shelf } from './HomeTiles';
 import { useHomeBoard } from './useHomeBoard';
@@ -115,9 +116,6 @@ function MyCard({ races, className = '' }: { races: Races; className?: string })
   );
 }
 
-/** Desktop: the game's board peeking in from the corner of its 바로 한 판 card. */
-const QuickArt = ({ id }: { id: GameId }) => <span aria-hidden className="absolute -bottom-6 right-4 hidden h-[104px] w-[104px] rotate-[8deg] overflow-hidden rounded-[22px] bg-[#17201e] shadow-[0_8px_20px_rgba(23,32,30,.18)] transition duration-300 group-hover:-translate-y-1.5 xl:block"><FitTile title="" className="h-full w-full"><GameArt id={id} /></FitTile></span>;
-
 /** 퍼즐 크라임: the series card with a door to each episode. */
 function CrimeCard({ className = '' }: { className?: string }) {
   const t = useTranslations('HomeToday');
@@ -142,7 +140,6 @@ function CrimeCard({ className = '' }: { className?: string }) {
 export default function HomeToday({ shows, lab }: { shows: ShowCounts; lab: LabPick[] }) {
   const t = useTranslations('HomeToday');
   const th = useTranslations('HomeApp');
-  const tc = useTranslations('Common');
   const home = useTranslations('Home');
   const locale = useLocale();
   const lang = locale === 'en' ? 'en' : 'ko';
@@ -190,9 +187,6 @@ export default function HomeToday({ shows, lab }: { shows: ShowCounts; lab: LabP
     requestAnimationFrame(() => document.getElementById('all-games')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
   const more = (cat: Pick['cat'], from: 'puzzle' | 'versus' | 'new') => <button type="button" onClick={() => openAll(cat, from)} className={`${MORE} text-black/60 hover:text-black`}>{t('more')}<ChevronRight size={14} /></button>;
-  const quick = 'group relative flex h-[86px] overflow-hidden min-w-0 flex-col items-start rounded-[20px] p-3 text-left transition active:scale-[.97] lg:h-[92px] lg:p-4 lg:hover:-translate-y-0.5';
-  const quickTitle = 'block max-w-full truncate text-[14.5px] font-black leading-5 tracking-[-0.05em] lg:text-[18px] lg:leading-6';
-  const quickSub = 'mt-0.5 line-clamp-2 break-keep text-[11px] font-bold leading-[14px] tracking-[-0.03em] lg:text-[13px] lg:leading-[18px] xl:max-w-[138px]';
 
   return (
     <main className="overflow-x-clip bg-[#f3f0e8] pb-8 text-[#17201e]">
@@ -211,28 +205,7 @@ export default function HomeToday({ shows, lab }: { shows: ShowCounts; lab: LabP
 
           <section className="mt-6 lg:mt-9"><HomeDaily board={board} region={region} owners={glance?.owners ?? null} /></section>
 
-          {/* one tap to a game */}
-          <section className={SEC}>
-            <SectionHead title={t('quick')} />
-            <div className={`mt-3 grid grid-cols-3 gap-2 lg:gap-3.5 ${PAD}`}>
-              <Link href={QUICK.solo.href} onClick={() => { pushRecent(QUICK.solo.href); homeClick('quick', 'solo'); }} className={`${quick} bg-white ring-1 ring-black/[.08]`}>
-                <b className={quickTitle}>{t('solo')}</b><span className={`${quickSub} text-black/60`}>{t('soloSub', { game: tc(QUICK.solo.id) })}</span>
-                <QuickArt id={QUICK.solo.id} />
-                <span className="absolute bottom-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#ffd36e] lg:h-8 lg:w-8"><Play size={11} className="ml-px fill-current" /></span>
-              </Link>
-              <Link href={QUICK.ai.href} onClick={() => { pushRecent(QUICK.ai.href); homeClick('quick', 'ai'); }} className={`${quick} bg-white ring-1 ring-black/[.08]`}>
-                <b className={quickTitle}>{t('ai')}</b><span className={`${quickSub} text-black/60`}>{t('aiSub', { game: tc(QUICK.ai.id) })}</span>
-                <QuickArt id={QUICK.ai.id} />
-                <span className="absolute bottom-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#ffd36e] lg:h-8 lg:w-8"><Play size={11} className="ml-px fill-current" /></span>
-              </Link>
-              <button type="button" onClick={() => { setFriends(true); homeClick('quick', 'friends'); }} className={`${quick} bg-[#17201e] text-white`}>
-                <b className={quickTitle}>{t('friends')}</b><span className={`${quickSub} text-white/70`}>{t('friendsSub')}</span>
-                <span aria-hidden className="absolute -bottom-5 right-12 hidden transition duration-300 group-hover:-translate-y-1.5 xl:flex">{['#ff5c77', '#5ff0ff'].map((c, i) => <i key={c} className={`relative h-[64px] w-[64px] rounded-full shadow-[inset_0_-8px_0_rgba(0,0,0,.18)] ${i ? '-ml-4 mt-1.5' : ''}`} style={{ background: c }}><i className="absolute left-[32%] top-[30%] h-[22%] w-[9%] rounded-full bg-[#17201e]" /><i className="absolute right-[32%] top-[30%] h-[22%] w-[9%] rounded-full bg-[#17201e]" /></i>)}</span>
-                <span className="absolute bottom-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#ffd36e] text-[#17201e] lg:h-8 lg:w-8"><Plus size={14} strokeWidth={3} /></span>
-              </button>
-            </div>
-          </section>
-
+          <HomeUpdates games={all} className={SEC} onFriends={() => { setFriends(true); homeClick('quick', 'friends'); }} />
         </div>
 
         {/* between 1024 and 1280px the rail has no ad and is short: these rows go full width under both */}

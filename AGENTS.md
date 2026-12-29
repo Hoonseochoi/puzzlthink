@@ -15,5 +15,6 @@ add a note for it in `src/lib/gameUpdates.ts` in the same commit. It shows in th
 
 - Newest entry first in that game's `items`; `date` is 'MM/DD' (KST); Korean and English, one-line `title` + 1–2 sentence `desc`.
 - Say what changed for the player, not how the code changed. Skip refactors, SEO, analytics, internal fixes.
+- A big one (a new look, a new AI or mode) in a game that is not new: also add a line to `UPDATED` in `src/lib/homeToday.ts`, the home's 「업데이트된 게임」 row.
 - If you undo or rework a change that already has a note, edit that note instead of adding another.
 - A game with no notes yet: add it to `GAME_UPDATES` and put `<GameUpdates game="<id>" />` before `<BugReport />` in its header(s).

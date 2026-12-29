@@ -5,12 +5,14 @@ import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight, Crown } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import type { CatalogGame } from '@/lib/gameCatalog';
+import { isUpdatedGame } from '@/lib/homeToday';
 import { pushRecent } from '@/lib/recentGames';
-import { GameArt, NewBadge, Picture } from '../GamePicture';
+import { useNow } from '@/lib/useNow';
+import { GameArt, NewBadge, Picture, UpdateMark } from '../GamePicture';
 import { Stone } from '../StoneAvatar';
 import { type HomeSection, homeClick } from './homeClick';
 
-export { GameArt, NewBadge, Picture };
+export { GameArt, NewBadge, Picture, UpdateMark };
 
 /** Side room of a section's own lines: phones keep 16px, the desktop container has it already. */
 export const PAD = 'px-4 sm:px-6 lg:px-0';
@@ -59,10 +61,11 @@ export function Shelf({ children, className = '', gap = 'gap-3 lg:gap-4', label,
 /** A game on a shelf. */
 export function GameTile({ game, section, sub, isNew = false, dark = false, width = 'w-[112px] sm:w-[136px] lg:w-[168px]' }: { game: CatalogGame; section: HomeSection; sub?: ReactNode; isNew?: boolean; dark?: boolean; width?: string }) {
   const tc = useTranslations('Common');
+  const updated = isUpdatedGame(game.id, useNow());
   return (
     <li data-play-game={game.id} className={`shrink-0 snap-start ${width}`}>
       <Link href={game.href} onClick={() => { pushRecent(game.href); homeClick(section, game.href); }} className="group block transition active:scale-[.97]">
-        <Picture game={game} className="transition duration-300 group-hover:-translate-y-1">{isNew && <NewBadge />}</Picture>
+        <Picture game={game} className="transition duration-300 group-hover:-translate-y-1">{isNew ? <NewBadge /> : updated && <UpdateMark />}</Picture>
         <b className="mt-2 block truncate text-[13px] font-black leading-[18px] tracking-[-0.04em] lg:text-[15px] lg:leading-5">{tc(game.id)}</b>
         {sub && <span className={`block truncate text-[11px] font-bold leading-4 tracking-[-0.02em] lg:text-[12.5px] ${dark ? 'text-white/60' : 'text-black/55'}`}>{sub}</span>}
       </Link>
@@ -79,11 +82,12 @@ const NUMERAL: CSSProperties = { WebkitTextStroke: '4px #17201e', paintOrder: 's
 export function ChartTile({ game, place, sub, top }: { game: CatalogGame; place: number; sub: string; top?: { name: string; stone: string | null } }) {
   const tc = useTranslations('Common');
   const t = useTranslations('HomeToday');
+  const updated = isUpdatedGame(game.id, useNow());
   return (
     <li data-play-game={game.id} className="w-[136px] shrink-0 snap-start sm:w-[164px] lg:w-[calc((100%-64px)/5)]">
       <Link href={game.href} onClick={() => { pushRecent(game.href); homeClick('chart', game.href); }} className="group block transition active:scale-[.97]">
         <span className="relative block">
-          <Picture game={game} radius="rounded-[26px]" className="transition duration-300 group-hover:-translate-y-1" />
+          <Picture game={game} radius="rounded-[26px]" className="transition duration-300 group-hover:-translate-y-1">{updated && <UpdateMark className="left-2.5 top-2.5" />}</Picture>
           <span aria-hidden className={`absolute -bottom-4 text-[60px] font-black italic leading-none text-[#f3f0e8] lg:text-[72px] ${place > 9 ? '-left-0.5 tracking-[-0.12em]' : 'left-0'}`} style={NUMERAL}>{place}</span>
         </span>
         <span className={`mt-2 block ${place > 9 ? 'pl-[58px] lg:pl-[68px]' : 'pl-[38px] lg:pl-[46px]'}`}>

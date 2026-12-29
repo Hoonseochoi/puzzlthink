@@ -6,14 +6,14 @@ import { ChevronDown, ChevronRight, ChevronUp, Skull } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import type { CatalogGame } from '@/lib/gameCatalog';
 import { isHellNow } from '@/lib/hell';
-import { isNewGame } from '@/lib/homeToday';
+import { isNewGame, isUpdatedGame } from '@/lib/homeToday';
 import { useNow } from '@/lib/useNow';
 import AdSlot from '../AdSlot';
 import { useAuth } from '../AuthProvider';
 import { type GamePodium, useHallPodiums } from '../HallPodium';
 import { CATS, type Cat, MyRank, TopOne, inCat, pushRecent, useMe } from './homeData';
 import { homeClick } from './homeClick';
-import { NewBadge, Picture } from './HomeTiles';
+import { NewBadge, Picture, UpdateMark } from './HomeTiles';
 
 /** Cards per row once open (grid-cols-3 sm:4 md:5 xl:6), so an ad row lands between whole rows. */
 const COLS: [string, number][] = [['(min-width: 1280px)', 6], ['(min-width: 768px)', 5], ['(min-width: 640px)', 4]];
@@ -85,6 +85,7 @@ export default function HomeCatalogue({ games, pick }: { games: readonly Catalog
             <li data-play-game={g.id} className={open ? 'max-lg:[contain-intrinsic-size:auto_170px] max-lg:[content-visibility:auto]' : FOLD(i)}>
               <Link href={g.href} title={tc(g.id)} onClick={() => { pushRecent(g.href); homeClick('all', g.href); }} className="group block transition active:scale-95">
                 <Picture game={g} radius={open ? 'rounded-[20px]' : 'rounded-[24%]'} className="transition duration-300 group-hover:-translate-y-0.5">
+                  {isUpdatedGame(g.id, now) && <UpdateMark tag={open} className="left-1.5 top-1.5" />}
                   {open && <>
                     {isNewGame(g.id, now) && <NewBadge className="left-1.5 top-1.5" />}
                     {isHellNow(g.id) && <span title={t('hell')} className="absolute right-1.5 top-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#07060a] text-[#ff3355] ring-1 ring-[#ff3355]/60"><Skull size={10} /></span>}

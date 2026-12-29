@@ -1,5 +1,5 @@
 // The rebuilt home ("오늘 판", 2026-12-25): its switch, and the few facts it needs in code.
-import { GAMES, type CatalogGame, type GameId } from './gameCatalog';
+import type { CatalogGame, GameId } from './gameCatalog';
 import { STATS_ID } from './openRooms';
 
 /** The switch. false = the old home (HomeClient: HomeApp on phones, HomeWeb above), its header and its counter, as before. */
@@ -53,11 +53,26 @@ let lastChart: readonly string[] | undefined;
 export const rememberChart = (chart: readonly string[]) => { lastChart = chart; };
 export const knownChart = () => lastChart;
 
-/** 바로 한 판: where 혼자 풀기 and AI와 대전 lead. Fixed, so the target never changes under a finger. */
-export const QUICK: { solo: CatalogGame; ai: CatalogGame } = {
-  solo: GAMES.find((g) => g.id === 'slitherlink') ?? GAMES[0],
-  ai: GAMES.find((g) => g.id === 'wallgo2') ?? GAMES[0],
-};
+type HomeUpdate = { id: GameId; day: string; /** Its picture wears UPDATE and a border all over the home: redesign-size updates only. */ mark?: boolean; ko: string; en: string };
+/**
+ * 업데이트된 게임: the home's row of games that changed in a way worth coming back for (a new look, AI or mode), newest first.
+ * `day` is KST; an entry leaves by itself 14 days later. Not for new games (RELEASED has them) or for small fixes. One short
+ * line each: what is different now. The full note stays in gameUpdates.ts.
+ */
+const UPDATED: readonly HomeUpdate[] = [
+  { id: 'wallgo', day: '2026-12-30', mark: true, ko: '차지한 땅이 솟아올라요. 「1위\u00a0스타일」 AI도 등장', en: 'Your land rises, and a “No.\u00a01’s\u00a0style” AI joins' },
+  { id: 'wallgo2', day: '2026-12-30', mark: true, ko: '새 디자인에서 「1위\u00a0스타일」 AI와 붙어 보세요', en: 'A new look and a “No.\u00a01’s\u00a0style” AI to beat' },
+  { id: 'janggi', day: '2026-12-25', ko: '나무판 위에서 말이 미끄러지듯 움직여요', en: 'A wooden board, and pieces that glide' },
+  { id: 'heavy13', day: '2026-12-25', ko: '큐브가 쿵 내려앉고, 넘치면 무너져요', en: 'Cubes drop, settle and tumble over' },
+  { id: 'indianPoker', day: '2026-12-25', ko: '건 칩이 테이블 가운데에 쌓여요', en: 'Your bets pile up on a real-looking table' },
+];
+const updatedAt = (u: HomeUpdate) => Date.parse(`${u.day}T00:00:00+09:00`);
+/** The updates of the last 14 days. Before the clock is known (now = 0, the server HTML): as of the newest one's day, like newGames. */
+export const homeUpdates = (now: number) => { const at = now || Math.max(...UPDATED.map(updatedAt)); return UPDATED.filter((u) => at >= updatedAt(u) && at - updatedAt(u) < NEW_MS); };
+/** Does this game's picture wear UPDATE now? False until the clock is known, like isNewGame. */
+export const isUpdatedGame = (id: GameId, now: number) => now > 0 && homeUpdates(now).some((u) => u.id === id && u.mark);
+/** '12/30' */
+export const updateDay = (u: HomeUpdate) => `${Number(u.day.slice(5, 7))}/${Number(u.day.slice(8))}`;
 
 /** The header's 게임 찾기 asks the home to open its search (HomeToday listens): the header is on every page, the search is not. */
 export const HOME_SEARCH_EVENT = 'puzzlthink:home-search';

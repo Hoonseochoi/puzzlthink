@@ -39,3 +39,10 @@ export function Picture({ game, className = '', children, inset = 'inset-[7%]', 
 }
 
 export const NewBadge = ({ className = 'left-2 top-2' }: { className?: string }) => <span className={`absolute z-[1] rounded-full bg-[#e0362a] px-1.5 py-[3px] text-[9px] font-black leading-none tracking-[0.08em] text-white ${className}`}>NEW</span>;
+
+const UPDATE_SKIN = 'linear-gradient(120deg, #3ddc97, #2bb8ff)';
+/** A redesigned game's picture: a bright border and the UPDATE tag, in the colours of the 업데이트 button inside the games. Goes inside Picture. */
+export const UpdateMark = ({ tag = true, className = 'left-2 top-2' }: { tag?: boolean; className?: string }) => <>
+  <span aria-hidden className="pointer-events-none absolute inset-0 z-[1] rounded-[inherit]" style={{ padding: tag ? 4 : 3, background: UPDATE_SKIN, mask: 'linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)', WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)', WebkitMaskComposite: 'xor', maskComposite: 'exclude' }} />
+  {tag && <span className={`absolute z-[2] rounded-full px-1.5 py-[3px] text-[9px] font-black leading-none tracking-[0.06em] text-[#06231a] shadow-[0_2px_8px_rgba(6,35,26,.35)] ${className}`} style={{ background: UPDATE_SKIN }}>UPDATE</span>}
+</>;
