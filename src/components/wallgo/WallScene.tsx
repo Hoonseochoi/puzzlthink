@@ -1,8 +1,11 @@
 import type { PieceKind, PlayerId, Variant } from '@/lib/wallgo';
-import { SEATS } from '../wallgoTheme';
+import { seatsOf } from '../wallgoTheme';
+import { type WallLook, useWallLook } from './look';
 
-const S = 40, UP = 5; // a square, and how far closed land stands up
+const S = 40; // a square
 const GROUND = { 1: { base: '#8ba6ad', foot: '#5b6d72', tile: '#f3f6f3', groove: '#bccdce', wall: '#33444c', side: '#17242a' }, 2: { base: '#73757e', foot: '#4b4d53', tile: '#f9ddd2', groove: '#dc9f8c', wall: '#595d68', side: '#2b2e36' } } as const;
+
+const OLD_GROUND = { 1: { base: '#3a3e4a', foot: '#15171c', tile: '#2b2f39', groove: '#101217', wall: '#dfe4ee', side: '#7d8597' }, 2: { base: '#7a7d85', foot: '#4b4d53', tile: '#e79b8a', groove: '#b9695a', wall: '#45484f', side: '#26282d' } } as const;
 
 type At = [col: number, row: number];
 export type SceneSpec = {
@@ -16,12 +19,15 @@ export type SceneSpec = {
 
 /** A small corner of the board drawn still, in the game's own look, for the tutorial. */
 export default function WallScene({ variant, spec, width = 210 }: { variant: Variant; spec: SceneSpec; width?: number }) {
-  return <svg aria-hidden viewBox={`-10 -10 ${spec.cols * S + 20} ${spec.rows * S + 28}`} style={{ width, maxWidth: '100%', height: 'auto' }}><SceneArt variant={variant} spec={spec} /></svg>;
+  const look = useWallLook();
+  return <svg aria-hidden viewBox={`-10 -10 ${spec.cols * S + 20} ${spec.rows * S + 28}`} style={{ width, maxWidth: '100%', height: 'auto' }}><SceneArt variant={variant} spec={spec} look={look} /></svg>;
 }
 
 /** The drawing on its own, 40 units a square (the home card puts it in its own frame). */
-export function SceneArt({ variant, spec }: { variant: Variant; spec: SceneSpec }) {
-  const g = GROUND[variant], seats = SEATS[variant], W = spec.cols * S, H = spec.rows * S;
+export function SceneArt({ variant, spec, look = 'new' }: { variant: Variant; spec: SceneSpec; look?: WallLook }) {
+  // how far closed land and walls stand up: the old look is flat
+  const old = look === 'old', UP = old ? 0 : 5, TALL = old ? 1 : 7;
+  const g = (old ? OLD_GROUND : GROUND)[variant], seats = seatsOf(variant, look), W = spec.cols * S, H = spec.rows * S;
   const raised = new Set(spec.land?.flatMap(([, cells]) => cells.map((c) => c.join())));
   return (
     <>
@@ -31,8 +37,8 @@ export function SceneArt({ variant, spec }: { variant: Variant; spec: SceneSpec 
       {Array.from({ length: spec.cols * spec.rows }, (_, i) => <rect key={i} x={(i % spec.cols) * S + 1.5} y={Math.floor(i / spec.cols) * S + 1.5} width={S - 3} height={S - 3} rx={1.5} fill={g.tile} />)}
       {spec.land?.map(([p, cells]) => (
         <g key={p}>
-          {cells.map(([c, r]) => <rect key={`s${c}${r}`} x={c * S} y={r * S} width={S} height={S} fill={seats[p]} style={{ filter: 'brightness(.62)' }} />)}
-          {cells.map(([c, r]) => <rect key={`t${c}${r}`} x={c * S} y={r * S - UP} width={S + 0.4} height={S + 0.4} fill={seats[p]} />)}
+          {!old && cells.map(([c, r]) => <rect key={`s${c}${r}`} x={c * S} y={r * S} width={S} height={S} fill={seats[p]} style={{ filter: 'brightness(.62)' }} />)}
+          {cells.map(([c, r]) => <rect key={`t${c}${r}`} x={c * S} y={r * S - UP} width={S + 0.4} height={S + 0.4} fill={seats[p]} opacity={old ? 0.42 : undefined} />)}
         </g>
       ))}
       {spec.paths?.map(({ by, via }, i) => (
@@ -44,7 +50,7 @@ export function SceneArt({ variant, spec }: { variant: Variant; spec: SceneSpec 
       {spec.walls?.map(({ d, at: [c, r], by, gone }, i) => {
         const v = d === 'v', x = c * S - 4, y = r * S - 4, w = v ? 8 : S + 8, h = v ? S + 8 : 8, top = by === undefined ? g.wall : seats[by];
         if (gone) return <rect key={i} x={x + 1} y={y} width={w - 2} height={h - 1} rx={2} fill="none" stroke={g.wall} strokeWidth={2} strokeDasharray="4 4" />;
-        return <g key={i}><rect x={x} y={y - 1} width={w} height={h} rx={2} fill={by === undefined ? g.side : top} style={by === undefined ? undefined : { filter: 'brightness(.55)' }} /><rect x={x} y={y - 7} width={w} height={h} rx={2} fill={top} /></g>;
+        return <g key={i}><rect x={x} y={y - 1} width={w} height={h} rx={2} fill={by === undefined ? g.side : top} style={by === undefined ? undefined : { filter: 'brightness(.55)' }} /><rect x={x} y={y - TALL} width={w} height={h} rx={2} fill={top} /></g>;
       })}
       {spec.pieces?.map(([p, c, r, kind], i) => {
         const x = (c + 0.5) * S, y = (r + 0.5) * S - (raised.has(`${c},${r}`) ? UP : 0), sq = kind === 'square';

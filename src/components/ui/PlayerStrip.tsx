@@ -42,8 +42,8 @@ export default function PlayerStrip({ players, me = null, ai, tone = 'dark', pla
       {list.map((p, i) => (
         <span key={`${p.seat}-${i}`} className="contents">
           {i > 0 && (list.length === 2
-            ? <span className="shrink-0 px-0.5 font-mono text-[10px] font-black tracking-[0.12em] text-white/35">VS</span>
-            : <span className="h-1 w-1 shrink-0 rounded-full bg-white/20" />)}
+            ? <span className={`shrink-0 px-0.5 font-mono text-[10px] font-black tracking-[0.12em] ${light ? 'text-black/50' : 'text-white/35'}`}>VS</span>
+            : <span className={`h-1 w-1 shrink-0 rounded-full ${light ? 'bg-black/25' : 'bg-white/20'}`} />)}
           <PlayerPlate name={p.name} mine={p.mine} ai={p.ai} light={light} meLabel={t('me')} />
         </span>
       ))}

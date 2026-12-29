@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl';
 import { Hammer } from 'lucide-react';
 import { BOARD_SIZE, type Direction, type MoveOption, type Piece, type PlayerId, type Variant, DIRECTIONS, getWallOptions } from '@/lib/wallgo';
 import { usePieceMotion } from '../ui/pieceMotion';
-import { SEATS } from '../wallgoTheme';
+import { seatsOf } from '../wallgoTheme';
+import { useWallLook } from './look';
 import WallPiece from './WallPiece';
 import { type Turn, regionsOf, wallAt } from './turns';
 
@@ -31,7 +32,7 @@ export default function WallBoard({ variant, pieces, walls, owners, turns, turn 
   const t = useTranslations('WallGo');
   const grid = useRef<HTMLDivElement>(null);
   usePieceMotion(grid, pieces.map((p) => ({ id: p.id, cell: p.row * N + p.col })));
-  const seats = SEATS[variant];
+  const look = useWallLook(), seats = seatsOf(variant, look);
   const last = turns.at(-1);
   // Which step of its wave each square came up on, from the turn that closed it.
   const steps = useMemo(() => { const m = new Map<string, number>(); for (const x of turns) for (const g of x.gained) m.set(g.cell, g.step); return m; }, [turns]);
@@ -42,7 +43,7 @@ export default function WallBoard({ variant, pieces, walls, owners, turns, turn 
   const fell = last?.broken ? wallAt(last.broken) : null;
 
   return (
-    <div ref={frameRef} data-focus-board={frameRef ? '' : undefined} data-v={variant} data-turn={turn ?? undefined} className={`wgl-board ${className}`}
+    <div ref={frameRef} data-focus-board={frameRef ? '' : undefined} data-v={variant} data-look={look} data-turn={turn ?? undefined} className={`wgl-board ${className}`}
       style={{ '--p0': seats[0], '--p1': seats[1], '--p2': seats[2], '--me': seats[play?.me ?? 0] } as CSSProperties}>
       <div className="wgl-field">
         <div aria-hidden className="wgl-floor" />

@@ -25,7 +25,8 @@ import { RoomPieces } from './PieceStone';
 import WallPiece from './wallgo/WallPiece';
 import WallResult from './wallgo/WallResult';
 import WallTable, { WallPage, WallTools } from './wallgo/WallTable';
-import { WALLGO_ACCENT } from './wallgoTheme';
+import { LookCard, useWallLook } from './wallgo/look';
+import { accentOf, groundOf } from './wallgoTheme';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import PlayerStrip, { roomPlayers } from './ui/PlayerStrip';
@@ -33,6 +34,7 @@ import { useChatStatus } from '@/hooks/useChatStatus';
 
 export default function WallGoRoom({ code, variant = 1 }: { code: string; variant?: Variant }) {
   const t = useTranslations('WallGoOnline');
+  const old = useWallLook() === 'old';
   const tw = useTranslations('WallGo');
   const tc = useTranslations('Common');
   const locale = useLocale();
@@ -163,14 +165,14 @@ export default function WallGoRoom({ code, variant = 1 }: { code: string; varian
 
   return (
     <RoomPieces seats={state?.seats} me={mySeat}><WallPage variant={variant}>
-      <RoomAlerts alerts={alerts} accent={WALLGO_ACCENT[variant]} joinText={(name) => t('joined', { name })} leaveText={(name) => t('left', { name })} />
+      <RoomAlerts alerts={alerts} accent={accentOf(variant, old ? 'old' : 'new')} joinText={(name) => t('joined', { name })} leaveText={(name) => t('left', { name })} />
       <header className="wgl-head">
         <Link href={PATH} className="wgl-back" aria-label={tc(GAME)}><ArrowLeft size={17} /></Link>
         <strong className="wgl-name">{tc(GAME)}</strong>
         <span className="wgl-sub hidden sm:inline">{mode ? `${mode.id === 'two' ? '1:1' : '1:1:1'} · ` : ''}{code.toUpperCase()}</span>
-        <div className="wgl-tools"><GameMusic game={GAME} playing={running} dark={false} /><WallTools /><GameUpdates game={GAME} /><BugReport dark={false} /><StoneIconToggle tight dark={false} /><LanguageSwitcher compact /></div>
+        <div className="wgl-tools"><GameMusic game={GAME} playing={running} dark={old} /><WallTools /><GameUpdates game={GAME} /><BugReport dark={old} /><StoneIconToggle tight dark={old} /><LanguageSwitcher compact /></div>
       </header>
-      <PlayerStrip players={roomPlayers(state)} me={mySeat} tone="light" />
+      <PlayerStrip players={roomPlayers(state)} me={mySeat} tone={old ? 'dark' : 'light'} />
 
       {notice && <div className="wgl-notice"><WifiOff size={15} className="shrink-0" />{notice}</div>}
 
@@ -186,7 +188,7 @@ export default function WallGoRoom({ code, variant = 1 }: { code: string; varian
               <div className="wgl-card">
                 <h2>{t('inviteTitle')}</h2>
                 <p className="wgl-hint">{t('inviteDesc', { count: mode.players.length - 1 })}</p>
-                <InviteCode code={code} host={me?.name} url={shareUrl} tone="light" />
+                <InviteCode code={code} host={me?.name} url={shareUrl} tone={old ? 'dark' : 'light'} />
                 <div className="wgl-row mt-3">
                   <span className="wgl-field-in">{shareUrl}</span>
                   <button type="button" onClick={copyLink} className="wgl-btn">{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? t('copied') : t('copy')}</button>
@@ -217,7 +219,7 @@ export default function WallGoRoom({ code, variant = 1 }: { code: string; varian
               {mySeat === null && <p className="wgl-notice"><Eye size={15} />{t('spectating')}</p>}
             </div>
           )}
-          <PlayAreaAd grid tone="light" bar="var(--bg)" />
+          <PlayAreaAd grid tone={old ? 'dark' : 'light'} bar={groundOf(variant, old ? 'old' : 'new')} />
 
           <aside className="wgl-side">
             <section className="wgl-card">
@@ -238,6 +240,7 @@ export default function WallGoRoom({ code, variant = 1 }: { code: string; varian
                 })}
               </ul>
             </section>
+            <LookCard />
             <section className="wgl-card"><h2>{tw('howToPlay')}</h2><WallRules keys={mode.id === 'two' ? DUEL_RULES : SOLO_RULES} word={tv} /></section>
             {state.log.length > 0 && <section className="wgl-card wgl-log"><h2>{tw('matchLog')}</h2><ul>{state.log.slice(0, 6).map((entry, index) => <li key={`${state.v}-${index}`}>{logLine(entry)}</li>)}</ul></section>}
           </aside>

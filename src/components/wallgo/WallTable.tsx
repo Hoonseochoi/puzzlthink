@@ -8,8 +8,9 @@ import { type Direction, type GameMode, type MoveOption, type Piece, type PieceK
 import type { ReplayPlayer } from '@/hooks/useReplayFrames';
 import { ReplayControls, ReplayHeader } from '../ui/ReplayBar';
 import { accentVars } from '../ui/gameUi';
-import { SEATS, WALLGO_ACCENT } from '../wallgoTheme';
+import { accentOf, seatsOf } from '../wallgoTheme';
 import { LAND_AT, LAND_STEP, playBreak, playLand, playStep, playWall, setFeel, useCanBuzz, useFeel } from './feel';
+import { LookSwitch, useWallLook } from './look';
 import { type Frame, type Turn, readTurns, wallAt } from './turns';
 import WallBoard from './WallBoard';
 import WallPiece from './WallPiece';
@@ -21,15 +22,16 @@ export const fillTime = (turn?: Turn) => LAND_AT + lastStep(turn) * LAND_STEP;
 
 /** The page around a game of 벽바둑 (variant 1) or 벽바둑 II (2): its ground, its seat colours and its accent. */
 export function WallPage({ variant, children }: { variant: Variant; children: ReactNode }) {
-  const [p0, p1, p2] = SEATS[variant];
-  return <div className="wgl" data-v={variant} style={{ ...accentVars(WALLGO_ACCENT[variant]), '--p0': p0, '--p1': p1, '--p2': p2 } as CSSProperties}>{children}</div>;
+  const look = useWallLook(), [p0, p1, p2] = seatsOf(variant, look);
+  return <div className="wgl" data-v={variant} data-look={look} style={{ ...accentVars(accentOf(variant, look)), '--p0': p0, '--p1': p1, '--p2': p2 } as CSSProperties}>{children}</div>;
 }
 
-/** The switches for the board's own sounds and, on phones that can, its buzz. */
+/** The switches for the look, the board's own sounds and, on phones that can, its buzz. */
 export function WallTools() {
   const t = useTranslations('WallGo');
   const sound = useFeel('sound'), buzz = useFeel('buzz'), canBuzz = useCanBuzz();
   return <>
+    <LookSwitch />
     <button type="button" onClick={() => setFeel('sound', !sound)} aria-pressed={sound} aria-label={t(sound ? 'soundOff' : 'soundOn')} title={t(sound ? 'soundOff' : 'soundOn')}>{sound ? <Volume2 /> : <VolumeX />}</button>
     {canBuzz && <button type="button" onClick={() => setFeel('buzz', !buzz)} aria-pressed={buzz} aria-label={t(buzz ? 'buzzOff' : 'buzzOn')} title={t(buzz ? 'buzzOff' : 'buzzOn')}>{buzz ? <Vibrate /> : <VibrateOff />}</button>}
   </>;
@@ -82,7 +84,7 @@ export type WallTableProps = {
  */
 export default function WallTable(p: WallTableProps) {
   const t = useTranslations('WallGo');
-  const boardRef = useRef<HTMLDivElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null), flat = useWallLook() === 'old'; // the old look's board stands still
   const { mode, me, replay } = p, replaying = !!replay, at = replay?.at ?? 0;
 
   const allTurns = useMemo(() => readTurns(p.frames, mode), [p.frames, mode]);
@@ -109,12 +111,12 @@ export default function WallTable(p: WallTableProps) {
       playWall(own);
       if (turn.gained.length) playLand(lastStep(turn), over);
       const el = boardRef.current, w = wallAt(turn.wall);
-      if (el?.animate && !still()) {
+      if (el?.animate && !flat && !still()) {
         const push = w.dir === 'v' ? [turn.to.col < w.col ? 1 : -1, 0] : [0, turn.to.row < w.row ? 1 : -1], far = own ? 4 : 2.5;
         el.animate([{ transform: 'none' }, { transform: `translate(${push[0] * far}px, ${push[1] * far}px)`, offset: 0.25 }, { transform: `translate(${-push[0]}px, ${-push[1]}px)`, offset: 0.6 }, { transform: 'none' }], { duration: 260, delay: 90, easing: 'ease-out' });
       }
     } else if (placed > was.placed || (moved && moved !== was.moved)) playStep();
-  }, [game, count, placed, moved, allTurns, over, replaying, me]);
+  }, [game, count, placed, moved, allTurns, over, replaying, me, flat]);
 
   const each = mode.totalPieces / mode.players.length;
   const urgent = mine && p.clock && p.seconds <= 15;

@@ -254,3 +254,48 @@
   :is(.wgl, .wgl-board) *, :is(.wgl, .wgl-board) *::before, :is(.wgl, .wgl-board) *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
   .wgl .wgl-note { animation-duration: 2.4s !important; }
 }
+
+/* ── the look before 12/30, for players who chose it (look.tsx): dark page, flat board, plain tints ── */
+:is(.wgl, .wgl-board)[data-look="old"] { --up: 0cqw; --rise: 0cqw; --t: 1.5cqw; --bg: #0b0b0e; --ink: #e6e9f0; --dim: #a2a9b8; --panel: #17181f; --line: #2c2f3a; --rimbg: #15161b; }
+.wgl[data-look="old"] { background: radial-gradient(ellipse 70% 45% at 50% 18%, rgba(120, 110, 150, .22), transparent 70%), radial-gradient(ellipse 60% 40% at 50% 105%, rgba(140, 18, 30, .22), transparent 70%), var(--bg); }
+.wgl[data-look="old"] .wgl-head [data-testid="tower-clock"]:not(.animate-pulse) { background: #2b2415; }
+.wgl[data-look="old"] .wgl-seat[data-on] { background: color-mix(in srgb, var(--c) 24%, var(--panel)); box-shadow: inset 0 0 0 1.5px var(--c); transform: none; }
+.wgl[data-look="old"] :is(.wgl-card, .wgl-result) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09); }
+.wgl[data-look="old"] .wgl-field-in { background: #0b0b0e; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.wgl[data-look="old"] .wgl-dot[data-on] { border-color: #37c07c; background: #37c07c; }
+.wgl[data-look="old"] .wgl-time[data-urgent] { color: #ff5a68; }
+
+.wgl-board[data-look="old"] { --ink: #f1f4fa; padding: 9px; border-radius: 8px; background: linear-gradient(145deg, #23262f, #0c0d11 45%, #181a21); box-shadow: 0 0 0 1.5px #7d8597, 0 18px 40px rgba(0, 0, 0, .6); }
+.wgl-board[data-look="old"][data-v="2"] { background: linear-gradient(145deg, #8b8e96, #5f626a 55%, #74777f); box-shadow: 0 0 0 1.5px #9a9da4, 0 18px 40px rgba(0, 0, 0, .6); }
+.wgl-key .wgl-board[data-look="old"] { padding: 4px; }
+.wgl-board[data-look="old"] .wgl-floor { --l: rgba(0, 0, 0, .55); --h: rgba(255, 255, 255, .08); border-radius: 3px; background: linear-gradient(90deg, var(--l) .4cqw, var(--h) .4cqw .7cqw, transparent .7cqw) -.2cqw 0 / var(--sq) 100%, linear-gradient(var(--l) .4cqw, var(--h) .4cqw .7cqw, transparent .7cqw) 0 -.2cqw / 100% var(--sq), radial-gradient(circle at 32% 18%, #363b48, #23262f 48%, #191b22); }
+.wgl-board[data-look="old"][data-v="2"] .wgl-floor { --l: rgba(150, 72, 58, .6); --h: rgba(255, 255, 255, .22); background: linear-gradient(90deg, var(--l) .4cqw, var(--h) .4cqw .7cqw, transparent .7cqw) -.2cqw 0 / var(--sq) 100%, linear-gradient(var(--l) .4cqw, var(--h) .4cqw .7cqw, transparent .7cqw) 0 -.2cqw / 100% var(--sq), radial-gradient(circle at 32% 18%, #f3b3a3, #e79b8a 50%, #d98876); }
+.wgl-board[data-look="old"] .wgl-land { background: color-mix(in srgb, var(--c) 30%, transparent); box-shadow: none; transform: none; animation: wglFade .35s ease-out both; }
+.wgl-board[data-look="old"][data-v="2"] .wgl-land { background: color-mix(in srgb, var(--c) 52%, transparent); }
+.wgl-board[data-look="old"] .wgl-cell[data-own] .wgl-pc { translate: none; }
+.wgl-board[data-look="old"] .wgl-count { margin-top: 0; color: rgba(255, 255, 255, .9); font-size: 6cqw; }
+.wgl-board[data-look="old"][data-v="2"] .wgl-count { color: #2c1210; }
+/* walls: bright steel on slate, dark steel on the coral; the last one wears a thin line of its player's colour */
+.wgl-board[data-look="old"] .wgl-wall b { background: linear-gradient(#f1f4fa, #9aa2b4); box-shadow: 0 0 1.4cqw rgba(200, 210, 230, .35); transform: none; }
+.wgl-board[data-look="old"] .wgl-wall[data-dir="v"] b { background: linear-gradient(90deg, #f1f4fa, #9aa2b4); }
+.wgl-board[data-look="old"][data-v="2"] .wgl-wall b { background: #33353b; box-shadow: 0 .3cqw .7cqw rgba(0, 0, 0, .4); }
+.wgl-board[data-look="old"] .wgl-wall b::after, .wgl-board[data-look="old"] .wgl-wall[data-new]::after { content: none; }
+.wgl-board[data-look="old"] .wgl-wall[data-new] b { box-shadow: 0 0 0 .45cqw var(--c), 0 0 1.8cqw var(--c); animation: wglGrow .25s ease-out; }
+@keyframes wglGrow { from { opacity: 0; transform: scale(.4); } }
+.wgl-board[data-look="old"] .wgl-ghost b { inset: 0; background: var(--me); opacity: .85; box-shadow: 0 0 0 .35cqw #0b0b0e; }
+.wgl-board[data-look="old"] .wgl-ghost[data-aim] b { opacity: 1; transform: none; box-shadow: 0 0 0 .5cqw #0b0b0e, 0 0 3cqw .6cqw var(--me); }
+.wgl-board[data-look="old"] .wgl-rubble i { background: #aab2c4; }
+/* pieces: the plain disc; a player's own icon keeps a thin rim, which says whose it is */
+:is(.wgl, .wgl-board)[data-look="old"] .wgl-stone::before { content: none; }
+:is(.wgl, .wgl-board)[data-look="old"] .wgl-stone { box-shadow: 0 3px 8px rgba(0, 0, 0, .45); }
+:is(.wgl, .wgl-board)[data-look="old"] .wgl-pc:has(.wgl-stone > svg) .wgl-rim { display: none; }
+.wgl-board[data-look="old"] .wgl-pc:is([data-can], [data-on])::after { inset: -11%; border-width: .5cqw; opacity: .8; }
+.wgl-board[data-look="old"] .wgl-pc[data-on]::after { inset: -13%; border-width: .8cqw; opacity: 1; }
+.wgl-board[data-look="old"] .wgl-pc:not(:has(.wgl-stone > svg)):is([data-can], [data-on])::after { inset: -20%; }
+.wgl-board[data-look="old"] .wgl-spot { width: 14%; border-radius: 0; background: rgba(255, 255, 255, .2); rotate: 45deg; }
+.wgl-board[data-look="old"][data-v="2"] .wgl-spot { background: rgba(60, 20, 14, .3); }
+.wgl-board[data-look="old"] .wgl-dest:not([data-stay], [data-break]) { border: 0; background: rgba(255, 255, 255, .07); inset: 3%; border-radius: 6%; }
+.wgl-board[data-look="old"] .wgl-dest:not([data-stay], [data-break])::after { width: 30%; border: .5cqw solid #0b0b0e; border-radius: 0; background: #dfe4ee; rotate: 45deg; }
+.wgl-board[data-look="old"] .wgl-dest[data-stay] { border-color: #dfe4ee; border-radius: 50%; border-width: .6cqw; }
+.wgl-board[data-look="old"] .wgl-hammer span { border-color: #0b0b0e; background: #ffd166; color: #1a1408; }
+.wgl-board[data-look="old"] .wgl-hammer[aria-pressed="true"] span { border-color: #ffd166; background: #e0283a; color: #fff; }

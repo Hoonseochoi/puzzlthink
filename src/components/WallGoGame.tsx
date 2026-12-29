@@ -45,6 +45,8 @@ import WallGoStyleScene, { type StyleScene } from './WallGoStyleScene';
 import { MyPieces } from './PieceStone';
 import WallGoTutorial from './WallGoTutorial';
 import { ReplayButton } from './ui/ReplayBar';
+import { groundOf } from './wallgoTheme';
+import { LookCard, useWallLook } from './wallgo/look';
 import WallResult from './wallgo/WallResult';
 import WallTable, { WallPage, WallTools } from './wallgo/WallTable';
 import GameUpdates from '@/components/GameUpdates';
@@ -62,6 +64,7 @@ type MatchRecord = { id: number; won: boolean; score: number; difficulty: AiDiff
 /** 벽바둑 (variant 1) and 벽바둑 II (variant 2) vs AI. II: square/round pieces, no staying put, the wall break crosses a wall on the path. */
 export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
   const t = useTranslations('WallGo');
+  const old = useWallLook() === 'old';
   const tc = useTranslations('Common');
   // 퍼즐의 탑 floor: always the 1:1 AI game (the only mode with 매우 어려움) at the floor's level, nothing saved or chosen.
   const tower = useTowerPlay();
@@ -393,12 +396,12 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
         <TowerActions>
           <div className="wgl-tools">
             <button type="button" onClick={() => setShowTutorial(true)} aria-label={t('howToPlay')} title={t('howToPlay')}><BookOpen /></button>
-            <GameMusic game={GAME} playing={phase !== 'finished'} dark={false} /><WallTools /><GameUpdates game={GAME} /><BugReport dark={false} /><StoneIconToggle tight dark={false} /><LanguageSwitcher compact />
+            <GameMusic game={GAME} playing={phase !== 'finished'} dark={old} /><WallTools /><GameUpdates game={GAME} /><BugReport dark={old} /><StoneIconToggle tight dark={old} /><LanguageSwitcher compact />
           </div>
           <button type="button" onClick={() => resetGame()} className="wgl-new" aria-label={t('playAgain')} title={t('playAgain')}><RotateCcw /></button>
         </TowerActions>
       </header>
-      <PlayerStrip me={0} tone="light" players={mode.players.map((seat) => ({ seat, name: seat === 0 ? '' : playerNames[seat], ai: seat !== 0 }))} />
+      <PlayerStrip me={0} tone={old ? 'dark' : 'light'} players={mode.players.map((seat) => ({ seat, name: seat === 0 ? '' : playerNames[seat], ai: seat !== 0 }))} />
 
       <main className="wgl-main">
         <WallTable
@@ -409,7 +412,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
           onCell={handleCellClick} onWall={placeHumanWall} onBreak={(key) => setPendingBreak((current) => (current === key ? null : key))}
           frames={frames} replay={replaying ? replay : null} caption={replay.at === 0 ? tc('replayStart') : frame?.caption} onReplayClose={() => setReplaying(false)}
         />
-        <PlayAreaAd grid tone="light" bar="var(--bg)" />
+        <PlayAreaAd grid tone={old ? 'dark' : 'light'} bar={groundOf(variant, old ? 'old' : 'new')} />
 
         <aside className="wgl-side">
           {!tower && <section className="wgl-card" data-focus-hide={begun ? '' : undefined}>
@@ -423,6 +426,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
               {modeId === 'two' && DUEL_LEVELS.map(({ level, hint, ...more }) => <button key={level} type="button" data-row="" aria-pressed={difficulty === level} onClick={() => resetGame(level)}>{levelName(level)}<small>{tv(hint)}</small>{'about' in more && <small>{tv(more.about)}</small>}</button>)}
             </div>
           </section>}
+          <LookCard />
           <section className="wgl-card" data-focus-hide><h2>{t('howToPlay')}</h2><WallRules keys={modeId === 'two' ? DUEL_RULES : SOLO_RULES} word={tv} /></section>
           {!tower && <section className="wgl-card" data-focus-hide>
             <h2>{t('record')}</h2>

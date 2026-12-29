@@ -1831,6 +1831,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '벽바둑', en: 'Wall Go' },
     items: [
       {
+        date: '12/30', icon: Palette,
+        ko: { title: '예전 디자인도 고를 수 있어요', desc: '위쪽 팔레트 버튼이나 「디자인」 카드에서 새 디자인과 예전 디자인을 바꿔요. 두는 중에도 바뀌고, 고른 디자인은 이 기기에 저장돼요. 벽바둑과 벽바둑 II에 함께 적용돼요.' },
+        en: { title: 'The classic look is back as a choice', desc: 'Switch between the new and the classic look with the palette button at the top or the “Look” card, even mid-game. Your choice is kept on this device for both Wall Go and Wall Go II.' },
+      },
+      {
         date: '12/30', icon: Crown,
         ko: { title: '「1위 스타일」 AI와 둘 수 있어요', desc: '1:1 난이도에 「1위 스타일」이 생겼어요. 매우 어려움 AI를 가장 많이 이긴 플레이어의 버릇을 배운 AI예요. 초반부터 말에 붙어 길을 막고 하나씩 가둬요. 판이 끝나면 스타일대로 둔 장면도 하나 보여 드려요.' },
         en: { title: 'Play the “No. 1’s style” AI', desc: 'A new 1:1 difficulty that learned the habits of the player with the most wins over the Very Hard AI. It closes in early and shuts your pieces in one by one. After the game you also see one moment in its style.' },
@@ -1880,6 +1885,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   wallgo2: {
     name: { ko: '벽바둑 II', en: 'Wall Go II' },
     items: [
+      {
+        date: '12/30', icon: Palette,
+        ko: { title: '예전 디자인도 고를 수 있어요', desc: '위쪽 팔레트 버튼이나 「디자인」 카드에서 새 디자인과 예전 디자인을 바꿔요. 두는 중에도 바뀌고, 고른 디자인은 이 기기에 저장돼요. 벽바둑과 벽바둑 II에 함께 적용돼요.' },
+        en: { title: 'The classic look is back as a choice', desc: 'Switch between the new and the classic look with the palette button at the top or the “Look” card, even mid-game. Your choice is kept on this device for both Wall Go and Wall Go II.' },
+      },
       {
         date: '12/30', icon: Crown,
         ko: { title: '「1위 스타일」 AI와 둘 수 있어요', desc: '1:1 난이도에 「1위 스타일」이 생겼어요. 어려움 AI를 가장 많이 이긴 플레이어의 버릇을 배운 AI예요. 초반부터 말 옆에 붙어 앞에 벽을 세우며 움직일 자리를 줄여요. 판이 끝나면 스타일대로 둔 장면도 하나 보여 드려요.' },
