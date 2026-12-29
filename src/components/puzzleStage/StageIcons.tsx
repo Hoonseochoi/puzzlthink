@@ -6,10 +6,10 @@
 //   st-{음반}  A on an album's hard chart: a stone made of that album, its record sliding out behind it
 // The composer's icon (someone whose song became an album) is not here and keeps the notes, pens and sheet music for itself.
 // A new album: its id in STAGE_ALBUM_TIERS and its colours in RAMPS, a branch in the drawing, its words in the messages (st_, stLine_, stDesc_), a
-// migration (copy 20280101006000_stage_never_end.sql). scripts/stage/check.ts says so if one is missing.
+// migration (copy 20280101006100_stage_knock_knock.sql). scripts/stage/check.ts says so if one is missing.
 // This file is drawn all over the site, so it must not import songs.ts (every chart would come with it).
 export const STAGE_GRADE_TIERS = ['debut', '5b', '5a', '5s'] as const;
-export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end'] as const;
+export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock'] as const;
 export const STAGE_TIERS = [...STAGE_GRADE_TIERS, ...STAGE_ALBUM_TIERS] as const;
 export type StageTier = (typeof STAGE_TIERS)[number];
 export const isStageTier = (s: string): s is StageTier => (STAGE_TIERS as readonly string[]).includes(s);
@@ -21,7 +21,7 @@ const RAMPS: Record<StageTier, Ramp> = {
   debut: ['#d9ffe9', '#35c98e', '#0b6148'], '5b': ['#ffd2bd', '#ff7a4d', '#a3300f'], '5a': ['#c8f0ff', '#2f8cff', '#0b2f9c'], '5s': ['#fffbe0', '#ffc93c', '#b06400'],
   'orange-summer': ['#ffe9a0', '#ff9a3d', '#d4451a'], 'velocity-of-hammer': ['#7d7a9c', '#2b2840', '#0a0812'], 'our-galaxy': ['#f6ecff', '#b89bff', '#5a3ac0'],
   'puzzle-panic': ['#ffb3ba', '#f0263f', '#7d0418'], 'kings-gambit': ['#e6f5ff', '#3f8fe0', '#0c2a66'],
-  'stage-never-end': ['#ffd0f4', '#e83cc0', '#6a0f8a'],
+  'stage-never-end': ['#ffd0f4', '#e83cc0', '#6a0f8a'], 'knock-knock': ['#fff0f6', '#ff9cc4', '#c4286a'],
 };
 const n = (v: number) => Math.round(v * 10) / 10;
 const star = (x: number, y: number, r: number, thin = 0.24) => `M${x} ${n(y - r)} L${n(x + r * thin)} ${n(y - r * thin)} L${n(x + r)} ${y} L${n(x + r * thin)} ${n(y + r * thin)} L${x} ${n(y + r)} L${n(x - r * thin)} ${n(y + r * thin)} L${n(x - r)} ${y} L${n(x - r * thin)} ${n(y - r * thin)} Z`;
@@ -171,6 +171,23 @@ export function StageIconStone({ id, name, size, tier }: { id: string; name: str
             <path d="M12 -4 Q21 -11 14 -14 Q5 -16 -2 -10 Q-13 -17 -21 -10 Q-27 0 -21 10 Q-13 17 -2 10 Q5 16 14 14 Q21 11 12 4 Z" fill="#8a4bff" stroke={K} strokeWidth="2.5" strokeLinejoin="round" /><path d="M-19 -7 Q-13 -12 -6 -8.6" fill="none" stroke="#dcc8ff" strokeWidth="2.6" strokeLinecap="round" /><path d="M-11 0 H16" stroke="#fff" strokeWidth="1.6" /><path d="M-11 -5 V5 M-3 -4.6 V4.6 M5 -4.6 V4.6" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
           </g>
           <path d="M9 34 L2 29 M16 24 L11 15 M28 18 L27 9" stroke="#ff4fc8" strokeWidth="3.6" strokeLinecap="round" />
+        </>
+      ) : tier === 'knock-knock' ? (
+        <>
+          <Record label="#ff8dbd" line="#86e4c6" />
+          {/* the mint door, ajar on the right */}
+          <path d="M77 9 L99 3 V97 L77 91 Z" fill="#86e4c6" stroke={K} strokeWidth="2.4" strokeLinejoin="round" /><path d="M82 17 L94 14 V40 L82 40 Z M82 62 L94 63 V87 L82 84 Z" fill="#5fc9a8" stroke="#23705c" strokeWidth="1.8" strokeLinejoin="round" />
+          <g transform="translate(-8 5)">
+            {stone}{shine(0.95)}
+            <Eyes y={51} gap={11} /><circle cx="31.4" cy="67" r="4.4" fill="#ff4f8f" opacity=".6" /><circle cx="68.6" cy="67" r="4.4" fill="#ff4f8f" opacity=".6" /><path d="M43.6 67 Q50 77 56.4 67 Z" fill="#7a1440" stroke={K} strokeWidth="2.4" strokeLinejoin="round" />
+            {/* a lavender ribbon */}
+            <g transform="translate(35 25) rotate(-24)"><path d="M0 0 Q-9 -13 -17 -8 Q-20 0 -17 8 Q-9 12 0 0 Z M0 0 Q9 -13 17 -8 Q20 0 17 8 Q9 12 0 0 Z" fill="#c9a8ff" stroke={K} strokeWidth="2.3" strokeLinejoin="round" /><circle r="4.6" fill="#efe2ff" stroke={K} strokeWidth="2.2" /></g>
+          </g>
+          {/* the hand that knocks */}
+          <circle cx="75" cy="50" r="8.6" fill="#ffc4dc" stroke={K} strokeWidth="2.4" /><path d="M76 45.4 h4 M77 50 h4.4 M76 54.6 h4" stroke={K} strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M73 36 L70 29 M81 35 L82 27 M88 40 L94 34" stroke={K} strokeWidth="6.4" strokeLinecap="round" /><path d="M73 36 L70 29 M81 35 L82 27 M88 40 L94 34" stroke="#ffe27a" strokeWidth="3.2" strokeLinecap="round" />
+          {/* the door knob and its heart */}
+          <circle cx="86" cy="66" r="4.8" fill={GOLD} stroke={K} strokeWidth="2" /><path d="M86 71 V76" stroke={K} strokeWidth="2" /><path d="M86 92 Q74 83 77.4 77.4 Q82 72.6 86 78.4 Q90 72.6 94.6 77.4 Q98 83 86 92 Z" fill="#ff4f9a" stroke={K} strokeWidth="2.2" strokeLinejoin="round" /><path d="M81 79.4 l1.6 -1" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
         </>
       ) : (
         <>
