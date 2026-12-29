@@ -45,14 +45,14 @@ export default function StagePopular({ onOpen }: { onOpen: (s: Song) => void }) 
               <span className="relative min-w-0 flex-1">
                 <span className="flex items-baseline gap-2.5"><b className="text-5xl font-black italic leading-none">1</b><Move n={r.move} light /></span>
                 <b className="mt-2 block truncate text-lg font-black leading-tight">{nameOf(s, ko)}</b>
-                {s.by && <span className="block truncate text-xs font-bold text-white/85">♪ {s.by}</span>}
+                {s.by && <span className="block truncate text-xs font-bold text-white/85">{s.by}</span>}
                 <span className="mt-1.5 block text-[15px] font-black tabular-nums">{n.week}</span><span className="block text-xs font-bold tabular-nums text-white/85">{n.total}</span>
               </span>
             </button><Listen song={s} on={on === s.id} name={nameOf(s, ko)} big className="left-3.5 top-1/2 h-28 w-28 -translate-y-1/2" onClick={() => toggle(s)} /></li>) : (
             <li key={r.song} data-stage-popular={r.song} className="relative"><button type="button" onClick={() => onOpen(s)} aria-label={label(r, s)} className="flex h-[68px] w-full items-center gap-1.5 rounded-2xl bg-white pl-2 pr-3 text-left shadow-sm active:scale-[.99]">
               <b className="w-5 shrink-0 text-center text-lg font-black tabular-nums">{r.place}</b><span className="w-8 shrink-0 text-center"><Move n={r.move} /></span>
               <StageCover song={s} size="s" className="block w-11 shrink-0 rounded-xl" />
-              <span className="ml-1 min-w-0 flex-1"><b className={`${s.by ? 'line-clamp-1' : 'line-clamp-3'} text-pretty text-[15px] font-black leading-[1.2]`}>{nameOf(s, ko)}</b>{s.by && <span className="block truncate text-xs font-bold text-(--sub)">♪ {s.by}</span>}</span>
+              <span className="ml-1 min-w-0 flex-1"><b className={`${s.by ? 'line-clamp-1' : 'line-clamp-3'} text-pretty text-[15px] font-black leading-[1.2]`}>{nameOf(s, ko)}</b>{s.by && <span className="block truncate text-xs font-bold text-(--sub)">{s.by}</span>}</span>
               <span className="min-w-[62px] shrink-0 whitespace-nowrap text-right leading-tight"><b className="block text-[15px] font-black tabular-nums">{n.week}</b><span className="block text-[11px] font-bold tabular-nums text-(--sub)">{n.total}</span></span>
             </button><Listen song={s} on={on === s.id} name={nameOf(s, ko)} className="left-[72px] top-3 h-11 w-11" onClick={() => toggle(s)} /></li>); })}</ol>}
     </div>);

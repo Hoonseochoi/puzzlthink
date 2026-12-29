@@ -11,6 +11,7 @@ import { puzzlePanic } from './charts/puzzle-panic';
 import { kingsGambit } from './charts/kings-gambit';
 import { stageNeverEnd } from './charts/stage-never-end';
 import { knockKnock } from './charts/knock-knock';
+import { rideTheLight } from './charts/ride-the-light';
 import { PRACTICE_BARS, practice } from './charts/practice';
 import { velocityOfHammer } from './charts/velocity-of-hammer';
 
@@ -38,7 +39,7 @@ export type Song = {
   length: number;
   /** AI 생성 표기 */
   made: string;
-  /** 곡을 보내 주신 분의 퍼즐띵 닉네임. 자켓, 음반 설명, 결과에 나와요. 우리가 만든 곡이면 비워 둬요 */
+  /** 곡을 보내 주신 분: 참여 번호와 퍼즐띵 닉네임 ('#1 닉네임'). 자켓, 곡 이름 아래, 인기차트, 결과에 태그로 나와요. 우리가 만든 곡이면 비워 둬요 */
   by?: string;
   /** 자켓 그림을 뽑아 뒀는지 (public/puzzle-stage/<id>*.webp). 아직이면 false: 음반 색으로만 채워요 */
   cover: boolean;
@@ -147,6 +148,21 @@ export const SONGS: readonly Song[] = [
     cover: true,
     art: { sky: '#fbdfec', paper: '#fff7fa', sand: '#d9f1e7', ink: '#2a1322', sub: '#6d4a60', main: '#c4286a', cool: '#23705c', soft: '#e3f4ed', stage: '#130a13', line: '#ff8dbd', neon: '#86e4c6' },
     charts: knockKnock,
+  },
+  {
+    id: 'ride-the-light',
+    no: 8,
+    ko: { title: 'Ride the Light', genre: '겨울 댄스 팝' },
+    en: { title: 'Ride the Light', genre: 'Winter dance pop' },
+    bpm: 140,
+    offset: 0.0905,
+    until: 172,
+    length: 175.83,
+    made: 'Google Gemini',
+    by: '#1 클로버🍀',
+    cover: true,
+    art: { sky: '#d8e7ff', paper: '#f7faff', sand: '#ffe2ef', ink: '#101c3c', sub: '#46557a', main: '#3956cf', cool: '#a1306f', soft: '#e6eeff', stage: '#070d1f', line: '#ffa9d4', neon: '#8fd0ff' },
+    charts: rideTheLight,
   },
 ];
 

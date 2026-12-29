@@ -34,7 +34,7 @@ export async function drawStageCard(song: Song, text: StageCardText, family: str
   if (text.full) { c.fillStyle = song.art.line; c.beginPath(); c.roundRect(640, 566, 300, 62, 31); c.fill(); c.fillStyle = '#140a1e'; c.font = `900 32px ${family}`; c.fillText('FULL COMBO', 790, 608); }
 
   c.textAlign = 'left'; c.fillStyle = '#fff'; fit(c, text.title, 62, family, 940); c.fillText(text.title, 70, 742);
-  if (song.by) { c.fillStyle = 'rgba(255,255,255,.75)'; fit(c, `♪ ${song.by}`, 30, family, 360); c.textAlign = 'right'; c.fillText(`♪ ${song.by}`, 1010, 812); c.textAlign = 'left'; }
+  if (song.by) { c.fillStyle = 'rgba(255,255,255,.75)'; fit(c, song.by, 30, family, 360); c.textAlign = 'right'; c.fillText(song.by, 1010, 812); c.textAlign = 'left'; }
   c.fillStyle = 'rgba(255,255,255,.85)'; c.font = `900 38px ${family}`; c.fillText(text.level, 70, 814); const lw = c.measureText(text.level).width;
   for (let i = 0; i < RATING_MAX; i++) stone(c, 70 + lw + 44 + i * 46, 801, 19, i < text.rating);
   c.fillStyle = '#fff'; c.font = `900 104px ${family}`; c.fillText(text.score, 64, 930);
