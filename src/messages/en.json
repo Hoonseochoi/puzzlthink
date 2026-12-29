@@ -7496,7 +7496,8 @@
     "stDesc_puzzle-panic": "Get A or better on “Puzzle Panic” Hard.",
     "stDesc_kings-gambit": "Get A or better on “King’s Gambit” Hard.",
     "stDesc_stage-never-end": "Get A or better on “Stage Never End” Hard.",
-    "stDesc_knock-knock": "Get A or better on “Knock Knock” Hard."
+    "stDesc_knock-knock": "Get A or better on “Knock Knock” Hard.",
+    "stDesc_ride-the-light": "Get A or better on “Ride the Light” Hard."
   },
   "Icons": {
     "crownLostTitle": "{name} took your #1 in {game}",
@@ -7766,6 +7767,7 @@
     "st_kings-gambit": "Opening Move",
     "st_stage-never-end": "Lights Stay On",
     "st_knock-knock": "Who’s There?",
+    "st_ride-the-light": "Light Rider",
     "stLine_debut": "The lights are on. This is where it starts.",
     "stLine_5b": "Five stones down, and the crowd wants one more.",
     "stLine_5a": "The biggest name on the poster.",
@@ -7776,7 +7778,8 @@
     "stLine_puzzle-panic": "A piece flew off. The beat never did.",
     "stLine_kings-gambit": "No retreat, from the very first move.",
     "stLine_stage-never-end": "The last song is still a long way off.",
-    "stLine_knock-knock": "Kept knocking on the beat until the door opened."
+    "stLine_knock-knock": "Kept knocking on the beat until the door opened.",
+    "stLine_ride-the-light": "Rode a single ray of light across the snow."
   },
   "PuzzleCrimeRanking": {
     "title": "Deduction ranking",

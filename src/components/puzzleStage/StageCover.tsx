@@ -13,7 +13,7 @@ export default function StageCover({ song, size = 'm', className }: { song: Song
   );
 }
 
-/** 곡을 보내 주신 분: 자켓 왼쪽 아래에 얹어요. 부모가 relative 여야 해요. */
+/** 곡을 보내 주신 분: 자켓 왼쪽 아래, 자켓에 인쇄된 이름 줄 위에 얹어요. 부모가 relative 여야 해요. */
 export function StageBy({ song, small = false }: { song: Song; small?: boolean }) {
-  return song.by ? <span className={`absolute truncate rounded-full bg-black/65 font-black text-white backdrop-blur-sm ${small ? 'bottom-1 left-1 max-w-[calc(100%-8px)] px-1.5 py-0.5 text-[10px]' : 'bottom-3 left-3 max-w-[calc(100%-84px)] px-2.5 py-1 text-xs'}`}>♪ {song.by}</span> : null;
+  return song.by ? <span className={`absolute truncate rounded-full bg-black/65 font-black text-white backdrop-blur-sm ${small ? 'bottom-1 left-1 max-w-[calc(100%-8px)] px-1.5 py-0.5 text-[10px]' : 'bottom-7 left-3 max-w-[calc(100%-84px)] px-2.5 py-1 text-xs'}`}>{song.by}</span> : null;
 }

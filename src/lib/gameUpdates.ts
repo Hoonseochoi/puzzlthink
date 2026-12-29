@@ -47,6 +47,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       },
       {
         date: '12/29', icon: Music2,
+        ko: { title: '첫 참여곡 「눈부신 빛을 타고」가 나왔어요', desc: '클로버🍀님이 보내 주신 첫 번째 참여곡이에요. 눈밭을 달리는 140 BPM 겨울 댄스 팝을 쉬움 · 중간 · 어려움으로 칠 수 있고, 어려움에서 A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요. 여러분이 만든 노래도 보내 주세요.' },
+        en: { title: 'First player song: “Ride the Light”', desc: 'The very first song sent in by a player, 클로버🍀: a 140 BPM winter dance pop run through the snow, in Easy, Normal and Hard. An A or better on Hard opens its own icon and stage skin. Send in a song of your own, too.' },
+      },
+      {
+        date: '12/29', icon: Music2,
         ko: { title: '새 음반 「Knock Knock」이 나왔어요', desc: '문을 똑똑 두드리는 100 BPM 걸그룹 댄스 팝이에요. 어려움도 옆으로 미는 노트를 줄여서 박자를 타며 두드리기 좋고, 어려움에서 A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
         en: { title: 'New album: “Knock Knock”', desc: 'A 100 BPM girl-group dance pop song that comes knocking at your door. Even Hard has only a few sideways notes, so just tap along to the groove; an A or better on Hard opens its own icon and stage skin.' },
       },
