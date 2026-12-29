@@ -357,6 +357,18 @@ export type CjAiMove = { from: number; to: number };
  * The move for the side to move (`g.turn`), seen from `me`. If that is the opponent (it ran out of time),
  * the AI picks the move that is worst for them.
  */
+/**
+ * 매우 어려움 (hell) prototype, not on any page yet (owner's OK first): the same search with about 2.5× the time and
+ * three times as many of the opponent's possible orders when laying out. Its layouts already differ from game to game
+ * (the orders it weighs are a random sample, the cards past its plan are shuffled), so a line that beat it once does
+ * not come back. Self-play (12/01): picking at random among near-best moves (within 2.5%p) lost 11:29 to 어려움, so it
+ * always plays its best move. With the extra time and orders: 18:12 at half the site's times, 14:16 at the site's times,
+ * so it is not clearly stronger than 어려움 yet (a round is ~18 plies; 어려움 already reads most of it). A real hell AI
+ * needs more than time: e.g. weighting the opponent's orders by how a person would lay out.
+ */
+export const CJ_HELL = { moveMs: 3200, layoutMs: 4800, layoutWorlds: 36 } as const;
+export type CjAiOpts = { worlds?: number };
+
 export function chooseMove(g: CjGame, me: CjSeat, budgetMs = 1300): CjAiMove | null {
   const actor = g.turn;
   const card = currentCard(g, actor);
@@ -459,10 +471,10 @@ export function judgeMove(g: CjGame, played: [number, number], budgetMs = 300): 
 }
 
 /** The AI's layout for the cycle it has to lay out now. */
-export function chooseLayout(g: CjGame, me: CjSeat, budgetMs = 2200): number[] {
+export function chooseLayout(g: CjGame, me: CjSeat, budgetMs = 2200, opts: CjAiOpts = {}): number[] {
   const size = layoutSize(g, me);
   const op = 1 - me;
-  const worlds = oppWorlds(g, op, 12);
+  const worlds = oppWorlds(g, op, opts.worlds ?? 12);
   const meFirst = g.turn === me;
   deadline = Date.now() + budgetMs; nodes = 0; aborted = false;
   let ranked: number[][] = [[]];
