@@ -4,6 +4,7 @@
 // under it held still: on a phone no swipe may scroll, pull to refresh or go back while a layer is being turned.
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { RotateCcw, RotateCw } from 'lucide-react';
 import { DESIGNS, type DesignId } from '@/lib/cube/designs';
 
 const none = () => () => {};
@@ -86,4 +87,17 @@ export function useFoot(on: boolean) {
     return () => ro.disconnect();
   }, [on]);
   return [ref, on ? h : 0] as const;
+}
+
+/** Two buttons that turn the face in front, for touch screens: a finger alone cannot (it takes two, twisting in the centre,
+ *  which a 1-star review of 12/28 never found). In the bottom corners, away from where swipes start; a mouse has the F key. */
+/** Shown where there is no mouse. */
+export const TOUCH_ONLY = '[@media(hover:hover)_and_(pointer:fine)]:hidden';
+export function FrontTurn({ onTurn, ccw, cw, lift = 0 }: { onTurn: (q: 1 | -1) => void; ccw: string; cw: string; /** px a panel covers at the bottom */ lift?: number }) {
+  return (
+    <div className={`pointer-events-none absolute inset-x-0 flex justify-between px-3 ${TOUCH_ONLY}`} style={{ bottom: `calc(max(14px, env(safe-area-inset-bottom)) + ${lift}px)` }} data-cube-front>
+      <Dot label={ccw} onClick={() => onTurn(-1)}><RotateCcw size={19} /></Dot>
+      <Dot label={cw} onClick={() => onTurn(1)}><RotateCw size={19} /></Dot>
+    </div>
+  );
 }

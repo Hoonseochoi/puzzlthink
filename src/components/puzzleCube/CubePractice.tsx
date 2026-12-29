@@ -4,7 +4,7 @@
 // and shows the shape to aim for, the pieces that matter and the next swipe, and follows whatever the player really does.
 // `today`: today's cube again as the challenge dealt it (once the day's tries are used up), never a practice best.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CircleHelp, Eye, Loader2, Settings2, Shuffle, Undo2, X } from 'lucide-react';
+import { CircleHelp, Eye, Loader2, RotateCcw, RotateCw, Settings2, Shuffle, Undo2, X } from 'lucide-react';
 import { announceGameFinished } from '@/lib/gameFinished';
 import { applied, cubieKind, invMove, mergedLength, moveInView, moveName, parseMoves, randomMoves, solvedCube, type Cube, type Move } from '@/lib/cube/engine';
 import { cubeDayLabel } from '@/lib/cube/daily';
@@ -14,7 +14,7 @@ import { GOAL } from '@/lib/cube/goals';
 import { countCubePlay, fmtCube, readPracticeBest, savePracticeBest, type CubeSettings } from '@/lib/cubeApi';
 import CubeStage, { type CubeCtl } from './CubeStage';
 import { CubePicture, seenFrom } from './CubeArt';
-import { Brand, CubeScreen, Dot, Sheet, useFoot, useShort } from './CubeScreen';
+import { Brand, CubeScreen, Dot, Sheet, TOUCH_ONLY, useFoot, useShort } from './CubeScreen';
 import { SwipeHint, ZoneLines, swipeOf } from './CubeHints';
 import { tune } from './cubeSound';
 import type { CubeT } from './CubeChallenge';
@@ -184,9 +184,9 @@ export default function CubePractice({ t, settings, guideOn, today = null, onClo
           </div>
         )}
         <div className="flex items-center justify-between gap-2">
-          <Dot label={t('undo')} onClick={undo} className={canUndo ? '' : 'opacity-35'}><Undo2 size={18} /></Dot>
+          <span className="flex gap-1.5"><Dot label={t('undo')} onClick={undo} className={canUndo ? '' : 'opacity-35'}><Undo2 size={18} /></Dot><Dot label={t('frontCcw')} onClick={() => ctl.current?.front(-1)} className={TOUCH_ONLY}><RotateCcw size={18} /></Dot></span>
           {kind === 'today' && today ? <span className="min-w-0 truncate rounded-full bg-current/10 px-3 py-1.5 text-[12px] font-black" data-cube-today-practice>{t('practiceToday', { date: cubeDayLabel(today.day, en) })}</span> : <Brand />}
-          <Dot label={t('mix')} onClick={() => setPicking(true)}><Shuffle size={18} /></Dot>
+          <span className="flex gap-1.5"><Dot label={t('frontCw')} onClick={() => ctl.current?.front(1)} className={TOUCH_ONLY}><RotateCw size={18} /></Dot><Dot label={t('mix')} onClick={() => setPicking(true)}><Shuffle size={18} /></Dot></span>
         </div>
       </div>
 

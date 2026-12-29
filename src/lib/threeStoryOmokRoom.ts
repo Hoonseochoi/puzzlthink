@@ -15,8 +15,8 @@ export const TSO_TURN_SEC = 40;
 export const TSO_WARN_SEC = 10;
 /** The AI waits this long before acting, so its move can be followed. */
 export const TSO_AI_HOLD_MS = 650;
-/** A finished round stays on screen this long before the next order choice. */
-export const TSO_BETWEEN_MS = 4200;
+/** A finished round stays on screen this long before the next order choice (7 s since 12/29: 4.2 s was too short to see how it ended). */
+export const TSO_BETWEEN_MS = 7000;
 
 export type TsoRoom = BaseRoom & AwayFields & {
   phase: 'lobby' | 'playing' | 'finished';
