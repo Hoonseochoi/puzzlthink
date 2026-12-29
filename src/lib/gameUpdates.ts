@@ -42,8 +42,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       },
       {
         date: '12/29', icon: Music2,
-        ko: { title: '새 음반 「Knock Knock」이 나왔어요', desc: '문을 똑똑 두드리는 100 BPM 걸그룹 댄스 팝이에요. 어려움도 옆으로 미는 노트를 줄여서 박자를 타며 두드리기 좋고, 어려움에서 A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
-        en: { title: 'New album: “Knock Knock”', desc: 'A 100 BPM girl-group dance pop song that comes knocking at your door. Even Hard has only a few sideways notes, so just tap along to the groove; an A or better on Hard opens its own icon and stage skin.' },
+        ko: { title: '새 음반 「Knock Knock」이 나왔어요', desc: '문을 똑똑 두드리는 100 BPM 걸그룹 댄스 팝이에요. 어려움도 옆으로 미는 노트를 줄여서 박자를 타며 두드리기 좋고, 어려움에서 A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요. 난이도는 쉬움부터 돌 1 · 2 · 3개로, 지금 있는 음반 중 가장 편해요.' },
+        en: { title: 'New album: “Knock Knock”', desc: 'A 100 BPM girl-group dance pop song that comes knocking at your door. Even Hard has only a few sideways notes, so just tap along to the groove; an A or better on Hard opens its own icon and stage skin. At 1, 2 and 3 stones, it is the gentlest album so far.' },
       },
       {
         date: '12/29', icon: Music2,
