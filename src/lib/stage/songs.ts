@@ -10,6 +10,7 @@ import { ourGalaxy } from './charts/our-galaxy';
 import { puzzlePanic } from './charts/puzzle-panic';
 import { kingsGambit } from './charts/kings-gambit';
 import { stageNeverEnd } from './charts/stage-never-end';
+import { knockKnock } from './charts/knock-knock';
 import { PRACTICE_BARS, practice } from './charts/practice';
 import { velocityOfHammer } from './charts/velocity-of-hammer';
 
@@ -132,6 +133,20 @@ export const SONGS: readonly Song[] = [
     cover: true,
     art: { sky: '#ebdcf7', paper: '#fdf5fb', sand: '#ffdcf0', ink: '#1c1230', sub: '#5d4b74', main: '#b0148c', cool: '#5b3bb0', soft: '#f0e8fb', stage: '#0b0716', line: '#ff4fc8', neon: '#a66bff' },
     charts: stageNeverEnd,
+  },
+  {
+    id: 'knock-knock',
+    no: 7,
+    ko: { title: 'Knock Knock', genre: '걸그룹 댄스 팝' },
+    en: { title: 'Knock Knock', genre: 'Girl-group dance pop' },
+    bpm: 100,
+    offset: 0.0811,
+    until: 178.4,
+    length: 181.24,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#fbdfec', paper: '#fff7fa', sand: '#d9f1e7', ink: '#2a1322', sub: '#6d4a60', main: '#c4286a', cool: '#23705c', soft: '#e3f4ed', stage: '#130a13', line: '#ff8dbd', neon: '#86e4c6' },
+    charts: knockKnock,
   },
 ];
 

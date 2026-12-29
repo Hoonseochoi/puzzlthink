@@ -37,6 +37,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/29', icon: Music2,
+        ko: { title: '새 음반 「Knock Knock」이 나왔어요', desc: '문을 똑똑 두드리는 100 BPM 걸그룹 댄스 팝이에요. 어려움에서도 옆으로 미는 노트를 줄여서, 박자를 타며 두드리는 재미에 집중했어요.' },
+        en: { title: 'New album: “Knock Knock”', desc: 'A 100 BPM girl-group dance pop song that comes knocking at your door. Even Hard has only a few sideways notes, so it is all about tapping along to the groove.' },
+      },
+      {
+        date: '12/29', icon: Music2,
         ko: { title: '새 음반 「Stage Never End」가 나왔어요', desc: '드럼과 기타가 끝까지 달리는 184 BPM 걸스 록 밴드 곡이에요. 쉬움 · 중간 · 어려움 모두 칠 수 있고, 어려움에서 A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
         en: { title: 'New album: “Stage Never End”', desc: 'A 184 BPM girls’ band rock song where the drums and guitars never let up. Play it in Easy, Normal and Hard; an A or better on Hard opens its own icon and stage skin.' },
       },
