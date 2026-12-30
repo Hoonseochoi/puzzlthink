@@ -7,6 +7,7 @@ import { Link } from '@/i18n/routing';
 import { GAMES } from '@/lib/gameCatalog';
 import type { Glance } from '@/lib/regionWar';
 import { FitTile } from '../FitTile';
+import { PuzzlePiece } from '../PuzzlePiece';
 import { MiniBoard } from '../slitherlink/region/MiniBoard';
 import { pushRecent, tint } from './homeData';
 import { useDailyEntries } from './dailyEntries';
@@ -36,6 +37,7 @@ export default function HomeDaily({ board, region, owners }: { board: HomeBoard 
                       : <MiniBoard owners={owners} className="absolute left-1/2 top-1/2 h-[118%] w-[118%] -translate-x-1/2 -translate-y-1/2" />}
                     {e.done && <span className="absolute inset-0 flex items-center justify-center bg-[#0a3c28]/60 text-white"><Check size={34} strokeWidth={3.6} aria-label={t('done')} /></span>}
                   </span>
+                  {e.key !== 'region' && <span className="absolute -bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-0.5 whitespace-nowrap rounded-full bg-[#2a1063] py-[2px] pl-1 pr-1.5 text-[10px] font-black leading-none text-white ring-2 ring-[#f3efe5]"><PuzzlePiece size={11} />+1</span>}
                 </span>
                 <b className="mt-2 block truncate text-[12px] font-black leading-4 tracking-[-0.05em] lg:text-[14px] lg:leading-5">{e.name}</b>
                 <span className={`block truncate text-[11px] font-extrabold leading-4 tracking-[-0.03em] lg:text-[12px] ${e.done ? 'text-[#0b7a4b]' : 'text-black/55'}`}>{e.sub}</span>

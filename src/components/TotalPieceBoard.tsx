@@ -7,10 +7,12 @@ import { getSupabase } from '@/lib/supabase';
 import { useAuth } from './AuthProvider';
 import { Piece } from './CompetitionBoard';
 import { BlackPiece } from './hell/BlackPiece';
+import { PuzzlePiece } from './PuzzlePiece';
+import { PUZZLE_PIECE_POINTS } from '@/lib/puzzlePiece';
 import RegionTag from './RegionTag';
 import { Stone } from './StoneAvatar';
 
-type Row = { rank: number; nickname: string; pieces: number; black_pieces: number; score: number; is_me: boolean };
+type Row = { rank: number; nickname: string; pieces: number; puzzle_pieces?: number; black_pieces: number; score: number; is_me: boolean };
 const LIMIT = 50;
 const points = (n: number) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 1 });
 
@@ -18,13 +20,13 @@ const points = (n: number) => Number(n).toLocaleString('en-US', { maximumFractio
 function Made({ row, className = '' }: { row: Row; className?: string }) {
   return (
     <span className={`inline-flex items-center gap-1 font-mono text-[10.5px] font-black ${className}`}>
-      <Piece size={9} />{row.pieces}<BlackPiece size={9} glow={false} />{row.black_pieces}
+      <Piece size={9} />{row.pieces}<PuzzlePiece size={10} />{row.puzzle_pieces ?? 0}<BlackPiece size={9} glow={false} />{row.black_pieces}
     </span>
   );
 }
 
 /**
- * 누적 종합 랭킹 (owner 12/30): every 피스 and 블랙피스 earned since week 1, a 블랙피스 counting 1.5, from total_piece_ranking (made
+ * 누적 종합 랭킹 (owner 12/30): every 피스, 퍼즐피스 and 블랙피스 earned since week 1, a 퍼즐피스 counting 1.2 and a 블랙피스 1.5, from total_piece_ranking (made
  * again every ten minutes). The first three stand in the hall; the rest and my own place are listed under it.
  */
 export default function TotalPieceBoard() {
@@ -47,7 +49,7 @@ export default function TotalPieceBoard() {
       <div className="px-4 pt-5 text-center sm:px-6">
         <h2 className="flex items-center justify-center gap-1.5 text-xl font-black tracking-[-0.03em] text-[#ffe9b0] sm:text-2xl"><Crown size={20} className="text-[#ffd36b]" />{t('totalTitle')}</h2>
         <p className="mx-auto mt-1.5 max-w-md break-keep text-xs font-bold leading-5 text-white/65">{t('totalDesc')}</p>
-        <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#e8c77a]/40 bg-black/25 px-3 py-1.5 text-[11.5px] font-black text-[#ffe9b0]"><Sigma size={12} /><Piece size={11} />1<span className="text-white/40">·</span><BlackPiece size={11} glow={false} />1.5</p>
+        <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#e8c77a]/40 bg-black/25 px-3 py-1.5 text-[11.5px] font-black text-[#ffe9b0]"><Sigma size={12} /><Piece size={11} />1<span className="text-white/40">·</span><PuzzlePiece size={12} />{PUZZLE_PIECE_POINTS}<span className="text-white/40">·</span><BlackPiece size={11} glow={false} />1.5</p>
       </div>
 
       {rows === null ? (

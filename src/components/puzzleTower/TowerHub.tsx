@@ -11,6 +11,7 @@ import AdBand from '@/components/AdBand';
 import SideStickyAd from '@/components/SideStickyAd';
 import { useAuth } from '@/components/AuthProvider';
 import GameUpdates from '@/components/GameUpdates';
+import PuzzlePieceNote from '@/components/PuzzlePieceNote';
 import { Stone } from '@/components/StoneAvatar';
 import KeyArtStage from '@/components/titleScreen/KeyArtStage';
 import { type TowerMe, type TowerRankRow, towerMe, towerRanking, towerSetBorder } from '@/lib/puzzleTower/api';
@@ -204,6 +205,7 @@ export default function TowerHub() {
             </div>
           </div>
         )}
+        <PuzzlePieceNote game="puzzle_tower" className="mx-auto mt-4 max-w-[420px]" />
         {me && !next && <p className="mt-7 flex items-center justify-center gap-2 rounded-full bg-[#f5c451]/15 py-4 font-black text-[#ffe9a8] ring-1 ring-[#f5c451]/40"><Crown size={18} />{c.top}</p>}
 
         {/* the tower: my floor and the storeys round it */}

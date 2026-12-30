@@ -15,6 +15,7 @@ import { walletChanged } from '@/lib/pieceWallet';
 import { useAuth } from './AuthProvider';
 import { ICONS_CHECK_EVENT } from './IconUnlock';
 import { Piece } from './CompetitionBoard';
+import { PuzzlePiece } from './PuzzlePiece';
 import { HpIconStone, type HpTier } from './HallPerkIcons';
 
 type Stage = 100 | 500 | 1000;
@@ -214,25 +215,23 @@ export function HallPerksStrip({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-type Grant = { kind: string; id: number; amount: number };
-const PAID_KEY = 'pt_piece_paid';
-const today = () => new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
-const paidToday = (): string[] => { try { const o = JSON.parse(localStorage.getItem(PAID_KEY) ?? 'null'); return o?.day === today() ? o.paths : []; } catch { return []; } };
+type Grant = { kind: string; id: number; amount: number; nth?: number; cap?: number };
+type Puzzle = { game: string; n: number; nth: number; cap: number };
 
-/** "+1 피스" at the top of a result screen when this game just paid the day's piece (piece_grants win:… / day:…). Not asked again on a page that has paid today. */
+/** "+1 피스 · 오늘 3/10" or "+1 퍼즐피스 · 오늘 3/5" at the top of a result screen when this game has just paid (piece_grants win:…, puzzle_pieces). */
 function PieceLine() {
   const t = useTranslations('Perks');
   const { user } = useAuth();
-  const [got, setGot] = useState<{ n: number; daily: boolean } | null>(null);
+  const [got, setGot] = useState<{ n: number; nth: number; cap: number; puzzle: boolean } | null>(null);
   const look = useCallback(async () => {
-    const supabase = getSupabase(), path = window.location.pathname;
-    if (!supabase || paidToday().includes(path)) return;
-    const { data } = await supabase.rpc('my_piece_news');
-    const rows = (Array.isArray(data) ? (data as Grant[]) : []).filter((g) => /^(win|day):/.test(g.kind));
-    if (!rows.length) return;
-    try { localStorage.setItem(PAID_KEY, JSON.stringify({ day: today(), paths: [...paidToday(), path].slice(-60) })); } catch { /* storage optional */ }
-    supabase.rpc('mark_piece_news_seen', { p_periods: [], p_grants: rows.map((g) => g.id) }).then(() => walletChanged());
-    setGot({ n: rows.reduce((a, g) => a + g.amount, 0), daily: rows.some((g) => g.kind.startsWith('day:')) });
+    const supabase = getSupabase();
+    if (!supabase) return;
+    const [a, b] = await Promise.all([supabase.rpc('my_piece_news'), supabase.rpc('take_puzzle_piece_news')]);
+    const rows = (Array.isArray(a.data) ? (a.data as Grant[]) : []).filter((g) => /^win:/.test(g.kind)), puzzles = Array.isArray(b.data) ? (b.data as Puzzle[]) : [];
+    if (rows.length) supabase.rpc('mark_piece_news_seen', { p_periods: [], p_grants: rows.map((g) => g.id) }).then(() => walletChanged());
+    const last = puzzles.at(-1), win = rows.at(-1);
+    if (last) setGot({ n: last.n, nth: last.nth, cap: last.cap, puzzle: true });
+    else if (win) setGot({ n: win.amount, nth: win.nth ?? 1, cap: win.cap ?? 1, puzzle: false });
   }, []);
   useEffect(() => {
     if (!user) return;
@@ -246,7 +245,9 @@ function PieceLine() {
   return createPortal(
     <div role="status" data-piece-line className="pointer-events-none fixed inset-x-0 top-[max(10px,env(safe-area-inset-top))] z-[125] flex justify-center px-4">
       <style href="hall-perks" precedence="low">{CSS}</style>
-      <span className="hpk-line flex items-center gap-2 rounded-full border border-[#ffe08a]/70 bg-[linear-gradient(110deg,#3a2708,#6a4711_55%,#3a2708)] py-2 pl-3.5 pr-4 text-[13px] font-black text-[#fff3c4] shadow-[0_8px_30px_rgba(0,0,0,.45),0_0_22px_rgba(255,205,90,.4)]"><Piece size={14} />{t(got.daily ? 'gotDaily' : 'gotWin', { n: got.n })}</span>
+      <span className={`hpk-line flex items-center gap-2 rounded-full border py-2 pl-3.5 pr-4 text-[13px] font-black ${got.puzzle ? 'border-[#d3baff]/70 bg-[linear-gradient(110deg,#2a1063,#6a34d6_55%,#2a1063)] text-[#f1e6ff] shadow-[0_8px_30px_rgba(0,0,0,.45),0_0_22px_rgba(160,107,255,.5)]' : 'border-[#ffe08a]/70 bg-[linear-gradient(110deg,#3a2708,#6a4711_55%,#3a2708)] text-[#fff3c4] shadow-[0_8px_30px_rgba(0,0,0,.45),0_0_22px_rgba(255,205,90,.4)]'}`}>
+        {got.puzzle ? <PuzzlePiece size={17} /> : <Piece size={14} />}{t(got.puzzle ? 'gotPuzzle' : 'gotWin', { n: got.n })}{got.cap > 1 && <span className="font-mono text-[11.5px] opacity-75">{t('gotToday', { nth: got.nth, cap: got.cap })}</span>}
+      </span>
     </div>, document.body);
 }
 

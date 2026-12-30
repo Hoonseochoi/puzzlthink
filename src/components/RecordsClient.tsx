@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Award, Bot, Clock3, Crown, DoorOpen, Flame, Gamepad2, History, LogOut, type LucideIcon, Skull, Swords, Trophy, UserRound, UserX } from 'lucide-react';
+import { Award, Bot, Clock3, Crown, DoorOpen, Flame, Gamepad2, History, LogOut, type LucideIcon, Puzzle, Skull, Swords, Trophy, UserRound, UserX } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import RecordsNav from './RecordsNav';
 import MatchRecords from './records/MatchRecords';
@@ -22,6 +22,7 @@ import SideStickyAd from './SideStickyAd';
 import CompetitionBoard from './CompetitionBoard';
 import BlackPieceBoard from './hell/BlackPieceBoard';
 import TotalPieceBoard from './TotalPieceBoard';
+import PuzzlePieceBoard from './PuzzlePieceBoard';
 import { HallPerksBanner, HallPerksStrip } from './HallPerks';
 import { hellLabel } from '@/lib/hell';
 import PushSettingsLink from './push/PushSettingsLink';
@@ -80,16 +81,17 @@ const GAMES: { id: GameId; href: string; color: string }[] = [
 const GAME_LABEL: Record<GameId, string> = { puzzle_stage: 'puzzleStage', ox_quiz: 'oxQuiz', puzzle_half: 'puzzleHalf', ice_delivery: 'iceDelivery', puzzle_cube: 'puzzleCube', puzzle_snug: 'puzzleSnug', parking: 'parking', three_doors: 'threeDoors', fog_slither: 'fogSlither', mystery_sign: 'mysterySign', choice_holdem: 'choiceHoldem', hidden_word_liar: 'hiddenWordLiar', proposition_go: 'propositionGo', sniper_holdem: 'sniperHoldem', hidden_word: 'hiddenWord', hidden_word_plus: 'hiddenWordPlus', equation_signal: 'equationSignal', equation_tower: 'equationTower', gradation: 'gradation', card_janggi: 'cardJanggi', color_link_duel: 'colorLinkDuel', hit_stay: 'hitStay', time_auction: 'timeAuction', mine_oblivion: 'mineOblivion', three_story_omok: 'threeStoryOmok', gold_silver_bronze: 'goldSilverBronze', point_omok: 'pointOmok', merge2048: 'merge2048', magicswap: 'magicswap', blockstack: 'blockstack', blockglass: 'blockglass', four_three: 'fourThree', binairo: 'binairo', onestroke: 'onestroke', colorlink: 'colorlink', starbattle: 'starbattle', nurikabe: 'nurikabe', hitori: 'hitori', kenken: 'kenken', hexslither: 'hexslither', lightup: 'lightup', kakuro: 'kakuro', masyu: 'masyu', nonogram: 'nonogram', two_sided_poker: 'twoSidedPoker', monorail: 'monorail', flip_omok: 'flipOmok', nine_mens_morris: 'nineMensMorris', wallgo2: 'wallgo2', slitherlink: 'slitherlink', gyulhap: 'gyulhap', indian_poker: 'indianPoker', wallgo: 'wallgo', heavy13: 'heavy13', janggi: 'janggi', russian_janggi: 'russianJanggi', russian_roulette: 'russianRoulette', blind_gomoku: 'blindGomoku', laser_janggi: 'laserJanggi', nemo_count: 'nemoCount', black_white: 'blackWhite', black_white_2: 'blackWhite2', piggy_bank: 'piggyBank', hexagon: 'hexagon', sudoku: 'sudoku' };
 const MEDALS = ['🥇', '🥈', '🥉'];
 type View = 'mine' | 'replay' | 'all';
-type Board = 'ai' | 'open' | 'challenge' | 'competition' | 'black-piece' | 'total';
+type Board = 'ai' | 'open' | 'challenge' | 'competition' | 'puzzle-piece' | 'black-piece' | 'total';
 const VIEWS: { id: View; label: string; icon: LucideIcon }[] = [
   { id: 'mine', label: 'viewMine', icon: UserRound }, { id: 'replay', label: 'viewReplay', icon: History }, { id: 'all', label: 'viewAll', icon: Trophy },
 ];
-const BOARDS: Board[] = ['ai', 'open', 'challenge', 'competition', 'black-piece', 'total'];
+const BOARDS: Board[] = ['ai', 'open', 'challenge', 'competition', 'puzzle-piece', 'black-piece', 'total'];
 const BOARD_TABS: { id: Board; label: string; icon: LucideIcon; on: string }[] = [
   { id: 'ai', label: 'aiTab', icon: Bot, on: 'bg-[#17201e] text-white shadow-sm' },
   { id: 'open', label: 'openTab', icon: DoorOpen, on: 'bg-[#ff4d5e] text-white shadow-sm' },
   { id: 'challenge', label: 'challengeTab', icon: Flame, on: 'bg-[#8f7cff] text-white shadow-sm' },
   { id: 'competition', label: 'competitionTab', icon: Swords, on: 'bg-[#e8a33c] text-white shadow-sm' },
+  { id: 'puzzle-piece', label: 'puzzlePieceTab', icon: Puzzle, on: 'bg-[#8a4fff] text-white shadow-sm' },
   { id: 'black-piece', label: 'blackPieceTab', icon: Skull, on: 'bg-[#07060a] text-[#ff3355] shadow-[0_0_16px_rgba(255,51,85,.45)] ring-1 ring-[#ff3355]/60' },
   { id: 'total', label: 'totalTab', icon: Crown, on: 'bg-[#241a0d] text-[#ffd36b] shadow-sm ring-1 ring-[#e8c77a]/60' },
 ];
@@ -271,12 +273,13 @@ export default function RecordsClient() {
         {view !== 'all' && (user || view === 'replay') && <MatchRecords part={view} />}
         {view === 'mine' && user && <ChallengeRecords part="mine" results={results} />}
 
+        {/* three kinds of records, then the four rankings (owner 12/30: 피스 · 퍼즐피스 · 블랙피스 · 종합) */}
         {view === 'all' && <>
-        <div role="tablist" aria-label={t('recordTabsLabel')} className="mt-5 grid grid-cols-3 gap-1 rounded-[20px] border border-black/10 bg-[#e9e5dc] p-1 lg:grid-cols-6">
-          {BOARD_TABS.map(({ id, label, icon: Icon, on }) => (
+        <div role="tablist" aria-label={t('recordTabsLabel')} className="mt-5 grid grid-cols-12 gap-1 rounded-[20px] border border-black/10 bg-[#e9e5dc] p-1 lg:grid-cols-7">
+          {BOARD_TABS.map(({ id, label, icon: Icon, on }, i) => (
             <button key={id} type="button" role="tab" aria-selected={recordView === id} data-testid={`board-${id}`} onClick={() => show('all', id)}
-              className={`flex min-h-11 items-center justify-center gap-1.5 break-keep rounded-[15px] px-1.5 text-[12.5px] font-black leading-4 transition sm:text-sm ${recordView === id ? on : 'text-black/50 hover:bg-white/60'}`}>
-              <Icon size={15} className="hidden shrink-0 min-[380px]:block" aria-hidden />{t(label)}
+              className={`flex min-h-11 items-center justify-center gap-1.5 break-keep rounded-[15px] px-1 text-[12px] font-black leading-[15px] tracking-[-0.02em] transition sm:text-[13px] lg:col-span-1 ${i < 3 ? 'col-span-4' : 'col-span-3'} ${recordView === id ? on : 'text-black/50 hover:bg-white/60'}`}>
+              <Icon size={15} className="hidden shrink-0 sm:block" aria-hidden />{t(label)}
             </button>
           ))}
         </div>
@@ -317,6 +320,8 @@ export default function RecordsClient() {
           </>
         ) : recordView === 'competition' ? (
           <CompetitionBoard />
+        ) : recordView === 'puzzle-piece' ? (
+          <PuzzlePieceBoard />
         ) : recordView === 'black-piece' ? (
           <BlackPieceBoard />
         ) : recordView === 'total' ? (

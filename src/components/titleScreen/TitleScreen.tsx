@@ -17,6 +17,7 @@ import PropRankCard from '@/components/propositionGo/PropRankCard';
 import { GameUpdatesSection } from '@/components/GameUpdates';
 import { OriginalMark } from '@/components/propositionGo/PropParts';
 import Island from '@/components/Island';
+import PuzzlePieceNote from '@/components/PuzzlePieceNote';
 import KeyArtStage from './KeyArtStage';
 import TitleActions from './TitleActions';
 import { ANIMATED_ART, KeyArt } from './KeyArt';
@@ -86,6 +87,8 @@ export default async function TitleScreen({ locale, id, tone = 'dark', art, extr
           {/* A one-line way in under the hook (English logic puzzles): what it is called elsewhere, free, no sign-up. */}
           {t.has(`${key}.lede`) && <p className={`mx-auto mt-1.5 max-w-[340px] break-keep text-[12.5px] font-semibold leading-[1.5] md:mx-0 md:max-w-[460px] md:text-[14px] ${dark ? 'text-white/45' : 'text-black/45'}`}>{t(`${key}.lede`)}</p>}
           <Island name="title-actions"><TitleActions guide={guide} dark={dark} /></Island>
+          {/* What a clear pays (퍼즐피스), on every puzzle. */}
+          <Island name="puzzle-piece"><PuzzlePieceNote game={id.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)} tone={tone} className="mx-auto mt-4 max-w-[380px] md:mx-0 md:max-w-[460px]" /></Island>
           {/* Key facts: one row of three under the buttons. */}
           <dl className={`mt-4 grid grid-cols-3 divide-x border-t pt-3 md:max-w-[460px] ${line} ${dark ? 'border-white/10' : 'border-black/10'}`}>
             {facts.map(([Icon, label, value]) => (

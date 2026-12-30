@@ -1,5 +1,6 @@
 import { GALAXY_FROM } from './season';
 import { BellRing, Languages, CalendarDays, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, MessageSquareText, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Orbit, Smartphone, Map as MapIcon, Gavel, Target, Music2, Palette, type LucideIcon } from 'lucide-react';
+import { PUZZLE_PAY, puzzleDayCap } from './puzzlePiece';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -2376,32 +2377,28 @@ for (const [key, look] of Object.entries(GALAXY_LOOK)) {
   if (opened >= 0) log.items = log.items.slice(0, opened + 1);
 }
 
-// 피스 in every game (20280101008000_piece_first_wins.sql, 12/30): the day's first win, the daily challenges, 퍼즐스테이지 and 퍼즐의 탑.
+// 퍼즐피스 (20280101008200_puzzle_pieces.sql, 12/30): what each puzzle pays is in puzzlePiece.ts; the matches pay 피스, 10 a day.
 {
-  const first = { ko: '하루 첫 클리어에 피스 1개', en: '1 piece for your first clear of the day' }, win = { ko: '하루 첫 승리에 피스 1개', en: '1 piece for your first win of the day' };
-  const score = (ko: string, en: string) => ({ ko: `${ko} 피스 1개 (하루 한 번)`, en: `1 piece a day for ${en}` });
-  const daily = { ko: '데일리 챌린지를 마치면 피스 1개', en: '1 piece for finishing the daily challenge' };
-  const hard = { ko: '어려움을 이긴 날 피스 1개', en: '1 piece on a day you beat Hard' };
-  const pays: Record<string, { ko: string; en: string }> = {
-    ...Object.fromEntries(['slitherlink', 'hexslither', 'fog_slither', 'nonogram', 'starbattle', 'colorlink', 'binairo', 'lightup', 'kakuro', 'kenken', 'hitori', 'masyu', 'nurikabe', 'onestroke', 'blockglass',
-      'blockstack', 'magicswap', 'sudoku', 'merge2048', 'puzzle_snug', 'parking', 'ice_delivery'].map((k) => [k, first])),
-    ...Object.fromEntries(['hidden_word', 'hidden_word_plus', 'mystery_sign', 'hit_stay', 'four_three'].map((k) => [k, win])),
-    ...Object.fromEntries(['puzzle_half', 'ox_quiz', 'puzzle_cube'].map((k) => [k, daily])),
-    ...Object.fromEntries(['russian_roulette', 'indian_poker', 'two_sided_poker'].map((k) => [k, hard])),
-    equation_signal: score('챌린지 3점부터', 'a challenge score of 3 or more'), equation_tower: score('챌린지 15점부터', 'a challenge score of 15 or more'), gyulhap: score('챌린지 10점부터', 'a challenge score of 10 or more'),
-    hexagon: score('5점부터', 'a score of 5 or more'), nemo_count: score('5개를 맞히면', '5 right answers or more'), three_doors: score('10번째 방에 닿으면', 'reaching room 10'),
-    'puzzle-stage': score('A 등급 이상으로 클리어하면', 'a clear with grade A or better'), puzzle_tower: score('새 층을 깨면', 'clearing a new floor'),
+  const note = (key: string, title: { ko: string; en: string }, desc: { ko: string; en: string }) => {
+    const log = GAME_UPDATES[key] ?? GAME_UPDATES[key.replace('_', '-')];
+    if (log) log.items = [{ date: '12/30', icon: Coins, ko: { title: title.ko, desc: desc.ko }, en: { title: title.en, desc: desc.en } } satisfies GameUpdate, ...log.items].sort(newestFirst);
   };
-  for (const [key, what] of Object.entries(pays)) {
-    const log = GAME_UPDATES[key];
-    if (!log) continue;
-    const day = what === daily;
-    log.items = [{
-      date: '12/30', icon: Coins,
-      ko: { title: what.ko, desc: `이제 이 게임에서도 피스를 얻어요${day ? '. 매일 한 번씩이에요' : ' (한 주에 5개까지)'}. 모은 피스는 피스 경쟁전 순위와 명예의 전당 누적 점수에 더해져요.` },
-      en: { title: what.en, desc: `This game pays pieces now${day ? ', once every day' : ' (up to 5 a week)'}. They count in the Piece Race and in your Hall of Fame score.` },
-    } satisfies GameUpdate, ...log.items].sort(newestFirst);
+  for (const [key, pay] of Object.entries(PUZZLE_PAY)) {
+    if (key === 'proposition_go') continue;
+    const cap = puzzleDayCap(key);
+    note(key, { ko: '보랏빛 퍼즐피스가 생겼어요', en: 'Violet Puzzle Pieces are here' }, {
+      ko: `${pay.ko}, 하루 ${cap}개까지 모여요. 모은 퍼즐피스는 1개가 1.2점으로 종합 랭킹에 더해지고, 예전에 깬 기록도 하루 ${cap}개까지 세어 드렸어요.`,
+      en: `${pay.en[0].toUpperCase()}${pay.en.slice(1)}, up to ${cap} a day. Each counts 1.2 points in the overall ranking, and your earlier clears were counted too, up to ${cap} a day.`,
+    });
   }
+  note('proposition_go', { ko: '이제 보랏빛 퍼즐피스를 드려요', en: 'Rewards are now Puzzle Pieces' }, {
+    ko: '5분 안에 풀면 퍼즐피스 1개, 그날 1·2·3위는 다음 날 5개를 더 받아요. 퍼즐피스는 1개가 1.2점으로 종합 랭킹에 더해져요.', en: 'Solve within 5 minutes for 1 Puzzle Piece; the top three get 5 more the next day. Each counts 1.2 points in the overall ranking.' });
+  const race = { ko: '피스는 피스 경쟁전 순위와 명예의 전당 누적 점수에 더해져요.', en: 'Pieces count in the Piece Race and in your Hall of Fame score.' };
+  for (const key of ['black_white_2', 'black_white', 'blind_gomoku', 'card_janggi', 'choice_holdem', 'color_link_duel', 'flip_omok', 'gold_silver_bronze', 'gradation', 'heavy13', 'janggi', 'laser_janggi', 'mine_oblivion',
+    'monorail', 'nine_mens_morris', 'piggy_bank', 'point_omok', 'russian_janggi', 'sniper_holdem', 'three_story_omok', 'time_auction', 'wallgo', 'wallgo2', 'russian_roulette', 'indian_poker', 'two_sided_poker'])
+    note(key, { ko: '어려움 AI 피스, 이제 하루 10개까지', en: 'Hard AI pieces: now up to 10 a day' }, { ko: `어려움 AI를 이길 때마다 피스 1개를 얻고, 한 주 5개 한도 대신 하루 10개까지 받아요. ${race.ko}`, en: `Every win against the Hard AI pays 1 piece, up to 10 a day instead of 5 a week. ${race.en}` });
+  for (const key of ['hit_stay', 'four_three'])
+    note(key, { ko: 'AI를 이기면 피스 1개, 하루 5개까지', en: '1 piece per win, up to 5 a day' }, { ko: `이제 이 게임에서도 AI를 이길 때마다 피스를 얻어요. ${race.ko}`, en: `Every win against the AI pays a piece here now. ${race.en}` });
 }
 
 // Catalog ids are camelCase, update logs are keyed by the records id (snake_case): 'colorLinkDuel' → 'color_link_duel'.

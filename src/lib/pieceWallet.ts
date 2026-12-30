@@ -6,14 +6,15 @@ import { getSupabase } from './supabase';
 /**
  * 피스 경쟁전 periods, as the SQL counts them (piece_period_of / piece_period_bounds / piece_period_cap):
  * 1W = every hard-AI win before 2026-11-25 00:00 KST (30 per game); from then on one week per period, starting
- * Wednesday 00:00 KST (2W = 11/25, 3W = 12/02, …), 5 per game. When a period ends its board is frozen and every
+ * Wednesday 00:00 KST (2W = 11/25, 3W = 12/02, …), 5 per game; from 7W (12/30) 10 a day per game instead. When a period ends its board is frozen and every
  * member's unspent pieces of it become 현자의 징표 (Sage's Tokens), 1:1, kept for good. Spending takes tokens first.
  */
 const ZERO = Date.parse('2026-11-25T00:00:00+09:00');
 const WEEK = 7 * 86_400_000;
 export const piecePeriodOf = (t = Date.now()) => (t < ZERO ? 1 : 2 + Math.floor((t - ZERO) / WEEK));
 export const piecePeriodBounds = (n: number) => ({ starts: n <= 1 ? -Infinity : ZERO + (n - 2) * WEEK, ends: ZERO + (Math.max(n, 1) - 1) * WEEK });
-export const piecePeriodCap = (n: number) => (n <= 1 ? 30 : 5);
+/** A game's cap over the whole week; none from 7W on, where the cap is 10 a day. */
+export const piecePeriodCap = (n: number) => (n <= 1 ? 30 : n <= 6 ? 5 : Infinity);
 /** 현자의 징표 begin with this period (3W, 12/02): from then on every finished week's leftover pieces are tokens (piece_tokens_from_period). */
 export const TOKENS_FROM_PERIOD = 3;
 export const tokensBegun = (t = Date.now()) => piecePeriodOf(t) >= TOKENS_FROM_PERIOD;

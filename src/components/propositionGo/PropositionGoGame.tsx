@@ -18,6 +18,7 @@ import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { Piece } from '@/components/CompetitionBoard';
 import { BlackPiece } from '@/components/hell/BlackPiece';
+import { PuzzlePiece } from '@/components/PuzzlePiece';
 import StoneAvatar from '@/components/StoneAvatar';
 import PieceNews, { checkPieceNews } from '@/components/PieceNews';
 import { SageToken } from '@/components/SageToken';
@@ -469,7 +470,7 @@ function DailyResult({ result, today, week, onPractice, rankTick }: { result: Pg
         </div>
         {clear && !result.flag && (
           <p data-pg-reward className={`relative mt-2.5 flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-black ${result.reward ? 'bg-[#ffd36e]/15 text-[#ffe7a8]' : 'bg-white/[0.06] text-white/55'}`}>
-            <Piece size={10} />{result.reward ? t('rewardEarned', { n: result.reward.amount }) : t('rewardMissed', { m: Math.round(fastMs / 60000) })}
+            <PuzzlePiece size={12} />{result.reward ? t('rewardEarned', { n: result.reward.amount }) : t('rewardMissed', { m: Math.round(fastMs / 60000) })}
           </p>
         )}
       </div>

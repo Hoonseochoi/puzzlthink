@@ -8,6 +8,7 @@ import { useAuth } from './AuthProvider';
 import { Fireworks } from './HallCelebration';
 import { Stone } from './StoneAvatar';
 import { Piece } from './CompetitionBoard';
+import { PuzzlePiece } from './PuzzlePiece';
 import { TokenExchange } from './SageToken';
 import { usePathname } from '@/i18n/routing';
 import { GAMES } from '@/lib/gameCatalog';
@@ -17,7 +18,7 @@ import ResultAd from '@/components/ResultAd';
 
 export type NewsKind = 'exchange' | 'prop_fast' | 'prop_top';
 export type PodiumRow = { rank: number; nickname: string; total: number; hints: number };
-type News = { kind: NewsKind; id: number; period?: number; day?: string; amount: number; rank?: number | null; podium?: PodiumRow[] | null };
+type News = { kind: NewsKind; id: number; period?: number; day?: string; amount: number; puzzle?: boolean; rank?: number | null; podium?: PodiumRow[] | null };
 
 /** Ask for this after something may have paid pieces (명제 바둑's result screen does). */
 export const PIECE_NEWS_EVENT = 'puzzlthink:piece-news';
@@ -33,8 +34,8 @@ export const fmtMs = (ms: number) => { const s = ms / 1000; return `${Math.floor
 /**
  * One popup per server-recorded news item, shown once across devices (my_piece_news → mark_piece_news_seen):
  *  - exchange: "피스 N개를 현자의 징표 N개로 교환해 드렸어요" when a week ended (1W: two lines on what changed);
- *  - prop_fast: "챌린지 달성! 피스 +1" (명제 바둑 within 5 minutes; shown on its result screen);
- *  - prop_top: "어제 명제 바둑 N위! 피스 +5" with yesterday's podium.
+ *  - prop_fast: "챌린지 달성! 퍼즐피스 +1" (명제 바둑 within 5 minutes; shown on its result screen);
+ *  - prop_top: "어제 명제 바둑 N위! 퍼즐피스 +5" with yesterday's podium.
  * The site-wide instance never opens on a game page or over another dialog; 명제 바둑 mounts its own on its entry and
  * result screens (`only` + `onGame`).
  */
@@ -108,7 +109,7 @@ export function NewsCard({ news, name, onClose }: { news: News; name: string; on
           <>
             <div className="relative mx-auto mt-5 flex h-[120px] w-[120px] items-center justify-center">
               <span className="icon-ring absolute inset-2 rounded-full border-2 border-[#ffd35c]" />
-              <span className="icon-rise relative flex items-center gap-1 font-mono text-3xl font-black text-[#ffe08a]"><Piece size={30} />+{news.amount}</span>
+              <span className="icon-rise relative flex items-center gap-1 font-mono text-3xl font-black text-[#ffe08a]">{news.puzzle ? <PuzzlePiece size={34} /> : <Piece size={30} />}+{news.amount}</span>
             </div>
             <p className="mt-2 break-keep text-xs leading-5 text-white/65">{t('newsFastDesc')}</p>
           </>
