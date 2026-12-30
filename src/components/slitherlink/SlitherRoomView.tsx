@@ -11,7 +11,8 @@ import { roomPlayers } from '@/components/ui/PlayerStrip';
 import InviteCode from '@/components/ui/InviteCode';
 import { BTN, BTN_ACCENT, CHIP, HEADING, INPUT, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, playerRow, seg } from '@/components/ui/gameUi';
 import { useSlitherRoom } from '@/hooks/useSlitherRoom';
-import { type Mark, formatClock, hintEdges, isSolved, loopOrder } from '@/lib/slitherlink';
+import { type AnswerCheck, compareMarks } from '@/lib/answerCheck';
+import { type Mark, type Puzzle, formatClock, hintEdges, isSolved } from '@/lib/slitherlink';
 import { ROOM_SIZES, roomPuzzle } from '@/lib/slitherRoom';
 import { reportGame } from '@/lib/stats';
 import GameUpdates from '@/components/GameUpdates';
@@ -21,6 +22,7 @@ import SlitherSnow from './SlitherSnow';
 import GalaxySky from '@/components/galaxy/GalaxySky';
 import GalaxyBurst from '@/components/galaxy/GalaxyBurst';
 import SlitherShareCard from './SlitherShareCard';
+import AnswerSummary from '@/components/ui/AnswerSummary';
 import WinBurst from '@/components/ui/WinBurst';
 import { ClockPill } from '@/components/ui/PuzzleHud';
 import { themeShellStyle, useSlitherPrefs } from '@/lib/slitherTheme';
@@ -32,14 +34,15 @@ import GameReviews from '@/components/reviews/GameReviews';
 const COLORS = ['#8f7cff', '#ff6b8a', '#4ac9ff', '#8ce06b'];
 const ROOM_HINTS = 1;
 
-/** My lines for one game (reset when the host starts a new one). */
-type Local = { sid: string; marks: Mark[]; locked: number[]; hints: number; undo: [number, Mark][][] };
+/** My lines for one game (reset when the host starts a new one), and its board: the host may pick another size for the next game while this one is still on show. */
+type Local = { sid: string; puzzle: Puzzle | null; marks: Mark[]; locked: number[]; hints: number; undo: [number, Mark][][] };
 
 /** 슬리더링크 친구방: 2–4 players race on the same board; the first correct loop wins. */
 export default function SlitherRoomView({ code }: { code: string }) {
   const t = useTranslations('SlitherOnline');
   const ts = useTranslations('Slitherlink');
   const tc = useTranslations('Common');
+  const tk = useTranslations('AnswerCheck');
   const locale = useLocale();
   const { theme, motion } = useSlitherPrefs();
   const [defaultName] = useState(() => `${t('guest')} ${Math.floor(1000 + Math.random() * 9000)}`);
@@ -49,8 +52,8 @@ export default function SlitherRoomView({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   const [tool, setTool] = useState<Tool>('pen');
   const [confirmClear, setConfirmClear] = useState(false);
-  const [showAnswer, setShowAnswer] = useState(false);
-  const [local, setLocal] = useState<Local>({ sid: '', marks: [], locked: [], hints: 0, undo: [] });
+  const [showCheck, setShowCheck] = useState(true); // over: the answer and my wrong places on my board (the default), or my lines alone
+  const [local, setLocal] = useState<Local>({ sid: '', puzzle: null, marks: [], locked: [], hints: 0, undo: [] });
   const localRef = useRef(local);
   // Ctrl/⌘+Z presses the 되돌리기 button (a disabled button ignores it).
   const undoBtn = useRef<HTMLButtonElement>(null);
@@ -58,12 +61,20 @@ export default function SlitherRoomView({ code }: { code: string }) {
   const [shareUrl] = useState(() => (typeof window === 'undefined' ? '' : `${window.location.origin}/${locale}/slitherlink/room/${code}`));
   useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 500); return () => window.clearInterval(id); }, []);
 
-  const puzzle = useMemo(() => (state && state.phase !== 'lobby' && state.seed ? roomPuzzle(state) : null), [state?.phase, state?.seed, state?.dots]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dealt = useMemo(() => (state && state.phase !== 'lobby' && state.seed ? roomPuzzle(state) : null), [state?.phase, state?.seed, state?.dots]); // eslint-disable-line react-hooks/exhaustive-deps
+  const puzzle = dealt && state && local.sid === state.sid && local.puzzle ? local.puzzle : dealt;
   // A new game: start from an empty board.
-  if (state && puzzle && local.sid !== state.sid) {
-    const fresh = { sid: state.sid, marks: new Array<Mark>(puzzle.solution.length).fill(0), locked: [], hints: 0, undo: [] };
-    setLocal(fresh); setShowAnswer(false); setTool('pen');
+  if (state && dealt && local.sid !== state.sid) {
+    const fresh = { sid: state.sid, puzzle: dealt, marks: new Array<Mark>(dealt.solution.length).fill(0), locked: [], hints: 0, undo: [] };
+    setLocal(fresh); setShowCheck(true); setTool('pen');
   }
+
+  // Over, and not solved by me: my lines against the answer. Never before the end, not even for someone who gave up.
+  const mySolved = !!state && state.phase !== 'lobby' && mySeat !== null && (state.solvedMs[mySeat] ?? null) !== null;
+  const check = useMemo<AnswerCheck | null>(() => {
+    if (state?.phase !== 'finished' || !puzzle || mySolved) return null;
+    return { ...compareMarks(local.marks, puzzle.solution), touched: local.marks.some((m) => m !== 0), done: isSolved(puzzle, local.marks) };
+  }, [state?.phase, puzzle, mySolved, local.marks]);
 
   // Results go on the record (open rooms also count for the open ranking).
   useEffect(() => {
@@ -133,6 +144,9 @@ export default function SlitherRoomView({ code }: { code: string }) {
 
   const mySolvedMs = mySeat !== null && state.phase !== 'lobby' ? state.solvedMs[mySeat] ?? null : null;
 
+  // Solved, but the lines went with a refresh: the loop is the answer.
+  const board = !puzzle ? [] : mySolved && !local.marks.some((m) => m === 1) ? (puzzle.solution as Mark[]) : local.marks.length ? local.marks : new Array<Mark>(puzzle.solution.length).fill(0);
+
   return <div className={SHELL} style={themeShellStyle(theme)}>
     {theme.effects.sky === 'space' ? <GalaxySky motion={motion} calm={playing && mySolvedMs === null} /> : theme.effects.sky === 'snow' && motion && <SlitherSnow />}
     <GameHeader players={roomPlayers(state)} me={mySeat} backHref="/slitherlink" backLabel={tc('slitherlink')} title={ts('title')} subtitle={`ONLINE · 2–4 · ${code}`}><SlitherThemePicker className="hidden sm:block" /><GameMusic game="slitherlink" playing={playing} timed /><GameUpdates game="slitherlink" /><BugReport /><LanguageSwitcher compact dark /></GameHeader>
@@ -140,7 +154,7 @@ export default function SlitherRoomView({ code }: { code: string }) {
     <main className={MAIN}>
       <section className={STAGE}>
         <div className="mb-3 flex items-end justify-between gap-3 px-1">
-          <div><p className={KICKER}>{state.phase === 'lobby' ? 'LOBBY' : `${state.dots}×${state.dots}`}</p><h1 className={`mt-1 ${HEADING}`}>{heading}</h1></div>
+          <div><p className={KICKER}>{state.phase === 'lobby' ? 'LOBBY' : `${puzzle?.dots ?? state.dots}×${puzzle?.dots ?? state.dots}`}</p><h1 className={`mt-1 ${HEADING}`}>{heading}</h1></div>
           <div className="flex items-center gap-2">
             {playing && <ClockPill text={formatClock(elapsed)} />}
             <SlitherThemePicker className="sm:hidden" withLabel />
@@ -158,12 +172,13 @@ export default function SlitherRoomView({ code }: { code: string }) {
           <div className={`relative ${mySolvedMs !== null ? 'bd-win' : ''}`}>
           {mySolvedMs !== null && (theme.id === 'galaxy' ? motion && <GalaxyBurst /> : !theme.effects.celebrate && <WinBurst />)}
           <SlitherBoard
-            puzzle={puzzle} marks={local.marks.length ? local.marks : new Array<Mark>(puzzle.solution.length).fill(0)} locked={lockedSet} tool={tool}
+            puzzle={puzzle} marks={board} locked={lockedSet} tool={tool}
             readOnly={!iPlay} onEdges={(changes) => apply(changes)} onHint={takeHint}
-            dimLines={showAnswer} solutionUpTo={showAnswer ? loopOrder(puzzle) : null}
-            theme={theme} motion={motion} celebrate={mySolvedMs !== null && !showAnswer}
+            check={check && !check.done && (showCheck || !check.touched) ? check : null}
+            theme={theme} motion={motion} celebrate={mySolvedMs !== null}
           />
           </div>
+          {check && <AnswerSummary check={check} track={theme.board.track} className="mt-3" />}
           {iPlay ? (
             <div className="mx-auto mt-3 max-w-[560px] space-y-2">
               <div className="grid grid-cols-5 gap-1.5">
@@ -179,12 +194,12 @@ export default function SlitherRoomView({ code }: { code: string }) {
             </div>
           ) : state.phase === 'finished' ? (
             <div className="mx-auto mt-4 max-w-md space-y-2 text-center">
-              {mySolvedMs !== null && <SlitherShareCard puzzle={puzzle} theme={theme} ms={mySolvedMs} detail={`${state.dots}×${state.dots} · ${t('shareDetail', { n: state.playerCount })}`} path={`/${locale}/slitherlink`} shareText={ts('shareCardText', { size: `${state.dots}×${state.dots}`, time: formatClock(mySolvedMs) })} />}
-              {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20); 정답 보기 after */}
+              {mySolvedMs !== null && <SlitherShareCard puzzle={puzzle} theme={theme} ms={mySolvedMs} detail={`${puzzle.dots}×${puzzle.dots} · ${t('shareDetail', { n: state.playerCount })}`} path={`/${locale}/slitherlink`} shareText={ts('shareCardText', { size: `${puzzle.dots}×${puzzle.dots}`, time: formatClock(mySolvedMs) })} />}
+              {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20); 내 풀이만 보기 after */}
               <ResultAd className="!pb-2" />
               {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-xs text-white/45">{t('rematchWait')}</p>}
               <GuideNudge path="/slitherlink" lost={mySeat !== null && mySeat < state.playerCount && state.winners.length > 0 && !state.winners.includes(mySeat)} />
-              <button type="button" onClick={() => setShowAnswer((v) => !v)} className={`${BTN} w-full py-2.5`}><Eye size={14} />{showAnswer ? t('hideAnswer') : t('showAnswer')}</button>
+              {check?.touched && !check.done && <button type="button" onClick={() => setShowCheck((v) => !v)} className={`${BTN} w-full py-2.5`}><Eye size={14} />{showCheck ? tk('mineOnly') : tk('compare')}</button>}
               <GameReviews game="slitherlink" className="!mt-4" />
             </div>
           ) : <p className="mt-3 text-center text-xs text-white/45">{t('watching')}</p>}

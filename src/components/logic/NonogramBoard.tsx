@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { AnswerCheck } from '@/lib/answerCheck';
 import { doneLines } from '@/lib/nonogram';
 import type { NonoBoard as Board } from '@/lib/logicPuzzles';
 import { XMAS, XMAS_FRAME } from '@/lib/xmasTheme';
 import type { BoardSkin } from '@/lib/boardSkin';
 import { glintPath } from '@/components/galaxy/GalaxyPieces';
+import { WrongCell } from './AnswerMarks';
 
 export type NonoTool = 'fill' | 'cross';
 
@@ -27,10 +29,11 @@ const NEBULA = ['#ff5fc8', '#ff8ad0', '#ffb36b', '#ffd45e', '#8ff0c0', '#4fd6ff'
  * A row / column whose numbers are met fades its numbers. When solved, the picture turns into a colour mosaic.
  * `onMarks` gets [cell, value] pairs with a gesture id (one undo step per tap or drag).
  * `festive` draws the Christmas look, `skin` a picked one (looks only).
+ * `check`: a room match is over: the answer over my marks, with the wrong ones and the ones left (looks only).
  */
-export default function NonogramBoard({ board, marks, tool, onMarks, readOnly = false, solvedGlow = false, showAnswer = false, festive = false, skin = null }: {
+export default function NonogramBoard({ board, marks, tool, onMarks, readOnly = false, solvedGlow = false, showAnswer = false, festive = false, skin = null, check = null }: {
   board: Board; marks: number[]; tool: NonoTool; onMarks?: (changes: [number, number][], gesture: number) => void;
-  readOnly?: boolean; solvedGlow?: boolean; showAnswer?: boolean; festive?: boolean; skin?: BoardSkin | null;
+  readOnly?: boolean; solvedGlow?: boolean; showAnswer?: boolean; festive?: boolean; skin?: BoardSkin | null; check?: AnswerCheck | null;
 }) {
   const n = board.size;
   const ink = skin?.ink ?? INK, met = skin?.done ?? '#3fa865', strip = skin?.clue ?? CLUE_BG, glow = skin?.nono.hover ?? '#3fcf6a';
@@ -146,8 +149,10 @@ export default function NonogramBoard({ board, marks, tool, onMarks, readOnly = 
         const r = Math.floor(cell / n), c = cell % n;
         const x = left + c, y = top + r;
         const filled = showAnswer ? board.answer[cell] === 1 : marks[cell] === 1;
+        // After a match: a cell of the picture I had not filled is a hollow, dashed one.
+        if (check?.left.has(cell)) return <rect key={cell} data-answer="left" x={x + 0.12} y={y + 0.12} width={0.76} height={0.76} rx={0.18} fill={skin?.solution ?? '#f2b630'} fillOpacity={0.32} stroke={skin?.solution ?? '#d99a10'} strokeWidth={0.07} strokeDasharray="0.16 0.1" />;
         if (filled) {
-          const color = solvedGlow ? mosaic[(r + c) % mosaic.length] : showAnswer && marks[cell] !== 1 ? skin?.solution ?? '#f2b630' : undefined;
+          const color = solvedGlow ? mosaic[(r + c) % mosaic.length] : showAnswer && !check && marks[cell] !== 1 ? skin?.solution ?? '#f2b630' : undefined;
           const box = <rect key={cell} className={readOnly ? undefined : 'bd-pop'} x={x + 0.07} y={y + 0.07} width={0.86} height={0.86} rx={festive ? 0.12 : 0.2}
             style={{ fill: color ?? (festive ? 'url(#nono-gift)' : `url(#${stoneId})`), transition: `fill .35s ease ${solvedGlow ? (r + c) * 35 : 0}ms` }} />;
           // Galaxy: a cut crystal, lit from the top left, and a spark as it is filled; glints stay only on the finished
@@ -169,11 +174,15 @@ export default function NonogramBoard({ board, marks, tool, onMarks, readOnly = 
             </g>
           );
         }
-        if (marks[cell] === 2 && !showAnswer) {
+        if (marks[cell] === 2 && (!showAnswer || check)) {
           const s = 0.18, cx = x + 0.5, cy = y + 0.5;
           return <path key={cell} className={readOnly ? undefined : 'bd-x'} d={`M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`} stroke={festive ? XMAS.cross : skin?.cross ?? '#b0a48f'} strokeWidth={0.07} strokeLinecap="round" />;
         }
         return null;
+      })}
+      {check && [...check.wrong].map((cell) => {
+        const x = left + (cell % n), y = top + Math.floor(cell / n), mine = marks[cell] === 1;
+        return <g key={`w${cell}`}>{mine && <rect x={x + 0.2} y={y + 0.2} width={0.6} height={0.6} rx={0.14} fill={ink} opacity={0.5} />}<WrongCell x={x} y={y} was={mine ? undefined : 'x'} /></g>;
       })}
     </svg>
   );

@@ -377,6 +377,9 @@ html[data-exam] main [data-side-ad] { display: none; }
 .bd-clue { transition: opacity .25s ease, fill .25s ease; }
 .bd-win { animation: logic-pop .6s ease; }
 .bd-stamp { animation: bd-stamp .45s cubic-bezier(.2,1.5,.45,1) .1s backwards; }
+/* The answer drawing itself over my board after a room match (src/components/logic/AnswerMarks.tsx). */
+.ans-draw { animation: ans-draw .22s ease-out backwards; }
+@keyframes ans-draw { from { opacity: 0; } }
 @keyframes bd-line { from { opacity: .35; transform: scale(.3); } }
 @keyframes bd-pop { from { opacity: 0; transform: scale(.55); } }
 @keyframes bd-x { from { opacity: 0; transform: scale(.5); } }
@@ -390,7 +393,7 @@ html[data-exam] main [data-side-ad] { display: none; }
 @keyframes bd-hop-y { 0% { transform: translateY(0) rotate(0); animation-timing-function: cubic-bezier(.15,.7,.35,1); } 48% { transform: translateY(var(--by)) rotate(calc(var(--br) * .5)); animation-timing-function: cubic-bezier(.6,0,.85,.4); } 100% { transform: translateY(0) rotate(var(--br)); } }
 @keyframes bd-sheen { to { transform: translateX(520%) skewX(-18deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .bd-line, .bd-pop, .bd-x, .bd-win, .bd-stamp { animation: none; }
+  .bd-line, .bd-pop, .bd-x, .bd-win, .bd-stamp, .ans-draw { animation: none; }
   .bd-clue { transition: none; }
   .bd-burst { display: none; }
 }

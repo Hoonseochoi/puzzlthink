@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Mark, type Puzzle, cellCount, edgeAt, geometry, hEdge, loopOrder, vEdge } from '@/lib/slitherlink';
+import { type AnswerCheck, drawRanks } from '@/lib/answerCheck';
 import { CLASSIC_THEME, type SlitherTheme } from '@/lib/slitherTheme';
 import { starSpot } from '@/lib/slitherGlyphs';
+import { AnswerTrack, WrongCross, WrongLine } from '@/components/logic/AnswerMarks';
 import { ClearStar, CuteClue, GarlandBulbs, clueState } from './SlitherFestive';
 
 export type Tool = 'pen' | 'eraser' | 'marker' | 'hint';
@@ -48,7 +50,7 @@ export function useUndoKey(onUndo: () => void) {
  * the eraser clears and only the marker toggles ✕. With the hint tool, a tap picks the 3×3-dot area around it.
  * `onEdges` gets the [edge, value] pairs of one tap.
  */
-export default function SlitherBoard({ puzzle, marks, tool, locked, onEdges, onHint, solutionUpTo = null, dimLines = false, readOnly = false, flashArea = null, answerTrack = false, theme = CLASSIC_THEME, motion = false, celebrate = false }: {
+export default function SlitherBoard({ puzzle, marks, tool, locked, onEdges, onHint, solutionUpTo = null, dimLines = false, readOnly = false, flashArea = null, answerTrack = false, theme = CLASSIC_THEME, motion = false, celebrate = false, check = null }: {
   puzzle: Puzzle; marks: Mark[]; tool: Tool; locked?: ReadonlySet<number>;
   onEdges?: (changes: [number, Mark][]) => void; onHint?: (r: number, c: number) => void;
   /** Give-up animation: the first N edges of the answer (in loop order) drawn over the board. */
@@ -64,6 +66,8 @@ export default function SlitherBoard({ puzzle, marks, tool, locked, onEdges, onH
   motion?: boolean;
   /** The loop is solved: the theme's clear celebration. */
   celebrate?: boolean;
+  /** A room match is over: the answer draws itself under my lines and my wrong ones are marked (looks only). */
+  check?: AnswerCheck | null;
 }) {
   const g = geometry(puzzle.rows, puzzle.cols);
   const n = puzzle.dots;
@@ -155,8 +159,20 @@ export default function SlitherBoard({ puzzle, marks, tool, locked, onEdges, onH
     return <path key={key} className={readOnly ? undefined : 'bd-x'} d={`M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`} stroke={color} strokeWidth={0.045} strokeLinecap="round" />;
   };
 
-  const shown = preview ? marks.map((m, i) => preview.get(i) ?? m) : marks;
   const solutionSet = solutionUpTo ? new Set(solutionUpTo) : null;
+  const checkLayer = useMemo(() => {
+    if (!check) return null;
+    const g0 = geometry(puzzle.rows, puzzle.cols);
+    const at = (edge: number) => { const { horizontal, r, c } = edgeAt(g0, edge); return [c + 0.5, r + 0.5, horizontal ? c + 1.5 : c + 0.5, horizontal ? r + 0.5 : r + 1.5] as const; };
+    return {
+      track: <AnswerTrack ranks={drawRanks(g0.ends, puzzle.solution)} line={at} color={theme.board.track} width={check.touched ? 0.28 : 0.12} solid={!check.touched} />,
+      wrong: [...check.wrong].map((e) => {
+        const [x1, y1, x2, y2] = at(e);
+        return marks[e] === 1 ? <WrongLine key={`w${e}`} line={[x1, y1, x2, y2]} width={0.11} /> : <WrongCross key={`w${e}`} x={(x1 + x2) / 2} y={(y1 + y2) / 2} />;
+      }),
+    };
+  }, [check, puzzle, marks, theme]);
+  const shown = preview ? marks.map((m, i) => preview.get(i) ?? m) : check ? marks.map((m, i) => (check.wrong.has(i) ? 0 : m)) : marks;
   const area = flashArea ? { r: Math.max(0, Math.min(puzzle.rows - 2, flashArea.r)), c: Math.max(0, Math.min(puzzle.cols - 2, flashArea.c)) } : null;
 
   const festive = theme.id !== 'classic';
@@ -164,7 +180,7 @@ export default function SlitherBoard({ puzzle, marks, tool, locked, onEdges, onH
     onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp,
     onPointerCancel: () => { press.current = null; stroke.current = null; setPreview(null); },
   };
-  if (festive) return <FestiveBoard {...{ puzzle, shown, locked, answerTrack, dimLines, solutionSet, area, theme, motion, celebrate, readOnly, tool, svgRef, handlers, lineFor, crossFor }} />;
+  if (festive) return <FestiveBoard {...{ puzzle, shown, locked, answerTrack, dimLines, solutionSet, area, theme, motion, celebrate, readOnly, tool, svgRef, handlers, lineFor, crossFor, checkLayer }} />;
 
   return (
     <svg
@@ -179,9 +195,11 @@ export default function SlitherBoard({ puzzle, marks, tool, locked, onEdges, onH
         const r = Math.floor(cell / puzzle.cols), c = cell % puzzle.cols;
         return <text key={`n${cell}`} x={c + 1} y={r + 1.03} textAnchor="middle" dominantBaseline="middle" fontSize={0.56} fontFamily="Georgia, 'Times New Roman', serif" fontWeight={600} fill={NUM}>{v}</text>;
       })}
+      {checkLayer?.track}
       {answerTrack && puzzle.solution.map((on, edge) => on ? lineFor(edge, TRACK, 0.26, `t${edge}`, 0.32) : null)}
       {shown.map((m, edge) => m === 1 ? lineFor(edge, locked?.has(edge) ? HINT : answerTrack && !puzzle.solution[edge] ? WRONG : LINE, 0.1, `l${edge}`, dimLines ? 0.25 : 1) : null)}
       {shown.map((m, edge) => m === 2 ? crossFor(edge, `x${edge}`, locked?.has(edge) ? HINT : answerTrack && puzzle.solution[edge] ? WRONG : '#8a83b8') : null)}
+      {checkLayer?.wrong}
       {solutionSet && [...solutionSet].map((edge) => lineFor(edge, SOLUTION, 0.12, `s${edge}`))}
       {Array.from({ length: n * n }, (_, i) => <circle key={`d${i}`} cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.075} fill={DOT} />)}
     </svg>
@@ -191,18 +209,19 @@ export default function SlitherBoard({ puzzle, marks, tool, locked, onEdges, onH
 type LineFn = (edge: number, color: string, width: number, key: string, opacity?: number) => React.ReactNode;
 
 /** The themed board (anything but Classic): same layout and input as Classic, drawn with the theme's styles. */
-function FestiveBoard({ puzzle, shown, locked, answerTrack, dimLines, solutionSet, area, theme, motion, celebrate, readOnly, tool, svgRef, handlers, lineFor, crossFor }: {
+function FestiveBoard({ puzzle, shown, locked, answerTrack, dimLines, solutionSet, area, theme, motion, celebrate, readOnly, tool, svgRef, handlers, lineFor, crossFor, checkLayer }: {
   puzzle: Puzzle; shown: Mark[]; locked?: ReadonlySet<number>; answerTrack: boolean; dimLines: boolean; solutionSet: Set<number> | null;
   area: { r: number; c: number } | null; theme: SlitherTheme; motion: boolean; celebrate: boolean; readOnly: boolean; tool: Tool;
   svgRef: React.RefObject<SVGSVGElement | null>; handlers: React.SVGProps<SVGSVGElement>;
   lineFor: LineFn; crossFor: (edge: number, key: string, color: string) => React.ReactNode;
+  checkLayer: { track: React.ReactNode; wrong: React.ReactNode } | null;
 }) {
   const g = geometry(puzzle.rows, puzzle.cols);
   const n = puzzle.dots;
   const b = theme.board;
   const order = useMemo(() => loopOrder(puzzle), [puzzle]);
   const star = useMemo(() => starSpot(g, puzzle.solution), [g, puzzle]);
-  const garland = theme.line !== 'plain' && !answerTrack;
+  const garland = theme.line !== 'plain' && !answerTrack && !checkLayer;
   // Bulbs on the player's own lines (hint lines stay plain gold so they read as given).
   const bulbEdges = garland ? shown.flatMap((m, e) => (m === 1 && !locked?.has(e) ? [e] : [])) : [];
   const pop = motion && !readOnly;
@@ -222,11 +241,13 @@ function FestiveBoard({ puzzle, shown, locked, answerTrack, dimLines, solutionSe
         const state = celebrate ? 'done' : !theme.clueStates ? 'normal' : clueState(v, cellCount(g, shown, cell));
         return <CuteClue key={`n${cell}-${state}`} x={c + 1} y={r + 1} value={v} state={state} theme={theme} pop={pop} />;
       })}
+      {checkLayer?.track}
       {answerTrack && puzzle.solution.map((on, edge) => on ? lineFor(edge, b.track, 0.26, `t${edge}`, 0.32) : null)}
-      {b.glow && !dimLines && !answerTrack && <g opacity={0.24}>{shown.map((m, edge) => m === 1 && !locked?.has(edge) ? lineFor(edge, b.glow!, 0.26, `w${edge}`) : null)}</g>}
+      {b.glow && !dimLines && !answerTrack && !checkLayer && <g opacity={0.24}>{shown.map((m, edge) => m === 1 && !locked?.has(edge) ? lineFor(edge, b.glow!, 0.26, `w${edge}`) : null)}</g>}
       {shown.map((m, edge) => m === 1 ? lineFor(edge, locked?.has(edge) ? b.hint : answerTrack && !puzzle.solution[edge] ? b.wrong : b.line, 0.1, `l${edge}`, dimLines ? 0.25 : 1) : null)}
       {garland && <g opacity={dimLines ? 0.25 : 1}><GarlandBulbs g={g} edges={bulbEdges} theme={theme} lit={celebrate} order={order} motion={motion} /></g>}
       {shown.map((m, edge) => m === 2 ? crossFor(edge, `x${edge}`, locked?.has(edge) ? b.hint : answerTrack && puzzle.solution[edge] ? b.wrong : b.cross) : null)}
+      {checkLayer?.wrong}
       {solutionSet && [...solutionSet].map((edge) => lineFor(edge, b.solution, 0.12, `s${edge}`))}
       {Array.from({ length: n * n }, (_, i) => <circle key={`d${i}`} cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.07} fill={b.dot} />)}
       {celebrate && theme.effects.celebrate && star && <ClearStar x={star.x} y={star.y} motion={motion} kind={theme.effects.celebrate} />}

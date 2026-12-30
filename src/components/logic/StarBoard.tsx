@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef } from 'react';
+import type { AnswerCheck } from '@/lib/answerCheck';
 import { STAR_TINTS, conflicts } from '@/lib/starbattle';
 import type { StarBoard as Board } from '@/lib/logicPuzzles';
 import { SantaHat } from '@/components/xmas/XmasPieces';
 import { GalaxyDefs, StarRays } from '@/components/galaxy/GalaxyPieces';
 import { XMAS, XMAS_FRAME } from '@/lib/xmasTheme';
 import type { BoardSkin } from '@/lib/boardSkin';
+import { GhostStone, LEFT_OPACITY, LeftRing, WrongCell } from './AnswerMarks';
 import { StoneDefs, StoneFace } from './StoneFace';
 
 const INK = '#2a2620';
@@ -18,10 +20,11 @@ const SOLUTION = '#f2b630';
  * A stone that breaks a rule frowns with a red ring; once the board is solved every stone smiles.
  * `onMarks` gets [cell, value] pairs with a gesture id (one undo step per tap or drag).
  * `festive` draws the Christmas look, `skin` a picked one (looks only).
+ * `check`: a room match is over: the answer over my marks, with the wrong ones and the ones left (looks only).
  */
-export default function StarBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, festive = false, skin = null }: {
+export default function StarBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, festive = false, skin = null, check = null }: {
   board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
-  readOnly?: boolean; solved?: boolean; showAnswer?: boolean; festive?: boolean; skin?: BoardSkin | null;
+  readOnly?: boolean; solved?: boolean; showAnswer?: boolean; festive?: boolean; skin?: BoardSkin | null; check?: AnswerCheck | null;
 }) {
   const n = board.size;
   const EDGE = festive ? XMAS.pineDark : skin?.star.edge ?? INK;
@@ -114,16 +117,21 @@ export default function StarBoard({ board, marks, onMarks, readOnly = false, sol
       {Array.from({ length: n * n }, (_, cell) => {
         if (!stoneAt(cell)) return null;
         const cx = (cell % n) + 0.5, cy = Math.floor(cell / n) + 0.5;
-        const missed = showAnswer && marks[cell] !== 1, broken = !showAnswer && bad.has(cell);
+        const left = check?.left.has(cell), missed = showAnswer && !check && marks[cell] !== 1, broken = !showAnswer && bad.has(cell);
         return (
-          <g key={`s${cell}`} className={readOnly ? undefined : 'bd-pop'}>
+          <g key={`s${cell}`} className={readOnly ? undefined : 'bd-pop'} opacity={left ? LEFT_OPACITY : undefined}>
+            {left && <LeftRing cx={cx} cy={cy} r={0.43} color={skin?.star.edge ?? INK} />}
             {missed && <circle cx={cx} cy={cy} r={0.44} fill="none" stroke={skin?.solution ?? SOLUTION} strokeWidth={0.07} />}
             {/* Galaxy: a placed stone is a star with rays; a broken one loses them, so its red ring stands clear. */}
             {galaxy && !broken && <StarRays prefix={prefix} cx={cx} cy={cy} r={0.31} />}
-            <StoneFace prefix={prefix} kind={skin?.star.stone ?? 'black'} cx={cx} cy={cy} r={galaxy && !broken ? 0.25 : 0.33} mood={broken ? 'worried' : solved || showAnswer ? 'happy' : 'idle'} ringCase={galaxy ? '#12052e' : undefined} />
+            <StoneFace prefix={prefix} kind={skin?.star.stone ?? 'black'} cx={cx} cy={cy} r={galaxy && !broken ? 0.25 : 0.33} mood={broken ? 'worried' : solved || (showAnswer && !left) ? 'happy' : 'idle'} ringCase={galaxy ? '#12052e' : undefined} />
             {festive && <SantaHat cx={cx} cy={cy} r={0.33} />}
           </g>
         );
+      })}
+      {check && [...check.wrong].map((cell) => {
+        const x = cell % n, y = Math.floor(cell / n), mine = marks[cell] === 1;
+        return <g key={`w${cell}`}>{mine && <GhostStone prefix={prefix} kind={skin?.star.stone ?? 'black'} cx={x + 0.5} cy={y + 0.5} r={0.31} />}<WrongCell x={x} y={y} was={mine ? undefined : 'x'} /></g>;
       })}
     </svg>
   );

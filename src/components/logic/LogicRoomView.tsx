@@ -12,16 +12,19 @@ import InviteCode from '@/components/ui/InviteCode';
 import { BTN, BTN_ACCENT, CHIP, HEADING, INPUT, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, fog, playerRow, seg } from '@/components/ui/gameUi';
 import { useUndoKey } from '@/components/slitherlink/SlitherBoard';
 import { useLogicRoom } from '@/hooks/useLogicRoom';
-import { type LogicGameId, LOGIC, emptyMarks, encodeMarks, formatClock, progressOf, sizeLabel, solved } from '@/lib/logicPuzzles';
+import { checkAnswer } from '@/lib/answerCheck';
+import { type LogicBoard, type LogicGameId, LOGIC, emptyMarks, encodeMarks, formatClock, progressOf, sizeLabel, solved } from '@/lib/logicPuzzles';
 import { maxPlayers, roomBoard } from '@/lib/logicRoom';
 import { reportGame } from '@/lib/stats';
 import BoardSkinPicker from './BoardSkinPicker';
+import AnswerSummary from '@/components/ui/AnswerSummary';
 import WinBurst from '@/components/ui/WinBurst';
 import { ClockPill } from '@/components/ui/PuzzleHud';
 import SlitherSnow from '@/components/slitherlink/SlitherSnow';
 import GalaxySky from '@/components/galaxy/GalaxySky';
 import GalaxyBurst from '@/components/galaxy/GalaxyBurst';
 import { skinShell, useBoardSkin } from '@/lib/boardSkin';
+import { ANSWER_TRACK } from './AnswerMarks';
 import MasyuBoard from './MasyuBoard';
 import NonogramBoard, { type NonoTool } from './NonogramBoard';
 import StarBoard from './StarBoard';
@@ -46,10 +49,16 @@ import GameReviews from '@/components/reviews/GameReviews';
 /** 육각 슬리더링크's tools, in 슬리더링크's order and icons. */
 const HEX_TOOLS: [HexTool, typeof PenLine, string][] = [['pen', PenLine, 'toolPen'], ['eraser', Eraser, 'toolEraser'], ['marker', X, 'toolMarker']];
 
+/** The games solved by drawing lines: the answer is laid under mine as a road. */
+const LINE_GAMES: ReadonlySet<LogicGameId> = new Set(['masyu', 'onestroke', 'colorlink', 'hexslither']);
+
 const COLORS = ['#ff4d5e', '#3f8cff', '#3fcf6a', '#ffd23f', '#e45bd6', '#ff8a2b'];
 
-/** My work for one game (reset when the host starts a new one), with one undo entry per tap or drag. */
-type Local = { sid: string; marks: number[]; moves: { gesture: number; undo: [number, number][] }[] };
+/**
+ * My work for one game (reset when the host starts a new one), with one undo entry per tap or drag, and its board: the
+ * host may pick another size for the next game while this one is still on show.
+ */
+type Local = { sid: string; board: LogicBoard | null; marks: number[]; moves: { gesture: number; undo: [number, number][] }[] };
 
 /** 마슈 · 노노그램 … 친구방 / 공개방: 2–4 players (마방진 스왑 2–6) race on the same board; the first correct answer wins. */
 export default function LogicRoomView({ game, code }: { game: LogicGameId; code: string }) {
@@ -58,6 +67,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
   const t = useTranslations('LogicOnline');
   const tl = useTranslations('Logic');
   const tc = useTranslations('Common');
+  const tk = useTranslations('AnswerCheck');
   const locale = useLocale();
   const name = tc(spec.catalog);
   const max = maxPlayers(game);
@@ -70,20 +80,26 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
   const [tool, setTool] = useState<NonoTool>('fill');
   const [hexTool, setHexTool] = useState<HexTool>('pen');
   const [confirmClear, setConfirmClear] = useState(false);
-  const [showAnswer, setShowAnswer] = useState(false);
-  const [local, setLocal] = useState<Local>({ sid: '', marks: [], moves: [] });
+  const [showCheck, setShowCheck] = useState(true); // over: the answer and my wrong places on my board (the default), or my work alone
+  const [local, setLocal] = useState<Local>({ sid: '', board: null, marks: [], moves: [] });
   const localRef = useRef(local);
   const undoBtn = useRef<HTMLButtonElement>(null);
   useUndoKey(() => undoBtn.current?.click());
   const [shareUrl] = useState(() => (typeof window === 'undefined' ? '' : `${window.location.origin}/${locale}${spec.path}/room/${code}`));
   useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 500); return () => window.clearInterval(id); }, []);
 
-  const board = useMemo(() => (state && state.phase !== 'lobby' && state.seed ? roomBoard(state) : null), [state?.phase, state?.seed, state?.size]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dealt = useMemo(() => (state && state.phase !== 'lobby' && state.seed ? roomBoard(state) : null), [state?.phase, state?.seed, state?.size]); // eslint-disable-line react-hooks/exhaustive-deps
+  const board = dealt && state && local.sid === state.sid && local.board ? local.board : dealt;
   // A new game: start from an empty board.
-  if (state && board && local.sid !== state.sid) {
-    const fresh = { sid: state.sid, marks: emptyMarks(board), moves: [] };
-    setLocal(fresh); setShowAnswer(false); setTool('fill'); setHexTool('pen');
+  if (state && dealt && local.sid !== state.sid) {
+    const fresh = { sid: state.sid, board: dealt, marks: emptyMarks(dealt), moves: [] };
+    setLocal(fresh); setShowCheck(true); setTool('fill'); setHexTool('pen');
   }
+  // Over, and not solved by me: my work against the answer. Never before the end, not even for someone who gave up.
+  const mySolved = !!state && state.phase !== 'lobby' && mySeat !== null && (state.solvedMs[mySeat] ?? null) !== null;
+  const result = useMemo(() => (state?.phase === 'finished' && board && !mySolved ? checkAnswer(board, local.marks) : null), [state?.phase, board, mySolved, local.marks]);
+  // (A board I finished a moment too late stays as I made it: it may be another right answer than the one kept.)
+  const check = result && !result.done && (showCheck || !result.touched) ? result : null;
 
   useEffect(() => {
     if (!state || state.phase !== 'finished' || mySeat === null || mySeat >= state.playerCount) return;
@@ -153,7 +169,9 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
       : state.solvedMs[winner] === null ? (winner === mySeat ? t('youWinForfeit') : t('winnerForfeit', { name: seatName(winner) }))
         : winner === mySeat ? t('youWin') : t('winnerIs', { name: seatName(winner) }))
       : mySeat !== null && state.gaveUp[mySeat] ? t('gaveUpWatching') : t('race');
-  const marks = local.marks.length && board ? local.marks : board ? emptyMarks(board) : [];
+  const work = local.marks.length && board ? local.marks : board ? emptyMarks(board) : [];
+  // Solved, but the work went with a refresh: what I made is the answer.
+  const marks = board && mySolved && !solved(board, work) ? board.answer : work;
 
   return <div className={SHELL} style={shell}>
     {look.id === 'galaxy' ? <GalaxySky motion={look.motion} calm={iPlay} /> : look.motion && <SlitherSnow />}
@@ -163,7 +181,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
     <main className={MAIN}>
       <section className={STAGE}>
         <div className="mb-3 flex items-end justify-between gap-3 px-1">
-          <div><p className={KICKER}>{state.phase === 'lobby' ? 'LOBBY' : sizeLabel(game, state.size)}</p><h1 className={`mt-1 ${HEADING}`}>{heading}</h1></div>
+          <div><p className={KICKER}>{state.phase === 'lobby' ? 'LOBBY' : sizeLabel(game, board?.size ?? state.size)}</p><h1 className={`mt-1 ${HEADING}`}>{heading}</h1></div>
           {playing && <div className="flex items-center gap-1.5"><LogicRulesTip game={game} running /><ClockPill text={formatClock(elapsed)} /></div>}
           {state.phase === 'finished' && winner !== null && state.solvedMs[winner] !== null && <p className="font-mono text-sm font-black text-(--accent)">{formatClock(state.solvedMs[winner]!)}</p>}
         </div>
@@ -178,33 +196,34 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
           <div className={`relative ${iWon ? 'bd-win' : ''}`}>
           {iWon && (look.id === 'galaxy' ? <GalaxyBurst /> : <WinBurst sheen={game !== 'hexslither' && !isBlock} />)}
           {board.kind === 'masyu'
-            ? <MasyuBoard board={board} solved={iWon} festive={look.festive} motion={look.motion} skin={look.skin} marks={showAnswer ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} />
+            ? <MasyuBoard board={board} solved={mySolved} festive={look.festive} motion={look.motion} skin={look.skin} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay} check={check} />
             : board.kind === 'nonogram'
-              ? <NonogramBoard board={board} festive={look.festive} skin={look.skin} marks={marks} tool={tool} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay} showAnswer={showAnswer} solvedGlow={iWon} />
+              ? <NonogramBoard board={board} festive={look.festive} skin={look.skin} marks={marks} tool={tool} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay} showAnswer={!!check} check={check} solvedGlow={mySolved} />
               : board.kind === 'nurikabe'
-                ? <NurikabeBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
+                ? <NurikabeBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay} showAnswer={!!check} check={check} solved={mySolved} />
               : board.kind === 'hitori'
-                ? <HitoriBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
+                ? <HitoriBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay} showAnswer={!!check} check={check} solved={mySolved} />
               : board.kind === 'kenken'
-                ? <KenKenBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
+                ? <KenKenBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay} showAnswer={!!check} check={check} solved={mySolved} />
               : board.kind === 'lightup'
-                ? <LightUpBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
+                ? <LightUpBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay} showAnswer={!!check} check={check} solved={mySolved} />
               : board.kind === 'kakuro'
-                ? <KakuroLogicBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
+                ? <KakuroLogicBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay} showAnswer={!!check} check={check} solved={mySolved} />
               : board.kind === 'hexslither'
-                ? <HexSlitherBoard board={board} festive={look.festive} motion={look.motion} skin={look.skin} tool={hexTool} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
+                ? <HexSlitherBoard board={board} festive={look.festive} motion={look.motion} skin={look.skin} tool={hexTool} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay} showAnswer={!!check} check={check} solved={mySolved} />
               : board.kind === 'starbattle'
-                ? <StarBoard board={board} festive={look.festive} skin={look.skin} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
+                ? <StarBoard board={board} festive={look.festive} skin={look.skin} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay} showAnswer={!!check} check={check} solved={mySolved} />
                 : board.kind === 'binairo'
-                  ? <BinairoBoard board={board} festive={look.festive} skin={look.skin} marks={showAnswer ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} solved={showAnswer || iWon} />
+                  ? <BinairoBoard board={board} festive={look.festive} skin={look.skin} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay} check={check} solved={mySolved} />
                   : board.kind === 'onestroke'
-                    ? <OneStrokeBoard board={board} festive={look.festive} motion={look.motion} skin={look.skin} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
+                    ? <OneStrokeBoard board={board} festive={look.festive} motion={look.motion} skin={look.skin} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay} showAnswer={!!check} check={check} solved={mySolved} />
                     : board.kind === 'magicswap'
-                      ? <MagicSwapBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
+                      ? <MagicSwapBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay} showAnswer={!!check} check={check} solved={mySolved} />
                       : board.kind === 'blockstack'
-                        ? <BlockStackBoard key={`${board.size}-${board.seed}`} board={board} marks={marks} onMarks={(c, g) => apply(c, g)} onPickColour={() => setTool('fill')} erase={tool === 'cross'} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
-                        : <ColorLinkBoard board={board} festive={look.festive} motion={look.motion} skin={look.skin} marks={showAnswer ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} solved={showAnswer || iWon} />}
+                        ? <BlockStackBoard key={`${board.size}-${board.seed}`} board={board} marks={marks} onMarks={(c, g) => apply(c, g)} onPickColour={() => setTool('fill')} erase={tool === 'cross'} readOnly={!iPlay} showAnswer={!!check} check={check} solved={mySolved} />
+                        : <ColorLinkBoard board={board} festive={look.festive} motion={look.motion} skin={look.skin} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay} check={check} solved={mySolved} />}
           </div>
+          {result && <AnswerSummary check={result} track={!LINE_GAMES.has(game) ? undefined : game === 'colorlink' ? '' : ANSWER_TRACK[look.id]} className="mt-3" />}
           {iPlay ? (
             <div className="mx-auto mt-3 max-w-[560px] space-y-2">
               <div className={`grid gap-1.5 ${game === 'hexslither' ? 'grid-cols-5' : game === 'nonogram' || isBlock ? 'grid-cols-4' : 'grid-cols-2'}`}>
@@ -227,11 +246,11 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
             </div>
           ) : state.phase === 'finished' ? (
             <div className="mx-auto mt-4 max-w-md space-y-2 text-center">
-              {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20); 정답 보기 after */}
+              {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20); 내 풀이만 보기 after */}
               <ResultAd className="!pb-2" />
               {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-xs text-white/45">{t('rematchWait')}</p>}
               <GuideNudge path={spec.path} lost={mySeat !== null && mySeat < state.playerCount && state.winners.length > 0 && !state.winners.includes(mySeat)} />
-              <button type="button" onClick={() => setShowAnswer((v) => !v)} className={`${BTN} w-full py-2.5`}><Eye size={14} />{showAnswer ? t('hideAnswer') : t('showAnswer')}</button>
+              {result?.touched && !result.done && <button type="button" onClick={() => setShowCheck((v) => !v)} className={`${BTN} w-full py-2.5`}><Eye size={14} />{showCheck ? tk('mineOnly') : tk('compare')}</button>}
               <GameReviews game={game} className="!mt-4" />
             </div>
           ) : <p className="mt-3 text-center text-xs text-white/45">{t('watching')}</p>}

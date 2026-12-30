@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowLeftRight, Check, Circle, Lock, Sigma } from 'lucide-react';
 import { seg } from '@/components/ui/gameUi';
+import type { AnswerCheck } from '@/lib/answerCheck';
 import type { MagicSwapBoard as Board } from '@/lib/logicPuzzles';
 import { lineSums, magicSum } from '@/lib/magicswap';
 
@@ -19,7 +20,7 @@ let gestureSeq = 1;
  * is from the magic sum (or the sums themselves); both diagonals sit under the board. ✓ locks a tile, ● marks a
  * suspect; a long press cycles ✓ → ● → none whatever the tool. The three 🔒 tiles never move.
  */
-export default function MagicSwapBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, demo, focus }: {
+export default function MagicSwapBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, demo, focus, check = null }: {
   board: Board;
   marks: number[];
   onMarks?: (changes: [number, number][], gesture: number) => void;
@@ -30,6 +31,8 @@ export default function MagicSwapBoard({ board, marks, onMarks, readOnly = false
   demo?: { sel?: number; target?: number; pins?: Record<number, Pin>; sums?: boolean };
   /** Replay: the tile picked up, where it goes, and the pair just swapped (full-size board, no input). */
   focus?: { sel?: number; target?: number; swapped?: [number, number] };
+  /** A room match is over: the answer, with the tiles I had moved off their place boxed and the ones not home yet dashed, my number in the corner. */
+  check?: AnswerCheck | null;
 }) {
   const t = useTranslations('Logic');
   const n = board.size;
@@ -136,16 +139,18 @@ export default function MagicSwapBoard({ board, marks, onMarks, readOnly = false
           ...Array.from({ length: n }, (_, c) => {
             const i = r * n + c, pin = shownPins[i], fix = locked(i);
             const isSel = i === shownSel, lineHl = !isSel && (r === selR || c === selC);
+            const wrong = check?.wrong.has(i), left = check?.left.has(i);
             return (
               <button key={i} type="button" data-cell={i} disabled={!live} onPointerDown={(e) => onDown(e, i)} onContextMenu={(e) => e.preventDefault()}
                 aria-label={`${r + 1}-${c + 1}: ${cells[i]}${fix ? ` (${t('magicFixed')})` : ''}`} aria-pressed={isSel}
                 className={`relative flex aspect-square items-center justify-center rounded-[7px] font-black tabular-nums transition-transform duration-100 sm:rounded-[10px] ${tile}
-                  ${solved ? 'bg-(--accent)/25 text-white ring-1 ring-(--accent)/60' : fresh?.includes(i) ? 'animate-[logic-pop_.45s_ease] bg-[#7ee2ae]/25 text-white ring-2 ring-[#7ee2ae]' : isSel ? 'z-10 scale-[1.07] bg-(--accent) text-(--accent-ink) shadow-[0_6px_18px_rgba(0,0,0,.45)]' : fix ? 'bg-black/45 text-white/75 ring-1 ring-inset ring-white/25' : lineHl ? 'bg-white/[0.12] text-white' : 'bg-white/[0.06] text-white/90'}
-                  ${pin === 1 && !solved ? 'ring-2 ring-[#7ee2ae]/80' : ''} ${i === shownOver ? 'outline-2 outline-dashed outline-(--accent)' : ''} disabled:cursor-default`}>
+                  ${wrong ? 'bg-[#e5484d]/20 text-white ring-2 ring-inset ring-[#ff6b72]' : left ? 'bg-white/[0.06] text-white/70 outline-2 -outline-offset-2 outline-dashed outline-(--accent)/80' : solved ? 'bg-(--accent)/25 text-white ring-1 ring-(--accent)/60' : fresh?.includes(i) ? 'animate-[logic-pop_.45s_ease] bg-[#7ee2ae]/25 text-white ring-2 ring-[#7ee2ae]' : isSel ? 'z-10 scale-[1.07] bg-(--accent) text-(--accent-ink) shadow-[0_6px_18px_rgba(0,0,0,.45)]' : fix ? 'bg-black/45 text-white/75 ring-1 ring-inset ring-white/25' : lineHl ? 'bg-white/[0.12] text-white' : 'bg-white/[0.06] text-white/90'}
+                  ${pin === 1 && !solved && !check ? 'ring-2 ring-[#7ee2ae]/80' : ''} ${i === shownOver ? 'outline-2 outline-dashed outline-(--accent)' : ''} disabled:cursor-default`}>
                 {cells[i]}
+                {(wrong || left) && <s data-answer={wrong ? 'wrong' : 'left'} className={`absolute right-0.5 top-0.5 rounded-[5px] px-0.5 text-[9px] font-black leading-[13px] sm:text-[11px] sm:leading-[15px] ${wrong ? 'bg-[#e5484d] text-white' : 'bg-black/45 text-white/70'}`}>{marks[i]}</s>}
                 {fix && <Lock size={9} strokeWidth={3} className="absolute right-[3px] top-[3px] text-white/55" />}
-                {pin === 1 && !fix && !solved && <Check size={10} strokeWidth={4} className="absolute right-[3px] top-[3px] text-[#7ee2ae]" />}
-                {pin === 2 && !fix && !solved && <span className="absolute left-[4px] top-[4px] h-1.5 w-1.5 rounded-full bg-[#ffc23d] sm:h-2 sm:w-2" />}
+                {pin === 1 && !fix && !solved && !check && <Check size={10} strokeWidth={4} className="absolute right-[3px] top-[3px] text-[#7ee2ae]" />}
+                {pin === 2 && !fix && !solved && !check && <span className="absolute left-[4px] top-[4px] h-1.5 w-1.5 rounded-full bg-[#ffc23d] sm:h-2 sm:w-2" />}
               </button>
             );
           }),
