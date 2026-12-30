@@ -3,7 +3,7 @@
 // that cannot be played through gives null ("this game can't be replayed") instead of a broken board.
 import * as J from '../janggi';
 import * as RJ from '../russianJanggi';
-import { type GomokuMove, STONE_COLORS } from '../blindGomoku';
+import { type GomokuMove, WIRE_COLORS } from '../blindGomoku';
 import { type PoBets, type PoBoard, type PoLine, type PoSeat, type PoTriple, emptyBoard as poEmpty, fiveLines, isLegalTriple, placeStones } from '../pointOmok';
 import * as F from '../flipOmok';
 import * as T from '../threeStoryOmok';
@@ -80,7 +80,7 @@ export function decodeBlindGomoku(x: unknown): { me: 0 | 1; moves: GomokuMove[] 
   const used = new Set<number>();
   const moves = raw.map(([row, col, color], i): GomokuMove => ({ row, col, owner: i % 2 ? 'white' : 'black', color: color as GomokuMove['color'], turn: i + 1 }));
   for (const m of moves) {
-    if (!int(m.row, 0, 14) || !int(m.col, 0, 14) || used.has(m.row * 15 + m.col) || !STONE_COLORS.some((c) => c.id === m.color)) return null;
+    if (!int(m.row, 0, 14) || !int(m.col, 0, 14) || used.has(m.row * 15 + m.col) || !WIRE_COLORS.includes(m.color)) return null;
     used.add(m.row * 15 + m.col);
   }
   return { me: kept(x) ? seat(x.me) : 0, moves };

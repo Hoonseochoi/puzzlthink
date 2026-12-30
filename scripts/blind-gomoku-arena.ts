@@ -1,11 +1,11 @@
 // AI-vs-AI games for Blind Gomoku: the hell engine against a lower level, colours swapped every game.
 // Usage: node scripts/blind-gomoku-arena.ts games=240 ms=300 opp=hard threads=8
-//        opp: easy | normal | hard (the memory-limited levels) or full (the same heuristic remembering every move)
-//        ms: the hell engine's time per move (the site gives it 1500 on desktop, 1000 on phones)
+//        opp: easy | normal | hard (the same engine with less memory and reading)
+//        ms: the hell engine's time per move (the site gives it up to 2400)
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { cpus } from 'node:os';
-import { chooseAiMove, findWinningLine, type GomokuDifficulty, type GomokuMove } from '../src/lib/blindGomoku.ts';
-import { chooseHellMove } from '../src/lib/blindGomokuHell.ts';
+import { findWinningLine, type GomokuDifficulty, type GomokuMove } from '../src/lib/blindGomoku.ts';
+import { chooseHellMove, chooseMove } from '../src/lib/blindGomokuHell.ts';
 
 type Job = { game: number; ms: number; opp: string };
 type Outcome = { game: number; hellBlack: boolean; winner: 'hell' | 'opp' | 'draw'; moves: number; depth: number; hellMoves: number; slowest: number };
@@ -26,10 +26,7 @@ function play({ game, ms, opp }: Job): Outcome {
       if (r.kind === 'search') { depthSum += r.depth; hellMoves += 1; }
       slowest = Math.max(slowest, r.ms);
     } else {
-      // chooseAiMove always plays white; for a black turn hand it the board with the owners swapped.
-      const view = black ? moves.map((m) => ({ ...m, owner: m.owner === 'black' ? 'white' as const : 'black' as const })) : moves;
-      const level = (opp === 'full' ? 'hell' : opp) as GomokuDifficulty; // 'hell' in chooseAiMove = full memory heuristic
-      point = view.length === 0 ? { row: 7, col: 7 } : chooseAiMove(view, level);
+      point = chooseMove(moves, opp as GomokuDifficulty, ms);
     }
     const move: GomokuMove = { row: point.row, col: point.col, owner, color: 'red', turn: moves.length + 1 };
     if (moves.some((m) => m.row === move.row && m.col === move.col)) throw new Error(`occupied ${move.row},${move.col} in game ${game}`);

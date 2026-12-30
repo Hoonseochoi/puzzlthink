@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { BookOpen, Eye, EyeOff, RotateCcw, ShieldQuestion, Sparkles } from 'lucide-react';
+import { BookOpen, RotateCcw, ShieldQuestion } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
 import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
@@ -14,11 +14,10 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, KICKER, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog } from '@/components/ui/gameUi';
-import { STONE_COLORS, chooseAiMove, coordinateLabel, playableColors, findWinningLine, type GomokuDifficulty, type GomokuMove, type StoneColor, type StoneOwner, type WinningLine } from '@/lib/blindGomoku';
+import { WIRE_COLOR, findWinningLine, type GomokuDifficulty, type GomokuMove, type StoneOwner } from '@/lib/blindGomoku';
 import BlindGomokuBoard from './BlindGomokuBoard';
-import BlindStone from './BlindStone';
-import { ColorPicker, ReplayBar, useReplay } from './BlindParts';
-import { askHellMove, hellThinkMs } from './hellAi';
+import { PlayBar, ReplayBar, ResultHead, TurnBar, useAim, useReplay } from './BlindParts';
+import { askAiMove, rememberLoss, warmUp } from './hellAi';
 import GameUpdates from '@/components/GameUpdates';
 import { MyPieces } from '../PieceStone';
 import { useFocusPlay } from '@/components/focus/focusStore';
@@ -32,40 +31,38 @@ const linkedDifficulty = () => {
   const level = new URLSearchParams(window.location.search).get('difficulty') as GomokuDifficulty | null;
   return level && LEVELS.includes(level) ? level : null;
 };
-const HELL_COLORS = 2;
+const PEEKS = 2;
+const BOARD = 15 * 15;
 const AI_DELAY = 620; // the AI never answers faster than this, so its stone doesn't snap in
 
 export default function BlindGomokuGame() {
   const t = useTranslations('BlindGomoku');
   const [moves, setMoves] = useState<GomokuMove[]>([]);
   const [phase, setPhase] = useState<Phase>('human');
-  const [selectedColor, setSelectedColor] = useState<StoneColor>('red');
   // A link can pick the level, e.g. /blind-gomoku?difficulty=hell#play from the hell-mode page
   // (GameGate renders the game only in the browser, so reading the URL here is safe).
   const [difficulty, setDifficulty] = useState<GomokuDifficulty>(() => linkedDifficulty() ?? 'normal');
-  const [pickedColorCount, setColorCount] = useState(STONE_COLORS.length);
-  // 매우 어려움 is played with 2 colours only: with more, each colour pairs one of my stones with the AI's copy,
-  // which makes positions easy to remember.
-  const colorCount = difficulty === 'hell' ? HELL_COLORS : pickedColorCount;
-  const [mustChange, setMustChange] = useState(false);
-  const [revealUses, setRevealUses] = useState(2);
+  const [revealUses, setRevealUses] = useState(PEEKS);
   const [revealSeconds, setRevealSeconds] = useState(0);
   const [winner, setWinner] = useState<StoneOwner | 'draw' | null>(null);
-  const [winningLine, setWinningLine] = useState<WinningLine | null>(null);
+  const [startedAt, setStartedAt] = useState(0);
+  const [seconds, setSeconds] = useState(0);
   const [showRules, setShowRules] = useState(false);
   const [gameNo, setGameNo] = useState(0);
   const replay = useReplay(moves, phase === 'finished', `${gameNo}-${phase}`);
+  const aim = useAim(moves.length);
   // 전체 모드 from the start; after the first stone, leaving loses the game (src/components/focus).
   useFocusPlay(phase !== 'finished', phase !== 'finished' && moves.length > 0 ? 'game' : false);
 
-  const finish = (nextMoves: GomokuMove[], result: StoneOwner | 'draw', line: WinningLine | null) => {
+  const finish = (nextMoves: GomokuMove[], result: StoneOwner | 'draw') => {
     // One record per game (the key holds the game number and length, so a rerender can't count it twice).
     reportGame(`blind_gomoku-ai-${gameNo}-${nextMoves.length}-${Date.now()}`, 'blind_gomoku', 'ai', result === 'draw' ? 'draw' : result === 'black' ? 'win' : 'loss',
-      { difficulty, colors: colorCount, mustChange, moves: nextMoves.length, peeksUsed: 2 - revealUses, replay: nextMoves.map((m) => [m.owner === 'black' ? 0 : 1, m.row, m.col, m.color]) },
+      { difficulty, colors: 1, moves: nextMoves.length, peeksUsed: PEEKS - revealUses, replay: nextMoves.map((m) => [m.owner === 'black' ? 0 : 1, m.row, m.col, m.color]) },
       { moves: encodeBlindGomoku(nextMoves, 0, result, null) });
+    if (difficulty === 'hell' && result === 'black') rememberLoss(nextMoves);
     setMoves(nextMoves);
     setWinner(result);
-    setWinningLine(line);
+    setSeconds(Math.round((Date.now() - startedAt) / 1000));
     setPhase('finished');
     setRevealSeconds(0);
   };
@@ -73,25 +70,19 @@ export default function BlindGomokuGame() {
   const reset = () => {
     setMoves([]);
     setPhase('human');
-    setSelectedColor('red');
-    setRevealUses(2);
+    setRevealUses(PEEKS);
     setRevealSeconds(0);
     setWinner(null);
-    setWinningLine(null);
     setGameNo((n) => n + 1);
   };
 
-  // Colours black may use now; the picked colour falls back to the first allowed one.
-  const playable = playableColors(colorCount, mustChange, moves.at(-1)?.color);
-  const color = playable.includes(selectedColor) ? selectedColor : playable[0];
-
   const placeHuman = (row: number, col: number) => {
     if (phase !== 'human' || revealSeconds > 0 || moves.some((move) => move.row === row && move.col === col)) return;
-    const move: GomokuMove = { row, col, owner: 'black', color, turn: moves.length + 1 };
+    const move: GomokuMove = { row, col, owner: 'black', color: WIRE_COLOR, turn: moves.length + 1 };
     const nextMoves = [...moves, move];
-    const line = findWinningLine(nextMoves, move);
-    if (line) return finish(nextMoves, 'black', line);
-    if (nextMoves.length === 225) return finish(nextMoves, 'draw', null);
+    if (moves.length === 0) setStartedAt(Date.now());
+    if (findWinningLine(nextMoves, move)) return finish(nextMoves, 'black');
+    if (nextMoves.length === BOARD) return finish(nextMoves, 'draw');
     setMoves(nextMoves);
     setPhase('ai');
   };
@@ -99,29 +90,25 @@ export default function BlindGomokuGame() {
   useEffect(() => {
     if (phase !== 'ai') return;
     const play = (position: { row: number; col: number }) => {
-      const copiedColor = moves.at(-1)!.color;
-      const move: GomokuMove = { ...position, owner: 'white', color: copiedColor, turn: moves.length + 1 };
+      const move: GomokuMove = { ...position, owner: 'white', color: WIRE_COLOR, turn: moves.length + 1 };
       const nextMoves = [...moves, move];
-      const line = findWinningLine(nextMoves, move);
-      if (line) finish(nextMoves, 'white', line);
-      else if (nextMoves.length === 225) finish(nextMoves, 'draw', null);
+      if (findWinningLine(nextMoves, move)) finish(nextMoves, 'white');
+      else if (nextMoves.length === BOARD) finish(nextMoves, 'draw');
       else { setMoves(nextMoves); setPhase('human'); }
     };
     let timer = 0;
     let cancelled = false;
-    if (difficulty === 'hell') {
-      // 매우 어려움 thinks in a Web Worker for about a second and a half.
-      const started = performance.now();
-      askHellMove(moves, hellThinkMs()).then((position) => {
-        if (!cancelled) timer = window.setTimeout(() => play(position), Math.max(0, AI_DELAY - (performance.now() - started)));
-      });
-    } else {
-      timer = window.setTimeout(() => play(chooseAiMove(moves, difficulty)), AI_DELAY);
-    }
+    // Every level thinks in a Web Worker, so the page never stops while it does.
+    const started = performance.now();
+    askAiMove(moves, difficulty).then((position) => {
+      if (!cancelled) timer = window.setTimeout(() => play(position), Math.max(0, AI_DELAY - (performance.now() - started)));
+    });
     return () => { cancelled = true; window.clearTimeout(timer); };
     // `moves` is the exact position handed to the AI when the phase changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
+
+  useEffect(() => warmUp(), []); // the engine is ready before the first stone
 
   useEffect(() => {
     if (revealSeconds <= 0 || phase === 'finished') return;
@@ -129,7 +116,7 @@ export default function BlindGomokuGame() {
     return () => window.clearInterval(timer);
   }, [revealSeconds, phase]);
 
-  const useReveal = () => {
+  const peek = () => {
     if (phase !== 'human' || revealUses <= 0 || revealSeconds > 0 || moves.length === 0) return;
     setRevealUses((uses) => uses - 1);
     setRevealSeconds(5);
@@ -138,11 +125,13 @@ export default function BlindGomokuGame() {
   const boardMoves = phase === 'finished' ? moves.slice(0, replay.step) : moves;
   const replayLine = useMemo(() => phase === 'finished' ? findWinningLine(boardMoves, boardMoves.at(-1)) : null, [phase, boardMoves]);
   const flipped = phase === 'finished' ? replay.truth : revealSeconds > 0;
-  const latest = moves.at(-1);
   const status = phase === 'finished'
     ? winner === 'draw' ? t('draw') : winner === 'black' ? t('youWin') : t('aiWins')
     : revealSeconds > 0 ? t('revealing', { seconds: revealSeconds })
       : phase === 'ai' ? t('aiThinking') : t('yourTurn');
+  const tone = winner === 'draw' ? 'draw' : winner === 'black' ? 'win' : 'loss';
+  const atEnd = phase === 'finished' && replay.step === moves.length;
+  const canPlace = phase === 'human' && revealSeconds === 0;
 
   return (
     <MyPieces seat={0}>
@@ -156,78 +145,60 @@ export default function BlindGomokuGame() {
 
       <main className={MAIN}>
         <section className={STAGE}>
-          <div className="mb-3 flex items-end justify-between gap-3 px-1 sm:mb-4 sm:px-2">
-            <div>
-              <p className={KICKER}>{phase === 'finished' ? t('resultKicker') : t('turnKicker', { turn: Math.floor(moves.length / 2) + 1 })}</p>
-              <h1 className="mt-1 text-base font-extrabold tracking-tight text-[#eef1f7] sm:text-xl">{status}</h1>
-            </div>
-            <div className={`flex items-center gap-2 rounded-md border px-3 py-2 text-xs font-black ${flipped ? 'border-[#ffd166]/60 bg-[#ffd166]/15 text-[#ffe6a1]' : 'border-white/10 bg-black/40 text-white/45'}`}>
-              {flipped ? <Eye size={15} /> : <EyeOff size={15} />}{flipped ? t('truthVisible') : t('colorsOnly')}
-            </div>
+          <div className="mb-3 px-1">
+            <p className={KICKER}>{phase === 'finished' ? t('resultKicker') : t('turnKicker', { turn: Math.floor(moves.length / 2) + 1 })}</p>
+            <h1 aria-live="polite" className="mt-1 break-keep text-base font-extrabold tracking-tight text-[#eef1f7] sm:text-xl">{status}</h1>
           </div>
+          <TurnBar turn={phase === 'human' ? 'black' : phase === 'ai' ? 'white' : null} seats={[{ name: t('you'), owner: 'black' }, { name: 'SANDY', owner: 'white', thinking: true }]} />
 
           <BlindGomokuBoard
+            key={gameNo}
             moves={boardMoves}
             flipped={flipped}
-            interactive={phase === 'human' && revealSeconds === 0}
-            previewColor={color}
-            winningLine={phase === 'finished' ? replayLine : winningLine}
+            interactive={canPlace}
+            winningLine={replayLine}
             onPlace={placeHuman}
+            aim={aim.cell}
+            onAim={aim.aiming ? aim.set : undefined}
+            clock={revealSeconds > 0}
+            word={atEnd && tone !== 'draw' ? { text: t(tone === 'win' ? 'wordWin' : 'wordLoss'), tone } : null}
+            hell={difficulty === 'hell'}
           />
+
+          {phase !== 'finished' && moves.length === 0 && (
+            <div className="mx-auto mt-3 w-full max-w-[700px]">
+              <div className="flex items-baseline justify-between gap-3 px-0.5"><p className={PANEL_TITLE}>{t('difficulty')}</p><span className={`text-right text-[11px] font-bold ${difficulty === 'hell' ? 'text-[#ff8ea0]' : 'text-white/50'}`}>{t(`memory.${difficulty}`)}</span></div>
+              <div className="mt-2 grid grid-cols-[1fr_1fr_1fr_1.5fr] gap-1.5">
+                {LEVELS.map((level) => <button key={level} type="button" aria-pressed={difficulty === level} onClick={() => setDifficulty(level)}
+                  className={`h-[46px] whitespace-nowrap rounded-[10px] px-1 text-[13px] font-black transition active:translate-y-px ${level === 'hell'
+                    ? difficulty === level ? 'bg-[#e23b57] text-white' : 'border border-[#ff5c7a]/35 bg-[#ff2d55]/[.06] text-[#ff8ea0]'
+                    : difficulty === level ? 'bg-[#ffd166] text-[#17120a]' : 'border border-white/12 bg-white/[.04] text-white/60 hover:text-white'}`}>{t(`difficultyLevels.${level}`)}</button>)}
+              </div>
+            </div>
+          )}
+          {phase !== 'finished' && moves.length > 0 && (
+            <PlayBar aim={aim} canPlace={canPlace} onPlace={placeHuman} peeksLeft={revealUses} peekSeconds={revealSeconds} canPeek={canPlace && revealUses > 0} onPeek={peek} />
+          )}
 
           {/* the result's ad, 새 게임 under it (owner, 12/20), then the replay controls */}
           {phase === 'finished' && <>
+            <ResultHead tone={tone} title={status} facts={[
+              { label: t('factMoves'), value: t('factMovesValue', { n: moves.length }) },
+              { label: t('factTime'), value: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` },
+              { label: t('factPeeks'), value: `${PEEKS - revealUses}/${PEEKS}` },
+            ]} />
             <ResultAd placement="result" />
             <button type="button" onClick={reset} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('newGame')}</button>
-            <GuideNudge path="/blind-gomoku" lost={winner === 'white'} />
+            <GuideNudge path="/blind-gomoku" lost={winner === 'white'} className="mt-3" />
             <ReplayBar moves={moves} replay={replay} />
-            <GameReviews game="blind_gomoku" />
+            <div className="mt-4"><GameReviews game="blind_gomoku" /></div>
           </>}
         </section>
 
         <aside className="flex flex-col gap-4">
           <section data-focus-hide={moves.length > 0 && phase !== 'finished' ? '' : undefined} className={PANEL}>
-            <div className="flex items-center justify-between"><p className={PANEL_TITLE}>{t('difficulty')}</p><span className={`text-[10px] font-bold ${difficulty === 'hell' ? 'text-[#ff5c7a]/80' : 'text-white/35'}`}>{t(`memory.${difficulty}`)}</span></div>
-            <div className="mt-3 grid grid-cols-3 gap-1.5">
-              {(['easy', 'normal', 'hard'] as GomokuDifficulty[]).map((level) => <button key={level} type="button" disabled={moves.length > 0} onClick={() => setDifficulty(level)} className={`rounded-md px-2 py-2.5 text-xs font-black transition ${difficulty === level ? 'bg-[#ffd166] text-[#17120a] shadow-[0_0_14px_rgba(255,209,102,.32)]' : 'border border-white/10 bg-white/[.03] text-white/45 hover:text-white disabled:opacity-35'}`}>{t(`difficultyLevels.${level}`)}</button>)}
-              <button type="button" disabled={moves.length > 0} aria-pressed={difficulty === 'hell'} onClick={() => setDifficulty('hell')}
-                className={`col-span-3 flex items-center justify-center gap-2 rounded-md border px-2 py-2.5 text-xs font-black transition ${difficulty === 'hell' ? 'border-[#ff2d55] bg-[#2a050c] text-[#ff4d6d] shadow-[0_0_18px_rgba(255,45,85,.5),inset_0_0_12px_rgba(255,45,85,.25)] [text-shadow:0_0_8px_rgba(255,45,85,.8)]' : 'border-[#ff2d55]/30 bg-[#ff2d55]/[.05] text-[#ff5c7a]/70 hover:border-[#ff2d55]/60 hover:text-[#ff6b86] disabled:opacity-35'}`}>
-                {t('difficultyLevels.hell')}<span className="rounded-sm border border-current px-1 font-mono text-[9px] tracking-[.18em] opacity-80">HELL</span>
-              </button>
-            </div>
-            {moves.length > 0 && <p className="mt-2 text-[10px] leading-4 text-white/35">{t('difficultyLocked')}</p>}
-          </section>
-
-          <section data-focus-hide={moves.length > 0 && phase !== 'finished' ? '' : undefined} className={PANEL}>
-            <div className="flex items-center justify-between"><p className={PANEL_TITLE}>{t('colorRule')}</p><span className="text-[10px] font-bold text-white/35">{t('colorCountValue', { count: colorCount })}</span></div>
-            <div className="mt-3 grid grid-cols-6 gap-1.5">
-              {[2, 3, 4, 5, 6, 7].map((n) => <button key={n} type="button" disabled={moves.length > 0 || difficulty === 'hell'} aria-pressed={colorCount === n} onClick={() => setColorCount(n)} className={`rounded-md py-2 font-mono text-xs font-black transition ${colorCount === n ? 'bg-[#ffd166] text-[#17120a]' : 'border border-white/10 bg-white/[.03] text-white/45 hover:text-white disabled:opacity-35'}`}>{n}</button>)}
-            </div>
-            <label className={`mt-3 flex items-center justify-between gap-3 rounded-md border border-white/10 bg-black/25 px-3 py-2.5 text-xs font-bold ${moves.length > 0 ? 'opacity-50' : 'cursor-pointer'}`}>
-              <span>{t('mustChange')}<span className="mt-0.5 block text-[10px] font-medium text-white/40">{t('mustChangeDesc')}</span></span>
-              <input type="checkbox" checked={mustChange} disabled={moves.length > 0} onChange={(event) => setMustChange(event.target.checked)} className="h-4 w-4 accent-[#ffd166]" />
-            </label>
-            {difficulty === 'hell' && <p className="mt-2 text-[10px] font-bold leading-4 text-[#ff8ea0]">{t('hellColorsLocked')}</p>}
-            <p className="mt-2 text-[10px] leading-4 text-white/35">{t('colorRuleHint')}</p>
-          </section>
-
-          <section className={PANEL}>
-            <p className={PANEL_TITLE}>{t('players')}</p>
-            <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-              <div className={`rounded-[10px] border p-3 text-center ${phase === 'human' ? 'border-[#ffd166]/55 bg-[#ffd166]/10' : 'border-white/10 bg-black/30'}`}><div className="mx-auto h-11 w-11"><BlindStone color="#ef4957" owner="black" revealed /></div><p className="mt-2 text-xs font-black">{t('you')}</p><p className="text-[10px] text-white/40">{t('blackHidden')}</p></div>
-              <span className="font-mono text-[10px] font-black text-white/25">VS</span>
-              <div className={`rounded-[10px] border p-3 text-center ${phase === 'ai' ? 'border-[#ffd166]/55 bg-[#ffd166]/10' : 'border-white/10 bg-black/30'}`}><div className="mx-auto h-11 w-11"><BlindStone color="#4e87ed" owner="white" revealed /></div><p className="mt-2 text-xs font-black">SANDY</p><p className="text-[10px] text-white/40">{t('whiteHidden')}</p></div>
-            </div>
-            {latest && <p className="mt-3 flex items-center justify-center gap-2 rounded-md bg-black/30 px-3 py-2 text-[11px] text-white/55"><Sparkles size={12} className="text-[#ffd166]" />{t('lastMove', { player: latest.owner === 'black' ? t('you') : 'SANDY', coordinate: coordinateLabel(latest.row, latest.col) })}</p>}
-          </section>
-
-          <ColorPicker selected={color} onSelect={setSelectedColor} disabled={phase !== 'human' || revealSeconds > 0} note={t('aiCopies')}
-            colors={playableColors(colorCount, false)} blocked={mustChange ? moves.at(-1)?.color : null} />
-
-          <section className="rounded-[14px] border border-[#ffd166]/30 bg-[#ffd166]/[.07] p-4">
-            <div className="flex items-center justify-between"><p className={PANEL_TITLE}>{t('handicap')}</p><span className="rounded-md border border-[#ffd166]/30 bg-black/25 px-2 py-1 font-mono text-[10px] font-black text-[#ffe39a]">{t('usesLeft', { count: revealUses })}</span></div>
-            <p className="mt-2 break-keep text-xs leading-5 text-white/55">{t('handicapDesc')}</p>
-            <button type="button" onClick={useReveal} disabled={phase !== 'human' || revealUses <= 0 || revealSeconds > 0 || moves.length === 0} className={`${BTN_ACCENT} mt-3 w-full py-3`}><Eye size={15} />{revealSeconds > 0 ? t('revealingButton', { seconds: revealSeconds }) : t('revealButton')}</button>
+            <p className={PANEL_TITLE}>{t('handicap')}</p>
+            <p className="mt-2 break-keep text-xs leading-5 text-white/60">{t('handicapDesc')}</p>
           </section>
           <PlayAreaAd only="mobile" />
 

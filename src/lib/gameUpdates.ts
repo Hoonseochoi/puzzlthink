@@ -1962,6 +1962,21 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '블라인드 오목', en: 'Blind Gomoku' },
     items: [
       {
+        date: '12/31', icon: Eye,
+        ko: { title: '이제 모든 돌이 똑같은 안대를 써요', desc: '겉색이 사라지고 흑도 백도 한 가지 모습이 됐어요. AI 대국, 친구 방, 오픈 대전 모두 같아요. 방금 둔 돌에만 표시가 붙으니 순서와 모양으로 기억해 보세요. 예전 대국의 복기는 그대로 열려요.' },
+        en: { title: 'Every stone now wears the same blindfold', desc: 'The surface colours are gone: black and white look exactly alike against the AI, in friend rooms and in open matches. Only the last stone has a mark, so remember the order and the shapes. Older replays still open.' },
+      },
+      {
+        date: '12/31', icon: Bot,
+        ko: { title: 'AI가 더 깊이 읽고, 판마다 다르게 둬요', desc: '쉬움부터 매우 어려움까지 엔진을 새로 만들었어요. 매우 어려움은 연속 공격을 훨씬 깊게 읽고, 한 번 진 수순은 기억해 두었다가 다음에는 다른 길을 찾아요. 쉬움은 최근 8수, 보통은 12수, 어려움은 28수를 기억해요.' },
+        en: { title: 'The AI reads deeper and varies its play', desc: 'A new engine for every level. Very Hard reads attacks much deeper, and it remembers a line it lost to and looks for another way next time. Easy remembers the last 8 moves, Normal 12 and Hard 28.' },
+      },
+      {
+        date: '12/31', icon: Palette,
+        ko: { title: '판과 돌, 움직임을 새로 만들었어요', desc: '비취색 판에서 돌이 톡 내려앉고, 뒤집어 보면 안대가 차례로 벗겨져요. 5목이 되면 다섯 돌이 뛰어올라요. 휴대폰에서는 한 번 눌러 조준하고 한 번 더 눌러 두니 잘못 두는 일이 줄어요. 「한 번에 두기」로 바꿀 수도 있어요.' },
+        en: { title: 'New board, stones and motion', desc: 'Stones drop onto a jade board, blindfolds come off one after another when you peek, and the winning five jump. On a phone the first tap aims and the second plays, so slips are rare; “Place with one tap” turns that off.' },
+      },
+      {
         date: '12/26', icon: History,
         ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
         en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },

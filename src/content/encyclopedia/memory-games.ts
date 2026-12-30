@@ -8,7 +8,7 @@ const article: WikiArticle = {
   games: [
     { game: 'hexagon', ko: '19칸의 숫자를 30초 동안 외운 뒤, 합이 타깃이 되는 세 칸을 알파벳으로 맞혀요.', en: 'Memorise 19 numbers in 30 seconds, then name three cells in a line that add up to the target.' },
     { game: 'piggyBank', ko: '저금통에 들어간 흑·백 동전 수를 기억해 대답하고, 남의 틀린 대답을 의심해요.', en: 'Remember how many black and white coins went into each bank, and doubt wrong answers.' },
-    { game: 'blindGomoku', ko: '돌의 겉색만 보이는 오목. 어느 돌이 내 것인지 기억하는 게 곧 수읽기예요.', en: 'Gomoku showing only surface colours — remembering which stones are yours is the reading.' },
+    { game: 'blindGomoku', ko: '모든 돌이 똑같아 보이는 오목. 어느 돌이 내 것인지 기억하는 게 곧 수읽기예요.', en: 'Gomoku where every stone looks the same — remembering which stones are yours is the reading.' },
     { game: 'blackWhite', ko: '상대가 낸 타일의 색을 기억하면 남은 숫자가 보여요. 기억이 추리의 재료가 돼요.', en: 'Remember the colours your opponent has played and the remaining numbers come into view.' },
     { game: 'russianRoulette', ko: '누가 어느 약실을 조사했고 무엇을 공개했는지 따라가야 살아남아요.', en: 'Track who checked which chamber and what they revealed — that is how you survive.' },
   ],
@@ -76,7 +76,7 @@ const article: WikiArticle = {
       ]),
       sec('puzzlthink', 'PUZZLTHINK에서는', [
         p('**헥사곤**은 순수한 “보고 외우기” 게임이에요. 정육각형 19칸의 숫자가 30초 동안 공개됐다가 알파벳으로 바뀌고, 그다음 합이 타깃 넘버가 되는 일렬 세 칸을 맞혀요. 이미 나온 답도 판에 표시되지 않아서 기억해야 해요. **돼지 저금통**은 “흐름 따라가기” 게임이에요. 저금통을 돌리며 넣은 동전의 색과 개수를 기억해 대답하고, 다른 사람의 대답이 틀렸다 싶으면 의심할 수 있어요.'),
-        p('**블라인드 오목**은 “숨은 상태 기억하기”의 좋은 예예요. 판 위의 돌은 겉색만 보이고 진영은 숨겨져 있어서, 어느 돌이 누구 것인지 기억하지 못하면 내 5목도, 상대의 위협도 보이지 않아요. 한 게임에 두 번 판을 뒤집어 확인할 수 있는데, 이 기회를 언제 쓰느냐도 전략이에요.'),
+        p('**블라인드 오목**은 “숨은 상태 기억하기”의 좋은 예예요. 판 위의 돌은 모두 똑같아 보이고 진영은 숨겨져 있어서, 어느 돌이 누구 것인지 기억하지 못하면 내 5목도, 상대의 위협도 보이지 않아요. 한 게임에 두 번 판을 뒤집어 확인할 수 있는데, 이 기회를 언제 쓰느냐도 전략이에요.'),
       ]),
     ],
   },
@@ -135,7 +135,7 @@ const article: WikiArticle = {
       ]),
       sec('puzzlthink', 'On PUZZLTHINK', [
         p('**Hexagon** is pure see-and-recall: the numbers on 19 hexagonal cells are shown for 30 seconds, then turn into letters, and you name three cells in a line that sum to the target. Answers already given are not marked, so you must remember those too. **Piggy Bank** is a flow game: remember the colour and number of coins put into each bank as they pass around, and call out answers you think are wrong.'),
-        p('**Blind Gomoku** is a fine example of holding a hidden state. Stones show only a surface colour; their side is hidden, so if you forget whose stone is whose you cannot see your own five or your opponent’s threats. You may flip the board to check twice per game — and when you use those checks is strategy too.'),
+        p('**Blind Gomoku** is a fine example of holding a hidden state. Every stone looks the same and its side is hidden, so if you forget whose stone is whose you cannot see your own five or your opponent’s threats. You may flip the board to check twice per game — and when you use those checks is strategy too.'),
       ]),
     ],
   },

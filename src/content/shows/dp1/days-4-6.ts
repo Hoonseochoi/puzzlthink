@@ -359,8 +359,8 @@ export const blindGomoku = dp1Game('blind-gomoku', 'hidden', { ko: '5·6일차 (
   siteDiff: [
     { type: 'list', items: [
       'PUZZLTHINK 블라인드 오목은 **15×15판**에서 둬요. 자유 고모쿠(장목도 승리)라는 점은 방송과 같아요.',
-      '쓸 색의 개수(2–7가지)를 고를 수 있고, **매번 다른 색을 쓰게 하는 옵션**이 있어요.',
-      '혼자 할 때 상대 AI는 난이도마다 **최근 몇 수만 기억**해요(쉬움 3수, 보통 8수, 어려움 36수). 가장 높은 "매우 어려움"은 판 전체를 기억하고 탐색 엔진으로 둬요. 방송의 NPC는 가장 쉬운 오목 AI로 정리돼 있어요.',
+      '돌이 여러 색인 방송과 달리 **모든 돌이 똑같은 모습**이에요. 색으로 외울 수 없어서 둔 순서와 모양을 기억해야 해요.',
+      '혼자 할 때 상대 AI는 난이도마다 **최근 몇 수만 기억**해요(쉬움 8수, 보통 12수, 어려움 28수). 가장 높은 "매우 어려움"은 판 전체를 기억하고 탐색 엔진으로 둬요. 방송의 NPC는 가장 쉬운 오목 AI로 정리돼 있어요.',
       '친구와 1:1 방을 만들어 사람끼리 둘 수도 있어요. 피스나 탈락은 없어요.',
     ] },
   ],
@@ -416,8 +416,8 @@ export const blindGomoku = dp1Game('blind-gomoku', 'hidden', { ko: '5·6일차 (
   siteDiff: [
     { type: 'list', items: [
       'PUZZLTHINK’s Blind Gomoku uses a **15×15 board**; like the show it is free-style (overlines win).',
-      'You can choose how many colours are in play (2–7) and **an option to force a new colour every move**.',
-      'Solo, the AI **remembers only the last few moves** by level (easy 3, normal 8, hard 36); the top level, "very hard", remembers everything and uses a search engine. The broadcast NPC is reported to have used the easiest gomoku AI.',
+      'Unlike the many-coloured stones on the show, **every stone looks the same**, so there is no colour to lean on: remember the order and the shapes.',
+      'Solo, the AI **remembers only the last few moves** by level (easy 3, normal 8, hard 28); the top level, "very hard", remembers everything and uses a search engine. The broadcast NPC is reported to have used the easiest gomoku AI.',
       'You can also open a one-on-one room to play a friend; there are no pieces or eliminations.',
     ] },
   ],

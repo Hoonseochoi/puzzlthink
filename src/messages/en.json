@@ -169,51 +169,43 @@
   },
   "BlindGomoku": {
     "metaTitle": "Blind Gomoku — The Devil's Plan 1 Rules & Play Online Free",
-    "metaDescription": "Play Blind Gomoku from The Devil's Plan season 1 free: black and white are hidden under colours, and five in a row from memory wins. vs AI or a friend.",
+    "metaDescription": "Play Blind Gomoku from The Devil's Plan season 1 free: every stone looks the same, black and white are hidden, and five in a row from memory wins. vs AI or a friend.",
     "title": "BLIND GOMOKU",
     "subtitle": "HIDDEN FIVE",
     "rules": "How to play",
     "newGame": "New game",
     "turnKicker": "TURN {turn}",
     "resultKicker": "TRUTH REVEALED",
-    "yourTurn": "Choose a color, then play an intersection",
-    "aiThinking": "SANDY is choosing a matching stone…",
-    "revealing": "Revealing the truth · {seconds}s",
-    "youWin": "Black connects five — you win",
-    "aiWins": "White connects five — SANDY wins",
-    "draw": "The board is full — draw",
-    "truthVisible": "Undersides shown",
-    "colorsOnly": "Surface colors only",
-    "players": "Hidden sides",
+    "yourTurn": "Your move. Pick a point",
+    "aiThinking": "SANDY is reading the board",
+    "revealing": "Black and white are showing · {seconds}s",
+    "youWin": "Black makes five. You win!",
+    "aiWins": "White makes five. SANDY wins",
+    "draw": "The board is full. Draw",
+    "truthVisible": "Black and white",
+    "colorsOnly": "Blindfolds on",
     "you": "YOU",
-    "blackHidden": "underside · black",
-    "whiteHidden": "underside · white",
-    "lastMove": "{player} · {coordinate}",
-    "chooseColor": "Surface color",
-    "aiCopies": "AI copies it",
-    "difficulty": "AI memory",
+    "difficulty": "AI level",
     "difficultyLevels": {
-      "easy": "LOW",
-      "normal": "MID",
-      "hard": "HIGH",
-      "hell": "VERY HARD"
+      "easy": "Easy",
+      "normal": "Normal",
+      "hard": "Hard",
+      "hell": "Very Hard"
     },
     "memory": {
-      "easy": "last 3 moves",
-      "normal": "last 8 moves",
-      "hard": "last 36 moves",
-      "hell": "every move + reading ahead"
+      "easy": "remembers 8 moves",
+      "normal": "remembers 12 moves",
+      "hard": "remembers 28 moves, reads ahead",
+      "hell": "remembers all, reads deep"
     },
-    "difficultyLocked": "Difficulty is locked after the opening move.",
-    "handicap": "Human handicap",
+    "handicap": "Peek",
     "usesLeft": "{count}/2 left",
-    "handicapDesc": "On your turn, flip the board and inspect the hidden black-and-white position for five seconds.",
+    "handicapDesc": "Twice a game, on your turn, take the blindfolds off for 5 seconds and see black and white. Save it for when the order blurs.",
     "revealButton": "Reveal for 5 seconds",
-    "revealingButton": "Hidden again in {seconds}s",
     "quickRules": "Quick rules",
-    "ruleOne": "You play first as black; the AI follows as white.",
-    "ruleTwo": "The AI uses the same surface color as your previous stone.",
-    "ruleThree": "No forbidden moves; five or more flips the board immediately.",
+    "ruleOne": "You are black, the AI is white, and you take turns.",
+    "ruleTwo": "Every stone looks the same. Remember who played which.",
+    "ruleThree": "No forbidden moves: five or more in a row wins and the blindfolds come off.",
     "replay": "Replay",
     "replayStart": "Before the first move",
     "replayMove": "move {step}/{total} · {coordinate}",
@@ -223,32 +215,17 @@
     "pause": "Pause replay",
     "replaySlider": "Choose replay move",
     "rulesKicker": "BLIND GOMOKU",
-    "rulesTitle": "You can see the colors, not the sides",
+    "rulesTitle": "You see the stones, not whose they are",
     "fullRules": [
-      "You play first as black and SANDY follows as white on a 15×15 board. The black and white undersides stay hidden during play.",
-      "Choose one of seven surface colors each turn. The AI answers with the same surface color you just used.",
-      "There are no forbidden moves: double-threes, double-fours, and overlines are legal. The first side to connect at least five wins.",
-      "As a human handicap, you may flip the board twice per game and inspect the hidden position for five seconds.",
-      "Cheating is not allowed. At the end, the board flips, draws the winning line, and unlocks a complete replay."
+      "You are black and move first; the AI, SANDY, is white. You take turns on a 15×15 board.",
+      "Black and white wear the same blindfold. Only the last stone played has a small mark.",
+      "There are no forbidden moves, and six or more also wins. The first to connect five or more wins.",
+      "Twice a game, on your turn, you can take the blindfolds off for 5 seconds and see black and white.",
+      "When the game ends every blindfold comes off, and you can step through the moves again."
     ],
-    "colors": {
-      "red": "Red",
-      "orange": "Orange",
-      "yellow": "Yellow",
-      "green": "Green",
-      "blue": "Blue",
-      "purple": "Purple",
-      "pink": "Pink"
-    },
     "understood": "Start game",
-    "flipToColors": "Colour side",
-    "flipToTruth": "Black & white side",
-    "colorRule": "Colour rule",
-    "hellColorsLocked": "Very Hard is always played with 2 colours: with more, matching colour pairs make positions easy to remember.",
-    "colorCountValue": "{count} colours",
-    "mustChange": "New colour every turn",
-    "mustChangeDesc": "You can't reuse your last colour",
-    "colorRuleHint": "Fewer colours make stones look alike and harder to remember. Locked after the first move.",
+    "flipToColors": "Blindfolds on",
+    "flipToTruth": "Black & white",
     "keywords": [
       "Blind Gomoku",
       "The Devil's Plan Blind Gomoku",
@@ -256,7 +233,20 @@
       "memory game",
       "gomoku online",
       "five in a row"
-    ]
+    ],
+    "peek": "Peek",
+    "peekClosing": "Hidden in {seconds}s",
+    "aimFirst": "Tap a point",
+    "placeHere": "Play {at}",
+    "quickPlace": "Place with one tap",
+    "sideBlack": "Black · first",
+    "sideWhite": "White · second",
+    "wordWin": "FIVE!",
+    "wordLoss": "WHITE FIVE",
+    "factMoves": "Moves",
+    "factMovesValue": "{n}",
+    "factTime": "Time",
+    "factPeeks": "Peeks"
   },
   "Home": {
     "hellTag": "HELL MODE ON",
@@ -2741,16 +2731,16 @@
         "origin": "A web adaptation of Laser Janggi from the death match in The Genius: Rule Breaker, using the broadcast board's 8×8 setup and explicit beam tracing."
       },
       "blindGomoku": {
-        "tagline": "Black and white hide behind color. Remember, deduce, and connect five first.",
-        "answer": "Blind Gomoku is five in a row with the sides hidden, for two players, from The Devil's Plan season 1. Every stone shows one of seven colours, not whether it is black or white, so you must remember which stones are yours. Twice per game you may flip the board and look for five seconds. The first five in a row wins. This unofficial fan-made version is free in your browser with no sign-up, against the AI or a friend.",
-        "hook": "<b>Remember and deduce</b> the black and white behind the colours, and make five first.",
+        "tagline": "Black and white hide under identical stones. Remember, deduce, and connect five first.",
+        "answer": "Blind Gomoku is five in a row with the sides hidden, for two players, from The Devil's Plan season 1. Every stone looks the same, black or white, so you must remember which stones are yours. Twice per game you may flip the board and look for five seconds. The first five in a row wins. This unofficial fan-made version is free in your browser with no sign-up, against the AI or a friend.",
+        "hook": "<b>Remember and deduce</b> the black and white under identical stones, and make five first.",
         "players": "2 (1:1 vs AI or a friend)",
         "pace": "No limit vs AI · 30–90 s turns with friends",
-        "level": "AI memory: low · mid · high",
+        "level": "AI: easy · normal · hard · very hard",
         "solo": "AI 1:1 · friend 1:1 · 2 peeks",
         "rules": [
           "You play first as black and the AI follows as white, but the sides stay hidden during play.",
-          "Choose one of seven surface colors; the AI answers with a stone of that same color.",
+          "Every stone looks the same, so you remember whose it is from the order of play.",
           "There are no forbidden moves. The first side to connect five or more wins.",
           "Twice per game, flip the board to inspect the hidden position for five seconds."
         ],
@@ -3921,22 +3911,20 @@
     "roomFull": "Both seats are taken. You're spectating.",
     "spectating": "Spectating",
     "waitingFor": "{player}'s turn",
-    "yourTurnWhite": "Pick a point; you must use the same colour as the last stone",
+    "yourTurnWhite": "Your move. Pick a point",
     "players": "Players",
-    "blackRole": "Black · first · picks colours",
-    "whiteRole": "White · second · copies the colour",
+    "blackRole": "Black · first",
+    "whiteRole": "White · second",
     "peeksLeft": "Peeks left",
     "turnTimeInfo": "{n}s per turn · on time out a move is made for you; three in a row loses",
-    "blackPicks": "Black picks",
-    "whiteCopies": "White copies",
     "peekTitle": "Peek",
-    "peekDesc": "On your turn, flip the board to see black and white for 5 seconds. Twice per game, for both players. Your clock keeps running while you look.",
-    "rematch": "Rematch (new colours)",
+    "peekDesc": "On your turn, see black and white for 5 seconds. Twice per game, for both players. Your clock keeps running while you look.",
+    "rematch": "Rematch (sides drawn again)",
     "rematchWait": "The host can start a rematch.",
     "quick1": "Black and white are drawn at random. Black moves first.",
-    "quick2": "Black picks any of 7 outer colours; white must use the same colour as the stone just played.",
-    "quick3": "The board shows colours only. You have to remember whose stone is whose.",
-    "quick4": "No forbidden moves: the first to make five or more in a row wins, and the board flips to show the line.",
+    "quick2": "Black and white take turns, one stone each. Every stone looks the same.",
+    "quick3": "You have to remember who played which. Only the last stone has a mark.",
+    "quick4": "No forbidden moves: the first to make five or more in a row wins, and the blindfolds come off.",
     "resignConfirm": "Resign this game?",
     "resign": "Resign",
     "joined": "{name} joined",
@@ -3946,45 +3934,42 @@
     "byTimeout": "time out",
     "winnerIs": "{player} wins · {reason}",
     "youWin": "You win · {reason}",
-    "youLose": "You lose · {reason}",
-    "colorRuleHost": "You set the colour rule; it stays fixed during a game. You can change it again before a rematch.",
-    "colorRuleGuest": "The host sets the colour rule."
+    "youLose": "You lose · {reason}"
   },
   "BlindGomokuTutorial": {
     "you": "You",
     "them": "Opponent",
-    "s1Title": "Pick a colour and play",
-    "s1Desc": "Black (first) picks one of 7 outer colours each turn and plays a point. Whether a stone is black or white underneath can't be seen on the board.",
-    "s2Title": "The reply uses the same colour",
-    "s2Desc": "White (the AI or a friend) must play the same outer colour black just used, so a colour never tells you whose stone it is.",
+    "s1Title": "Black and white look the same",
+    "s1Desc": "A stone puts on its blindfold as soon as it lands. Nothing on the board tells you whether it is black or white.",
+    "s2Title": "One stone each, in turn",
+    "s2Desc": "Black goes first, then white (the AI or a friend). Only the last stone has a mark, so fix their stone in your mind right then.",
     "s3Title": "Memory is your weapon",
-    "s3Desc": "Only colourful stones stay on the board. Remember where your stones and theirs are to find the fifth point.",
+    "s3Desc": "Only identical stones stay on the board. Remember where your stones and theirs are to find the fifth point.",
     "s4Title": "Peek for 5 seconds, twice",
-    "s4Desc": "Up to twice a game, on your turn, flip the board to see the real black and white for 5 seconds. Save them for when you're unsure.",
-    "s5Title": "Five in a row flips the board",
-    "s5Desc": "Free gomoku: no forbidden moves and overlines win. When either side makes five, the board flips and the winning line is drawn.",
-    "s6Title": "Replay on either side",
-    "s6Desc": "After the game, flip between the colour side and the black-and-white side and step through every move to see where your memory slipped."
+    "s4Desc": "Up to twice a game, on your turn, take the blindfolds off for 5 seconds. Save them for when you're unsure.",
+    "s5Title": "Five in a row takes the blindfolds off",
+    "s5Desc": "Free gomoku: no forbidden moves and overlines win. When either side makes five, black and white appear and the winning line is drawn.",
+    "s6Title": "Replay it both ways",
+    "s6Desc": "After the game, step through every move with the blindfolds on or off to see where your memory slipped."
   },
   "BlindGomokuGuide": {
     "eyebrow": "BLIND GOMOKU GUIDE",
-    "title": "Blind Gomoku — black and white hidden under colour",
-    "intro": "Blind Gomoku is a gomoku variant inspired by the blind gomoku game from Netflix's The Devil's Plan. Every stone shows one of seven colours on top; black and white are marked only underneath. Your opponent always plays the same colour you just used, so the board alone never tells you whose stone is whose. It comes down to memory and deduction. Play 1:1 against the AI, or 1:1 with a friend by invite link or 4-digit code.",
+    "title": "Blind Gomoku — black and white under a blindfold",
+    "intro": "Blind Gomoku is a gomoku variant inspired by the blind gomoku game from Netflix's The Devil's Plan. Every stone looks the same; black and white are marked only underneath. The board alone never tells you whose stone is whose, so it comes down to memory and deduction. Play 1:1 against the AI, or 1:1 with a friend by invite link or 4-digit code.",
     "rulesTitle": "Rules",
     "rules": [
       "On a 15×15 board, black (first) and white (second) take turns. Against the AI you are black; with a friend, colours are drawn at random.",
-      "Each turn black picks red, orange, yellow, green, blue, purple or pink.",
-      "White plays the same outer colour black just used. The AI follows this rule too.",
-      "Only colours show on the board. You see black and white only when you peek: twice a game, 5 seconds each, on your turn.",
+      "Black and white stones look exactly alike. Only the last stone played has a small mark.",
+      "You see black and white only when you peek: twice a game, 5 seconds each, on your turn.",
       "Free gomoku rules: no forbidden 3-3 or 4-4, and six or more in a row also wins.",
-      "Whoever first makes five or more in a row wins; the board flips and the winning line is drawn. A full board is a draw.",
+      "Whoever first makes five or more in a row wins; black and white appear and the winning line is drawn. A full board is a draw.",
       "Friend games have a turn clock (30, 60 or 90 s): on time out a move is made for you, and three in a row loses on time."
     ],
     "specialTitle": "Tricky moments",
     "special": [
       {
-        "title": "Same colours come in pairs",
-        "body": "White copies black's colour right away, so stones of one colour usually come as one black and one white. Reusing a colour creates several pairs and gets confusing."
+        "title": "Looking is not enough",
+        "body": "Black and white share the same look. The only clue is the order: odd stones are black, even stones are white."
       },
       {
         "title": "Your opponent may already have four",
@@ -3996,7 +3981,7 @@
       },
       {
         "title": "The AI's memory",
-        "body": "AI difficulty is memory: easy remembers the last 3 moves, normal the last 8, hard the last 36. Building on old stones can catch the AI out. Very Hard (Hell) remembers every move in order (it never peeks underneath) and reads several moves ahead, including chains of fours and open threes."
+        "body": "AI levels differ in memory and reading: Easy remembers the last 8 moves, Normal the last 12, Hard the last 28. Building on old stones can catch the AI out. Very Hard (Hell) remembers every move in order (it never peeks underneath) and reads long runs of fours."
       }
     ],
     "strategyTitle": "Tips — remember, mislead, check",
@@ -4004,18 +3989,18 @@
     "strategies": [
       {
         "tag": "Memory",
-        "title": "Give colours a job",
-        "body": "For example, 'red and orange attack, blue and purple defend'. Your opponent uses the same colours, but your own scheme helps you recall what you put where."
+        "title": "Remember shapes",
+        "body": "Hold your stones as one shape rather than a list of coordinates. It lasts much longer."
       },
       {
         "tag": "Memory",
-        "title": "One line, one colour",
-        "body": "Building a line in one colour makes it easy to remember it's yours. White drops the same colour nearby, so if a line mixes in that colour, recall the order of moves."
+        "title": "Tie stones in pairs",
+        "body": "Remember your stone together with the reply that followed, and why it was played there. That settles the owner of both at once."
       },
       {
         "tag": "Mislead",
-        "title": "Mix colours to confuse",
-        "body": "In friend games your opponent relies on memory too. As black, switch colours now and then so they lose track of your line, but not so much that you lose track yourself."
+        "title": "Spread the fight",
+        "body": "In friend games your opponent relies on memory too. While yours is clear, open a second front so they lose track of your line, but not so wide that you lose it yourself."
       },
       {
         "tag": "Check",
@@ -4030,12 +4015,12 @@
       {
         "tag": "vs AI",
         "title": "Revive old stones",
-        "body": "The AI forgets old moves (even hard keeps only the last 36; Very Hard is the exception). Finishing a line that connects to your early stones often goes unblocked."
+        "body": "The AI forgets old moves (even Hard keeps only the last 28; Very Hard is the exception). Finishing a line that connects to your early stones often goes unblocked."
       },
       {
         "tag": "Replay",
         "title": "Flip the board to review",
-        "body": "After the game, flip freely between the colour side and the black-and-white side while stepping through moves. The colour side shows what you saw; the other shows what was really there."
+        "body": "After the game, step through the moves with the blindfolds on or off. On is what you saw; off is what was really there."
       }
     ],
     "faqTitle": "FAQ",
@@ -14102,7 +14087,7 @@
     "roundDraw": "Round drawn",
     "at": "{who} · {at}",
     "flipped": "{who} · {at} · flipped {n}",
-    "colors": "Colours only",
+    "colors": "Blindfolds on",
     "truth": "Show black and white",
     "poPick": "Round {n} · picked by {who} · {at}",
     "poBids": "Bids",
