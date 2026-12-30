@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { NotebookPen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import ArticleEndAd from '@/components/ArticleEndAd';
 import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import ColumnStone from './ColumnStone';
 import ColumnIconCollection from './ColumnIconCollection';
@@ -135,8 +136,8 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
             <Link href="/devlog" className="mt-6 inline-block text-sm font-black text-(--accent) hover:underline">{ui.all} →</Link>
           </section>
         )}
-        {/* Multiplex at the very end, after the page's own lists, set apart by a rule so it never reads as our content. */}
-        <AdSlot placement="multiplex" tone="dark" className="mt-16 border-t border-white/10 pt-6" />
+        {/* The last ad, after the page's own lists. */}
+        <ArticleEndAd />
       </article>
     </main>
     </PlayAppGate>

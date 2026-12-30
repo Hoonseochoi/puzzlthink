@@ -5,7 +5,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdBand from '@/components/AdBand';
-import AdSlot from '@/components/AdSlot';
+import ArticleEndAd from '@/components/ArticleEndAd';
 import JsonLd from '@/components/JsonLd';
 import DDay from '@/components/job/DDay';
 import { ExamMark, lookVars } from '@/components/job/ExamArt';
@@ -63,7 +63,7 @@ export default async function JobInfoPage({ params }: { params: Promise<{ locale
           <Reads list={both} />
         </section>
         <Unofficial className="mt-10 border-t border-black/10 pt-5" />
-        <AdSlot placement="multiplex" className="mt-14" />
+        <ArticleEndAd tone="light" />
       </div>
     </main>
   );

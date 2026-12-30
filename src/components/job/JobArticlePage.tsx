@@ -3,6 +3,7 @@ import { Fragment } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import ArticleEndAd from '@/components/ArticleEndAd';
 import SideStickyAd from '@/components/SideStickyAd';
 import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
@@ -79,7 +80,7 @@ export default function JobArticlePage({ article: a }: { article: JobArticle }) 
           <ul className="mt-3 divide-y divide-white/10 border-y border-white/10">{related.map((r) => <li key={r.slug}><Link href={readPath(r.slug)} className="block py-4 hover:text-(--accent)"><b className="break-keep text-[16px] font-black">{r.title}</b><span className="mt-0.5 block break-keep text-[13px] leading-6 text-white/55">{r.summary}</span></Link></li>)}</ul>
         </section>}
         <Unofficial dark className="mt-10" />
-        <AdSlot placement="multiplex" tone="dark" className="mt-14" />
+        <ArticleEndAd />
       </article>
     </main>
   );

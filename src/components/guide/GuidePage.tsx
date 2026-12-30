@@ -4,6 +4,7 @@ import { BookOpen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import type { ReactNode } from 'react';
 import AdSlot from '@/components/AdSlot';
+import ArticleEndAd from '@/components/ArticleEndAd';
 import { showsAds } from '@/lib/adFree';
 import SideStickyAd from '@/components/SideStickyAd';
 import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
@@ -159,8 +160,8 @@ export default async function GuidePage({ guide, locale, column, more, playHref 
           </section>
         )}
 
-        {/* Multiplex at the very end, after the page's own lists, set apart by a rule so it never reads as our content. */}
-        {ads && <AdSlot placement="multiplex" tone="dark" className="mt-16 border-t border-white/10 pt-6" />}
+        {/* The last ad, after the page's own lists. */}
+        {ads && <ArticleEndAd />}
         {c.disclaimer && <p className="mt-14 text-[11px] leading-5 text-white/30">{c.disclaimer}</p>}
       </article>
     </main>

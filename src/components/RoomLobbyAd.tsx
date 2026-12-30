@@ -19,5 +19,5 @@ import AdBand from '@/components/AdBand';
  */
 export default function RoomLobbyAd({ grid = false, className = '' }: { grid?: boolean; className?: string }) {
   const place = ['w-full pt-[150px] pb-[150px]', grid ? 'lg:order-last lg:col-span-full' : '', className].filter(Boolean).join(' ');
-  return <AdBand placement="intro" tone="dark" className={place} />;
+  return <AdBand placement="intro" tone="dark" fixed className={place} />;
 }

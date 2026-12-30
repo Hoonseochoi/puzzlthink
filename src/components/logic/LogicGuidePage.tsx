@@ -1,6 +1,7 @@
 import { Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import ArticleEndAd from '@/components/ArticleEndAd';
 import SideStickyAd from '@/components/SideStickyAd';
 import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
@@ -340,8 +341,8 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
 
         <JobGuideLink game={game} locale={locale} />
         <ArticleEngage section="guide" slug={spec.path.slice(1)} locale={locale} title={c.title} path={path} />
-        {/* Multiplex at the very end, after the page's own lists, set apart by a rule so it never reads as our content. */}
-        <AdSlot placement="multiplex" tone="dark" className="mt-16 border-t border-white/10 pt-6" />
+        {/* The last ad, after the page's own lists. */}
+        <ArticleEndAd />
       </article>
     </main>
   );

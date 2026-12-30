@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { BookOpen, ExternalLink, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import ArticleEndAd from '@/components/ArticleEndAd';
 import SectionAd from '@/components/article/SectionAd';
 import SideStickyAd from '@/components/SideStickyAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
@@ -174,8 +175,8 @@ export default async function ShowGamePage({ show, game, locale }: { show: Show;
         </nav>
         <Link href={showPath(show)} className="mt-6 inline-block text-sm font-black text-(--accent) hover:underline">← {ui.backShow} · {s.name}</Link>
 
-        {/* Multiplex at the very end, after the page's own lists, set apart by a rule so it never reads as our content. */}
-        <AdSlot placement="multiplex" tone="dark" className="mt-16 border-t border-white/10 pt-6" />
+        {/* The last ad, after the page's own lists. */}
+        <ArticleEndAd />
         <p className="mt-14 text-[11px] leading-5 text-white/30">{s.disclaimer}</p>
       </article>
     </main>

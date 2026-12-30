@@ -13,12 +13,14 @@ import type { AdPlacement } from '@/lib/adsense';
  * - The whole band collapses when Google sends no ad (.ad-row), is hidden in the Google Play app (data-play-hide) and in
  *   전체 모드 (data-focus-hide), and takes no room when the unit renders nothing (no publisher or slot ID).
  */
-export default function AdBand({ placement = 'list', tone = 'light', className = '' }: {
+export default function AdBand({ placement = 'list', tone = 'light', fixed = false, className = '' }: {
   placement?: AdPlacement; tone?: 'light' | 'dark'; className?: string;
+  /** Always the 250px card, also on the `fluid` days of src/lib/adTrial.ts. */
+  fixed?: boolean;
 }) {
   return (
     <div data-play-hide="ads" data-focus-hide className={`ad-row [&:not(:has([data-ad-box]))]:hidden ${className}`}>
-      <AdSlot placement={placement} tone={tone} card="h-[250px]" />
+      <AdSlot placement={placement} tone={tone} card="h-[250px]" fixedCard={fixed} />
     </div>
   );
 }

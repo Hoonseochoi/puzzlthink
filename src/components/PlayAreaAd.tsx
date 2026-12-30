@@ -2,6 +2,7 @@
 
 import AdSlot from '@/components/AdSlot';
 import { useResultAdShown } from '@/components/ResultAd';
+import { useAdTrial } from '@/lib/adTrial';
 import PlayExtraAds, { PlayBottomAd } from '@/components/PlayExtraAds';
 
 /**
@@ -44,15 +45,16 @@ export default function PlayAreaAd({ tone = 'dark', grid = false, only, side = t
   bar?: string;
 }) {
   const resultAd = useResultAdShown();
+  const small = !useAdTrial('noBottom') && bottom; // on trial: every other day without the small banner
   const place = [
-    `w-full pb-[120px] ${only === 'desktop' || !bottom ? 'pt-[200px]' : 'pt-[60px] md:pt-[200px]'}`,
+    `w-full pb-[120px] ${only === 'desktop' || !small ? 'pt-[200px]' : 'pt-[60px] md:pt-[200px]'}`,
     grid ? 'lg:order-last lg:col-span-full' : '',
     only === 'mobile' ? 'lg:hidden' : only === 'desktop' ? 'hidden lg:block' : '',
     className,
   ].filter(Boolean).join(' ');
   // One element shape with and without a result: PlayExtraAds must stay mounted (its phone row holds the page's top).
   return <>
-    {!resultAd && bottom && only !== 'desktop' && <PlayBottomAd tone={tone} className={className} />}
+    {!resultAd && small && only !== 'desktop' && <PlayBottomAd tone={tone} className={className} />}
     {!resultAd && <AdSlot placement="inline" tone={tone} keepInFocus className={place} />}
     <PlayExtraAds tone={tone} side={side && only !== 'mobile'} top={only !== 'desktop'} tall={bottom} bar={bar} />
   </>;

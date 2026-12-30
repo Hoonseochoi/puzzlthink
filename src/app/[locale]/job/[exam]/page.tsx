@@ -6,7 +6,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdBand from '@/components/AdBand';
-import AdSlot from '@/components/AdSlot';
+import ArticleEndAd from '@/components/ArticleEndAd';
 import JsonLd from '@/components/JsonLd';
 import { ExamGround, ExamMark, lookVars } from '@/components/job/ExamArt';
 import { Dates, Facts, H2, Reads, TypeGrid } from '@/components/job/ExamParts';
@@ -85,7 +85,7 @@ export default async function JobExamPage({ params }: Params) {
           ))}
         </nav>
         <Unofficial className="mt-10 border-t border-black/10 pt-5" />
-        <AdSlot placement="multiplex" className="mt-14" />
+        <ArticleEndAd tone="light" />
       </div>
     </main>
   );

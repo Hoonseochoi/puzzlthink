@@ -7,6 +7,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdBand from '@/components/AdBand';
 import AdSlot from '@/components/AdSlot';
+import ArticleEndAd from '@/components/ArticleEndAd';
 import JsonLd from '@/components/JsonLd';
 import AllQuestions from '@/components/job/AllQuestions';
 import PracticePlayer from '@/components/job/PracticePlayer';
@@ -99,7 +100,7 @@ export default async function JobTypePage({ params }: Params) {
             </ul>
           </section>
           <Unofficial dark className="mt-10" />
-          <AdSlot placement="multiplex" tone="dark" className="mt-14" />
+          <ArticleEndAd />
         </div>
       </div>
     </main>

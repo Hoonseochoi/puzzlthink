@@ -7,7 +7,7 @@ import { Fragment } from 'react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdBand from '@/components/AdBand';
-import AdSlot from '@/components/AdSlot';
+import ArticleEndAd from '@/components/ArticleEndAd';
 import JsonLd from '@/components/JsonLd';
 import EmbedQuestion from '@/components/job/EmbedQuestion';
 import { ExamGround, ExamMark, lookVars } from '@/components/job/ExamArt';
@@ -111,7 +111,7 @@ export default async function JobHome({ params }: Params) {
         <Link href={MOCKS_PATH} className="mt-8 flex min-h-14 items-center justify-between gap-2 rounded-2xl bg-[#17306f] px-5 text-[15px] font-black text-white">인적성 무료 모의고사 모음<ArrowRight size={17} /></Link>
         <Faq items={HUB_FAQ} className="mt-12" />
         <Unofficial className="mt-10 border-t border-black/10 pt-5" />
-        <AdSlot placement="multiplex" className="mt-14" />
+        <ArticleEndAd tone="light" />
       </div>
     </main>
   );

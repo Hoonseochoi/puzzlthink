@@ -1,15 +1,21 @@
 "use client";
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useLocale } from 'next-intl';
 import { usePathname } from '@/i18n/routing';
 import { ADSENSE_CLIENT, AD_KIND, AD_SLOTS, type AdPlacement } from '@/lib/adsense';
 import { isPlayApp, PLAY_APP_HIDE } from '@/lib/playApp';
+import { useAdTrial } from '@/lib/adTrial';
 import Island from './Island';
 
 declare global {
   interface Window { adsbygoogle?: unknown[] }
 }
+
+/** The width under which a page is a phone's (Tailwind's md). A turn of the phone may cross it: the unit is then asked again. */
+const PHONE = '(max-width: 47.99rem)';
+const isPhone = () => window.matchMedia(PHONE).matches;
+const onPhone = (tell: () => void) => { const q = window.matchMedia(PHONE); q.addEventListener('change', tell); return () => q.removeEventListener('change', tell); };
 
 const LABEL = { ko: '광고', en: 'Advertisement' } as const;
 
@@ -35,7 +41,7 @@ const LAZY_MARGIN = '300px 0px';
  * (LAZY_MARGIN) of the viewport (lazy). Every unit's box (the <ins>, or the development placeholder) carries data-ad-box, so floating
  * buttons can step aside while an ad scrolls under them (src/lib/useOverAd.ts).
  */
-function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, size, keepInFocus = false, thin = false, margin = LAZY_MARGIN, className = '' }: {
+function AdSlotUnit({ placement, tone = 'light', compact = false, card: asked = false, fixedCard = false, size, keepInFocus = false, thin = false, margin = LAZY_MARGIN, className = '' }: {
   placement: AdPlacement; tone?: 'light' | 'dark'; compact?: boolean; className?: string;
   /** A thin banner (full width, 60px tall: Google fits a 320x50 or 468x60 banner) with no empty band above
    *  it. For a result screen's first view, placed under a non-interactive block (records) rather than right under
@@ -53,12 +59,17 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
   /** Inside a white rounded card like the home game cards, with a small 광고 chip (home page). The ad is sized to
    *  the card (its height class, e.g. 'h-[250px]'), never wider than it. */
   card?: boolean | string;
+  /** Never part of the `fluid` trial (src/lib/adTrial.ts): a card that has to keep its height. */
+  fixedCard?: boolean;
 }) {
   const slot = AD_SLOTS[placement];
   const kind = AD_KIND[placement];
   const locale = useLocale();
   const pathname = usePathname();
   const ref = useRef<HTMLModElement>(null);
+  // The trial: on phones, on its days, these two card units are the plain unit Google sizes (as `inline` is).
+  const phone = useSyncExternalStore(onPhone, isPhone, () => false), trial = useAdTrial('fluid');
+  const card = trial && phone && !fixedCard && (placement === 'intro' || placement === 'list') ? false : asked;
 
   useEffect(() => {
     const ins = ref.current;
@@ -83,7 +94,7 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
     }, { rootMargin: margin });
     io.observe(ins);
     return () => io.disconnect();
-  }, [slot, pathname, margin]);
+  }, [slot, pathname, margin, card]);
 
   const label = LABEL[locale as keyof typeof LABEL] ?? LABEL.en;
   // Result-screen units (result, puzzle) stay visible in 전체 모드: a game turns 전체 모드 on when it starts and it is
@@ -169,7 +180,7 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
       {gap}
       <p className={labelClass}>{label}</p>
       <ins
-        key={`${slot}-${pathname}`}
+        key={`${slot}-${pathname}-auto`}
         ref={ref}
         data-ad-box
         className={`adsbygoogle block w-full overflow-hidden ${height}`}
