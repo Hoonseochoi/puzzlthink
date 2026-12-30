@@ -17,6 +17,7 @@ import {
   type GameState, type GsbAction, type Stones, type View, type Weighted, combosInRange, combosOfWeight, compareHands, handKey,
   oppHandDist, oppInventoryDist, publicRemaining, subStones, viewFor, weightOf,
 } from './goldSilverBronze';
+import { type Choice, planBet, planStones } from './goldSilverBronzeSolve';
 
 export type GsbLevel = 'normal' | 'hard';
 
@@ -229,10 +230,36 @@ function chooseBet(v: View, level: GsbLevel, k: Knobs, rand: Rand): GsbAction {
   return { type: 'fold', player: me };
 }
 
-/** The AI's move for `seat` (it must be that seat's turn). */
-export function chooseGsbAction(game: GameState, seat: number, level: GsbLevel, persona: PersonaId, rand: Rand = Math.random): GsbAction {
+/** Draws from a plan after the persona leans on it (a lean multiplies a choice's chance, it never adds a new one). */
+function drawPlan<T>(plan: Choice<T>[], lean: (v: T) => number, rand: Rand): T {
+  const w = plan.map((c) => c.p * Math.max(0.05, lean(c.v)));
+  let r = rand() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < w.length; i += 1) { r -= w[i]; if (r <= 0) return plan[i].v; }
+  return plan[0].v;
+}
+
+/** 어려움 in a match against the AI: the round is worked out (goldSilverBronzeSolve.ts) and the persona leans on the plan. */
+function chooseSolved(v: View, k: Knobs, rand: Rand): GsbAction | null {
+  if (v.phase === 'place') {
+    const plan = planStones(v, rand);
+    if (!plan.length) return null;
+    return { type: 'place', player: v.me, hand: drawPlan(plan, (h) => (h.gold ? 2 - k.gold : 1) * (k.weightBluff && !h.gold && weightOf(h) >= 8 ? 1.3 : 1), rand) };
+  }
+  const plan = planBet(v, rand);
+  if (!plan.length) return null;
+  const bold = 1 + (k.bluff - BASE.bluff) * 1.5 + (chipLead(v) < 0 ? k.chase : 0);
+  return drawPlan(plan, (a) => {
+    if (a.type === 'bet' || a.type === 'raise') return bold * (a.amount > 6 ? 1 + (k.shove - BASE.shove) * 0.8 : 1);
+    if (a.type === 'check') return 1 + (k.slow - BASE.slow) * 0.6;
+    return a.type === 'call' ? 1 + (k.slack - BASE.slack) * 2 : 1;
+  }, rand);
+}
+
+/** The AI's move for `seat` (it must be that seat's turn). `solo`: a match against the AI only, where 어려움 works the round out. */
+export function chooseGsbAction(game: GameState, seat: number, level: GsbLevel, persona: PersonaId, rand: Rand = Math.random, solo = false): GsbAction {
   const v = viewFor(game, seat);
   const k = GSB_KNOBS[persona] ?? BASE;
+  if (solo && level === 'hard') { const solved = chooseSolved(v, k, rand); if (solved) return solved; }
   if (game.phase === 'place') return { type: 'place', player: seat, hand: choosePlace(v, level, k, rand) };
   return chooseBet(v, level, k, rand);
 }

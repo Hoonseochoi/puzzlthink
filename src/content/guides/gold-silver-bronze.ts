@@ -134,7 +134,7 @@ const guide: GameGuide = {
         ],
       },
       personaSection('ko', GSB_TELLS, [
-        '금은동의 AI는 화면에 보이는 정보(무게, 베팅, 공개된 패)만으로 둬요. **어려움**은 다이한 판까지 무게로 계산해 상대에게 남은 금·은·동을 추적하고, 상대가 힛한 뒤 약한 패를 보인 적이 있는지(블러핑 비율)도 기억해요. **보통**은 남은 알을 추적하지 않고 확률 추정에 잡음이 있어요.',
+        '금은동의 AI는 화면에 보이는 정보(무게, 베팅, 공개된 패)만으로 둬요. **어려움**은 다이한 판까지 무게로 계산해 상대에게 남은 금·은·동을 추적하고, 그 라운드를 머릿속으로 여러 번 풀어 본 뒤 올릴 알과 베팅을 골라요. 가끔은 약한 패로도 걸어요. **보통**은 남은 알을 추적하지 않고 확률 추정에 잡음이 있어요.',
         '성향마다 **생각하는 시간**이 버릇이에요. 아래 "읽는 법"을 참고해 보세요.',
       ]),
       {
@@ -274,7 +274,7 @@ const guide: GameGuide = {
         ],
       },
       personaSection('en', GSB_TELLS, [
-        'The AI plays from what your screen shows (weights, bets, shown hands). **Hard** tracks the stones you have left, folded rounds included, from their weights, and remembers whether you have shown weak hands after hitting; **Normal** does not track and its estimates are noisy.',
+        'The AI plays from what your screen shows (weights, bets, shown hands). **Hard** tracks the stones you have left, folded rounds included, from their weights, and works the round out many times in its head before it picks its stones and bets, sometimes betting a weak hand too; **Normal** does not track and its estimates are noisy.',
         'Each personality’s **think time** is a habit. See the tells below.',
       ]),
       {

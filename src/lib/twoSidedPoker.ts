@@ -218,8 +218,9 @@ const PROFILE = {
  * AI win rate shown on the difficulty buttons. Measured from play data (11/26: the AI won 40% of 296 normal matches
  * and 50% of 117 hard ones). The simulated 42 / 71 / 93% against a scripted casual player did not hold against people:
  * every level plays disciplined poker, but the cards decide a large share of every match.
+ * Since 12/31 어려움 plays from twoSidedPokerSolve.ts; its number is an aim until there is play data.
  */
-export const TSP_AI_TARGET = { easy: 30, normal: 40, hard: 50 } satisfies Record<TspLevel, number>;
+export const TSP_AI_TARGET = { easy: 30, normal: 40, hard: 60 } satisfies Record<TspLevel, number>;
 
 type Dist = { v: number; w: number }[];
 
