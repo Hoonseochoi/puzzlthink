@@ -15,7 +15,7 @@ import { GAMES, type GameId } from '@/lib/gameCatalog';
 import { useAppGames, usePlayApp } from '@/components/playApp/usePlayApp';
 import { hiddenGameOfPath } from '@/lib/playApp';
 import { useAuth } from './AuthProvider';
-import { Piece } from './CompetitionBoard';
+import { Piece } from './Piece';
 import { SageToken } from './SageToken';
 import { useWallet } from '@/lib/pieceWallet';
 import { isHellNow } from '@/lib/hell';

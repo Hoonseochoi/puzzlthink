@@ -15,7 +15,7 @@ import { useNow } from '@/lib/useNow';
 import { walletChanged } from '@/lib/pieceWallet';
 import { useAuth } from './AuthProvider';
 import { ICONS_CHECK_EVENT } from './IconUnlock';
-import { Piece } from './CompetitionBoard';
+import { Piece } from './Piece';
 import { PuzzlePiece } from './PuzzlePiece';
 import { HpIconStone, type HpTier } from './HallPerkIcons';
 

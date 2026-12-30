@@ -24,7 +24,7 @@ import AdSlot from './AdSlot';
 import { STICKY_AD_SIZE } from './SideStickyAd';
 import SkinDecor from './BannerSkin';
 import { useAuth } from './AuthProvider';
-import { Piece } from './CompetitionBoard';
+import { Piece } from './Piece';
 import { BlackPiece } from './hell/BlackPiece';
 import { useHallPodiums } from './HallPodium';
 import { CHANGED_TAG } from './changedTags';

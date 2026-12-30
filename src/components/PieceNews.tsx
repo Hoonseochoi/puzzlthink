@@ -7,7 +7,7 @@ import { Sparkles, X } from 'lucide-react';
 import { useAuth } from './AuthProvider';
 import { Fireworks } from './HallCelebration';
 import { Stone } from './StoneAvatar';
-import { Piece } from './CompetitionBoard';
+import { Piece } from './Piece';
 import { PuzzlePiece } from './PuzzlePiece';
 import { TokenExchange } from './SageToken';
 import { usePathname } from '@/i18n/routing';

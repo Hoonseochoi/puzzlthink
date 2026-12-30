@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2, LockKeyhole } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
-import { Piece } from '@/components/CompetitionBoard';
+import { Piece } from '@/components/Piece';
 import { SageToken } from '@/components/SageToken';
 import type { GsbLevel } from '@/lib/goldSilverBronzeAi';
 import { GSB_PEEK, type GsbPeekError, buyGsbPeek, peekSplit } from '@/lib/goldSilverBronzePeek';

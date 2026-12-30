@@ -23,6 +23,7 @@ import { PsIconStone } from './puzzleSnug/SnugIcons';
 import { SdIconStone } from './iceDelivery/IceIcons';
 import { StageIconStone } from './puzzleStage/StageIcons';
 import { HpIconStone } from './HallPerkIcons';
+import { PieceChampionStone, series2Edition } from './PieceChampionIcons';
 import ComposerStone from './puzzleStage/ComposerIcon';
 import { DevStone } from './DevIcons';
 import { FriendWinStone, HardClearStone, HellClearStone, OpenWinStone, PlayTimeStone } from './BadgeIcons';
@@ -36,7 +37,7 @@ import { TOWER_INNER, TowerBorderRing, useTowerBorder } from './puzzleTower/Towe
  * initials, so no one's real name or face shows on a board. Each player gets one colour, picked from their
  * nickname, so it looks random across a list but stays the same for the same person everywhere.
  * 피스 경쟁전 rankers get a special stone: 1–3 are gold / silver / bronze with a crown, 4–10 gold with a sparkle.
- * Earned icons (a finished week's champion stone — 1W platinum, 2W jewels — 블랙피스 weekly top three, 2048,
+ * Earned icons (a finished week's champion stone — 1W platinum, 2W–6W jewels, then PieceChampionIcons — 블랙피스 weekly top three, 2048,
  * a game's #1; see ProfileIcons) replace the stone wherever it shows.
  */
 
@@ -69,7 +70,7 @@ type ChampionLook = Tone & { crown: [string, string, string]; gem: string; halo:
  * Each week's champions get their own edition, so a stone tells which week it was won in.
  * 1W: platinum gold / silver / bronze. 2W: jewels — diamond (a prism halo) / sapphire / emerald.
  */
-export const CHAMPION_LOOKS: Record<number, Record<1 | 2 | 3, ChampionLook>> = {
+const CHAMPION_LOOKS: Record<number, Record<1 | 2 | 3, ChampionLook>> = {
   1: {
     1: { hi: '#fffdf0', mid: '#f4df92', lo: '#b8903a', rim: '#6f5115', eye: '#3b2604', crown: ['#fffbe0', '#f5cf4a', '#b07d12'], gem: '#c9f6ff', halo: ['#ffe27a'] },
     2: { hi: '#ffffff', mid: '#e9eef6', lo: '#9eabbe', rim: '#55647a', eye: '#1e2430', crown: ['#ffffff', '#dfe6f0', '#8f9cb0'], gem: '#c9f6ff', halo: ['#d9f1ff'] },
@@ -82,9 +83,8 @@ export const CHAMPION_LOOKS: Record<number, Record<1 | 2 | 3, ChampionLook>> = {
   },
 };
 /**
- * Weeks after 2W cycle through these editions (3W ruby · amethyst · topaz, 4W opal · onyx · jade, 5W aurora · rose
- * quartz · citrine, 6W black gold · aquamarine · garnet, then again from 7W), so no code change is needed each week.
- * The stone's label names the week, so two weeks of the same edition still tell apart.
+ * 3W to 6W: ruby · amethyst · topaz, opal · onyx · jade, aurora · rose quartz · citrine, black gold · aquamarine · garnet.
+ * From 7W the champions wear the second series (PieceChampionIcons.tsx), with the week written on the stone's plate.
  */
 const EDITIONS: Record<1 | 2 | 3, ChampionLook>[] = [
   {
@@ -108,11 +108,10 @@ const EDITIONS: Record<1 | 2 | 3, ChampionLook>[] = [
     3: { hi: '#ffc9cf', mid: '#a3182e', lo: '#4a0612', rim: '#2a030a', eye: '#ffffff', crown: ['#fff0f0', '#ff6f7c', '#8a0f1e'], gem: '#ffc2c8', halo: ['#ff6f7c'] },
   },
 ];
-/** Which edition a week ≥ 3 wears (null for 1W and 2W, which have their own). */
-export const championEdition = (week: number) => (week >= 3 ? (week - 3) % EDITIONS.length : null);
-/** The three looks of any week. */
-export const championLooks = (week: number): Record<1 | 2 | 3, ChampionLook> => CHAMPION_LOOKS[week] ?? (week >= 3 ? EDITIONS[(week - 3) % EDITIONS.length] : CHAMPION_LOOKS[1]);
-const lookOf = (c: Champion) => championLooks(c.week)[c.place];
+/** The message key of a week's edition from 3W on: e0…e3 (3W–6W), then s0…s3 in turn. 1W and 2W have their own (null). */
+export const championEdition = (week: number) => { const s = series2Edition(week); return s !== null ? `s${s}` : week >= 3 ? `e${week - 3}` : null; };
+/** A 1W–6W champion's look. */
+const lookOf = (c: Champion) => (CHAMPION_LOOKS[c.week] ?? EDITIONS[c.week - 3] ?? CHAMPION_LOOKS[1])[c.place];
 
 /** Same nickname → same colour. */
 function toneFor(seed: string): Tone {
@@ -260,6 +259,7 @@ function StoneFace({ name, size, pieceRank = null, champion, stone, icon }: Ston
   const preview = icon ?? (champion ? `w${champion.week}-${champion.place}` : undefined);
   const choice = useStoneChoice(name, preview ?? stone);
   const ref = parseIcon(choice);
+  if (ref?.kind === 'piece' && series2Edition(ref.week) !== null) return <PieceChampionStone id={id} name={name} size={size} week={ref.week} place={ref.place} />;
   if (ref?.kind === 'piece') return <ChampionStone id={id} name={name} size={size} champion={ref} />;
   if (ref?.kind === 'hell') return <HellStone id={id} name={name} size={size} place={ref.place} />;
   if (ref?.kind === 'open') return <OpenStone id={id} name={name} size={size} place={ref.place} />;
