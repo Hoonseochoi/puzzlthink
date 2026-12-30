@@ -92,7 +92,7 @@ function FlipOmokPreview() {
 function BlindGomokuPreview() {
   // Blindfolded stones; two of them show what is under it.
   const stones = new Map<number, 'covered' | 'black' | 'white'>([[7, 'covered'], [8, 'white'], [11, 'covered'], [12, 'covered'], [13, 'covered'], [16, 'black'], [17, 'covered'], [18, 'covered']]);
-  return <div className="relative grid aspect-square w-full grid-cols-5 overflow-hidden rounded-xl border-[3px] border-[#12382f] bg-[linear-gradient(150deg,#469a89,#2f7a6b_58%,#226150)] p-2 shadow-xl ring-1 ring-[#e6b45e]/70 sm:w-[62%] sm:rounded-2xl sm:border-4 sm:p-3 sm:shadow-2xl">
+  return <div className="relative grid aspect-square w-full grid-cols-5 grid-rows-5 overflow-hidden rounded-xl border-[3px] border-[#12382f] bg-[linear-gradient(150deg,#469a89,#2f7a6b_58%,#226150)] p-2 shadow-xl ring-1 ring-[#e6b45e]/70 sm:w-[62%] sm:rounded-2xl sm:border-4 sm:p-3 sm:shadow-2xl">
     <svg viewBox="0 0 5 5" className="absolute inset-2 sm:inset-3" aria-hidden><path d={[0.5, 1.5, 2.5, 3.5, 4.5].map((i) => `M${i} 0V5M0 ${i}H5`).join('')} stroke="#0e3c33" strokeWidth="1.4" vectorEffect="non-scaling-stroke" /></svg>
     {Array.from({ length: 25 }, (_, index) => {
       const face = stones.get(index);
