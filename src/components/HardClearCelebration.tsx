@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Trophy, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { HARD_CLEAR_EVENT, type HardClearDetail, certImagePath, clearLabel } from '@/lib/hardClear';
-import AuthButton from './AuthButton';
+import GuestPieceCard from './GuestPieceCard';
 import CertShare from './CertShare';
 import { CelebrationSupport } from './SupportLink';
 import { Fireworks } from './HallCelebration';
@@ -52,17 +52,14 @@ export default function HardClearCelebration() {
               <img src={certImagePath(shown.id!, locale)} alt={t('imageAlt', { label, n: shown.no! })} onLoad={() => setImgReady(true)} className={`h-full w-full transition-opacity duration-500 ${imgReady ? 'opacity-100' : 'opacity-0'}`} />
               {!imgReady && <span className="absolute inset-0 flex items-center justify-center text-xs text-white/40">{t('imageLoading')}</span>}
             </div>
+            <GuestPieceCard game={shown.game} className="mt-3" />
             <p className="mt-3 text-[11px] text-[#ffe3a1]/80">{t('popupNudge')}</p>
             <div className="mt-3"><CertShare id={shown.id!} text={t('shareText', { n: shown.no!, label })} /></div>
             <CelebrationSupport place="hard_clear" />
             <Link href={`/cert/${shown.id}`} onClick={close} className="mt-3 inline-block text-xs font-bold text-white/55 underline-offset-4 hover:text-white hover:underline">{t('openPage')}</Link>
           </>
         ) : (
-          <div className="mt-5 rounded-[16px] border border-[#d9b25f]/30 bg-[#d9b25f]/[0.07] p-4">
-            <p className="text-3xl font-black text-[#ffe3a1]">#???</p>
-            <p className="mt-2 text-xs leading-5 text-white/65">{t('signInPrompt')}</p>
-            <div className="mt-3 flex justify-center"><AuthButton full source="hard_clear" /></div>
-          </div>
+          <GuestPieceCard game={shown.game} source="hard_clear" cert className="mt-5" />
         )}
         {/* the popup's ad in its first button's place, the buttons under it (owner, 12/20) */}
         <ResultAd className="mt-1" />

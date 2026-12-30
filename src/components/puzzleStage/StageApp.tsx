@@ -15,6 +15,7 @@ import { useBackClose } from '@/hooks/useBackClose';
 import { useAuth } from '@/components/AuthProvider';
 import { MomentCard } from '@/components/MomentShare';
 import GameReviews from '@/components/reviews/GameReviews';
+import GuestPieceCard, { useGuestPieceShown } from '@/components/GuestPieceCard';
 import { copyText } from '@/lib/kakaoShare';
 import { reportGame } from '@/lib/stats';
 import { outLag, unlock } from './stageAudio';
@@ -73,6 +74,7 @@ export default function StageApp({ first, make = false, article }: { first?: str
   const [copied, setCopied] = useState(false);
   const [out, setOut] = useState<{ o: Outcome; /** 이 판으로 새로 열린 것 */ won: Reward[]; best: boolean; fixed: boolean; /** 이 판을 얼마나 옮기면 맞는지 */ drift: number | null; /** 노트마다 어긋난 ms */ log: string; /** 이 판에 쓴 보정값과 기기가 알려 준 소리 지연 (ms) */ touch: number; lag: number; /** 순위: 서버의 답 (손님이면 null) */ sent: Promise<StageTold | null> | null } | null>(null);
   const [, redraw] = useState(0);
+  const piece = useGuestPieceShown('puzzle_stage');
   const { user } = useAuth(), ticket = useRef<Promise<string | null> | null>(null);
   const [look, setLook] = useState<RecordsView>('mine');
   /** 연습에서 박자를 쟀는지 */
@@ -150,7 +152,8 @@ export default function StageApp({ first, make = false, article }: { first?: str
         <StageResultAd />
         <StageAdSpace size="h-[250px] w-[min(300px,calc(100vw-24px))]" className={`mt-4 flex pb-4 ${WIDE_HIDE}`} />
         <div className="mt-1 flex gap-2.5 [@media(min-width:1180px)_and_(pointer:fine)]:mt-5"><button type="button" onClick={go} className="h-14 flex-1 rounded-2xl bg-(--main) text-lg font-black text-white">{t('again')}</button><button type="button" onClick={home} className="h-14 flex-1 rounded-2xl bg-white text-lg font-black text-(--cool) shadow-sm">{t('toStage')}</button></div>
-        {RANK_ON && !user && <StageGuest className="mt-4" />}
+        <GuestPieceCard game="puzzle_stage" className="mt-4" />
+        {RANK_ON && !user && !piece && <StageGuest className="mt-4" />}
         {out.won.length > 0 && <StageUnlocked items={out.won} song={song} onStudio={() => to('studio')} />}
         <StageShare className="mt-4" url={albumPath(song, !ko)} text={resultText(song, diff, o, !ko)} image={previewImage(song)} fileName={`puzzlstage-${song.id}.png`}
           picture={() => drawStageCard(song, { title: name, level, rating: ratingOf(notesOf(song, diff)), grade: o.grade, score: o.score.toLocaleString('en-US'), acc: pct(o.acc), combo: `${t('maxCombo')} ${o.maxCombo}`, full: o.tally.miss === 0, url: `puzzlthink.com${STAGE_PATH}` }, getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif')} />

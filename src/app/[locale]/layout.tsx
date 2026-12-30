@@ -8,6 +8,7 @@ import GlobalHeader from '@/components/GlobalHeader';
 import { AuthProvider } from '@/components/AuthProvider';
 import HallCelebration from '@/components/HallCelebration';
 import HardClearCelebration from '@/components/HardClearCelebration';
+import { GuestPieceToast } from '@/components/GuestPieceCard';
 import HellClearCelebration from '@/components/hell/HellClearCelebration';
 import IconUnlock from '@/components/IconUnlock';
 import PieceNews from '@/components/PieceNews';
@@ -148,6 +149,7 @@ export default async function LocaleLayout({
           <Island name="HallCelebration"><HallCelebration /></Island>
           <Island name="HardClearCelebration"><HardClearCelebration /></Island>
           <Island name="HellClearCelebration"><HellClearCelebration /></Island>
+          <Island name="GuestPieceToast"><GuestPieceToast /></Island>
           <Island name="IconUnlock"><IconUnlock /></Island>
           <Island name="PieceNews"><PieceNews /></Island>
           <Island name="PerkHost"><PerkHost /></Island>
