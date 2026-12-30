@@ -9,20 +9,21 @@ export type HellClearDetail = { game: GameId; id?: string; no?: number; delayMs:
 
 /** Records id (game_results.game) of each catalog game that has a hell AI. */
 const STAT_ID: Partial<Record<CatalogId, GameId>> = { wallgo2: 'wallgo2', wallgo: 'wallgo', janggi: 'janggi', russianJanggi: 'russian_janggi', blindGomoku: 'blind_gomoku', colorLinkDuel: 'color_link_duel', threeStoryOmok: 'three_story_omok' };
-/** Page order: 벽바둑 II, 벽바둑, 십이장기, 러시아장기, 블라인드 오목, 3층 오목 (in from 7W), 컬러 링크 (out from 7W). */
+/** Page order: 벽바둑 II, 벽바둑, 십이장기, 러시아장기, 블라인드 오목, 3층 오목, 컬러 링크 (the last two swapped on 12/31). */
 const ORDER: CatalogId[] = ['wallgo2', 'wallgo', 'janggi', 'russianJanggi', 'blindGomoku', 'threeStoryOmok', 'colorLinkDuel'];
 /**
- * The last 블랙피스 week a game was in hell mode. From the next week it leaves the hell list, the black-piece board and
- * the ALL HELL mission (same rule as the SQL hell_game_on); its certificates, records and icons stay.
- * 러시아장기: out from 2W (owner 12/01). 컬러 링크: out from 7W, 2027-01-06 00:00 KST (owner 12/30).
+ * When a game left hell mode. From that moment it is off the hell list, the hell links and the ALL HELL mission (same times
+ * as the SQL hell_game_on / hell_games); its certificates, records and icons stay.
+ * 러시아장기: from 2W (owner 12/01). 컬러 링크: in the middle of 6W (owner 12/31), so 6W counts its wins up to then.
  */
-const HELL_LAST_WEEK: Partial<Record<CatalogId, number>> = { russianJanggi: 1, colorLinkDuel: 6 };
+const HELL_UNTIL: Partial<Record<CatalogId, number>> = { russianJanggi: Date.parse('2026-12-02T00:00:00+09:00'), colorLinkDuel: Date.parse('2026-12-31T07:20:00+09:00') };
+/** A game already under way when its game left still pays if it is won before this. */
+const HELL_LAST_WIN: Partial<Record<CatalogId, number>> = { colorLinkDuel: Date.parse('2026-12-31T08:00:00+09:00') };
 /**
- * The first 블랙피스 week of a game that joined later (the others: from launch). Same rule as the SQL hell_game_on:
- * a win from before it is no black piece and no certificate.
- * 3층 오목: in from 7W, 2027-01-06 00:00 KST; its 매우 어려움 level itself has been there since 12/11.
+ * When a later game joined (the others: from launch). A win from before it is no black piece and no certificate.
+ * 3층 오목: in 컬러 링크's place; its 매우 어려움 level itself has been there since 12/11.
  */
-const HELL_FIRST_WEEK: Partial<Record<CatalogId, number>> = { threeStoryOmok: 7 };
+const HELL_FROM: Partial<Record<CatalogId, number>> = { threeStoryOmok: Date.parse('2026-12-31T07:20:00+09:00') };
 
 export type HellGame = CatalogGame & { hell: NonNullable<CatalogGame['hell']>; stat: GameId };
 /** Every game that has ever had a hell AI (for certificates and labels). For the games in hell mode now, use hellGames(). */
@@ -32,16 +33,11 @@ export const HELL_GAMES: HellGame[] = ORDER
   .map((g) => ({ ...g, stat: STAT_ID[g.id]! }));
 /** Games whose hell AI is on main (the only ones any link may point at). */
 export const HELL_LIVE = HELL_GAMES.filter((g) => g.hell.live);
-const inWeek = (id: CatalogId, week: number) => (HELL_FIRST_WEEK[id] ?? 1) <= week && week <= (HELL_LAST_WEEK[id] ?? Infinity);
-/** The games in hell mode at a moment (the hell page, the board, the mission, the home tags): HELL_GAMES without the retired and the coming ones. */
-export const hellGames = (at = Date.now()) => HELL_GAMES.filter((g) => inWeek(g.id, hellWeekOf(at)));
+const inHell = (id: CatalogId, at: number) => at >= (HELL_FROM[id] ?? 0) && at < (HELL_UNTIL[id] ?? Infinity);
+/** The games in hell mode at a moment (the hell page, the board, the mission, the home tags): HELL_GAMES without the ones that left. */
+export const hellGames = (at = Date.now()) => HELL_GAMES.filter((g) => inHell(g.id, at));
 /** Has this game left hell mode at a moment? Then its 매우 어려움 is not offered any more (a game already under way plays on). */
-export const hellRetired = (id: CatalogId, at = Date.now()) => (HELL_LAST_WEEK[id] ?? Infinity) < hellWeekOf(at);
-/** Games that join, or leave, hell mode when the running week ends (the hell page says so ahead of time). */
-export const hellNextWeek = (at = Date.now()) => {
-  const week = hellWeekOf(at);
-  return { week: week + 1, from: hellWeekEnds(week), joins: HELL_GAMES.filter((g) => HELL_FIRST_WEEK[g.id] === week + 1), leaves: HELL_GAMES.filter((g) => HELL_LAST_WEEK[g.id] === week) };
-};
+export const hellRetired = (id: CatalogId, at = Date.now()) => at >= (HELL_UNTIL[id] ?? Infinity);
 /** "벽바둑 II·벽바둑·…" / "Wallgo II, Wallgo and …": the hell games' names in one line. */
 export const hellGameList = (names: string[], locale: string) =>
   locale === 'en' && names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join(locale === 'en' ? ', ' : '·');
@@ -75,7 +71,7 @@ export function hellLabel(game: GameId, locale: string) {
 export function isHellClear(game: GameId, mode: string, result: string, detail: Record<string, unknown>) {
   if (result !== 'win' || mode !== 'ai') return false;
   if ((detail.difficulty ?? detail.level) !== 'hell') return false;
-  if (!hellGames().some((g) => g.stat === game)) return false;
+  if (!HELL_GAMES.some((g) => g.stat === game && (inHell(g.id, Date.now()) || Date.now() < (HELL_LAST_WIN[g.id] ?? 0)))) return false;
   return (game !== 'wallgo' && game !== 'wallgo2') || Number(detail.players) === 2;
 }
 

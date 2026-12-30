@@ -154,7 +154,7 @@ export async function reportGame(key: string, game: GameId, mode: GameMode, resu
   if (isOpenRoomPractice()) return;
   if (reported.has(key)) return;
   // 복기 (`detail.replay`) is kept only for a human win against the 매우 어려움 AI; every other result drops it.
-  // (3층 오목 had that level before it joined the black-piece contest at 7W, when isHellClear takes over.)
+  // (3층 오목 had that level before it joined the black-piece contest on 12/31, when isHellClear takes over.)
   const tsoHellWin = game === 'three_story_omok' && mode === 'ai' && result === 'win' && detail.level === 'hell';
   if ('replay' in detail && !tsoHellWin && !isHellClear(game, mode, result, detail)) { const { replay: _drop, ...rest } = detail; void _drop; detail = rest; }
   reported.add(key);

@@ -3,9 +3,9 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import './hell.css';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowDown, ArrowRight, Award, CalendarClock, Lock, Skull, Swords } from 'lucide-react';
+import { ArrowDown, ArrowRight, Award, Lock, Skull, Swords } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { hellGameList, hellGames, hellHref, hellLabel, hellNextWeek, hellUpdated, hellWeekEnds, hellWeekOf, kstDay } from '@/lib/hell';
+import { hellGameList, hellGames, hellHref, hellLabel, hellUpdated, hellWeekEnds, hellWeekOf } from '@/lib/hell';
 import { useNow } from '@/lib/useNow';
 import type { GameId } from '@/lib/stats';
 import { getSupabase } from '@/lib/supabase';
@@ -34,9 +34,8 @@ export default function HellPageClient() {
   const [certs, setCerts] = useState<{ id: string; game: GameId; clear_no: number }[]>([]);
   const ranking = useBlackPieceRanking(10);
   const now = useNow();
-  const games = hellGames(now || undefined); // changes at a week's end: see HELL_FIRST_WEEK / HELL_LAST_WEEK
+  const games = hellGames(now || undefined); // see HELL_FROM / HELL_UNTIL
   const week = hellWeekOf(now || undefined);
-  const next = hellNextWeek(now || undefined);
   const names = (list: typeof games) => hellGameList(list.map((g) => tc(g.id)), locale);
   const me = ranking?.find((r) => r.is_me) ?? null;
 
@@ -73,20 +72,6 @@ export default function HellPageClient() {
           </div>
         </section>
         <div className="hx-line" />
-
-        {/* What changes when this week ends */}
-        {(next.joins.length > 0 || next.leaves.length > 0) && (
-          <section className="hx-panel mt-6 flex items-start gap-3.5 p-4 sm:items-center sm:p-5">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#3fc0ff]/20 text-[#8fdcff]"><CalendarClock size={22} /></span>
-            <div className="min-w-0 break-keep">
-              <p className="text-[15px] font-black leading-6">{t('nextTitle', { day: kstDay(next.from, locale), n: next.week })}</p>
-              <p className="mt-0.5 text-[13px] leading-6 text-white/75">
-                {next.joins.length > 0 && <span className="font-bold text-[#8fdcff]">{t('nextJoin', { games: names(next.joins) })} </span>}
-                {next.leaves.length > 0 && <span>{t('nextLeave', { games: names(next.leaves) })}</span>}
-              </p>
-            </div>
-          </section>
-        )}
 
         {/* Games, each in its own fire */}
         <h2 id="hell-games" className="mt-9 flex scroll-mt-20 items-center gap-2 text-2xl font-black tracking-[-0.03em] sm:text-3xl"><Swords size={24} className="text-[#ffb52e]" />{t('gamesTitle')}</h2>

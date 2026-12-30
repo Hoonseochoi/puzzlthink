@@ -493,8 +493,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/31', icon: Flame,
-        ko: { title: '1월 6일부터 AI 헬모드에 들어가요', desc: '매우 어려움 AI가 더 강해졌어요. 돌을 높이 쌓는 싸움을 훨씬 정확하게 판단해요. 1월 6일 0시부터는 매우 어려움을 이길 때마다 블랙피스를 1개 받고, 처음 이기면 번호가 새겨진 인증서도 받아요.' },
-        en: { title: 'Joining AI Hell Mode on January 6', desc: 'The Very Hard AI is stronger and judges the fight for height far better. From January 6, 00:00 KST, every win against it is a black piece, and your first win earns a numbered certificate.' },
+        ko: { title: 'AI 헬모드에 들어갔어요', desc: '매우 어려움 AI가 더 강해졌어요. 돌을 높이 쌓는 싸움을 훨씬 정확하게 판단해요. 이제 매우 어려움을 이길 때마다 블랙피스를 1개 받고, 처음 이기면 번호가 새겨진 인증서도 받아요.' },
+        en: { title: 'Now in AI Hell Mode', desc: 'The Very Hard AI is stronger and judges the fight for height far better. Every win against it is now a black piece, and your first win earns a numbered certificate.' },
       },
       {
         date: '12/26', icon: History,
@@ -1548,8 +1548,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/31', icon: Flame,
-        ko: { title: '매우 어려움은 1월 5일까지예요', desc: '1월 6일 0시부터 컬러 링크는 AI 헬모드에서 빠지고, 보통과 어려움으로 즐길 수 있어요. 그전에 받은 블랙피스와 인증서, 아이콘은 모두 그대로 남아요.' },
-        en: { title: 'Very Hard is here until January 5', desc: 'From January 6, 00:00 KST, Color Link Duel leaves AI Hell Mode and keeps Normal and Hard. Black pieces, certificates and icons you earned before then all stay.' },
+        ko: { title: 'AI 헬모드에서 빠졌어요', desc: '매우 어려움이 없어지고, 이제 보통과 어려움으로 즐길 수 있어요. 지금까지 받은 블랙피스와 인증서, 아이콘은 모두 그대로 남아요.' },
+        en: { title: 'Out of AI Hell Mode', desc: 'Very Hard is gone; play Normal or Hard. The black pieces, certificates and icons you earned all stay.' },
       },
       {
         date: '12/26', icon: History,

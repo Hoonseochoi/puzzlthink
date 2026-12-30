@@ -62,7 +62,7 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
   // A game with a mode switch (블록쌓기): the picked mode's ways to start, and one start button in the bottom bar.
   const useStart = modes.useStart ?? noStart;
   const picked = useStart();
-  // A game that left 헬 모드 (컬러 링크, from 7W) no longer offers its 매우 어려움.
+  // A game that left 헬 모드 (컬러 링크, 12/31) no longer offers its 매우 어려움.
   const noHell = hellRetired(game, useNow() || undefined);
   const ai = useMemo(() => {
     const all = picked?.ai ?? modes.ai;

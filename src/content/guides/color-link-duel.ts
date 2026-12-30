@@ -182,7 +182,7 @@ const guide: GameGuide = {
           { type: 'table', head: ['모드', '알아 둘 점'], rows: [
             ['AI 보통', '자기 수를 미리 계획하지 않고, 깨진 판을 두 번에 한 번꼴로 놓쳐요. 가끔(약 7%) 선을 확인하지 않고 놓아 스스로 판을 깨기도 해요. 판은 쉬움·보통 판 중에서 나와요.'],
             ['AI 어려움', '열 번 중 네 번쯤 공간 싸움을 계산하고, 깨진 판을 놓치는 일도 가끔 있어요(약 30%). 판은 어려움 판에서 나와요.'],
-            ['AI 매우 어려움 (2027년 1월 5일까지)', '모든 수에서 계산하고, 판이 정말 깨졌을 때만 빠짐없이 선언하며, 자기 판은 늘 증명해요. 1월 6일부터 헬 모드에서 빠지면서 고를 수 없게 돼요. 그전에 받은 블랙피스와 인증서는 그대로 남아요.'],
+            ['AI 매우 어려움 (2026년 12월 31일에 종료)', '모든 수에서 계산하고, 판이 정말 깨졌을 때만 빠짐없이 선언하며, 자기 판은 늘 증명하던 AI예요. 헬 모드에서 빠지면서 이제 고를 수 없어요. 그전에 받은 블랙피스와 인증서는 그대로 남아요.'],
             ['친구 방', '링크나 4자리 코드로 초대해요. 방장이 13가지 판 중 하나를 고르거나 랜덤으로 정해요.'],
             ['공개방', '다른 플레이어와 1:1로 바로 만나요. 판 고르기 규칙은 친구 방과 같아요.'],
           ] },
@@ -372,7 +372,7 @@ const guide: GameGuide = {
           { type: 'table', head: ['Mode', 'Good to know'], rows: [
             ['AI Normal', 'Never plans ahead and misses a broken board about half the time. Now and then (about 7%) it places without checking the lines and breaks the board itself. Boards come from the easy and normal tiers.'],
             ['AI Hard', 'Plans the space race on about four turns in ten and sometimes (about 30%) misses a broken board. Boards come from the hard tier.'],
-            ['AI Very Hard (until January 5, 2027)', 'Plans every turn, calls every truly broken board and always proves its own. It leaves Hell Mode on January 6 (KST) and can no longer be picked; black pieces and certificates earned before then stay.'],
+            ['AI Very Hard (ended December 31, 2026)', 'It planned every turn, called every truly broken board and always proved its own. It has left Hell Mode and can no longer be picked; black pieces and certificates earned before then stay.'],
             ['Friend room', 'Invite by link or 4-digit code. The host picks one of the 13 boards or leaves it random.'],
             ['Open room', 'Meet another player 1:1 right away. Boards are chosen as in friend rooms.'],
           ] },

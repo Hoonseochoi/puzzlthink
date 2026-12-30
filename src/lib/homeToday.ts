@@ -62,7 +62,7 @@ type HomeUpdate = { id: GameId; day: string; /** Its picture wears UPDATE and a 
 const UPDATED: readonly HomeUpdate[] = [
   { id: 'blindGomoku', day: '2026-12-31', mark: true, ko: '모든 돌이 같은 안대를! 새 판, 새\u00a0AI', en: 'Every stone blindfolded, a new board and AI' },
   { id: 'janggi', day: '2026-12-31', mark: true, ko: '매우 어려움 AI가 훨씬 단단해졌어요', en: 'A much sturdier Very Hard AI' },
-  { id: 'threeStoryOmok', day: '2026-12-31', mark: true, ko: '더 세진 매우 어려움, 1월 6일부터 헬모드', en: 'A stronger Very Hard, in Hell Mode from January 6' },
+  { id: 'threeStoryOmok', day: '2026-12-31', mark: true, ko: '더 세진 매우 어려움으로 헬모드에 합류', en: 'A stronger Very Hard, now in Hell Mode' },
   { id: 'flipOmok', day: '2026-12-31', mark: true, ko: '여러 수 앞을 읽는 새 어려움 AI', en: 'A new Hard AI that reads ahead' },
   { id: 'fogSlither', day: '2026-12-30', mark: true, ko: '9×9와 10×10 맵이 열렸어요. 순위도 크기별로', en: '9×9 and 10×10 maps, each with its own ranking' },
   { id: 'wallgo', day: '2026-12-30', mark: true, ko: '차지한 땅이 솟아올라요. 「1위\u00a0스타일」 AI도 등장', en: 'Your land rises, and a “No.\u00a01’s\u00a0style” AI joins' },
