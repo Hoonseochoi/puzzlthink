@@ -18,6 +18,7 @@ import { WIRE_COLOR, findWinningLine, type GomokuDifficulty, type GomokuMove, ty
 import BlindGomokuBoard from './BlindGomokuBoard';
 import { PlayBar, ReplayBar, ResultHead, TurnBar, useAim, useReplay } from './BlindParts';
 import { askAiMove, rememberLoss, warmUp } from './hellAi';
+import { useHellMood } from '../hell/HellMood';
 import GameUpdates from '@/components/GameUpdates';
 import { MyPieces } from '../PieceStone';
 import { useFocusPlay } from '@/components/focus/focusStore';
@@ -53,6 +54,7 @@ export default function BlindGomokuGame() {
   const aim = useAim(moves.length);
   // 전체 모드 from the start; after the first stone, leaving loses the game (src/components/focus).
   useFocusPlay(phase !== 'finished', phase !== 'finished' && moves.length > 0 ? 'game' : false);
+  useHellMood(difficulty === 'hell');
 
   const finish = (nextMoves: GomokuMove[], result: StoneOwner | 'draw') => {
     // One record per game (the key holds the game number and length, so a rerender can't count it twice).

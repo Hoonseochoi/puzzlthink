@@ -22,6 +22,7 @@ import { BTN, BTN_ACCENT, CHIP, DIAMOND, HEADING, KICKER, MAIN, NOTE, PANEL, PAN
 import { describeAction } from './describe';
 import { GOLD, JANGGI_FOG, SIDE_COLORS, hanjaFont } from './theme';
 import { HELL_HINT, hellSeg } from './hellStyle';
+import { useHellMood } from '../hell/HellMood';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { useFocusPlay } from '@/components/focus/focusStore';
@@ -67,6 +68,7 @@ export default function JanggiGame() {
   const over = game.winner !== null || game.reason !== null;
   // 전체 모드 from the start; after the first move, leaving loses the game (src/components/focus).
   useFocusPlay(!over, !over && game.ply > 0 ? 'game' : false);
+  useHellMood(difficulty === 'hell');
 
   // Latest values for the clock tick (filled in after each render, below).
   const latest = useRef<ClockView | null>(null);

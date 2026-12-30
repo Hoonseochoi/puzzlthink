@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen, DoorOpen, GraduationCap, Play, UsersRound } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import '../hell/hell.css';
 
 /** What GameGate hands its title screen: the ways to start (labels already translated) and where the friend card is. */
 export type TitleGate = {
@@ -37,6 +38,7 @@ export default function TitleActions({ guide, dark = true }: { guide?: string | 
   if (!gate || !gate.options.length) return null;
   const current = Math.min(picked ?? gate.initial ?? 0, gate.options.length - 1);
   const option = gate.options[current];
+  const isHell = (o: { query?: string }) => !!o.query?.split('&').includes('difficulty=hell'); // 매우 어려움 wears the hell mode fire
   const ghost = `flex h-12 min-w-0 items-center justify-center gap-2 rounded-[14px] border px-3 text-[14px] font-extrabold transition ${dark ? 'border-white/13 bg-white/[0.055] hover:bg-white/10' : 'border-black/12 bg-white/80 hover:bg-white'}`;
   const rooms = gate.openRooms ?? 0;
   const second = guide
@@ -52,7 +54,7 @@ export default function TitleActions({ guide, dark = true }: { guide?: string | 
   return (
     <div>
       <button ref={cta} type="button" onClick={() => gate.start(option.query)}
-        className="ka-cta relative mt-5 flex h-[62px] w-full items-center justify-center gap-3 overflow-hidden rounded-[18px] bg-[linear-gradient(180deg,var(--accent),color-mix(in_srgb,var(--accent)_78%,#000))] px-6 text-(--accent-ink) shadow-[0_10px_34px_-8px_var(--accent-glow),inset_0_1px_0_rgba(255,255,255,.35)] transition hover:brightness-110 active:scale-[.99] md:h-[66px] md:w-auto md:min-w-[300px] md:justify-start">
+        className={`relative mt-5 flex h-[62px] w-full items-center justify-center gap-3 overflow-hidden rounded-[18px] px-6 transition ${isHell(option) ? 'hx-btn' : 'ka-cta bg-[linear-gradient(180deg,var(--accent),color-mix(in_srgb,var(--accent)_78%,#000))] text-(--accent-ink) shadow-[0_10px_34px_-8px_var(--accent-glow),inset_0_1px_0_rgba(255,255,255,.35)]'} hover:brightness-110 active:scale-[.99] md:h-[66px] md:w-auto md:min-w-[300px] md:justify-start`}>
         <Play size={20} fill="currentColor" className="shrink-0" />
         <span className="flex min-w-0 flex-col items-start leading-tight">
           <span className="text-[19px] font-black tracking-[-0.03em]">{t(gate.solo ? 'heroPlaySolo' : 'heroPlayAi')}</span>
@@ -65,7 +67,7 @@ export default function TitleActions({ guide, dark = true }: { guide?: string | 
             const on = i === current;
             return (
               <button key={o.label} type="button" role="radio" aria-checked={on} onClick={() => setPicked(i)}
-                className={`h-[34px] shrink-0 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-extrabold transition ${on ? 'border-(--accent)/60 bg-(--accent)/15 text-(--accent)' : dark ? 'border-white/10 bg-white/[0.045] text-white/60 hover:text-white' : 'border-black/10 bg-white/70 text-black/55 hover:text-black'}`}>
+                className={`h-[34px] shrink-0 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-extrabold transition ${isHell(o) ? (on ? 'hx-btn border-transparent' : dark ? 'border-[#ff7a4a]/50 bg-[#1a1028] text-[#ffc48a]' : 'border-[#e8247c]/40 bg-white/70 text-[#b3164f]') : on ? 'border-(--accent)/60 bg-(--accent)/15 text-(--accent)' : dark ? 'border-white/10 bg-white/[0.045] text-white/60 hover:text-white' : 'border-black/10 bg-white/70 text-black/55 hover:text-black'}`}>
                 {on && '✓ '}{o.label}
               </button>
             );

@@ -88,7 +88,7 @@ export default function HomeCatalogue({ games, pick }: { games: readonly Catalog
                   {isUpdatedGame(g.id, now) && <UpdateMark tag={open} className="left-1.5 top-1.5" />}
                   {open && <>
                     {isNewGame(g.id, now) && <NewBadge className="left-1.5 top-1.5" />}
-                    {isHellNow(g.id) && <span title={t('hell')} className="absolute right-1.5 top-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#07060a] text-[#ff3355] ring-1 ring-[#ff3355]/60"><Skull size={10} /></span>}
+                    {isHellNow(g.id) && <span title={t('hell')} className="absolute right-1.5 top-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#160a2b] text-[#ffc24a] ring-1 ring-[#ff4f86]"><Skull size={10} /></span>}
                     {name && <MyRank rank={extra.ranks.get(g.href)} name={name} />}
                   </>}
                 </Picture>

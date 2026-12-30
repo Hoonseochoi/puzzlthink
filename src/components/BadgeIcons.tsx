@@ -4,7 +4,7 @@
  *   with the game's emblem as a sticker.
  * - FriendWinStone: won a friend match — a coral stone in a party hat with a heart balloon, confetti and a friend.
  * - OpenWinStone: won an open match — a sky stone in a sweatband with a gold medal round its neck.
- * - HellClearStone: cleared 매우 어려움 once — obsidian, curled horns, red eyes, a little devil tail and embers.
+ * - HellClearStone: cleared 매우 어려움 once — drawn with the rest of the hell family in hell/HellIcons.tsx.
  * - PlayTimeStone: 10…100 hours played — cute first (a nightcap), then cooler with every tier: headphones,
  *   gold shades with rays, and at 100 a prism stone with wings and a visor.
  * All drawn in a 100×100 box like the stones, so they swap in anywhere a stone is shown.
@@ -165,50 +165,7 @@ export function OpenWinStone({ id, name, size }: { id: string; name: string; siz
 // ─── 매우 어려움 1회 클리어 ────────────────────────────────────────────────────────────────────────────────────────
 
 /** Survived 매우 어려움: obsidian with glowing red eyes, curled horns, a tiny fang, a devil tail and embers. */
-export function HellClearStone({ id, name, size }: { id: string; name: string; size: number }) {
-  const cy = 58, r = 34;
-  return (
-    <Svg name={name} size={size}>
-      <defs>
-        <radialGradient id={`hc-${id}`} cx="38%" cy="30%" r="80%">
-          <stop offset="0%" stopColor="#4a1420" /><stop offset="55%" stopColor="#1a070b" /><stop offset="100%" stopColor="#050102" />
-        </radialGradient>
-        <radialGradient id={`ha-${id}`} cx="50%" cy="55%" r="50%">
-          <stop offset="0%" stopColor="#ff3355" stopOpacity=".55" /><stop offset="100%" stopColor="#ff3355" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={`hn-${id}`} x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0%" stopColor="#f3e6d4" /><stop offset="70%" stopColor="#ff8a73" /><stop offset="100%" stopColor="#e5233f" />
-        </linearGradient>
-      </defs>
-      <circle cx="50" cy={cy} r="50" fill={`url(#ha-${id})`} />
-      {/* devil tail */}
-      <path d={`M74 ${cy + 22} C90 ${cy + 26} 94 ${cy + 8} 86 ${cy - 2}`} fill="none" stroke="#1a070b" strokeWidth="3.6" strokeLinecap="round" />
-      <path d={`M86 ${cy - 2} L80 ${cy - 6} L89 ${cy - 12} L92 ${cy - 2} Z`} fill="#e5233f" stroke="#1a070b" strokeWidth="1.3" strokeLinejoin="round" />
-      {/* curled horns */}
-      <path d="M31 33 C22 30 18 20 24 11 C25 19 31 22 39 26 Z" fill={`url(#hn-${id})`} stroke="#1a070b" strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M69 33 C78 30 82 20 76 11 C75 19 69 22 61 26 Z" fill={`url(#hn-${id})`} stroke="#1a070b" strokeWidth="1.6" strokeLinejoin="round" />
-      <ellipse cx="50" cy={cy + r - 1} rx={r * 0.8} ry="4" fill="rgba(0,0,0,.35)" />
-      <circle cx="50" cy={cy} r={r} fill={`url(#hc-${id})`} stroke="#c8102e" strokeWidth="2.2" />
-      <ellipse cx={50 - r * 0.36} cy={cy - r * 0.5} rx={r * 0.24} ry={r * 0.1} fill="#ffffff" opacity=".25" transform={`rotate(-30 ${50 - r * 0.36} ${cy - r * 0.5})`} />
-      {/* glowing slanted eyes */}
-      <path d={`M35 ${cy - 10} L46 ${cy - 5} L46 ${cy + 3} L35 ${cy - 1} Z`} fill="#ff3355" />
-      <path d={`M65 ${cy - 10} L54 ${cy - 5} L54 ${cy + 3} L65 ${cy - 1} Z`} fill="#ff3355" />
-      <path d={`M37 ${cy - 7} L44 ${cy - 4.5} L44 ${cy - 1} L37 ${cy - 3} Z`} fill="#ffd3d8" opacity=".85" />
-      <path d={`M63 ${cy - 7} L56 ${cy - 4.5} L56 ${cy - 1} L63 ${cy - 3} Z`} fill="#ffd3d8" opacity=".85" />
-      {/* grin with one fang */}
-      <path d={`M42 ${cy + 11} Q50 ${cy + 17} 58 ${cy + 11}`} fill="none" stroke="#ff3355" strokeWidth="2" strokeLinecap="round" />
-      <path d={`M53.5 ${cy + 13.4} L55.6 ${cy + 18} L57 ${cy + 12.6} Z`} fill="#ffffff" />
-      {/* CLEAR tag */}
-      <rect x="30" y={cy + 24} width="40" height="12" rx="6" fill="#c8102e" stroke="#ff8a9a" strokeWidth="1" />
-      <text x="50" y={cy + 32.8} textAnchor="middle" fontSize="7.6" fontWeight="900" letterSpacing="1.3" fontFamily="system-ui, sans-serif" fill="#fff0f2">CLEAR</text>
-      {/* embers */}
-      <circle cx="14" cy="34" r="2.2" fill="#ff7a4a" />
-      <circle cx="20" cy="22" r="1.3" fill="#ffb36b" />
-      <circle cx="88" cy="40" r="1.5" fill="#ff7a4a" opacity=".85" />
-      <circle cx="10" cy="62" r="1.2" fill="#ffb36b" opacity=".8" />
-    </Svg>
-  );
-}
+export { HellClearStone } from './hell/HellIcons';
 
 // ─── 플레이 타임 10 … 100시간 ──────────────────────────────────────────────────────────────────────────────────────
 

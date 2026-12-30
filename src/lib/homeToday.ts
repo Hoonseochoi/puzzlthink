@@ -61,10 +61,12 @@ type HomeUpdate = { id: GameId; day: string; /** Its picture wears UPDATE and a 
  */
 const UPDATED: readonly HomeUpdate[] = [
   { id: 'blindGomoku', day: '2026-12-31', mark: true, ko: '모든 돌이 같은 안대를! 새 판, 새\u00a0AI', en: 'Every stone blindfolded, a new board and AI' },
+  { id: 'janggi', day: '2026-12-31', mark: true, ko: '매우 어려움 AI가 훨씬 단단해졌어요', en: 'A much sturdier Very Hard AI' },
+  { id: 'threeStoryOmok', day: '2026-12-31', mark: true, ko: '더 세진 매우 어려움, 1월 6일부터 헬모드', en: 'A stronger Very Hard, in Hell Mode from January 6' },
+  { id: 'flipOmok', day: '2026-12-31', mark: true, ko: '여러 수 앞을 읽는 새 어려움 AI', en: 'A new Hard AI that reads ahead' },
   { id: 'fogSlither', day: '2026-12-30', mark: true, ko: '9×9와 10×10 맵이 열렸어요. 순위도 크기별로', en: '9×9 and 10×10 maps, each with its own ranking' },
   { id: 'wallgo', day: '2026-12-30', mark: true, ko: '차지한 땅이 솟아올라요. 「1위\u00a0스타일」 AI도 등장', en: 'Your land rises, and a “No.\u00a01’s\u00a0style” AI joins' },
   { id: 'wallgo2', day: '2026-12-30', mark: true, ko: '새 디자인에서 「1위\u00a0스타일」 AI와 붙어 보세요', en: 'A new look and a “No.\u00a01’s\u00a0style” AI to beat' },
-  { id: 'janggi', day: '2026-12-25', ko: '나무판 위에서 말이 미끄러지듯 움직여요', en: 'A wooden board, and pieces that glide' },
   { id: 'heavy13', day: '2026-12-25', ko: '큐브가 쿵 내려앉고, 넘치면 무너져요', en: 'Cubes drop, settle and tumble over' },
   { id: 'indianPoker', day: '2026-12-25', ko: '건 칩이 테이블 가운데에 쌓여요', en: 'Your bets pile up on a real-looking table' },
 ];

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import './hell.css';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, Award, Lock, Skull, Swords } from 'lucide-react';
+import { ArrowDown, ArrowRight, Award, CalendarClock, Lock, Skull, Swords } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { hellGameList, hellGames, hellHref, hellLabel, hellUpdated, hellWeekOf } from '@/lib/hell';
+import { hellGameList, hellGames, hellHref, hellLabel, hellNextWeek, hellUpdated, hellWeekEnds, hellWeekOf, kstDay } from '@/lib/hell';
 import { useNow } from '@/lib/useNow';
 import type { GameId } from '@/lib/stats';
 import { getSupabase } from '@/lib/supabase';
@@ -13,12 +14,13 @@ import { FitTile } from '../OpenMatchCard';
 import { useAuth } from '../AuthProvider';
 import AuthButton from '../AuthButton';
 import { BlackPiece, BlackPieceCount } from './BlackPiece';
+import Eclipse, { Burst, Embers } from './Eclipse';
+import { FLAME, FLAME_BY_STAT } from './flame';
+import { HellClearStone } from './HellIcons';
+import DeadlineLeft from '../DeadlineLeft';
 import BlackPieceBoard, { useBlackPieceRanking } from './BlackPieceBoard';
 import AdBand from '@/components/AdBand';
 import SideStickyAd from '@/components/SideStickyAd';
-
-/** The rules, as short lines (shared by the hell page and the home banner). */
-export const HELL_RULES = ['rule1', 'rule2', 'rule3', 'rule4', 'rule5'] as const;
 
 /** AI 헬모드: every game with a 매우 어려움 AI, the black-piece rules, my record and the black-piece top 10. */
 export default function HellPageClient() {
@@ -32,7 +34,10 @@ export default function HellPageClient() {
   const [certs, setCerts] = useState<{ id: string; game: GameId; clear_no: number }[]>([]);
   const ranking = useBlackPieceRanking(10);
   const now = useNow();
-  const games = hellGames(now || undefined); // 러시아장기 leaves at 2W (12/02 00:00 KST)
+  const games = hellGames(now || undefined); // changes at a week's end: see HELL_FIRST_WEEK / HELL_LAST_WEEK
+  const week = hellWeekOf(now || undefined);
+  const next = hellNextWeek(now || undefined);
+  const names = (list: typeof games) => hellGameList(list.map((g) => tc(g.id)), locale);
   const me = ranking?.find((r) => r.is_me) ?? null;
 
   useEffect(() => {
@@ -51,100 +56,118 @@ export default function HellPageClient() {
   }, [user]);
 
   return (
-    <main className="hell-surface min-h-screen px-4 pb-24 pt-8 text-white sm:px-5 sm:pt-14">
+    <main className="hx min-h-screen overflow-x-clip px-4 pb-24 text-white sm:px-5">
       <div className="relative mx-auto max-w-5xl">
         <SideStickyAd clear />
-        {/* Hero */}
-        <section className="hell-scan relative overflow-hidden rounded-[28px] border border-[#ff3355]/30 bg-black/40 px-5 py-9 text-center sm:px-10 sm:py-14">
-          <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#ff2448]/10 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-[#e0129b]/8 blur-3xl" />
-          <p className="relative inline-flex items-center gap-2 rounded-full border border-[#ff3355]/50 bg-[#ff3355]/10 px-3 py-1 text-[10px] font-black tracking-[0.3em] text-[#ff8ea0]"><Skull size={12} />{t('eyebrow')}</p>
-          <h1 className="relative mt-4 text-[3rem] font-black leading-none tracking-[-0.05em] sm:text-8xl">
-            <span className="hell-glitch hell-neon" data-text={t('title')}>{t('title')}</span>
-          </h1>
-          <p className="relative mx-auto mt-4 max-w-xl break-keep text-base font-black text-white/90 sm:text-xl">{t('subtitle')}</p>
-          <p className="relative mx-auto mt-3 max-w-xl break-keep text-[13px] leading-6 text-white/55 sm:text-sm">{t('intro', { games: hellGameList(games.map((g) => tc(g.id)), locale) })}</p>
-          <p className="relative mx-auto mt-5 w-fit rounded-md border border-[#ff3355]/40 bg-black/50 px-3 py-1.5 font-mono text-[11px] font-black tracking-[0.12em] text-[#ff3355]">{t('warn')}</p>
+        {/* Hero: the black stone in front of its sun */}
+        <section className="relative -mx-4 overflow-hidden px-4 pb-9 pt-[92px] text-center sm:-mx-5 sm:px-5 sm:pb-14 sm:pt-[124px]">
+          <Embers />
+          <Eclipse size="clamp(168px, 47vw, 236px)" className="mx-auto" />
+          <p className="relative mt-[78px] inline-flex items-center gap-2 rounded-full bg-black/45 px-3.5 py-1.5 text-[11px] font-black tracking-[0.18em] text-[#ffdf94] ring-1 ring-[#ffcf4d]/45 sm:mt-[96px]"><Skull size={13} />{t('eyebrow')}</p>
+          <h1 className="relative mt-3 text-[3.7rem] font-black leading-none tracking-[-0.06em] sm:text-[6.5rem]"><span className="hx-title inline-block px-[.06em] pb-[.06em]">{t('title')}</span></h1>
+          <p className="relative mx-auto mt-3 max-w-xl break-keep text-[17px] font-black leading-7 text-white sm:text-2xl">{t('subtitle')}</p>
+          <p className="relative mx-auto mt-3 max-w-xl break-keep text-[13.5px] leading-6 text-white/70 sm:text-[15px] sm:leading-7">{t('intro', { games: names(games) })}</p>
+          <div className="relative mx-auto mt-6 flex max-w-sm flex-col items-center gap-3">
+            <a href="#hell-games" className="hx-btn flex w-full items-center justify-center gap-2 rounded-[18px] px-6 py-4 text-lg font-black tracking-[-0.02em] transition hover:brightness-110 active:scale-[.99]"><Swords size={20} />{t('pick')}<ArrowDown size={18} /></a>
+            <DeadlineLeft ends={hellWeekEnds(week)} className="rounded-full bg-black/40 px-3 py-1.5 text-xs font-black text-[#ffdf94]" />
+          </div>
         </section>
+        <div className="hx-line" />
 
-        {/* Rules */}
-        <section className="hell-edge mt-5 rounded-[22px] bg-black/40 p-5 sm:p-6">
-          <h2 className="flex items-center gap-2 text-sm font-black tracking-[0.04em]"><BlackPiece size={16} />{t('ruleTitle')}</h2>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-            {HELL_RULES.map((key, i) => (
-              <li key={key} className="flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2.5 text-[13px] font-bold leading-5 text-white/80">
-                <span className="mt-0.5 font-mono text-[10px] font-black text-[#ff3355]">{String(i + 1).padStart(2, '0')}</span>{t(key)}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-[11px] text-white/40">{t('separate')}</p>
-        </section>
+        {/* What changes when this week ends */}
+        {(next.joins.length > 0 || next.leaves.length > 0) && (
+          <section className="hx-panel mt-6 flex items-start gap-3.5 p-4 sm:items-center sm:p-5">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#3fc0ff]/20 text-[#8fdcff]"><CalendarClock size={22} /></span>
+            <div className="min-w-0 break-keep">
+              <p className="text-[15px] font-black leading-6">{t('nextTitle', { day: kstDay(next.from, locale), n: next.week })}</p>
+              <p className="mt-0.5 text-[13px] leading-6 text-white/75">
+                {next.joins.length > 0 && <span className="font-bold text-[#8fdcff]">{t('nextJoin', { games: names(next.joins) })} </span>}
+                {next.leaves.length > 0 && <span>{t('nextLeave', { games: names(next.leaves) })}</span>}
+              </p>
+            </div>
+          </section>
+        )}
 
-        {/* Games */}
-        <h2 className="mt-10 flex items-center gap-2 text-lg font-black"><Swords size={18} className="text-[#ff3355]" />{t('gamesTitle')}</h2>
-        <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3">
-          {games.map((game) => {
+        {/* Games, each in its own fire */}
+        <h2 id="hell-games" className="mt-9 flex scroll-mt-20 items-center gap-2 text-2xl font-black tracking-[-0.03em] sm:text-3xl"><Swords size={24} className="text-[#ffb52e]" />{t('gamesTitle')}</h2>
+        <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-6">
+          {games.map((game, i) => {
             const n = clears?.get(game.stat);
             const rec = aiRecord ? (aiRecord.get(game.stat) ?? { w: 0, l: 0, d: 0 }) : null;
+            const wide = i === 0 && games.length % 2 === 1; // an odd one out leads, across the phone's width
             const body = (
               <>
-                <div className="relative">
-                  <FitTile title={tc(game.id)} className={`rounded-[14px] bg-black/50 ${game.hell.live ? '' : 'opacity-40 grayscale'}`}><GamePreview id={game.id} /></FitTile>
-                  <span className="pointer-events-none absolute inset-0 rounded-[14px] bg-gradient-to-t from-[#ff2448]/25 to-transparent mix-blend-screen" />
-                  {game.hell.query && <span className="absolute left-2 top-2 rounded-full bg-black/80 px-2 py-0.5 text-[10px] font-black text-[#ff8ea0] ring-1 ring-[#ff3355]/50">{t('duelOnly')}</span>}
-                  {hellUpdated(game.id, now) && <span title={t('updateNote')} className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-[#ff3355] px-2 py-0.5 text-[10px] font-black tracking-[0.06em] text-white shadow-[0_0_12px_rgba(255,51,85,.7)] ring-1 ring-[#ffb3c0]/60"><Skull size={10} />{t('updateTag')}</span>}
+                <Burst />
+                <div className={`relative mx-auto ${wide ? 'max-w-[250px] md:max-w-[210px]' : 'max-w-[210px]'}`}>
+                  <FitTile title={tc(game.id)} className={`rounded-[16px] bg-black/60 shadow-[0_10px_26px_-8px_rgba(0,0,0,.8)] ring-2 ring-[color:var(--f)] ${game.hell.live ? '' : 'opacity-40 grayscale'}`}><GamePreview id={game.id} /></FitTile>
+                  {game.hell.query && <span className="absolute left-2 top-2 rounded-full bg-black/80 px-2 py-0.5 text-[11px] font-black text-white ring-1 ring-white/30">{t('duelOnly')}</span>}
+                  {hellUpdated(game.id, now) && <span title={t('updateNote')} className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-black tracking-[0.04em] text-[#c5164a]"><Skull size={10} />{t('updateTag')}</span>}
                 </div>
-                <p className="mt-2.5 truncate px-1 text-sm font-black sm:text-base">{tc(game.id)}</p>
-                {hellUpdated(game.id, now) && <p className="mt-0.5 line-clamp-2 break-keep px-1 text-[10.5px] font-bold leading-4 text-[#ff8ea0]">{t('updateNote')}</p>}
-                {game.hell.live && <p className="mt-0.5 flex items-center gap-1.5 px-1 font-mono text-[13px] font-black text-[#ff5a74] sm:text-sm"><span className="rounded bg-[#ff3355]/15 px-1.5 py-0.5 text-[10px] tracking-[0.1em] text-[#ff8ea0] ring-1 ring-[#ff3355]/40">AI</span>{rec ? (rec.d ? t('aiRecordDraw', { w: rec.w, l: rec.l, d: rec.d }) : t('aiRecord', { w: rec.w, l: rec.l })) : '—'}</p>}
-                <p className="mt-0.5 px-1 text-[11px] font-bold text-white/45">{!game.hell.live ? t('soonDesc') : n ? t('clears', { n }) : t('noClears')}</p>
-                {game.hell.live
-                  ? <span className="hell-btn mt-2.5 flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-black text-white sm:text-sm">{t('challenge')}<ArrowRight size={14} /></span>
-                  : <span className="mt-2.5 flex items-center justify-center gap-1.5 rounded-xl border border-white/10 px-3 py-2.5 text-xs font-black text-white/40 sm:text-sm"><Lock size={13} />{t('soon')}</span>}
+                <div className="relative mt-3 text-center">
+                  <p className={`truncate font-black tracking-[-0.03em] ${wide ? 'text-[22px] sm:text-xl' : 'text-[17px] sm:text-xl'}`}>{tc(game.id)}</p>
+                  {game.hell.live && <p className="mt-1 flex items-center justify-center gap-1.5 text-[13px] font-black tabular-nums"><span className="rounded-md bg-[color:var(--f)] px-1.5 py-px text-[10px] text-[#180815]">AI</span>{rec ? (rec.d ? t('aiRecordDraw', { w: rec.w, l: rec.l, d: rec.d }) : t('aiRecord', { w: rec.w, l: rec.l })) : '—'}</p>}
+                  <p className="mt-0.5 text-xs font-bold text-white/65">{!game.hell.live ? t('soonDesc') : n ? t('clears', { n }) : t('noClears')}</p>
+                  {game.hell.live
+                    ? <span className="hx-go mt-3 flex items-center justify-center gap-1.5 rounded-[14px] px-3 py-3 text-sm font-black">{t('challenge')}<ArrowRight size={15} /></span>
+                    : <span className="mt-3 flex items-center justify-center gap-1.5 rounded-[14px] border border-white/15 px-3 py-3 text-sm font-black text-white/50"><Lock size={13} />{t('soon')}</span>}
+                </div>
               </>
             );
+            const style = { '--f': FLAME[game.id] } as CSSProperties;
             return (
-              <li key={game.id}>
+              <li key={game.id} className={`${wide ? 'col-span-2' : ''} ${i < 2 && games.length % 3 === 2 ? 'md:col-span-3' : 'md:col-span-2'}`}>
                 {game.hell.live
-                  ? <a href={`/${locale}${hellHref(game)}`} className="hell-edge block rounded-[20px] bg-black/40 p-2.5 transition hover:-translate-y-0.5 hover:bg-black/60 sm:p-3">{body}</a>
-                  : <div className="block rounded-[20px] border border-white/10 bg-black/30 p-2.5 sm:p-3" aria-disabled>{body}</div>}
+                  ? <a href={`/${locale}${hellHref(game)}`} style={style} className="hx-card h-full p-3 sm:p-4">{body}</a>
+                  : <div style={style} className="hx-card h-full p-3 sm:p-4" aria-disabled>{body}</div>}
               </li>
             );
           })}
         </ul>
 
+        {/* Rules */}
+        <section className="hx-panel mt-9 p-5 sm:p-7">
+          <h2 className="text-xl font-black tracking-[-0.03em] sm:text-2xl">{t('ruleTitle')}</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="flex items-center gap-4 rounded-[18px] bg-black/30 p-4"><span className="grid h-16 w-16 shrink-0 place-items-center"><BlackPiece size={34} /></span><p className="break-keep text-[15px] font-black leading-6">{t('rule1')}<span className="block text-[13px] font-bold text-white/60">{t('rule2')}</span></p></div>
+            <div className="flex items-center gap-4 rounded-[18px] bg-black/30 p-4"><span className="shrink-0"><HellClearStone id="hell-rule" name={t('certEyebrow')} size={64} /></span><p className="break-keep text-[15px] font-black leading-6">{t('rule5')}</p></div>
+          </div>
+          <ul className="mt-4 space-y-1.5 text-[13px] leading-6 text-white/70">
+            {(['rule3', 'rule4', 'separate'] as const).map((key) => <li key={key} className="flex gap-2 break-keep"><span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff6a3a]" />{t(key)}</li>)}
+          </ul>
+        </section>
+
         {/* My record */}
-        <section className="hell-edge mt-10 rounded-[22px] bg-black/40 p-5 sm:p-6">
-          <h2 className="flex items-center gap-2 text-sm font-black"><Award size={16} className="text-[#ff2bd6]" />{t('myTitle')}</h2>
+        <section className="hx-panel mt-6 p-5 sm:p-7">
+          <h2 className="flex items-center gap-2 text-xl font-black tracking-[-0.03em] sm:text-2xl"><Award size={22} className="text-[#ffcf4d]" />{t('myTitle')}</h2>
           {!user ? (
             <div className="mt-3 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs leading-5 text-white/55">{t('mySignIn')}</p>
+              <p className="text-[13px] leading-6 text-white/70">{t('mySignIn')}</p>
               <AuthButton source="hell" />
             </div>
           ) : (
             <>
               <div className="mt-3 grid grid-cols-2 gap-2.5">
-                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"><p className="text-[10px] font-black tracking-[0.12em] text-white/40">{t('myPieces', { n: hellWeekOf(now || undefined) })}</p><BlackPieceCount n={me?.pieces ?? 0} size={16} className="mt-1 text-2xl" /></div>
-                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"><p className="text-[10px] font-black tracking-[0.12em] text-white/40">{t('myRankLabel')}</p><p className="mt-1 font-mono text-2xl font-black">{me ? t('myRank', { rank: me.rank }) : '—'}</p></div>
+                <div className="rounded-[18px] bg-black/30 p-4"><p className="text-xs font-black text-white/60">{t('myPieces', { n: week })}</p><BlackPieceCount n={me?.pieces ?? 0} size={16} className="mt-1 text-2xl" /></div>
+                <div className="rounded-[18px] bg-black/30 p-4"><p className="text-xs font-black text-white/60">{t('myRankLabel')}</p><p className="mt-1 font-mono text-2xl font-black">{me ? t('myRank', { rank: me.rank }) : '—'}</p></div>
               </div>
-              {!me && ranking !== null && <p className="mt-3 text-xs text-white/45">{t('myNone')}</p>}
-              <h3 className="mt-4 text-[11px] font-black tracking-[0.12em] text-white/45">{t('myCerts')}</h3>
+              {!me && ranking !== null && <p className="mt-3 text-[13px] text-white/60">{t('myNone')}</p>}
+              <h3 className="mt-4 text-xs font-black text-white/60">{t('myCerts')}</h3>
               {certs.length ? (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {certs.map((c) => (
-                    <Link key={c.id} href={`/cert/${c.id}`} className="flex items-center gap-2 rounded-full border border-[#ff3355]/50 bg-[#ff3355]/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-[#ff3355]/20">
-                      <span className="font-mono font-black text-[#ff3355]">#{c.clear_no}</span>{hellLabel(c.game, locale)}
+                    <Link key={c.id} href={`/cert/${c.id}`} style={{ '--f': FLAME_BY_STAT[c.game] } as CSSProperties} className="flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--f)_22%,#120b20)] px-3.5 py-2 text-xs font-bold text-white ring-1 ring-[color:var(--f)] transition hover:brightness-125">
+                      <span className="font-black tabular-nums text-[color:var(--f)]">#{c.clear_no}</span>{hellLabel(c.game, locale)}
                     </Link>
                   ))}
                 </div>
-              ) : <p className="mt-1 text-xs text-white/40">{t('myCertsEmpty')}</p>}
+              ) : <p className="mt-1 text-[13px] text-white/60">{t('myCertsEmpty')}</p>}
             </>
           )}
         </section>
 
         {/* Top 10 */}
         <BlackPieceBoard limit={10} />
-        <Link href={{ pathname: '/records', hash: 'black-piece' }} className="mx-auto mt-5 flex w-fit items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-xs font-black text-white/70 hover:border-[#ff3355]/60 hover:text-white">{t('viewAll')}<ArrowRight size={14} /></Link>
+        <Link href={{ pathname: '/records', hash: 'black-piece' }} className="mx-auto mt-5 flex w-fit items-center gap-2 rounded-full bg-white/10 px-5 py-2.5 text-sm font-black text-white hover:bg-white/15">{t('viewAll')}<ArrowRight size={14} /></Link>
         {/* One ad at the very end, a tall clear band under the 전체 순위 link. */}
         <AdBand tone="dark" className="pt-36" />
       </div>

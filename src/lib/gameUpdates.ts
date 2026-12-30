@@ -492,6 +492,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '3층 오목', en: 'Three-Story Omok' },
     items: [
       {
+        date: '12/31', icon: Flame,
+        ko: { title: '1월 6일부터 AI 헬모드에 들어가요', desc: '매우 어려움 AI가 더 강해졌어요. 돌을 높이 쌓는 싸움을 훨씬 정확하게 판단해요. 1월 6일 0시부터는 매우 어려움을 이길 때마다 블랙피스를 1개 받고, 처음 이기면 번호가 새겨진 인증서도 받아요.' },
+        en: { title: 'Joining AI Hell Mode on January 6', desc: 'The Very Hard AI is stronger and judges the fight for height far better. From January 6, 00:00 KST, every win against it is a black piece, and your first win earns a numbered certificate.' },
+      },
+      {
         date: '12/26', icon: History,
         ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
         en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
@@ -1542,6 +1547,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '컬러 링크', en: 'Color Link Duel' },
     items: [
       {
+        date: '12/31', icon: Flame,
+        ko: { title: '매우 어려움은 1월 5일까지예요', desc: '1월 6일 0시부터 컬러 링크는 AI 헬모드에서 빠지고, 보통과 어려움으로 즐길 수 있어요. 그전에 받은 블랙피스와 인증서, 아이콘은 모두 그대로 남아요.' },
+        en: { title: 'Very Hard is here until January 5', desc: 'From January 6, 00:00 KST, Color Link Duel leaves AI Hell Mode and keeps Normal and Hard. Black pieces, certificates and icons you earned before then all stay.' },
+      },
+      {
         date: '12/26', icon: History,
         ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
         en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
@@ -1571,6 +1581,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   flip_omok: {
     name: { ko: '뒤집기 오목', en: 'Flip Omok' },
     items: [
+      {
+        date: '12/31', icon: Bot,
+        ko: { title: '어려움 AI가 새로 태어났어요', desc: '이제 서로의 다음 수를 여러 수 앞까지 읽고, 뒤집기도 이득일 때를 계산해서 써요. 생각하는 동안에도 화면이 멈추지 않아요.' },
+        en: { title: 'A brand-new Hard AI', desc: 'It now reads several moves ahead for both sides and works out when a flip pays off. The board stays smooth while it thinks.' },
+      },
       {
         date: '12/26', icon: History,
         ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
@@ -1747,6 +1762,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '십이장기', en: '12 Janggi' },
     items: [
       {
+        date: '12/31', icon: Bot,
+        ko: { title: '매우 어려움 AI가 훨씬 단단해졌어요', desc: '실제 대국을 바탕으로 다시 만들었어요. 초반부터 정확하게 두고, 같은 수순을 외워 와도 다른 길로 받아쳐요.' },
+        en: { title: 'A much sturdier Very Hard AI', desc: 'Rebuilt from real games. It opens precisely, and a line you have memorised will not always get the same answers.' },
+      },
+      {
         date: '12/26', icon: History,
         ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
         en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
@@ -1811,6 +1831,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   point_omok: {
     name: { ko: '포인트 오목', en: 'Point Gomoku' },
     items: [
+      {
+        date: '12/31', icon: Bot,
+        ko: { title: '어려움 AI의 배팅이 더 날카로워졌어요', desc: '내가 걸 수 있는 배팅과 자기 배팅을 모두 맞붙여 보고, 쉽게 읽히지 않게 섞어서 걸어요. 세 점을 고를 때도 더 유리한 줄을 찾아요.' },
+        en: { title: 'Sharper bids from the Hard AI', desc: 'It plays every split it could bid against every split you could, then mixes its bids so they are hard to read. It also picks better lines of three.' },
+      },
       {
         date: '12/26', icon: History,
         ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
@@ -2426,6 +2451,15 @@ for (const [key, look] of Object.entries(GALAXY_LOOK)) {
     note(key, { ko: 'AI를 이기면 피스 1개, 하루 5개까지', en: '1 piece per win, up to 5 a day' }, { ko: `이제 이 게임에서도 AI를 이길 때마다 피스를 얻어요. ${race.ko}`, en: `Every win against the AI pays a piece here now. ${race.en}` });
 }
 
+// The new look of AI Hell Mode, in every game that has it.
+for (const key of ['wallgo', 'wallgo2', 'janggi', 'blind_gomoku']) {
+  const log = GAME_UPDATES[key];
+  if (log) log.items = [{
+    date: '12/31', icon: Flame,
+    ko: { title: 'AI 헬모드가 새 모습으로 바뀌었어요', desc: '매우 어려움을 고르면 불타는 흑돌이 눈을 뜨고, 화면 가장자리에 불꽃이 흘러요. 헬모드 페이지와 클리어 축하 화면, 인증서, 헬모드 아이콘도 새로 그렸어요.' },
+    en: { title: 'AI Hell Mode has a new look', desc: 'Pick Very Hard and a burning black stone opens its eyes while fire runs along the edges of the screen. The Hell Mode page, the clear screen, the certificates and the icons are all redrawn.' },
+  }, ...log.items].sort(newestFirst);
+}
 // Catalog ids are camelCase, update logs are keyed by the records id (snake_case): 'colorLinkDuel' → 'color_link_duel'.
 const LOG_KEY: Record<string, string> = { puzzleStage: 'puzzle-stage', blackWhite2: 'black_white_2', nineMensMorris: 'nine_mens_morris' };
 export const updateLogKey = (catalogId: string) => LOG_KEY[catalogId] ?? catalogId.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);

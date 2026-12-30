@@ -2,11 +2,12 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
-import { Skull } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import { GAMES } from '@/lib/gameCatalog';
 import { GENRE, GENRES, GENRE_EVENT, GENRE_LABEL, genreOfHash, type Genre } from '@/lib/gameGenre';
 import { hellGames, hellUpdated, isHellNow } from '@/lib/hell';
+import { HellStone } from './hell/HellIcons';
+import './hell/hell.css';
 import { useNow } from '@/lib/useNow';
 import { GamePreview } from './HomeClient';
 import { FitTile } from './OpenMatchCard';
@@ -43,10 +44,10 @@ export default function GameListClient() {
   return (
     <>
     {/* 게임 카테고리: only the games with a 매우 어려움 AI, on the hell page. */}
-    {hellGames().some((g) => g.hell.live) && <Link href="/hell" className="hell-surface hell-scan mt-4 flex items-center gap-3 rounded-[18px] border border-[#ff3355]/45 px-4 py-3 text-white shadow-[0_0_24px_rgba(255,36,72,.2)] transition hover:-translate-y-0.5">
-      <Skull size={20} className="shrink-0 text-[#ff3355]" />
-      <span className="min-w-0 flex-1"><span className="block text-sm font-black">{th('listTitle')}</span><span className="block truncate text-[11px] text-white/55">{th('listDesc', { n: hellGames().filter((g) => g.hell.live).length })}</span></span>
-      <span className="hell-btn shrink-0 rounded-full px-3 py-1.5 text-[11px] font-black">{tc('hellModeGo')}</span>
+    {hellGames().some((g) => g.hell.live) && <Link href="/hell" className="hx hx-card mt-4 !flex items-center gap-3 px-4 py-3.5 text-white">
+      <HellStone id="list" name="" size={52} place={1} />
+      <span className="min-w-0 flex-1"><span className="block break-keep text-[15px] font-black leading-5">{th('listTitle')}</span><span className="block truncate text-xs text-white/75">{th('listDesc', { n: hellGames().filter((g) => g.hell.live).length })}</span></span>
+      <span className="hx-btn shrink-0 rounded-full px-3.5 py-2 text-xs font-black">{tc('hellModeGo')}</span>
     </Link>}
     <div role="group" aria-label={tm('kinds')} className="-mx-4 mt-4 flex gap-1.5 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
       {[null, ...GENRES].map((g) => (
@@ -67,7 +68,7 @@ export default function GameListClient() {
             <p className="mt-2 flex items-center gap-1.5 truncate px-1 pb-0.5 text-[13px] font-black tracking-[-0.02em] sm:text-sm">
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: game.color }} />{tc(game.id)}
               {hellUpdated(game.id, now) ? <span title={th('updateNote')} className="ml-auto shrink-0 rounded-full bg-[#ff3355] px-1.5 py-0.5 text-[9px] font-black text-white ring-1 ring-[#ff3355]/50">{th('updateTag')}</span>
-                : isHellNow(game.id) && <span className="ml-auto shrink-0 rounded-full bg-[#07060a] px-1.5 py-0.5 text-[9px] font-black text-[#ff3355] ring-1 ring-[#ff3355]/50">HELL</span>}
+                : isHellNow(game.id) && <span className="ml-auto shrink-0 rounded-full bg-[#160a2b] px-1.5 py-0.5 text-[9px] font-black text-[#ffc24a] ring-1 ring-[#ff4f86]">HELL</span>}
             </p>
           </Link>
         </li>
