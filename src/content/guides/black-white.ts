@@ -1,7 +1,7 @@
 // Black & White guide. Rules and numbers follow src/lib/blackWhite.ts (TILES 0–8, colorOf: even black / odd white,
 // resolveRound, nextLeader: the winner leads and a draw keeps the leader, isOver: 9 rounds or a lead bigger than the
 // rounds left, colorsLeft 5 black / 4 white, possibleHistories and chooseAiTile with the level split — easy plays half
-// at random, normal one tile in four by feel, hard always samples — readRound's edge / bait / overkill labels) and
+// at random, normal one tile in four by feel, hard plays the mix of src/lib/blackWhiteHard.ts — readRound's edge / bait / overkill labels) and
 // src/lib/blackWhiteRoom.ts (BW_TURN_OPTIONS 15/30/60, a random tile on timeout, the third in a row loses).
 // BlackWhiteGame.tsx has no turn clock. Inline guide: BlackWhiteGuide in ko/en.json.
 // The answer table assumes the leader's colour is all the follower knows (round 1); counted by hand.
@@ -12,7 +12,7 @@ import { personaSection } from './personaSection';
 const guide: GameGuide = {
   game: 'blackWhite',
   origin: { kind: 'show', show: 'genius2' },
-  updated: '2026-11-27',
+  updated: '2026-12-31',
   related: ['blackWhite2', 'indianPoker', 'twoSidedPoker', 'monorail'],
   inlineNamespace: 'BlackWhiteGuide',
   ko: {
@@ -153,8 +153,8 @@ const guide: GameGuide = {
           { type: 'table', head: ['모드', '알아 둘 점'], rows: [
             ['공통', 'AI도 사람과 똑같이 자기 타일, 내가 낸 색, 승패만 봐요. 내 숫자를 몰래 보지 않아요.'],
             ['쉬움', '절반은 아무 타일이나 내고, 나머지는 색만 보고 감으로 둬요.'],
-            ['보통', '대부분은 어려움과 같은 방식으로 두지만, 네 번에 한 번은 감으로 둬요.'],
-            ['어려움', '지금까지의 색과 승패에 맞는 내 타일 순서를 모두 따져 본 뒤, 남은 게임을 여러 번 시뮬레이션해서 가장 잘 이기는 타일을 골라요. 같은 상황에서 늘 같은 수를 두면 읽히기 때문에 일부러 선택을 섞어요.'],
+            ['보통', '지금까지의 색과 승패에 맞는 내 타일 순서를 따져 본 뒤 남은 게임을 여러 번 시뮬레이션해서 골라요. 다만 네 번에 한 번은 감으로 둬요.'],
+            ['어려움', '규칙만 가지고 스스로 수없이 두어 미리 찾아 둔 「섞는 비율」대로 내요. 내 손패, 상대가 쓴 색, 지금까지의 승패를 보고 어떤 타일을 얼마나 자주 낼지 정하고, 그 비율로 뽑아요. 같은 상황에서도 매번 같은 타일이 나오지 않아요.'],
             ['성향', '모든 난이도에서 열 가지 성향 중 하나가 무작위로 나와요. 어려움은 성향 그대로 전력으로 두고, 쉬움·보통은 같은 성향에 그 난이도의 실수(무작위·감으로 두기)가 그대로 섞여요.'],
             ['친구전', '초대 링크나 4자리 코드로 1:1 대결해요. 턴 시간은 15·30·60초 중에서 골라요. 시간이 지나면 무작위 타일이 나가고, 세 번 연속이면 패배예요.'],
             ['복기', '끝나면 모든 타일이 공개되고, "그때 내가 본 화면"과 "전부 공개"를 오가며 볼 수 있어요. 한 끗 승리(1 차이), 미끼(1 이하로 져서 상대의 6 이상을 끌어냄), 과한 승리(5 이상 차이) 같은 라운드에 표시가 붙어요.'],
@@ -162,7 +162,7 @@ const guide: GameGuide = {
         ],
       },
       personaSection('ko', BW_TELLS, [
-        '흑과 백에서 성향이 드러나는 곳은 **큰 숫자를 언제 쓰느냐**예요. 같은 판이라도 공격형은 이길 수 있는 판을 큰 수로 확실히 가져가고, 신중형과 막판 승부사는 작은 수로 흘려보내며 큰 수를 뒤로 미뤄요. AI는 내 숫자를 볼 수 없으니, 내 버릇도 **색과 승패**로만 읽어요. 예를 들어 내가 선으로 낸 판을 자주 이긴다면 "선에 큰 수를 내는 사람"으로 보고 응수를 조정해요.',
+        '흑과 백에서 성향이 드러나는 곳은 **큰 숫자를 언제 쓰느냐**예요. 같은 판이라도 공격형은 이길 수 있는 판을 큰 수로 확실히 가져가고, 신중형과 막판 승부사는 작은 수로 흘려보내며 큰 수를 뒤로 미뤄요. AI는 내 숫자를 볼 수 없으니, 보통 AI는 내 버릇도 **색과 승패**로만 읽어요. 예를 들어 내가 선으로 낸 판을 자주 이긴다면 "선에 큰 수를 내는 사람"으로 보고 응수를 조정해요. 어려움 AI는 내 버릇을 짐작하는 대신, 누가 와도 크게 밀리지 않는 비율로 타일을 섞고 성향만큼만 살짝 기울여요.',
       ], ['복기 화면의 성향 카드에는 AI가 1~4라운드에 낸 숫자 합도 나와요. 고르게 쓰면 16 안팎이고, 이보다 크면 초반에 힘을 쓴 판, 작으면 아껴 둔 판이에요.']),
       {
         id: 'glossary',
@@ -184,7 +184,7 @@ const guide: GameGuide = {
       { q: '흑과 백은 어디서 할 수 있나요?', a: 'PUZZLTHINK 흑과 백 페이지에서 가입이나 설치 없이 PC와 모바일 브라우저로 바로 할 수 있어요.' },
       { q: '상대 숫자는 언제 알 수 있나요?', a: '게임 중에는 색과 승패만 보이고, 게임이 끝나면 모든 타일이 공개돼요. 다만 무승부가 나면 상대 숫자가 내 숫자와 같다는 걸 바로 알 수 있어요.' },
       { q: '흑과 백의 장수가 왜 다른가요?', a: '0~8 중 짝수는 0·2·4·6·8 다섯 개, 홀수는 1·3·5·7 네 개라서예요. 가장 큰 8과 가장 작은 0이 모두 흑이에요.' },
-      { q: 'AI는 내 숫자를 몰래 보나요?', a: '아니요. AI도 자기 타일, 내가 낸 색, 승패만 보고 판단해요. 어려움 AI는 그 정보로 가능한 경우를 따져 시뮬레이션할 뿐이에요.' },
+      { q: 'AI는 내 숫자를 몰래 보나요?', a: '아니요. AI도 자기 타일, 내가 낸 색, 승패만 보고 판단해요. 어려움 AI는 그 정보만으로 어떤 타일을 얼마나 자주 낼지 정해요.' },
       { q: '친구와 하려면 어떻게 하나요?', a: '친구와 하기로 방을 만들면 초대 링크와 4자리 코드가 생겨요. 친구는 링크를 열거나 입장 화면에 코드를 넣으면 돼요.' },
       { q: '기록은 남나요?', a: '로그인하면 승·패·무 기록이 기록실에 저장돼요.' },
     ],
@@ -329,8 +329,8 @@ const guide: GameGuide = {
           { type: 'table', head: ['Mode', 'What to know'], rows: [
             ['All levels', 'The AI sees exactly what a player sees: its tiles, your colours and the results. It never peeks at your numbers.'],
             ['Easy', 'Plays a random tile half the time and goes by colour feel otherwise.'],
-            ['Normal', 'Plays mostly like Hard, but one tile in four by feel.'],
-            ['Hard', 'Lists every sequence of your tiles consistent with the colours and results, plays the rest of the game out many times and picks the tile that wins most often. It mixes its choices on purpose, because a fixed choice in the same spot gets read.'],
+            ['Normal', 'Lists the sequences of your tiles that fit the colours and results and plays the rest of the game out many times to choose, but plays one tile in four by feel.'],
+            ['Hard', 'Plays from a mix worked out in advance by playing itself over and over from the rules alone. From its own hand, the colours you have spent and the results so far it knows how often each tile should come, and draws one at those odds, so the same spot does not always get the same tile.'],
             ['Personality', 'Every level draws one of ten personalities at random. Hard plays it at full strength; easy and normal play the same personality with their level’s usual mistakes (random or by-feel tiles) on top.'],
             ['Friend matches', 'One-on-one by invite link or 4-digit code. Turns of 15, 30 or 60 seconds; a timeout plays a random tile, and three in a row loses.'],
             ['Replay', 'Every tile is revealed and you can switch between "what I saw then" and "everything". Rounds are tagged: a one-point win, a bait (lost with 1 or less while drawing out their 6+) and an overkill (won by 5 or more).'],
@@ -338,7 +338,7 @@ const guide: GameGuide = {
         ],
       },
       personaSection('en', BW_TELLS, [
-        'In Black & White a personality shows in **when it spends its big tiles**. In the same spot the Attacker takes a winnable round with a big tile, while the Careful One and the Closer let it go cheaply and keep the big ones for later. The AI cannot see your numbers, so it reads your habits from **colours and results** only: if your leads keep winning, it takes you for someone who leads high and answers accordingly.',
+        'In Black & White a personality shows in **when it spends its big tiles**. In the same spot the Attacker takes a winnable round with a big tile, while the Careful One and the Closer let it go cheaply and keep the big ones for later. The AI cannot see your numbers, so Normal reads your habits from **colours and results** only: if your leads keep winning, it takes you for someone who leads high and answers accordingly. Hard does not guess at your habits; it mixes its tiles at odds that hold up against anyone and leans them slightly by personality.',
       ], ['The personality card on the replay also shows the sum of the AI’s tiles in rounds 1–4. An even spread is about 16; more means it spent early, less means it saved.']),
       {
         id: 'glossary',
@@ -360,7 +360,7 @@ const guide: GameGuide = {
       { q: 'Where can I play Black & White?', a: 'On the PUZZLTHINK Black & White page, in any PC or mobile browser, with no sign-up or install.' },
       { q: 'When do I learn their numbers?', a: 'During the game only colours and results are shown; every tile is revealed at the end. A draw, though, tells you at once that their number equals yours.' },
       { q: 'Why are there more black tiles?', a: 'From 0 to 8 there are five even numbers (0, 2, 4, 6, 8) and four odd ones (1, 3, 5, 7). Both the highest and the lowest tile are black.' },
-      { q: 'Does the AI peek at my numbers?', a: 'No. It sees its own tiles, your colours and the results. Hard simply simulates every possibility consistent with that.' },
+      { q: 'Does the AI peek at my numbers?', a: 'No. It sees its own tiles, your colours and the results. From that alone Hard decides how often to play each tile.' },
       { q: 'How do I play a friend?', a: 'Create a room with "Play with a friend" to get an invite link and 4-digit code. Your friend opens the link or enters the code on the start screen.' },
       { q: 'Are results recorded?', a: 'Signed in, wins, losses and draws are saved to your records.' },
     ],

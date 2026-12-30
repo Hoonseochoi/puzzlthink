@@ -13,7 +13,7 @@ import { type AwayFields, clearMiss, giveBack, humansBack, resetAway, seatDueFor
 import {
   type MineOblivion, type MoSeat, buryMines, legalMoves, moveTo, newMineOblivion, randomBurial, resign, respawnAt, respawnOptions,
 } from './mineOblivion';
-import { type MoLevel, type MoMind, chooseMoBurial, chooseMoMove, chooseMoRespawn, rollMoMind } from './mineOblivionAi';
+import { HARD, HARD_MATCH, type MoLevel, type MoMind, chooseMatchBurial, chooseMoBurial, chooseMoMove, chooseMoRespawn, rollMoMind } from './mineOblivionAi';
 
 /** Seconds to bury in a room, and per move (a respawn pick shares its move's clock). The AI match has no clock. */
 export const MO_BURY_SEC = 120;
@@ -67,6 +67,9 @@ export function createMoRoom(host: Peer, opts: { solo?: boolean; level?: MoLevel
 export const syncMoSeats = (state: MoRoom, peers: Peer[]) => trackPresence(syncSeats(state, peers), peers);
 export const moPeople = (state: MoRoom) => state.seats.filter((seat, i) => seat && !state.ai[i]).length;
 
+/** 어려움 in the AI match buries its own way; rooms and 보통 as before. */
+const burialFor = (state: MoRoom, seat: MoSeat) => (state.solo && state.level === 'hard' ? chooseMatchBurial(seat) : chooseMoBurial(seat, state.level));
+
 function startRoom(state: MoRoom, shuffle = true): MoRoom {
   let seats = state.seats;
   let ai = state.ai;
@@ -74,7 +77,7 @@ function startRoom(state: MoRoom, shuffle = true): MoRoom {
   const first = (Math.random() < 0.5 ? 0 : 1) as MoSeat;
   let game = newMineOblivion(first, newSid());
   // AI seats bury at once.
-  ai.forEach((isAi, s) => { if (isAi) game = buryMines(game, s as MoSeat, chooseMoBurial(s as MoSeat, state.level)) ?? game; });
+  ai.forEach((isAi, s) => { if (isAi) game = buryMines(game, s as MoSeat, burialFor(state, s as MoSeat)) ?? game; });
   const now = Date.now();
   return {
     ...state, seats, ai, phase: 'playing', ...resetAway(SEATS), game, mind: [rollMoMind(), rollMoMind()],
@@ -107,9 +110,10 @@ export function moWaitingOn(g: MineOblivion): MoSeat | null {
 function aiPlay(state: MoRoom, seat: MoSeat): MineOblivion | null {
   const g = state.game;
   const mind = state.mind[seat];
-  if (g.phase === 'bury') return g.ready[seat] ? null : buryMines(g, seat, chooseMoBurial(seat, state.level));
-  if (g.respawn === seat) return respawnAt(g, seat, chooseMoRespawn(g, seat, state.level, mind)) ?? respawnAt(g, seat, respawnOptions(g, seat)[0]);
-  if (g.turn === seat && g.respawn === null) return moveTo(g, seat, chooseMoMove(g, seat, state.level, mind)) ?? moveTo(g, seat, legalMoves(g, seat)[0]);
+  const knobs = state.solo ? HARD_MATCH : HARD; // 어려움 in the AI match; rooms keep their own weights
+  if (g.phase === 'bury') return g.ready[seat] ? null : buryMines(g, seat, burialFor(state, seat));
+  if (g.respawn === seat) return respawnAt(g, seat, chooseMoRespawn(g, seat, state.level, mind, Math.random, knobs)) ?? respawnAt(g, seat, respawnOptions(g, seat)[0]);
+  if (g.turn === seat && g.respawn === null) return moveTo(g, seat, chooseMoMove(g, seat, state.level, mind, Math.random, knobs)) ?? moveTo(g, seat, legalMoves(g, seat)[0]);
   return null;
 }
 

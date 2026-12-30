@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {
   type TimeAuction, newTimeAuction, taBeginCountdown, taExhaust, taFloor, taHolding, taNextRound, taPress, taRelease, taSettle, taStandings, taClock, taSafeTokens, taScore, taLotValue,
 } from '../../src/lib/timeAuction';
+import { rollTaMind, taAiView, taRng } from '../../src/lib/timeAuctionAi';
+import { TA_PLANNERS, chooseTaPlanBid } from '../../src/lib/timeAuctionPlan';
+import { createTaRoom, reduceTaRoom } from '../../src/lib/timeAuctionRoom';
 
 let passed = 0;
 const test = (name: string, fn: () => void) => { fn(); passed += 1; console.log(`ok  ${name}`); };
@@ -203,6 +206,38 @@ test('replay of the broadcast (나무위키 round table): tokens 5/1/3/4/3/3, �
   const st = taStandings({ ...g, minus: g.minus.map(() => 0), points: [...g.tokens] }); // the broadcast: no minus stone, every token worth 1
   assert.deepEqual(st.eliminated, [1]);
   assert.equal(st.piece, 0);
+});
+
+test('planning seats: same bid whatever the others hide, and never more than they have', () => {
+  const rand = taRng(77);
+  for (let game = 0; game < 30; game += 1) {
+    let g = newTimeAuction(Array(6).fill(true), game % 2 ? 'standard' : 'quick');
+    const mind = rollTaMind('calc', rand);
+    while (g.phase !== 'finished') {
+      // The same table with other hidden losing bids and other hidden time left: the public log and my own seat stay.
+      const twin: TimeAuction = {
+        ...g, bank: g.bank.map((b, s) => (s === 2 ? b : Math.floor(rand() * g.startBank))),
+        log: g.log.map((r) => ({ ...r, bids: r.bids.map((b, s) => (s === 2 || s === r.winner ? b : Math.floor(rand() * r.price))) })),
+      };
+      const seed = 1 + Math.floor(rand() * 1e6);
+      const bid = chooseTaPlanBid(taAiView(g, 2), mind, taRng(seed));
+      assert.equal(chooseTaPlanBid(taAiView(twin, 2), mind, taRng(seed)), bid);
+      assert.ok(bid === null || (bid > 0 && bid <= g.bank[2]));
+      g = auction(g, g.bank.map((b, s) => (s === 2 ? bid ?? -1 : rand() < 0.4 ? rand() * b * 0.5 : -1)));
+      g = must(taNextRound(g));
+    }
+  }
+});
+
+test('planning seats sit only in the 어려움 AI match, never in rooms', () => {
+  const me = { id: 'me', name: 'me', at: 0 };
+  const planners = (r: { mind?: ({ plan?: boolean } | null)[] }) => (r.mind ?? []).flatMap((m, s) => (m?.plan ? [s] : []));
+  for (const format of ['quick', 'standard', 'broadcast'] as const) for (let i = 0; i < 20; i += 1) {
+    const solo = planners(createTaRoom(me, { solo: true, format, level: 'hard' }));
+    assert.ok(solo.length >= TA_PLANNERS[format][0] && solo.length <= TA_PLANNERS[format][1] && !solo.includes(0));
+    assert.equal(planners(createTaRoom(me, { solo: true, format, level: 'normal' })).length, 0);
+    assert.equal(planners(must(reduceTaRoom(createTaRoom(me, { format, level: 'hard' }), { t: 'start' }, 0, true))).length, 0);
+  }
 });
 
 console.log(`\n${passed} checks passed`);

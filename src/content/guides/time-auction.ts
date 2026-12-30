@@ -172,7 +172,7 @@ const guide: GameGuide = {
         title: 'AI와 친구 방',
         blocks: [
           { type: 'p', text: 'AI는 10명의 캐릭터 중 매 판 5명이 무작위로 앉고, 판마다 기분(공격성·끈기·변덕)이 새로 정해져요. 각 캐릭터의 버릇은 위의 "상대 성향 읽는 법"에 정리했어요.' },
-          { type: 'p', text: '**보통** AI는 자기가 쓴 시간을 대충 기억해서, 가진 것보다 큰 입찰을 계획했다가 버튼이 밀려나기도 해요. **어려움** AI는 정확히 기억하고, 상대의 시간 상한을 세어 이길 수 있는 경매를 골라요. AI끼리 3,000판을 돌려 보면 어려움 AI가 탈락하는 비율은 약 5%, 보통 AI는 약 29%였어요(표준 기준).' },
+          { type: 'p', text: '**보통** AI는 자기가 쓴 시간을 대충 기억해서, 가진 것보다 큰 입찰을 계획했다가 버튼이 밀려나기도 해요. **어려움** AI는 정확히 기억하고, 상대의 시간 상한을 세어 이길 수 있는 경매를 골라요. AI 대전의 어려움에서는 몇몇 자리가 남은 경매 전체를 미리 계획해서, 어떤 바둑알에 시간을 몰아 쓸지까지 정하고 들어와요. AI끼리 3,000판을 돌려 보면 어려움 AI가 탈락하는 비율은 약 5%, 보통 AI는 약 29%였어요(표준 기준).' },
           { type: 'p', text: '친구 방과 공개방은 2~6명이 할 수 있고, 빈자리를 AI로 채울지 방장이 골라요. 준비 단계에서 15초 안에 버튼을 누르지 않으면 그 경매는 포기로 처리되고, 두 번 연속이면 다시 들어올 때까지 AI가 대신해요.' },
           { type: 'callout', tone: 'note', title: '시간은 각자의 기기에서 재요', text: '버튼을 누른 시간은 내 기기에서 내 카운트다운 기준으로 재고, 방장 기기가 그 기록이 실제로 가능한 시간인지 확인해요. 인터넷이 느려도 입찰 시간은 바뀌지 않아요. 다른 앱으로 가거나 화면을 끄면 그 순간 손을 뗀 것으로 처리되니, 경매 중에는 화면을 켜 두세요.' },
         ],
@@ -382,7 +382,7 @@ const guide: GameGuide = {
         title: 'AI and friend rooms',
         blocks: [
           { type: 'p', text: 'Five of ten AI characters sit at random each match, each with a freshly rolled mood (aggression, patience, whims). Their tells are listed above under "Reading your opponents".' },
-          { type: 'p', text: '**Normal** AIs keep only a rough count of their own time and sometimes plan a bid they cannot pay, so the button gets pushed out. **Hard** AIs count exactly and pick auctions they can win. Over 3,000 AI-only matches in Standard, hard AIs were eliminated about 5% of the time, normal ones about 29%.' },
+          { type: 'p', text: '**Normal** AIs keep only a rough count of their own time and sometimes plan a bid they cannot pay, so the button gets pushed out. **Hard** AIs count exactly and pick auctions they can win. In a Hard AI match some of the seats also plan every auction still to come and decide in advance where to pour their time. Over 3,000 AI-only matches in Standard, hard AIs were eliminated about 5% of the time, normal ones about 29%.' },
           { type: 'p', text: 'Friend and open rooms take 2–6 people; the host chooses whether AI fills the empty seats. In the ready step you have 15 seconds to press, or you sit that auction out; miss twice in a row and the AI plays your seat until you come back.' },
           { type: 'callout', tone: 'note', title: 'Your hold is timed on your device', text: 'Your hold is measured on your own device from your own countdown, and the host’s device checks that the claim is possible. A slow connection does not change your bid. Switching apps or turning the screen off counts as letting go at that moment, so keep the screen on during an auction.' },
         ],
