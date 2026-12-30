@@ -2,7 +2,7 @@
 
 import { useId } from 'react';
 import { useTranslations } from 'next-intl';
-import { Piece } from './CompetitionBoard';
+import { Piece } from './Piece';
 import { payWith, periodPieces } from '@/lib/pieceWallet';
 
 /**

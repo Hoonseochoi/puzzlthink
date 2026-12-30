@@ -7,7 +7,7 @@ import type { GameId } from '@/lib/stats';
 import { getSupabase } from '@/lib/supabase';
 import { piecePeriodOf } from '@/lib/pieceWallet';
 import { useAuth } from './AuthProvider';
-import { GameWins, PieceWays } from './CompetitionBoard';
+import { GameWins, PieceWays } from './PieceDetails';
 import { PuzzlePiece, PuzzlePieceCount } from './PuzzlePiece';
 import RegionTag from './RegionTag';
 import { Stone } from './StoneAvatar';

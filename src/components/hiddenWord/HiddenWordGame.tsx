@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { ArrowRight, BookOpen, Loader2, LockKeyhole, RotateCcw, Send, Sparkles, Trophy, X } from 'lucide-react';
-import { Piece } from '@/components/CompetitionBoard';
+import { Piece } from '@/components/Piece';
 import { SageToken } from '@/components/SageToken';
 import { useAuth } from '@/components/AuthProvider';
 import { markSignupSource } from '@/lib/signupSource';

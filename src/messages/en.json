@@ -1853,10 +1853,7 @@
   },
   "Records": {
     "propRewardRow": "Proposition Go challenge",
-    "pieceHallCrownWeek": "The top three wear the week {n} jewel stone ({name} edition) for good",
-    "pieceTokenSoon": "Only this week's pieces count here. When week 3 starts on Wed 12/2, leftover week 1 and week 2 pieces become Sage's Tokens, and every week after that too. Hints and items use tokens first.",
     "pieceTokenNote": "Only this week's pieces count here. Leftover pieces from past weeks became Sage's Tokens, which hints and items use first.",
-    "piecePeriodLive": "Runs one week from Wed {start} · ends Tue {end} 23:59 (KST)",
     "blackPieceTab": "Black Pieces",
     "chMerge2048": "2048 challenge run",
     "chHiddenWord": "Hidden Word ranking",
@@ -1941,8 +1938,6 @@
     "myParking": "{n, plural, one {# lot} other {# lots}} cleared · {took} won",
     "myNemo": "Easy {e} · Normal {n} · Hard {h}",
     "competitionTab": "Pieces",
-    "competitionTitle": "Piece ranking",
-    "pieceHallCrown": "The top three wear a platinum crown on their stone for good",
     "stoneTitle": "My profile icon",
     "stoneBasic": "Colors",
     "stoneEarned": "Earned icons",
@@ -1972,44 +1967,37 @@
       "e2_3": "Citrine",
       "e3_1": "Black Gold",
       "e3_2": "Aquamarine",
-      "e3_3": "Garnet"
+      "e3_3": "Garnet",
+      "s0_1": "Milky Way",
+      "s0_2": "Full Moon",
+      "s0_3": "Mars",
+      "s1_1": "Lava",
+      "s1_2": "Lightning",
+      "s1_3": "Meteor",
+      "s2_1": "Pearl",
+      "s2_2": "Wave",
+      "s2_3": "Coral",
+      "s3_1": "World Tree",
+      "s3_2": "Dewdrop",
+      "s3_3": "Tree Ring"
     },
     "stoneSaving": "Saving…",
     "stoneError": "Couldn't save. Tap again.",
     "stoneSavedNote": "Changes at once. Rankings, match rooms and everywhere else show this icon.",
     "stoneAutoNote": "Not picked yet: your colour comes from your nickname for now.",
-    "rewardBadge": "Week {n} reward preview",
-    "rewardTitle": "Win a Week {n} Hall of Fame profile!",
-    "rewardDesc": "When week {n} ends, the top three keep these stone profiles for good. Every week has its own jewel edition.",
     "rewardPlace": "#{n}",
-    "rewardName1": "Diamond",
-    "rewardName2": "Sapphire",
-    "rewardName3": "Emerald",
-    "pieceHallDesc1": "Week 1 ended on 11/24 (1 hard-AI win = 1 piece, up to 30 per game). The final standings stay here.",
-    "pieceWeekHall": "Week {n} · Hall of Fame",
-    "pieceWeekLive": "Week {n} · live",
-    "pieceWeekEnded": "Week {n} · ended",
-    "piecePeriodEnded": "Ended Tue {end} 23:59 (KST). The top three got their icons, and leftover pieces became Sage's Tokens.",
-    "pieceWeekTabs": "Piece Race weeks",
-    "pieceWeekAll": "All-time",
-    "pieceAllDesc": "Every piece earned since week 1, added up. Spending pieces never lowers it. A tie goes to whoever got there first. Tap a name for pieces by game and by week.",
-    "pieceAllRule": "All pieces earned so far · spending never lowers it",
     "pieceAllEmpty": "Nobody has earned a piece yet.",
     "pieceAllWeeks": "By week",
     "totalTab": "Overall",
     "totalTitle": "Overall ranking",
     "totalDesc": "Every piece, Puzzle Piece and Black Piece earned since week 1, added up. A Puzzle Piece counts 1.2 and a Black Piece 1.5. Spending them never lowers your rank.",
     "totalEmpty": "Nobody has earned a piece yet.",
-    "competitionDesc": "A new week starts every Wednesday 00:00 (KST), ranked by the pieces earned that week by beating the AI. Each game gives at most 10 pieces a day, so the more games you win, the higher you climb. On a tie, whoever got there first is ahead. Tap a name for pieces by game.",
-    "pieceRule": "Up to 10 per game a day",
-    "rankChangeHint": "▲▼ change since midnight (KST)",
     "rankUp": "Up {n}",
     "rankDown": "Down {n}",
     "rankSame": "No change",
     "rankNew": "New today",
     "competitionLoading": "Loading the ranking…",
     "competitionEmpty": "Nobody has a piece this week yet. Take the first one!",
-    "competitionNotYet": "No pieces yet. Beat a hard AI to join the ranking.",
     "piecesOf": "{name}: {n} pieces",
     "me": "me",
     "chMagicswap": "Magic Square maps",
@@ -11468,16 +11456,9 @@
     "bannerRule": "1 Very Hard win = 1 black piece · no cap",
     "bannerCta": "Play Very Hard",
     "bannerTop": "BLACK PIECE WEEK {n} TOP 3 · REWARDS",
-    "weekLive": "Week {n} · live",
-    "weekHall": "Week {n} · final",
-    "weekTabs": "Black Piece weeks",
     "weekAll": "All-time",
     "allDesc": "Every black piece earned since week 1, added up. Spending never lowers it. A tie goes to whoever got there first.",
-    "allRule": "All black pieces earned so far · spending never lowers it",
     "allWeeks": "By week",
-    "period": "Week {n}: {from} – {to} 23:59 (KST) · a new week every 7 days",
-    "periodShort": "Week {n} ends {to}",
-    "launchDay": "launch (11/24)",
     "rewardBadge": "Week {n} rewards",
     "rewardTitle": "Hell mode icons for the Black Piece top three",
     "rewardDesc": "The Black Piece race runs in 7-day weeks. When a week ends, its top three keep a hell-mode icon for good, and the next week starts again from zero.",
@@ -11503,7 +11484,24 @@
     "pageTitle": "{name}, No. {n} to clear {label}",
     "pageSub": "Cleared {date} · {total} cleared so far",
     "certChallenge": "Take on Very Hard yourself",
-    "certNote": "Numbered in the order signed-in players first beat the Very Hard AI (separate from the Hard certificates). Only the nickname is shown. PUZZLTHINK is an unofficial fan-made game site, not affiliated with any broadcaster."
+    "certNote": "Numbered in the order signed-in players first beat the Very Hard AI (separate from the Hard certificates). Only the nickname is shown. PUZZLTHINK is an unofficial fan-made game site, not affiliated with any broadcaster.",
+    "seasonPick": "Choose a season",
+    "seasonN": "Week {n}",
+    "seasonLive": "Live",
+    "seasonDone": "Ended",
+    "seasonGames": "Week {n} target games",
+    "seasonGamesDesc": "Beating the very hard AI of these games gave Black Pieces that season.",
+    "seasonGamesLive": "1 Black Piece per win. Tap a game to take it on.",
+    "gameLeft": "Now out",
+    "byGame": "View",
+    "overall": "Overall",
+    "gameTop": "{game} ranking",
+    "gameTopNote": "Black Pieces won at this game in week {n}. Equal counts share a rank.",
+    "gameNone": "Nobody beat this game that season.",
+    "gameNoneLive": "Nobody has won yet. Take the first Black Piece!",
+    "ruleFold": "Show the rules",
+    "periodPlain": "{from} – {to} 23:59 (KST)",
+    "launchPlain": "Tue 11/24"
   },
   "PointOmok": {
     "tipButton": "Rules",
@@ -14935,5 +14933,231 @@
     "eventOver": "Event over",
     "eventNote": "No ads forever is a New Year event: reach 1,000 points by midnight on January 31 (KST) and it is yours for good, even after the event ends.",
     "stripOver": "500 pts: no ads when a game ends"
+  },
+  "PieceRace": {
+    "tabs": "Piece Race views",
+    "tabNow": "This week",
+    "tabPast": "Past races",
+    "tabAll": "All-time",
+    "eyebrow": "Piece Race",
+    "weekTitle": "Week {n}",
+    "allTitle": "All-time pieces",
+    "allDesc": "Every piece earned since week 1. Spending never lowers it.",
+    "dates": "{from} – {to} (KST)",
+    "datesFirst": "Until {to} (KST)",
+    "closes": "Ends in",
+    "day": "d",
+    "hour": "h",
+    "min": "m",
+    "sec": "s",
+    "over": "Time's up. The new week starts in a moment.",
+    "final": "Final standings",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "backToPast": "Past races",
+    "prize": "Hold your place to the end and the stone you wear here is yours for good",
+    "myRank": "My rank",
+    "rankN": "#{n}",
+    "myPieces": "My pieces",
+    "toNext": "{n} more for #{r}",
+    "toList": "{n} more for the top 50",
+    "leading": "In the lead by {n}",
+    "leadingTie": "Level with #2, ahead because you got there first",
+    "alone": "Alone in the lead",
+    "signIn": "Sign in to see your rank and how many pieces the next one takes.",
+    "notYet": "No pieces yet. Beat a hard AI once and you are on the board.",
+    "more": "Show up to #50",
+    "rewardTitle": "The stones for week {n}'s top three",
+    "rewardDesc": "Kept for good by whoever is 1st, 2nd and 3rd when the week ends. The plate names the week.",
+    "rules": "Race rules",
+    "rule1": "A new week starts every Wednesday 00:00 (KST), and only pieces earned that week count.",
+    "rule2": "On a tie, whoever got there first is ahead.",
+    "rule3": "▲▼ shows the change since midnight (KST).",
+    "rule4": "Tap a name to see which games the pieces came from.",
+    "pastTitle": "Past Piece Races",
+    "pastDesc": "Written only from the final standings of finished weeks. A new chapter is added every Wednesday.",
+    "line": "The line of champions",
+    "records": "All-time records",
+    "recTitles": "Most titles",
+    "recPodiums": "Most podiums",
+    "recHigh": "Highest score",
+    "recClose": "Closest finish",
+    "times": "{n, plural, one {# time} other {# times}}",
+    "pieces": "{n, plural, one {# piece} other {# pieces}}",
+    "inWeek": "Week {w}",
+    "many": "{a} and {n} more",
+    "none": "None yet",
+    "versus": "{a} · {b}",
+    "capNote": "The cap per game has changed: 30 in week 1, 5 a week in weeks 2–6, and 10 a day since week 7.",
+    "openWeek": "Week {n} final standings",
+    "olderWeeks": "Show earlier weeks",
+    "hidden": "Hidden",
+    "pastEmpty": "No week has finished yet.",
+    "pastError": "The past races did not load. Please open this tab again in a moment.",
+    "dur": {
+      "s": "{s, plural, one {# second} other {# seconds}}",
+      "ms": "{m} min {s} s",
+      "m": "{m, plural, one {# minute} other {# minutes}}",
+      "h": "{h, plural, one {# hour} other {# hours}}",
+      "hm": "{h} h {m} min"
+    },
+    "story": {
+      "headHidden": {
+        "0": "Week {w}'s winner keeps their name private"
+      },
+      "headFirst": {
+        "0": "{a}, the first champion"
+      },
+      "headStreak": {
+        "0": "{a} wins {n} weeks in a row",
+        "1": "The crown stays put: {n} straight for {a}"
+      },
+      "headFirstDefence": {
+        "0": "The first title defence: {a} wins again"
+      },
+      "headDefence": {
+        "0": "{a} defends the title",
+        "1": "Two in a row for {a}"
+      },
+      "headReturn": {
+        "0": "{a} adds title no. {n}, after week {w}",
+        "1": "A champion returns: title no. {n} for {a}"
+      },
+      "headStepUp": {
+        "0": "{a}, #{r} last week, takes the top",
+        "1": "From #{r} to #1 in a week: {a}",
+        "2": "New champion {a}, last week's #{r}"
+      },
+      "headLeap": {
+        "0": "{a} leaps from #{r} to #1",
+        "1": "Last week's #{r} goes all the way: {a}"
+      },
+      "headBack": {
+        "0": "Away since week {w}, {a} returns and wins",
+        "1": "{a} comes back to the board at #1"
+      },
+      "headNewcomer": {
+        "0": "{a} wins on a first appearance",
+        "1": "A name new to the board, {a}, takes the title"
+      },
+      "gapTie": {
+        "0": "First and second both had <hi>{n}</hi>. <hi>{a}</hi> won by earning the last piece {time} earlier."
+      },
+      "gapClosest": {
+        "0": "Just <hi>{d}</hi> between <hi>{a}</hi> and <hi>{b}</hi>, the closest finish up to then.",
+        "1": "Decided by <hi>{d}</hi>. No runner-up had come nearer than <hi>{b}</hi> did this week."
+      },
+      "gapClose": {
+        "0": "Only <hi>{d}</hi> separated the title from second place, <hi>{b}</hi>.",
+        "1": "<hi>{b}</hi> closed to within <hi>{d}</hi> in second."
+      },
+      "gapWidest": {
+        "0": "<hi>{d}</hi> ahead of <hi>{b}</hi> in second, the widest win up to then.",
+        "1": "A gap of <hi>{d}</hi> had never been seen before this week. <hi>{b}</hi> was second."
+      },
+      "gapWide": {
+        "0": "<hi>{b}</hi> finished second, <hi>{d}</hi> behind.",
+        "1": "It was a clear win: <hi>{d}</hi> more than <hi>{b}</hi>."
+      },
+      "gap": {
+        "0": "That was <hi>{d}</hi> more than <hi>{b}</hi> in second.",
+        "1": "<hi>{b}</hi> came second, <hi>{d}</hi> behind.",
+        "2": "The final gap was <hi>{d}</hi>, with <hi>{b}</hi> in second."
+      },
+      "swing": {
+        "0": "It turned on <hi>{games}</hi>: {x} to {y}. Level there, first and second would have swapped.",
+        "1": "<hi>{games}</hi> alone settled the order, {x} to {y}. Take that lead away and second place is ahead.",
+        "2": "The {x} to {y} at <hi>{games}</hi> was a bigger lead than the final gap."
+      },
+      "bigGame": {
+        "0": "The biggest lead came at <hi>{games}</hi>, {x} to {y}.",
+        "1": "<hi>{games}</hi> alone gave {x}. The runner-up had {y} there."
+      },
+      "onlyGames": {
+        "0": "<hi>{m}</hi> pieces came from {n} games where the runner-up had none, such as {games}.",
+        "1": "<hi>{a}</hi> alone scored in {n} games, worth <hi>{m}</hi> pieces, {games} among them.",
+        "2": "{games}: games like these gave <hi>{m}</hi> pieces the runner-up did not have."
+      },
+      "allMax": {
+        "0": "All {n} AI games <hi>{a}</hi> scored in were filled to the cap of <hi>{cap}</hi>."
+      },
+      "maxed": {
+        "0": "{n} games were filled to the weekly cap of {cap}.",
+        "1": "With {cap} a game as the limit, <hi>{n}</hi> games reached it."
+      },
+      "breadth": {
+        "0": "The champion also scored in more games, {x} to {y}.",
+        "1": "The runner-up scored in {y} games, the champion in {x}."
+      },
+      "narrow": {
+        "0": "The runner-up scored in more games, {y} to {x}, but the champion had more pieces.",
+        "1": "{x} games were enough for the title. The runner-up scored in {y}."
+      },
+      "tie23": {
+        "0": "<hi>{b}</hi> and <hi>{c}</hi> both had <hi>{n}</hi>. <hi>{b}</hi> earned the last one {time} earlier and took second.",
+        "1": "Pieces could not split second and third: <hi>{n}</hi> each. <hi>{b}</hi> was {time} faster, so <hi>{c}</hi> was third."
+      },
+      "near23": {
+        "0": "Second and third, <hi>{c}</hi>, were just <hi>{d}</hi> apart too.",
+        "1": "<hi>{c}</hi> in third was <hi>{d}</hi> short of second."
+      },
+      "lateSeconds": {
+        "0": "<hi>{a}</hi>, #{r}, earned a last piece <hi>{time}</hi> before the deadline."
+      },
+      "late": {
+        "0": "<hi>{a}</hi> earned a last piece <hi>{time}</hi> before the deadline and finished #{r}.",
+        "1": "Pieces were still moving <hi>{time}</hi> before the end, for <hi>{a}</hi> at #{r}."
+      },
+      "early": {
+        "0": "<hi>{a}</hi> earned a last piece <hi>{time}</hi> before the deadline and still finished first.",
+        "1": "The pieces collected up to <hi>{time}</hi> before the end were enough for first place."
+      },
+      "firstPodium": {
+        "0": "A first podium for <hi>{a}</hi>, at #{r}.",
+        "1": "A new name on the podium: <hi>{a}</hi> at #{r}.",
+        "2": "<hi>{a}</hi> at #{r} had never been on the podium before."
+      },
+      "firstPodiums": {
+        "0": "Second-placed <hi>{b}</hi> and third-placed <hi>{c}</hi> were both on their first podium.",
+        "1": "Two new names filled the places below first: <hi>{b}</hi> and <hi>{c}</hi>."
+      },
+      "newcomer": {
+        "0": "<hi>{a}</hi> reached #{r} in a first week on the board.",
+        "1": "Not on the board before this week, <hi>{a}</hi> came in at #{r}."
+      },
+      "steady": {
+        "0": "That makes {n} podiums in a row for <hi>{a}</hi>.",
+        "1": "<hi>{a}</hi>'s podium run reached {n} weeks.",
+        "2": "One name has not left the podium for {n} weeks: <hi>{a}</hi>."
+      },
+      "podiumBack": {
+        "0": "<hi>{a}</hi> returned to the podium for the first time since week {w}, at #{r}.",
+        "1": "On the podium in week {w}, <hi>{a}</hi> was back at #{r}."
+      },
+      "jump": {
+        "0": "<hi>{a}</hi> climbed from #{x} last week to #{r}.",
+        "1": "From #{x} to #{r} in a week: <hi>{a}</hi>."
+      },
+      "oldChamp": {
+        "0": "Last week's champion <hi>{a}</hi> finished #{r}.",
+        "1": "The previous champion, <hi>{a}</hi>, placed #{r}."
+      },
+      "oldChampPodium": {
+        "0": "Last week's champion <hi>{a}</hi> stayed on the podium at #{r}.",
+        "1": "<hi>{a}</hi> gave up the crown but held #{r}."
+      },
+      "record": {
+        "0": "<hi>{n}</hi> was the highest score yet under the same cap.",
+        "1": "No week with the same cap had seen a higher score than <hi>{n}</hi>."
+      },
+      "growth": {
+        "0": "Last week's {x} pieces became <hi>{y}</hi>.",
+        "1": "<hi>{a}</hi> went from {x} pieces to <hi>{y}</hi> in a week."
+      },
+      "onlyThese": {
+        "0": "{games}: <hi>{m}</hi> pieces came from there, and the runner-up had none of them.",
+        "1": "The champion took <hi>{m}</hi> pieces at {games}, where the runner-up had none."
+      }
+    }
   }
 }

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Crown, Sigma } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase';
 import { useAuth } from './AuthProvider';
-import { Piece } from './CompetitionBoard';
+import { Piece } from './Piece';
 import { BlackPiece } from './hell/BlackPiece';
 import { PuzzlePiece } from './PuzzlePiece';
 import { PUZZLE_PIECE_POINTS } from '@/lib/puzzlePiece';

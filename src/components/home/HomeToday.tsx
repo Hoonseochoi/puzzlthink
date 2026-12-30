@@ -22,7 +22,7 @@ import { useAppGames } from '@/components/playApp/usePlayApp';
 import AdSlot from '../AdSlot';
 import { AppTesterStrip } from '../AppTesterInvite';
 import { useAuth } from '../AuthProvider';
-import { Piece } from '../CompetitionBoard';
+import { Piece } from '../Piece';
 import { FitTile } from '../FitTile';
 import IconCollectionLink from '../IconCollectionLink';
 import LabLink from '../LabLink';

@@ -28,7 +28,7 @@ export function useChampName() {
   return useCallback((week: number, place: 1 | 2 | 3) => {
     if (tr.has(`stoneChampName.w${week}_${place}`)) return tr(`stoneChampName.w${week}_${place}`);
     const e = championEdition(week);
-    return e === null ? '' : tr(`stoneChampName.e${e}_${place}`);
+    return e === null ? '' : tr(`stoneChampName.${e}_${place}`);
   }, [tr]);
 }
 

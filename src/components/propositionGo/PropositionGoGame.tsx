@@ -16,7 +16,7 @@ import BugReport from '@/components/BugReport';
 import FlagNotice from '@/components/FlagNotice';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
-import { Piece } from '@/components/CompetitionBoard';
+import { Piece } from '@/components/Piece';
 import { BlackPiece } from '@/components/hell/BlackPiece';
 import { PuzzlePiece } from '@/components/PuzzlePiece';
 import StoneAvatar from '@/components/StoneAvatar';

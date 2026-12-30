@@ -1,49 +1,24 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { CalendarDays, ChevronDown, Crown, Sigma, Swords } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, History, ScrollText, Sigma, Swords } from 'lucide-react';
 import type { GameId } from '@/lib/stats';
-import { CERT_GAMES } from '@/lib/hardClear';
 import { getSupabase } from '@/lib/supabase';
-import { GAME_LABEL } from './HallCelebration';
-import { useAuth } from './AuthProvider';
-import RegionTag from './RegionTag';
-import { Stone } from './StoneAvatar';
-import { PuzzlePiece, PuzzlePieceCount } from './PuzzlePiece';
-import { SageToken } from './SageToken';
-import { useChampName } from './useIconLabel';
-import { kstMonthDay, piecePeriodBounds, piecePeriodCap, piecePeriodOf, tokensBegun } from '@/lib/pieceWallet';
+import { kstMonthDay, piecePeriodBounds, piecePeriodCap, piecePeriodOf } from '@/lib/pieceWallet';
 import { useNow } from '@/lib/useNow';
-import DeadlineLeft from './DeadlineLeft';
+import { useAuth } from './AuthProvider';
+import { PieceCount } from './Piece';
+import { GoldPanel, RaceClock } from './PieceArena';
+import { GameWins, PieceWays, WeekSplit } from './PieceDetails';
+import PieceHistory from './PieceHistory';
+import RegionTag from './RegionTag';
+import { SageToken } from './SageToken';
+import { Stone } from './StoneAvatar';
+import { useChampName } from './useIconLabel';
 
 type Row = { rank: number; nickname: string; avatar_url: string | null; pieces: number; per_game: Partial<Record<GameId, number>>; last_win: string; is_me: boolean | null; prev_rank: number | null; /** all-time board only: week → pieces earned that week */ per_week?: Record<string, number> };
-
-/**
- * One piece = one win against the hard AI. Drawn after the gold pieces from The Devil's Plan:
- * a flat brass zigzag (a meander with three prongs), brushed gold with a lighter top edge.
- */
-export function Piece({ size = 18 }: { size?: number }) {
-  return (
-    <svg viewBox="0 0 44 28" width={size * 1.57} height={size} className="inline-block shrink-0 drop-shadow-[0_1.5px_1px_rgba(90,60,0,.35)]" aria-hidden>
-      <defs>
-        <linearGradient id="piece-gold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#f7e08a" />
-          <stop offset="45%" stopColor="#d9b24a" />
-          <stop offset="100%" stopColor="#a87d22" />
-        </linearGradient>
-      </defs>
-      <path d="M4 25 V4 H16 V24 H28 V4 H40 V25" fill="none" stroke="#8a6416" strokeWidth="5.4" strokeLinejoin="miter" strokeLinecap="square" transform="translate(0.6 0.9)" />
-      <path d="M4 25 V4 H16 V24 H28 V4 H40 V25" fill="none" stroke="url(#piece-gold)" strokeWidth="5" strokeLinejoin="miter" strokeLinecap="square" />
-      <path d="M1.9 24 V1.9 H18" fill="none" stroke="#fff6c8" strokeOpacity=".75" strokeWidth=".9" />
-    </svg>
-  );
-}
-
-/** "[piece] ×42", small. */
-export function PieceCount({ n, size = 14, className = '' }: { n: number; size?: number; className?: string }) {
-  return <span className={`inline-flex shrink-0 items-center gap-1 font-mono font-black ${className}`}><Piece size={size} /><span className="text-black/35">×</span>{n}</span>;
-}
+const LIMIT = 50, FIRST = 20;
 
 /** Change since the start of today (KST): red ▲ up, blue ▼ down, NEW for a first appearance, a dash for none. */
 function RankChange({ row, className = '' }: { row: Row; className?: string }) {
@@ -56,250 +31,204 @@ function RankChange({ row, className = '' }: { row: Row; className?: string }) {
     : <span title={t('rankDown', { n: -d })} className={`shrink-0 font-mono text-[10px] font-black text-[#3b82f6] ${className}`}>▼{-d}</span>;
 }
 
+/** What is open: the running week, the past races (a finished week's own board, or the stories), or every week added up. */
+type View = 'now' | 'past' | 'all';
 
 /**
- * Weeks of 피스 경쟁전 (src/lib/pieceWallet.ts, the same arithmetic as the SQL): 1W ended 11/24 (30 per game); from
- * 11/25 a new week starts every Wednesday 00:00 KST (5 per game; from 7W, 12/30, 10 a day per game and no weekly cap). The running week is ranked live; a finished one is
- * frozen, its top three keep that week's stone, and everyone's unspent pieces of it became 현자의 징표.
- */
-type Week = number;
-export const pieceWeekLive = (week: Week, at?: number) => week === piecePeriodOf(at);
-
-/** Paid by the day, not under the week's cap (up to 6W): 히든 워드: 라이어's own rule. */
-const DAILY_PAID: ReadonlySet<GameId> = new Set<GameId>(['hidden_word_liar']);
-
-/** Pieces per game, most first. */
-export function GameWins({ row, cap = Infinity, puzzle = false }: { row: Pick<Row, 'per_game'>; cap?: number; puzzle?: boolean }) {
-  const Count = puzzle ? PuzzlePieceCount : PieceCount;
-  const tc = useTranslations('Common');
-  const tr = useTranslations('Records');
-  const tower = (row.per_game as Record<string, number>).puzzle_tower; // 퍼즐의 탑 is not in the games' stats list
-  const games = (Object.entries(row.per_game) as [GameId, number][]).filter(([g]) => CERT_GAMES[g] && g !== 'proposition_go').sort((a, b) => b[1] - a[1]);
-  return (
-    <ul className="grid gap-1.5 sm:grid-cols-2">
-      {games.map(([game, n]) => (
-        <li key={game} data-play-game={game} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-bold">
-          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: CERT_GAMES[game].color }} />
-          <span className="min-w-0 flex-1 truncate">{tc(GAME_LABEL[game])}</span>
-          {n >= cap && !DAILY_PAID.has(game) && <span className="shrink-0 rounded-full bg-[#e8a33c] px-1.5 py-0.5 text-[9px] font-black text-white">MAX</span>}
-          <Count n={n} size={11} />
-        </li>
-      ))}
-      {!!row.per_game.proposition_go && (
-        <li data-play-game="proposition_go" className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-bold">
-          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#9b7bff]" />
-          <span className="min-w-0 flex-1 truncate">{tr('propRewardRow')}</span>
-          <Count n={row.per_game.proposition_go} size={11} />
-        </li>
-      )}
-      {!!tower && (
-        <li className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-bold">
-          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#5b7cff]" />
-          <span className="min-w-0 flex-1 truncate">{tr('towerRow')}</span>
-          <Count n={tower} size={11} />
-        </li>
-      )}
-    </ul>
-  );
-}
-
-const WAYS = { piece: ['Hard', 'Luck', 'Liar'], puzzle: ['Win', 'Daily', 'Prop', 'Stage', 'Tower'] } as const;
-/** Every way to earn a 피스, or a 퍼즐피스 (piece_race_rows and piece_win_source in SQL). */
-export function PieceWays({ kind = 'piece' }: { kind?: keyof typeof WAYS }) {
-  const t = useTranslations('Records');
-  const ways: readonly string[] = WAYS[kind], puzzle = kind === 'puzzle';
-  return (
-    <details open className={`group mt-2 rounded-2xl border px-3.5 py-3 ${puzzle ? 'border-[#a06bff]/40 bg-[#f8f3ff] text-[#3d1a80]' : 'border-[#e8a33c]/40 bg-[#fffaf0] text-[#5a3d0c]'}`}>
-      <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[13px] font-black [&::-webkit-details-marker]:hidden">{puzzle ? <PuzzlePiece size={15} /> : <Piece size={13} />}{t(puzzle ? 'wayPuzzleTitle' : 'wayTitle')}<ChevronDown size={15} className="ml-auto transition group-open:rotate-180" /></summary>
-      <dl className="mt-2 grid gap-x-5 gap-y-1.5 text-[11.5px] leading-[17px] sm:grid-cols-2">
-        {ways.map((k) => <div key={k} className="flex gap-2"><dt className="w-[92px] shrink-0 break-keep font-black">{t(`way${k}T`)}</dt><dd className="min-w-0 break-keep font-bold text-black/60">{t(`way${k}`)}</dd></div>)}
-      </dl>
-      <p className="mt-2 break-keep border-t border-black/10 pt-2 text-[10.5px] font-bold leading-[16px] text-black/45">{t(puzzle ? 'wayPuzzleNote' : 'wayNote')}</p>
-    </details>
-  );
-}
-
-/** "1W ×30 · 3W ×5": an all-time row's pieces by week (competition_alltime / black_piece_alltime per_week). */
-export function WeekSplit({ perWeek, label, dark = false }: { perWeek?: Record<string, number>; label: string; dark?: boolean }) {
-  const weeks = Object.entries(perWeek ?? {}).map(([w, n]) => [Number(w), n] as const).filter(([, n]) => n > 0).sort((a, b) => a[0] - b[0]);
-  if (!weeks.length) return null;
-  return (
-    <div className="mt-2 flex flex-wrap items-center gap-1.5 px-1">
-      <span className={`text-[10px] font-black ${dark ? 'text-white/40' : 'text-black/40'}`}>{label}</span>
-      {weeks.map(([w, n]) => (
-        <span key={w} className={`rounded-full px-2 py-0.5 font-mono text-[10.5px] font-black ${dark ? 'bg-white/[0.06] text-white/75 ring-1 ring-white/10' : 'bg-white text-black/65 ring-1 ring-black/10'}`}>{w}W <span className={dark ? 'text-white/35' : 'text-black/35'}>×</span>{n}</span>
-      ))}
-    </div>
-  );
-}
-
-/**
- * 피스 경쟁전: everyone on one board. Each win against the hard AI is one piece, at most 10 a day per game since 7W (5 a week
- * before; the server caps it). Puzzles pay 퍼즐피스 instead (PuzzlePieceBoard.tsx). Most pieces first,
- * a tie goes to whoever got there first. The top three stand on a podium; tap anyone to see their wins by game.
- * The "전체" tab ranks the pieces earned over every week (competition_alltime): spending never lowers it.
+ * 피스 경쟁전 (the 피스 랭킹 tab). This week: the clock, the podium, my own place and what the next one takes, then the list; the
+ * prizes and the rules sit under it. 역대 경쟁전 tells every finished week (PieceHistory) and opens its frozen board.
+ * 누적 ranks the pieces earned over every week (competition_alltime): spending never lowers it.
+ * One win against the hard AI is one piece, at most 10 a day per game since 7W (5 a week before; the server caps it).
+ * Weeks are src/lib/pieceWallet.ts, the same arithmetic as the SQL: a new one every Wednesday 00:00 KST. Most pieces first, a tie
+ * goes to whoever got there first.
  */
 export default function CompetitionBoard() {
-  const t = useTranslations('Records');
-  const champ = useChampName();
-  const { user } = useAuth();
+  const t = useTranslations('PieceRace');
   const now = useNow() || undefined;
   const current = piecePeriodOf(now); // moves on to the next week at its deadline, without a reload
-  const weeks = Array.from({ length: current }, (_, i) => current - i); // newest first: the live week, then the finished ones
-  const [picked, setPicked] = useState<Week | 'all' | null>(null); // null = the running week, 'all' = every week added up
-  const all = picked === 'all';
-  const week = typeof picked === 'number' ? picked : current;
-  const setWeek = (w: Week | 'all') => setPicked(w === current ? null : w);
-  const board: Week | 'all' = all ? 'all' : week;
-  const [loaded, setLoaded] = useState<{ board: Week | 'all'; rows: Row[] } | null>(null);
-  const [open, setOpen] = useState<number | null>(null);
-  const live = !all && pieceWeekLive(week, now);
-  const cap = all ? Infinity : piecePeriodCap(week);
-  const { starts, ends } = piecePeriodBounds(week);
-  const rows = loaded?.board === board ? loaded.rows : null;
-
-  useEffect(() => {
-    let alive = true;
-    const supabase = getSupabase();
-    if (!supabase) { setLoaded({ board, rows: [] }); return; } // eslint-disable-line react-hooks/set-state-in-effect -- no server: show the empty board
-    // The running week is ranked live; a finished one is its frozen board; 'all' adds up what each week earned.
-    const call = board === 'all' ? supabase.rpc('competition_alltime', { p_limit: 50 })
-      : live ? supabase.rpc('competition_ranking', { p_limit: 50 }) : supabase.rpc('competition_final', { p_week: board, p_limit: 50 });
-    call.then(({ data }) => { if (alive) setLoaded({ board, rows: Array.isArray(data) ? (data as Row[]) : [] }); });
-    return () => { alive = false; };
-  }, [user, board, live]);
-
-  const top = rows?.filter((r) => r.rank <= 50) ?? [];
-  const me = rows?.find((r) => r.is_me) ?? null;
-  const podium = [top[1], top[0], top[2]]; // 2nd, 1st, 3rd from left
-  const rest = top.slice(3);
-  const toggle = (rank: number) => setOpen((current) => (current === rank ? null : rank));
-  const openRow = rows?.find((r) => r.rank === open) ?? null;
+  const [view, setView] = useState<View>('now');
+  const [picked, setPicked] = useState<number | null>(null); // a finished week whose board is open
+  const past = view === 'past' && picked !== null && picked < current ? picked : null;
+  const open = (next: View, week: number | null = null) => { setView(next); setPicked(week); };
+  const openWeek = (week: number | null) => { open('past', week); requestAnimationFrame(() => document.getElementById('piece-race')?.scrollIntoView({ block: 'start' })); };
 
   return (
-    <section className="mt-10">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-xl font-black"><Swords size={20} className="text-[#e8a33c]" />{t('competitionTitle')}</h2>
-        <div className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-black/10 bg-[#e9e5dc] p-1 [scrollbar-width:none]" role="tablist" aria-label={t('pieceWeekTabs')}>
-          <button type="button" role="tab" aria-selected={all} onClick={() => { setWeek('all'); setOpen(null); }}
-            className={`flex shrink-0 items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-black transition ${all ? 'bg-[#e8a33c] text-white shadow' : 'text-black/50 hover:text-black'}`}>
-            <Sigma size={11} />{t('pieceWeekAll')}
-          </button>
-          {weeks.map((w) => (
-            <button key={w} type="button" role="tab" aria-selected={!all && week === w} onClick={() => { setWeek(w); setOpen(null); }}
-              className={`flex shrink-0 items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-black transition ${!all && week === w ? 'bg-[#17201e] text-white shadow' : 'text-black/50 hover:text-black'}`}>
-              {!pieceWeekLive(w, now) && <Crown size={11} className={!all && week === w ? 'text-[#ffd36b]' : ''} />}{pieceWeekLive(w, now) ? t('pieceWeekLive', { n: w }) : w === 1 ? t('pieceWeekHall', { n: w }) : t('pieceWeekEnded', { n: w })}
-            </button>
-          ))}
-        </div>
+    <section id="piece-race" className="mt-5 scroll-mt-20">
+      <div role="tablist" aria-label={t('tabs')} className="mb-3 grid grid-cols-3 gap-1 rounded-2xl bg-[#e9e0c8] p-1 sm:mx-auto sm:max-w-md">
+        {([['now', 'tabNow', Swords], ['past', 'tabPast', History], ['all', 'tabAll', Sigma]] as const).map(([id, label, Icon]) => (
+          <button key={id} type="button" role="tab" aria-selected={view === id} data-testid={`race-${id}`} onClick={() => open(id)}
+            className={`flex min-h-10 items-center justify-center gap-1 rounded-xl px-1 text-[13px] font-black transition ${view === id ? 'bg-[#2b1a04] text-[#ffd76a]' : 'text-[#5a3a06]/80 hover:bg-white/60'}`}><Icon size={14} aria-hidden />{t(label)}</button>
+        ))}
       </div>
-      {all ? <>
-        <p className="mt-1 break-keep text-xs leading-5 text-black/45">{t('pieceAllDesc')}</p>
-        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#e8a33c]/40 bg-[#fff6e2] px-3 py-1 text-[11px] font-bold text-[#8a5a12]"><Sigma size={12} />{t('pieceAllRule')}</p>
-      </> : live ? <>
-        <p className="mt-1 break-keep text-xs leading-5 text-black/45">{t('competitionDesc')}</p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-[#17201e] px-3 py-1 text-[11px] font-black text-[#ffe08a]"><CalendarDays size={12} />{t('piecePeriodLive', { start: kstMonthDay(starts), end: kstMonthDay(ends - 1) })}</p>
-          <DeadlineLeft ends={ends} className="rounded-full border border-[#17201e]/25 bg-white px-3 py-1 text-[11px] font-black text-[#c2410c]" />
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-[#e8a33c]/40 bg-[#fff6e2] px-3 py-1 text-[11px] font-bold text-[#8a5a12]"><Piece size={12} />{t('pieceRule')}</p>
-        </div>
-        <PieceWays />
-        <p className="mt-1.5 text-[10px] font-bold text-black/35">{t('rankChangeHint')}</p>
-        <p className="mt-2 flex items-start gap-1.5 break-keep rounded-2xl border border-[#8b5cf6]/25 bg-[#f4efff] px-3 py-2 text-[11px] font-bold leading-4 text-[#4a2a99]"><SageToken size={16} className="mt-px" />{tokensBegun(now) ? t('pieceTokenNote') : t('pieceTokenSoon')}</p>
-        <WeekReward week={week} />
-      </> : <>
-        <p className="mt-1 break-keep text-xs leading-5 text-black/45">{week === 1 ? t('pieceHallDesc1') : t('piecePeriodEnded', { end: kstMonthDay(ends - 1) })}</p>
-        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#8fa3c4]/50 bg-[#eef3fb] px-3 py-1 text-[11px] font-bold text-[#3c4f6e]"><Crown size={12} />{week === 1 ? t('pieceHallCrown') : t('pieceHallCrownWeek', { n: week, name: champ(week, 1) })}</p>
-      </>}
-
-      {rows === null ? (
-        <p className="mt-6 text-sm text-black/40">{t('competitionLoading')}</p>
-      ) : !top.length ? (
-        <p className="mt-6 rounded-[24px] border border-dashed border-black/15 p-6 text-center text-sm text-black/45">{all ? t('pieceAllEmpty') : t('competitionEmpty')}</p>
-      ) : (
-        <>
-          {/* Podium: 2nd · 1st · 3rd, the blocks stepping up to the middle. */}
-          <div className="mt-6 grid grid-cols-3 items-end gap-2 sm:gap-4">
-            {podium.map((row, i) => {
-              const place = [2, 1, 3][i];
-              const block = place === 1 ? 'h-28 sm:h-36 bg-gradient-to-b from-[#ffd45c] to-[#e8a33c]' : place === 2 ? 'h-20 sm:h-28 bg-gradient-to-b from-[#e7e9ee] to-[#b9bec8]' : 'h-14 sm:h-20 bg-gradient-to-b from-[#f0c39a] to-[#c98a55]';
-              if (!row) return <div key={place} />;
-              return (
-                <button key={place} type="button" onClick={() => toggle(row.rank)} aria-expanded={open === row.rank} className="group flex min-w-0 flex-col items-center text-center">
-                  <span className="mb-1 text-2xl sm:text-3xl">{['🥇', '🥈', '🥉'][place - 1]}</span>
-                  <span className={`rounded-full ${place === 1 ? 'drop-shadow-[0_0_14px_rgba(255,196,60,.7)]' : ''} ${row.is_me ? 'ring-2 ring-[#ff6b4a] ring-offset-2' : ''}`}><Stone name={row.nickname} icon={all ? undefined : `w${week}-${place}`} size={place === 1 ? 64 : 50} /></span>
-                  <span className="mt-1.5 w-full truncate px-1 text-xs font-black sm:text-sm">{row.nickname}</span>
-                  <PieceCount n={row.pieces} size={13} className="mt-0.5 text-sm sm:text-base" />
-                  {live && <RankChange row={row} className="mt-1" />}
-                  <span className={`mt-2 flex w-full items-start justify-center rounded-t-2xl pt-2 font-black text-white/90 shadow-[inset_0_2px_0_rgba(255,255,255,.4)] transition group-hover:brightness-105 ${block}`}><span className="text-3xl sm:text-4xl" style={{ textShadow: '0 2px 0 rgba(0,0,0,.18)' }}>{place}</span></span>
-                </button>
-              );
-            })}
-          </div>
-          {openRow && openRow.rank <= 3 && (
-            <div className="mt-3 rounded-[20px] border border-black/10 bg-[#f9f7f1] p-3">
-              <p className="mb-2 px-1 text-[11px] font-bold text-black/45">{t('piecesOf', { name: openRow.nickname, n: openRow.pieces })}</p>
-              <GameWins row={openRow} cap={cap} />
-              {all && <WeekSplit perWeek={openRow.per_week} label={t('pieceAllWeeks')} />}
-            </div>
-          )}
-
-          {rest.length > 0 && (
-            <ol className="mt-5 space-y-1.5">
-              {rest.map((row) => <RankRow key={row.rank} row={row} open={open === row.rank} onToggle={() => toggle(row.rank)} live={live} cap={cap} />)}
-            </ol>
-          )}
-          {me && me.rank > 50 && (
-            <ol className="mt-4 border-t border-dashed border-black/15 pt-4"><RankRow row={me} open={open === me.rank} onToggle={() => toggle(me.rank)} live={live} cap={cap} /></ol>
-          )}
-          {user && !me && live && <p className="mt-4 text-center text-xs text-black/45">{t('competitionNotYet')}</p>}
-        </>
-      )}
+      {view === 'past' && past === null ? <PieceHistory onOpenWeek={openWeek} />
+        : <Board key={past ?? view} board={view === 'all' ? 'all' : past ?? current} live={view === 'now'} last={current - 1} onWeek={openWeek} />}
     </section>
   );
 }
 
-/** What this week's top three will keep for good: the week's champion stones, shown ahead of time (the podium wears them too). */
-function WeekReward({ week }: { week: number }) {
-  const t = useTranslations('Records');
-  const champ = useChampName();
-  const order = [2, 1, 3] as const;
+/** One ranking: the running week, a finished one (its frozen board) or 'all'. */
+function Board({ board, live, last, onWeek }: { board: number | 'all'; live: boolean; last: number; onWeek: (week: number | null) => void }) {
+  const t = useTranslations('PieceRace');
+  const tr = useTranslations('Records');
+  const { user } = useAuth();
+  const [loaded, setLoaded] = useState<{ board: number | 'all'; rows: Row[] } | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
+  const [more, setMore] = useState(false);
+  const all = board === 'all', week = all ? 0 : board;
+  const rows = loaded?.board === board ? loaded.rows : null;
+  useEffect(() => {
+    let alive = true;
+    const supabase = getSupabase();
+    if (!supabase) { setLoaded({ board, rows: [] }); return; } // eslint-disable-line react-hooks/set-state-in-effect -- no server: show the empty board
+    const call = board === 'all' ? supabase.rpc('competition_alltime', { p_limit: LIMIT })
+      : live ? supabase.rpc('competition_ranking', { p_limit: LIMIT }) : supabase.rpc('competition_final', { p_week: board, p_limit: LIMIT });
+    call.then(({ data }) => { if (alive) setLoaded({ board, rows: Array.isArray(data) ? (data as Row[]) : [] }); });
+    return () => { alive = false; };
+  }, [user, board, live]);
+
+  const top = rows?.filter((r) => r.rank <= LIMIT) ?? [];
+  const me = rows?.find((r) => r.is_me) ?? null;
+  const cap = all ? Infinity : piecePeriodCap(week);
+  const { starts, ends } = piecePeriodBounds(week);
+  const to = kstMonthDay(ends - 1);
+  const toggle = (rank: number) => setOpen((now) => (now === rank ? null : rank));
+  const opened = open !== null && open <= 3 ? top.find((r) => r.rank === open) : undefined;
+  const rest = top.filter((r) => r.rank > 3), shown = more ? rest : rest.filter((r) => r.rank <= FIRST);
+  const row = (r: Row) => <RankRow key={r.rank} row={r} open={open === r.rank} onToggle={() => toggle(r.rank)} live={live} cap={cap} />;
+
   return (
-    <div className="relative mt-4 overflow-hidden rounded-[22px] border border-[#8ec5ff]/40 bg-gradient-to-br from-[#0f1a2e] via-[#16213a] to-[#10291f] p-4 text-white sm:p-5">
-      <div className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-[#c9a2ff]/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-16 -left-10 h-44 w-44 rounded-full bg-[#7ff0b6]/15 blur-3xl" />
-      <div className="relative grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_260px]">
-        <div className="min-w-0">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ff9ad5] via-[#ffe680] to-[#8ec5ff] px-2.5 py-1 text-[10px] font-black tracking-[0.12em] text-[#1a1430]"><Crown size={11} />{t('rewardBadge', { n: week })}</span>
-          <h3 className="mt-2 break-keep text-lg font-black leading-tight sm:text-xl">{t('rewardTitle', { n: week })}</h3>
-          <p className="mt-1.5 break-keep text-xs leading-5 text-white/60">{t('rewardDesc', { n: week })}</p>
+    <>
+      <GoldPanel>
+        <div className="px-3 pt-4 text-center sm:px-6">
+          {!all && !live && <button type="button" onClick={() => onWeek(null)} className="mb-1 inline-flex min-h-9 items-center gap-0.5 rounded-full bg-white/55 pl-2 pr-3.5 text-[12.5px] font-black hover:bg-white/80"><ChevronLeft size={15} />{t('backToPast')}</button>}
+          <div className="flex items-center justify-center gap-3">
+            {!all && !live && <Step label={t('prevWeek')} off={week <= 1} onClick={() => onWeek(week - 1)}><ChevronLeft size={20} /></Step>}
+            <h2 className="min-w-0">
+              <span className="block text-[12.5px] font-black text-[#7a5210]">{live || all ? t('eyebrow') : t('final')}</span>
+              <span className={`block font-black leading-none tracking-[-0.05em] ${all ? 'mt-1 text-[30px] sm:text-[36px]' : 'text-[46px] sm:text-[58px]'}`}>{all ? t('allTitle') : t('weekTitle', { n: week })}</span>
+            </h2>
+            {!all && !live && <Step label={t('nextWeek')} off={week >= last} onClick={() => onWeek(week + 1)}><ChevronRight size={20} /></Step>}
+          </div>
+          <p className="mx-auto mt-1.5 max-w-md break-keep text-[12.5px] font-bold leading-5 text-[#5a3a06]">{all ? t('allDesc') : Number.isFinite(starts) ? t('dates', { from: kstMonthDay(starts), to }) : t('datesFirst', { to })}</p>
+          {live && <RaceClock ends={ends} />}
         </div>
-        <div className="grid grid-cols-3 items-end gap-2">
-          {order.map((place) => (
-            <div key={place} className="flex flex-col items-center text-center">
-              <Stone name={champ(week, place)} size={place === 1 ? 62 : 48} champion={{ week, place }} />
-              <span className="mt-1.5 text-[11px] font-black">{t('rewardPlace', { n: place })}</span>
-              <span className="text-[10px] font-bold text-white/55">{champ(week, place)}</span>
+
+        {rows === null ? <p className="px-4 pb-10 pt-9 text-center text-sm font-bold text-[#5a3a06]">{tr('competitionLoading')}</p>
+          : !top.length ? <p className="break-keep px-5 pb-10 pt-9 text-center text-sm font-bold leading-6 text-[#5a3a06]">{all ? tr('pieceAllEmpty') : tr('competitionEmpty')}</p>
+          : (
+            <ol className="mx-auto mt-5 grid max-w-xl grid-cols-3 items-end gap-1.5 px-3 sm:gap-3 sm:px-8">
+              {([2, 1, 3] as const).map((place) => {
+                const r = top.find((x) => x.rank === place);
+                if (!r) return <li key={place} aria-hidden />;
+                const pillar = place === 1 ? 'h-[126px] sm:h-[150px] from-[#fffdf2] to-[#ffe7a0]' : place === 2 ? 'h-[107px] sm:h-[124px] from-[#ffffff] to-[#d5dbe6]' : 'h-[92px] sm:h-[106px] from-[#ffeedd] to-[#e6ad7d]';
+                return (
+                  <li key={place} style={{ order: { 2: 0, 1: 1, 3: 2 }[place] }} className="min-w-0">
+                    <button type="button" onClick={() => toggle(r.rank)} aria-expanded={open === r.rank} className="flex w-full min-w-0 flex-col items-center text-center">
+                      <Stone name={r.nickname} icon={all ? undefined : `w${week}-${place}`} size={place === 1 ? 88 : 64} />
+                      <b className="mt-2 flex w-full items-center justify-center gap-1 px-0.5 text-[13.5px] font-black tracking-[-0.03em] sm:text-[16px]"><span className="min-w-0 truncate">{r.nickname}</span>{r.is_me && <span className="shrink-0 rounded-full bg-[#c22f12] px-1.5 py-0.5 text-[9px] leading-3 text-white">{tr('me')}</span>}</b>
+                      <span className={`mt-1.5 flex w-full flex-col items-center rounded-t-[14px] bg-gradient-to-b pt-2 shadow-[inset_0_2px_0_#fff] ${pillar}`}>
+                        <span className="text-[25px] font-black leading-none sm:text-[31px]">{place}</span>
+                        <PieceCount n={r.pieces} size={12} className="mt-1.5 text-[15px] sm:text-[17px]" />
+                        {live && <RankChange row={r} className="mt-1.5" />}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+
+        <div className="border-t-4 border-[#2b1a04] bg-[#fffaf0] p-3 text-[#17201e] sm:p-5">
+          {opened && (
+            <div className="mb-3 rounded-[20px] border border-black/10 bg-[#f6efdf] p-3">
+              <p className="mb-2 px-1 text-[12px] font-bold text-black/65">{tr('piecesOf', { name: opened.nickname, n: opened.pieces })}</p>
+              <GameWins row={opened} cap={cap} />
+              {all && <WeekSplit perWeek={opened.per_week} label={tr('pieceAllWeeks')} />}
             </div>
-          ))}
+          )}
+          {rows !== null && <MyPlace rows={rows} me={me} live={live} signedIn={!!user} />}
+          {shown.length > 0 && <ol className="space-y-1.5">{shown.map(row)}</ol>}
+          {rest.length > shown.length && <button type="button" onClick={() => setMore(true)} className="mt-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl border border-[#c98a1c]/45 bg-white text-[13px] font-black text-[#6b4406] hover:bg-[#fff6dc]">{t('more')}<ChevronDown size={15} /></button>}
+          {me && me.rank > (more ? LIMIT : FIRST) && !shown.includes(me) && <ol className="mt-3 border-t border-dashed border-black/20 pt-3">{row(me)}</ol>}
         </div>
+      </GoldPanel>
+      {live && <><WeekReward week={week} /><Rules /><PieceWays open={false} /></>}
+    </>
+  );
+}
+
+function Step({ label, off, onClick, children }: { label: string; off: boolean; onClick: () => void; children: ReactNode }) {
+  return <button type="button" aria-label={label} disabled={off} onClick={onClick} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/60 hover:bg-white disabled:opacity-30">{children}</button>;
+}
+
+/** My own place, and how many pieces the next one takes. On a tie whoever got there first is ahead, so passing takes one more. */
+function MyPlace({ rows, me, live, signedIn }: { rows: Row[]; me: Row | null; live: boolean; signedIn: boolean }) {
+  const t = useTranslations('PieceRace');
+  if (!me) return live ? <p className="mb-3 break-keep rounded-2xl bg-[#f6ecd2] px-4 py-3 text-center text-[12.5px] font-bold leading-5 text-[#5a3a06]">{t(signedIn ? 'notYet' : 'signIn')}</p> : null;
+  const above = rows.find((r) => r.rank === me.rank - 1), edge = rows.find((r) => r.rank === LIMIT), second = rows.find((r) => r.rank === 2);
+  const goal = !live ? null
+    : me.rank === 1 ? (!second ? t('alone') : me.pieces > second.pieces ? t('leading', { n: me.pieces - second.pieces }) : t('leadingTie'))
+    : above ? t('toNext', { n: above.pieces - me.pieces + 1, r: above.rank })
+    : edge ? t('toList', { n: edge.pieces - me.pieces + 1 }) : null;
+  const target = me.rank === 1 ? null : above ?? edge;
+  return (
+    <div data-testid="my-place" className="mb-3 rounded-2xl bg-[#2b1a04] px-4 py-3 text-white">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[12px] font-bold text-white/75">{t('myRank')}<b className="ml-2 text-[21px] font-black leading-none text-[#ffd76a]">{t('rankN', { n: me.rank })}</b></p>
+        <PieceCount n={me.pieces} size={13} className="text-[17px] [&>span]:text-white/50" />
       </div>
+      {goal && <p className="mt-1.5 break-keep text-[13.5px] font-black">{goal}</p>}
+      {live && target && <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/15"><span className="block h-full rounded-full bg-[#ffd76a]" style={{ width: `${Math.min(100, Math.round((me.pieces / (target.pieces + 1)) * 100))}%` }} /></span>}
     </div>
+  );
+}
+
+/** What this week's top three keep for good; the podium wears them already. */
+function WeekReward({ week }: { week: number }) {
+  const t = useTranslations('PieceRace');
+  const champ = useChampName();
+  return (
+    <div className="mt-3 rounded-[22px] border border-[#dcb45a]/60 bg-white p-4 sm:grid sm:grid-cols-[minmax(0,1fr)_320px] sm:items-center sm:gap-6 sm:p-5">
+      <div>
+        <h3 className="break-keep text-[16px] font-black tracking-[-0.02em]">{t('rewardTitle', { n: week })}</h3>
+        <p className="mt-1 break-keep text-[12.5px] font-medium leading-5 text-black/65">{t('rewardDesc')}</p>
+      </div>
+      <ol className="mt-4 grid grid-cols-3 items-end sm:mt-0">
+        {([2, 1, 3] as const).map((place) => (
+          <li key={place} style={{ order: { 2: 0, 1: 1, 3: 2 }[place] }} className="flex flex-col items-center text-center">
+            <Stone name={champ(week, place)} size={place === 1 ? 84 : 66} champion={{ week, place }} />
+            <span className="mt-1.5 text-[12.5px] font-black">{t('rankN', { n: place })} · {champ(week, place)}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Rules() {
+  const t = useTranslations('PieceRace');
+  const tr = useTranslations('Records');
+  return (
+    <details className="group mt-2 rounded-2xl border border-black/10 bg-white px-3.5 py-3 text-[#17201e]">
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[13px] font-black [&::-webkit-details-marker]:hidden"><ScrollText size={15} />{t('rules')}<ChevronDown size={15} className="ml-auto transition group-open:rotate-180" /></summary>
+      <ul className="mt-2 list-disc space-y-1 break-keep pl-4 text-[12.5px] font-medium leading-5 text-black/70">{(['rule1', 'rule2', 'rule3', 'rule4'] as const).map((k) => <li key={k}>{t(k)}</li>)}</ul>
+      <p className="mt-2 flex items-start gap-1.5 break-keep border-t border-black/10 pt-2 text-[12px] font-bold leading-[18px] text-[#4a2a99]"><SageToken size={16} className="mt-px" />{tr('pieceTokenNote')}</p>
+    </details>
   );
 }
 
 function RankRow({ row, open, onToggle, live, cap }: { row: Row; open: boolean; onToggle: () => void; live: boolean; cap: number }) {
   const t = useTranslations('Records');
   return (
-    <li className={`overflow-hidden rounded-2xl border ${row.is_me ? 'border-[#ff6b4a]/50 bg-[#fff0eb]' : 'border-black/10 bg-[#f9f7f1]'}`}>
-      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-white/60">
-        <span className="flex w-8 shrink-0 flex-col items-center gap-0.5"><span className="font-mono text-sm font-black leading-none text-black/45">{row.rank}</span>{live && <RankChange row={row} />}</span>
-        <Stone name={row.nickname} pieceRank={row.rank} size={30} />
-        <span className="min-w-0 flex-1 truncate text-sm font-extrabold">{row.nickname}<RegionTag name={row.nickname} light className="ml-1.5" />{row.is_me && <span className="ml-1.5 rounded-full bg-[#ff6b4a] px-1.5 py-0.5 text-[9px] font-black text-white">{t('me')}</span>}</span>
-        <PieceCount n={row.pieces} size={13} className="text-sm" />
+    <li className={`overflow-hidden rounded-2xl border ${row.is_me ? 'border-[#ff6b4a]/50 bg-[#fff0eb]' : 'border-black/10 bg-white'}`}>
+      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left hover:bg-[#fff6dc]">
+        <span className="flex w-8 shrink-0 flex-col items-center gap-0.5"><span className="font-mono text-sm font-black leading-none text-black/60">{row.rank}</span>{live && <RankChange row={row} />}</span>
+        <Stone name={row.nickname} pieceRank={row.rank} size={32} />
+        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-extrabold"><span className="min-w-0 truncate">{row.nickname}</span><RegionTag name={row.nickname} light className="shrink-0" />{row.is_me && <span className="shrink-0 max-[379px]:sr-only rounded-full bg-[#ff6b4a] px-1.5 py-0.5 text-[9px] font-black text-white">{t('me')}</span>}</span>
+        <PieceCount n={row.pieces} size={12} className="text-[15px]" />
         <ChevronDown size={15} className={`shrink-0 text-black/35 transition ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && <div className="border-t border-black/5 p-2.5"><GameWins row={row} cap={cap} /><WeekSplit perWeek={row.per_week} label={t('pieceAllWeeks')} /></div>}
+      {open && <div className="border-t border-black/5 bg-[#f6efdf] p-2.5"><GameWins row={row} cap={cap} /><WeekSplit perWeek={row.per_week} label={t('pieceAllWeeks')} /></div>}
     </li>
   );
 }

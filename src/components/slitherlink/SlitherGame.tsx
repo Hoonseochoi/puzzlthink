@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Check, ChevronDown, ChevronRight, Map as MapIcon, Crown, Eraser, Flag, History, Infinity as InfinityIcon, Lightbulb, Loader2, PenLine, Play, RefreshCw, RotateCcw, SkipForward, Undo2, Swords, Timer, Trash2, Trophy, X } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
-import { Piece } from '@/components/CompetitionBoard';
+import { Piece } from '@/components/Piece';
 import { SageToken } from '@/components/SageToken';
 import BugReport from '@/components/BugReport';
 import FlagNotice, { type FlagReason } from '@/components/FlagNotice';
