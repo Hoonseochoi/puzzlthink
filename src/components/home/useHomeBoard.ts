@@ -19,6 +19,8 @@ export type HomeBoard = {
   oxOpen?: boolean;
   /** Who holds a chart game's #1 (stats id → nickname and their profile icon); absent on an older database. */
   tops?: Record<string, { name: string; stone: string | null }>;
+  /** 누적 종합 랭킹's first three (nickname and their profile icon); absent on an older database. */
+  total?: { name: string; stone: string | null }[];
   /** Today's own clears; null for a guest. */
   me: {
     cube: { ms: number | null; left: number } | null;

@@ -21,6 +21,7 @@ import AdBand from './AdBand';
 import SideStickyAd from './SideStickyAd';
 import CompetitionBoard from './CompetitionBoard';
 import BlackPieceBoard from './hell/BlackPieceBoard';
+import TotalPieceBoard from './TotalPieceBoard';
 import { hellLabel } from '@/lib/hell';
 import PushSettingsLink from './push/PushSettingsLink';
 import { byGameOrder } from './recordOrder';
@@ -103,16 +104,16 @@ export default function RecordsClient() {
   const [saved, setSaved] = useState(false);
   const [nameTaken, setNameTaken] = useState(false);
   const [nameRefused, setNameRefused] = useState(false);
-  const [recordView, setRecordView] = useState<'ai' | 'open' | 'challenge' | 'competition' | 'black-piece'>('ai');
+  const [recordView, setRecordView] = useState<'ai' | 'open' | 'challenge' | 'competition' | 'black-piece' | 'total'>('ai');
   const [certs, setCerts] = useState<{ id: string; game: GameId; clear_no: number }[]>([]);
   const [hellCerts, setHellCerts] = useState<{ id: string; game: GameId; clear_no: number }[]>([]);
   const locale = useLocale();
 
-  // Links can open a tab directly (#competition = 피스 경쟁전, #black-piece = 블랙피스 경쟁전).
+  // Links can open a tab directly (#competition = 피스 경쟁전, #black-piece = 블랙피스 경쟁전, #total = 누적 종합 랭킹).
   useEffect(() => {
     const tab = window.location.hash.slice(1);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the hash is only readable in the browser
-    if (tab === 'competition' || tab === 'black-piece' || tab === 'open' || tab === 'challenge') setRecordView(tab);
+    if (tab === 'competition' || tab === 'black-piece' || tab === 'total' || tab === 'open' || tab === 'challenge') setRecordView(tab);
   }, []);
   useEffect(() => { fetchHallOfFame().then(({ entries, error }) => { setHall(entries); if (error) setLoadError(error); }); }, []);
   useEffect(() => {
@@ -276,13 +277,15 @@ export default function RecordsClient() {
         <MatchRecords />
 
         <span id="black-piece" className="block scroll-mt-24" aria-hidden />
+        <span id="total" className="block scroll-mt-24" aria-hidden />
         <div id="competition" className="mt-10 scroll-mt-24 rounded-[22px] border border-black/10 bg-[#e9e5dc] p-1.5" role="tablist" aria-label={t('recordTabsLabel')}>
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-6">
             <button type="button" role="tab" aria-selected={recordView === 'ai'} onClick={() => setRecordView('ai')} className={`flex items-center justify-center gap-2 rounded-[16px] px-4 py-3 text-sm font-black transition ${recordView === 'ai' ? 'bg-[#17201e] text-white shadow-sm' : 'text-black/50 hover:bg-white/60'}`}><Bot size={16} />{t('aiTab')}</button>
             <button type="button" role="tab" aria-selected={recordView === 'open'} onClick={() => setRecordView('open')} className={`flex items-center justify-center gap-2 rounded-[16px] px-4 py-3 text-sm font-black transition ${recordView === 'open' ? 'bg-[#ff4d5e] text-white shadow-sm' : 'text-black/50 hover:bg-white/60'}`}><DoorOpen size={16} />{t('openTab')}</button>
             <button type="button" role="tab" aria-selected={recordView === 'challenge'} onClick={() => setRecordView('challenge')} className={`flex items-center justify-center gap-2 rounded-[16px] px-4 py-3 text-sm font-black transition ${recordView === 'challenge' ? 'bg-[#8f7cff] text-white shadow-sm' : 'text-black/50 hover:bg-white/60'}`}><Flame size={16} />{t('challengeTab')}</button>
             <button type="button" role="tab" aria-selected={recordView === 'competition'} onClick={() => setRecordView('competition')} className={`flex items-center justify-center gap-2 rounded-[16px] px-4 py-3 text-sm font-black transition ${recordView === 'competition' ? 'bg-[#e8a33c] text-white shadow-sm' : 'text-black/50 hover:bg-white/60'}`}><Swords size={16} />{t('competitionTab')}</button>
-            <button type="button" role="tab" aria-selected={recordView === 'black-piece'} onClick={() => setRecordView('black-piece')} className={`col-span-2 flex items-center justify-center gap-2 rounded-[16px] px-4 py-3 text-sm font-black transition sm:col-span-1 ${recordView === 'black-piece' ? 'bg-[#07060a] text-[#ff3355] shadow-[0_0_16px_rgba(255,51,85,.45)] ring-1 ring-[#ff3355]/60' : 'text-black/50 hover:bg-white/60'}`}><Skull size={16} />{t('blackPieceTab')}</button>
+            <button type="button" role="tab" aria-selected={recordView === 'black-piece'} onClick={() => setRecordView('black-piece')} className={`flex items-center justify-center gap-2 rounded-[16px] px-4 py-3 text-sm font-black transition ${recordView === 'black-piece' ? 'bg-[#07060a] text-[#ff3355] shadow-[0_0_16px_rgba(255,51,85,.45)] ring-1 ring-[#ff3355]/60' : 'text-black/50 hover:bg-white/60'}`}><Skull size={16} />{t('blackPieceTab')}</button>
+            <button type="button" role="tab" aria-selected={recordView === 'total'} onClick={() => setRecordView('total')} className={`flex items-center justify-center gap-2 rounded-[16px] px-4 py-3 text-sm font-black transition ${recordView === 'total' ? 'bg-[#241a0d] text-[#ffd36b] shadow-sm ring-1 ring-[#e8c77a]/60' : 'text-black/50 hover:bg-white/60'}`}><Crown size={16} />{t('totalTab')}</button>
           </div>
         </div>
 
@@ -328,6 +331,8 @@ export default function RecordsClient() {
           <CompetitionBoard />
         ) : recordView === 'black-piece' ? (
           <BlackPieceBoard />
+        ) : recordView === 'total' ? (
+          <TotalPieceBoard />
         ) : recordView === 'challenge' ? (
           <ChallengeRecords results={results} signedIn={!!user} />
         ) : (

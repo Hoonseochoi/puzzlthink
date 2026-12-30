@@ -45,6 +45,7 @@ import HomeHero from './HomeHero';
 import HomeNow, { useRooms } from './HomeNow';
 import HomeProof from './HomeProof';
 import HomeSeasonSlot from './HomeSeasonSlot';
+import HomeTotalPodium from './HomeTotalPodium';
 import HomeUpdates from './HomeUpdates';
 import StageBanner from './StageBanner';
 import { ChartTile, GameArt, GameTile, MORE, PAD, SectionHead, Shelf } from './HomeTiles';
@@ -194,9 +195,12 @@ export default function HomeToday({ shows, lab }: { shows: ShowCounts; lab: LabP
         <div className="contents lg:col-start-1 lg:row-start-1 lg:block lg:min-w-0">
           {/* today */}
           <section className="pt-3 lg:pt-6">
-            <div className={PAD}>
-              <DateLine />
-              <h1 className="mb-3 mt-0.5 break-keep text-[27px] font-black leading-[1.18] tracking-[-0.06em] lg:mb-4 lg:text-[34px]">{t('h1')}</h1>
+            <div className={`flex items-end justify-between gap-2 ${PAD}`}>
+              <div className="min-w-0 pb-3 lg:pb-4">
+                <DateLine />
+                <h1 className={`mt-0.5 break-keep font-black leading-[1.18] tracking-[-0.06em] lg:text-[34px] ${lang === 'en' ? 'text-[22px]' : 'text-[27px]'}`}>{t('h1')}</h1>
+              </div>
+              <HomeTotalPodium rows={board?.total} />
             </div>
             <HomeHero races={races} glance={glance ?? null} region={region} />
             <div className={`mt-2.5 lg:mt-3 lg:pr-[260px] ${PAD}`}><HomeProof live={rooms.live} /></div>
