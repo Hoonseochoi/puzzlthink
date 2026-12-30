@@ -169,11 +169,11 @@ export default function BlindGomokuGame() {
 
           {phase !== 'finished' && moves.length === 0 && (
             <div className="mx-auto mt-3 w-full max-w-[700px]">
-              <div className="flex items-baseline justify-between gap-3 px-0.5"><p className={PANEL_TITLE}>{t('difficulty')}</p><span className={`text-right text-[11px] font-bold ${difficulty === 'hell' ? 'text-[#ff8ea0]' : 'text-white/50'}`}>{t(`memory.${difficulty}`)}</span></div>
+              <div className="flex items-baseline justify-between gap-3 px-0.5"><p className={PANEL_TITLE}>{t('difficulty')}</p><span className={`text-right text-[11px] font-bold ${difficulty === 'hell' ? 'text-[#ffc48a]' : 'text-white/50'}`}>{t(`memory.${difficulty}`)}</span></div>
               <div className="mt-2 grid grid-cols-[1fr_1fr_1fr_1.5fr] gap-1.5">
                 {LEVELS.map((level) => <button key={level} type="button" aria-pressed={difficulty === level} onClick={() => setDifficulty(level)}
                   className={`h-[46px] whitespace-nowrap rounded-[10px] px-1 text-[13px] font-black transition active:translate-y-px ${level === 'hell'
-                    ? difficulty === level ? 'bg-[#e23b57] text-white' : 'border border-[#ff5c7a]/35 bg-[#ff2d55]/[.06] text-[#ff8ea0]'
+                    ? difficulty === level ? 'hx-btn' : 'bg-[#1a1028] text-[#ffc48a] ring-1 ring-inset ring-[#ff7a4a]/45'
                     : difficulty === level ? 'bg-[#ffd166] text-[#17120a]' : 'border border-white/12 bg-white/[.04] text-white/60 hover:text-white'}`}>{t(`difficultyLevels.${level}`)}</button>)}
               </div>
             </div>
