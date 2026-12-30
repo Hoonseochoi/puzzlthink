@@ -376,6 +376,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 스너그', en: 'Puzzle Snug' },
     items: [
       {
+        date: '12/30', icon: Wrench,
+        ko: { title: '조각이 손에 붙어서 안 놓이던 오류를 고쳤어요', desc: '마우스로 조각을 끄는 중에 오른쪽 클릭으로 뒤집으면 조각이 붙어 버리던 오류예요. 이제 들고 있는 조각이 그 자리에서 뒤집혀요. 위아래로 튕겨서 뒤집는 동작도 더 잘 알아들어요.' },
+        en: { title: 'Fixed: a piece could get stuck to the pointer', desc: 'Right-clicking to flip a piece while dragging it left the piece stuck. It now flips in your hand, and you can drop it as usual. Flicking a piece up or down to flip it is also picked up more reliably.' },
+      },
+      {
         date: '12/27', icon: Lightbulb,
         ko: { title: '공략에 「어디부터 채우나」와 방 칸수 조합표가 생겼어요', desc: '어느 칸부터 손대면 헤매는 양이 열 배 줄어드는지 실제로 재서 비교했어요. 방이 몇 칸일 때 어떤 조각 조합이 들어갈 수 있는지, 조각마다 놓을 자리가 몇 곳인지도 표로 넣었고요. 챌린지 로비 맨 위에서 바로 열어 볼 수 있어요.' },
         en: { title: 'The guide now covers where to start, and which combinations fit', desc: 'We measured how much less you flounder when you pick the right cell first — about tenfold. The guide also adds a table of the piece combinations that fit each room size, and how many spots each piece has. A link at the top of the challenge lobby opens it.' },

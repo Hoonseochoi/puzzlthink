@@ -4,8 +4,8 @@
 //   touch — drag to move; a tap turns the piece a quarter clockwise around the ball you touched; a quick flick up or
 //           down on a piece mirrors it (top↔bottom; left↔right when that would look the same); while dragging, a tap
 //           with a second finger turns the piece in your hand.
-//   mouse — drag; wheel turns (down clockwise, up back); right-click mirrors; R / F while dragging or pointing at a
-//           piece. A focused piece also takes R / F, and Escape sends it back to the tray.
+//   mouse — drag; wheel turns (down clockwise, up back); right-click mirrors (the piece in hand too); R / F while
+//           dragging or pointing at a piece. A focused piece also takes R / F, and Escape sends it back to the tray.
 // A drop near a spot where the piece fits snaps to the nearest such spot; anywhere else sends it back to the tray.
 // Every change on the board is logged as a step (src/lib/snug.ts Step) for the server's replay.
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
@@ -205,8 +205,13 @@ export default function SnugPlay({ board, pieces, answer, easy = false, locked =
     ghostRef.current = g; setGhost(g);
   };
 
+  /** Lets go of whatever is in hand; the piece stays where it was before the drag. */
+  const dropDrag = () => { dragRef.current = null; setG(null); setDrag(null); };
+
   const onDown = (e: React.PointerEvent<HTMLDivElement>, p: Letter, from: 'tray' | 'board', unit: number) => {
-    if (!live || e.button !== 0 || dragRef.current) return;
+    if (!live || e.button !== 0) return;
+    // a first finger, or the same mouse, going down again means the drag before it ended without telling us
+    if (dragRef.current) { if (!e.isPrimary) return; dropDrag(); }
     e.preventDefault();
     const rect = e.currentTarget.getBoundingClientRect();
     const s = psRef.current[p];
@@ -219,8 +224,10 @@ export default function SnugPlay({ board, pieces, answer, easy = false, locked =
       samples: [{ x: e.clientX, y: e.clientY, t: clockNow() }], lift: touch ? cellRef.current * 0.85 : 0,
     };
   };
-  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+  const onMove = (e: PointerEvent) => {
     const d = dragRef.current; if (!d || e.pointerId !== d.id) return;
+    // the left button is up already (another one is still down, or the release never reached the page)
+    if (!d.touch && !(e.buttons & 1)) { finish(e); return; }
     const now = clockNow();
     d.samples.push({ x: e.clientX, y: e.clientY, t: now });
     if (d.samples.length > 8) d.samples.shift();
@@ -233,7 +240,7 @@ export default function SnugPlay({ board, pieces, answer, easy = false, locked =
     floatAt(d, e.clientX, e.clientY);
     setG(target(d, e.clientX, e.clientY));
   };
-  const finish = (e: React.PointerEvent<HTMLDivElement>, cancel = false) => {
+  const finish = (e: PointerEvent, cancel = false) => {
     const d = dragRef.current; if (!d || e.pointerId !== d.id) return;
     dragRef.current = null;
     const dt = clockNow() - d.t0, dx = e.clientX - d.x0, dy = e.clientY - d.y0;
@@ -250,7 +257,12 @@ export default function SnugPlay({ board, pieces, answer, easy = false, locked =
     const c = cellRef.current;
     let vmax = 0;
     for (let i = 1; i < d.samples.length; i++) { const a = d.samples[i - 1], z = d.samples[i]; vmax = Math.max(vmax, Math.abs(z.y - a.y) / Math.max(1, z.t - a.t)); }
-    if (dt <= 320 && Math.abs(dy) >= 18 && Math.abs(dy) >= 1.6 * Math.abs(dx) && Math.abs(dy) <= 2.6 * c && vmax >= 0.35) {
+    // … and so does a longer or slower one that was still moving fast when it was let go, away from any spot it fits
+    const end = d.samples[d.samples.length - 1], from = d.samples.find((q) => end.t - q.t <= 80) ?? end;
+    const vend = clockNow() - end.t <= 60 && end.t > from.t ? Math.abs(end.y - from.y) / (end.t - from.t) : 0;
+    const upright = Math.abs(dy) >= 1.6 * Math.abs(dx);
+    if (upright && ((dt <= 320 && Math.abs(dy) >= 18 && Math.abs(dy) <= 2.6 * c && vmax >= 0.35)
+      || (!g && dt <= 480 && Math.abs(dy) >= 14 && Math.abs(dy) <= 4 * c && vend >= 0.5))) {
       turn(d.p, 'flip', d.grab);
       return;
     }
@@ -288,6 +300,36 @@ export default function SnugPlay({ board, pieces, answer, easy = false, locked =
     setAnim((a) => ({ ...a, [d.p + '*']: { kind: how === 'flip' ? 'flipV' : how === 'cw' ? 'spin' : 'spinBack', ox: r.pivot[1] + 0.5, oy: r.pivot[0] + 0.5, k: animK.current } }));
     return r;
   };
+  // The drag is followed on the window, not on the piece: a piece that leaves the board in the middle of a drag takes
+  // its own listeners with it, and the release would never be heard (the piece stuck to the pointer).
+  useEffect(() => {
+    const cancel = (e: PointerEvent) => finish(e, true);
+    const up = (e: PointerEvent) => finish(e);
+    // right-click (or control-click) with a piece in hand mirrors that piece, wherever the pointer is
+    const menu = (e: MouseEvent) => {
+      const d = dragRef.current; if (!d) return;
+      e.preventDefault();
+      if (d.touch) return;
+      e.stopPropagation();
+      if (d.moved) turnInHand('flip');
+      else { dropDrag(); turn(d.p, 'flip', d.grab); }
+    };
+    const blur = () => { if (dragRef.current) dropDrag(); };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', cancel);
+    window.addEventListener('contextmenu', menu, true);
+    window.addEventListener('blur', blur);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', cancel);
+      window.removeEventListener('contextmenu', menu, true);
+      window.removeEventListener('blur', blur);
+    };
+  });
+  // given up, time up or solved with a piece in hand: it does not stay on the screen
+  useEffect(() => { if (!live && dragRef.current) dropDrag(); });
   // a second finger's tap while dragging turns the piece in hand; the wheel turns; R / F
   useEffect(() => {
     const down = (e: PointerEvent) => {
@@ -424,7 +466,7 @@ export default function SnugPlay({ board, pieces, answer, easy = false, locked =
             <div key={p} data-snug-piece={p} tabIndex={live ? 0 : -1} aria-label={labels.piece(p)}
               className={`ps-piece absolute ${lifted ? 'opacity-0' : ''} ${hinted.has(p) ? 'ps-hinted' : ''}`}
               style={{ left: s.at.c * cell, top: s.at.r * cell, touchAction: 'none' }}
-              onPointerDown={(e) => onDown(e, p, 'board', cell)} onPointerMove={onMove} onPointerUp={(e) => finish(e)} onPointerCancel={(e) => finish(e, true)}
+              onPointerDown={(e) => onDown(e, p, 'board', cell)}
               onPointerEnter={() => { hover.current = p; }} onPointerLeave={() => { if (hover.current === p) hover.current = null; }}
               onContextMenu={(e) => { e.preventDefault(); if (!live) return; const rect = e.currentTarget.getBoundingClientRect(); turn(p, 'flip', nearestBall(cellsOf(p, s.o), (e.clientY - rect.top) / cell, (e.clientX - rect.left) / cell)); }}>
               <div key={a?.k ?? 0} className={animClass(a)} style={animStyle(a, cell)}>{pieceBox(p, s.o, cell, '')}</div>
@@ -448,7 +490,7 @@ export default function SnugPlay({ board, pieces, answer, easy = false, locked =
               ) : (
                 <div data-snug-piece={p} tabIndex={live ? 0 : -1} aria-label={labels.piece(p)}
                   className={`ps-piece ps-tray-piece relative ${lifted ? 'opacity-0' : ''} ${!live ? 'opacity-60' : ''}`} style={{ width: w * tcell, height: h * tcell, touchAction: 'none' }}
-                  onPointerDown={(e) => onDown(e, p, 'tray', tcell)} onPointerMove={onMove} onPointerUp={(e) => finish(e)} onPointerCancel={(e) => finish(e, true)}
+                  onPointerDown={(e) => onDown(e, p, 'tray', tcell)}
                   onPointerEnter={() => { hover.current = p; }} onPointerLeave={() => { if (hover.current === p) hover.current = null; }}
                   onContextMenu={(e) => { e.preventDefault(); if (!live) return; const rect = e.currentTarget.getBoundingClientRect(); turn(p, 'flip', nearestBall(cs, (e.clientY - rect.top) / tcell, (e.clientX - rect.left) / tcell)); }}>
                   <div key={a?.k ?? 0} className={animClass(a)} style={animStyle(a, tcell)}>{pieceBox(p, s.o, tcell, '')}</div>
