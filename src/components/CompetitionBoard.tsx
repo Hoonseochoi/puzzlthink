@@ -99,7 +99,7 @@ function Board({ board, live, last, tabs, onWeek }: { board: number | 'all'; liv
         <Podium skin="piece" open={open} onPick={(rank) => setOpen((v) => (v === rank ? null : rank))}
           rows={rows && (podium as (Row | undefined)[]).map((r, i) => r && { rank: r.rank, nickname: r.nickname, me: !!r.is_me, value: <Pieces n={r.pieces} size={9} />, icon: all ? undefined : `w${week}-${i + 1}`, under: live && <RankChange rank={r.rank} prev={r.prev_rank} dark /> }) as PodiumRow[] | null} />
         {rows === null ? <MyPlace /> : me ? <MyPlace rank={me.rank} name={me.nickname} value={<Pieces n={me.pieces} />} hint={live ? nextGoal(t, rows, me) : undefined} />
-          : <MyPlace>{live ? t(user ? 'notYet' : 'signIn') : t('notThere')}</MyPlace>}
+          : <MyPlace>{live ? t(user ? 'notYet' : 'signIn') : !user ? tr('rxSignInPlace') : t(all ? 'notYet' : 'notThere')}</MyPlace>}
       </Stage>
       {opened && (
         <div className={`mt-3 p-4 ${CARD}`}>
