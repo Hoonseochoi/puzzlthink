@@ -54,6 +54,7 @@ function weight(ref: IconRef | null): number {
     case 'tester': return ref.tier === 'founder' ? 960 : ref.tier === '14d' ? 955 : 950;
     case 'event': return ref.event === 'shareA' ? 990 : 1100; // 공유 이벤트: S (우수 게시글) above HIDDEN MISSION, A right below it
     case 'stage': return ref.tier === '5s' ? 888 : ref.tier === '5a' ? 858 : ref.tier === '5b' ? 378 : ref.tier === 'debut' ? 340 : 377; // S on five stones: above every #1 crown, like OX's twenty
+    case 'perk': return ref.tier === 1000 ? 1500 : 1200; // told by their own popup (HallPerks); here only if that one was missed
     case 'composer': return 945; // their own song is in PUZZLSTAGE: given by hand, one member at a time
     case 'app': return 940; // the Play app's welcome gift, right below the tester icons
     case 'piece': case 'hell': case 'open': return 900 - ref.place;

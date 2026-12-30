@@ -11,6 +11,7 @@ import HardClearCelebration from '@/components/HardClearCelebration';
 import HellClearCelebration from '@/components/hell/HellClearCelebration';
 import IconUnlock from '@/components/IconUnlock';
 import PieceNews from '@/components/PieceNews';
+import PerkHost from '@/components/HallPerks';
 import SupporterThanks from '@/components/SupporterThanks';
 import ReportReplies from '@/components/ReportReplies';
 import StageLaunchPopup from '@/components/puzzleStage/StageLaunchPopup';
@@ -149,6 +150,7 @@ export default async function LocaleLayout({
           <Island name="HellClearCelebration"><HellClearCelebration /></Island>
           <Island name="IconUnlock"><IconUnlock /></Island>
           <Island name="PieceNews"><PieceNews /></Island>
+          <Island name="PerkHost"><PerkHost /></Island>
           <Island name="SupporterThanks"><SupporterThanks /></Island>
           <Island name="ReportReplies"><ReportReplies /></Island>
           <Island name="StageLaunchPopup"><StageLaunchPopup /></Island>

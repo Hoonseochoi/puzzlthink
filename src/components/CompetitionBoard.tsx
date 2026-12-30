@@ -64,10 +64,14 @@ function RankChange({ row, className = '' }: { row: Row; className?: string }) {
 type Week = number;
 export const pieceWeekLive = (week: Week, at?: number) => week === piecePeriodOf(at);
 
-/** Wins per game behind a player's pieces, most first. */
+/** Paid by the day, not under the week's cap: 히든 워드: 라이어's own rule, and the daily challenges. */
+const DAILY_PAID: ReadonlySet<GameId> = new Set<GameId>(['hidden_word_liar', 'puzzle_half', 'ox_quiz', 'puzzle_cube']);
+
+/** Pieces per game, most first. */
 function GameWins({ row, cap }: { row: Row; cap: number }) {
   const tc = useTranslations('Common');
   const tr = useTranslations('Records');
+  const tower = (row.per_game as Record<string, number>).puzzle_tower; // 퍼즐의 탑 is not in the games' stats list
   const games = (Object.entries(row.per_game) as [GameId, number][]).filter(([g]) => CERT_GAMES[g] && g !== 'proposition_go').sort((a, b) => b[1] - a[1]);
   return (
     <ul className="grid gap-1.5 sm:grid-cols-2">
@@ -75,7 +79,7 @@ function GameWins({ row, cap }: { row: Row; cap: number }) {
         <li key={game} data-play-game={game} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-bold">
           <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: CERT_GAMES[game].color }} />
           <span className="min-w-0 flex-1 truncate">{tc(GAME_LABEL[game])}</span>
-          {n >= cap && game !== 'hidden_word_liar' && <span className="shrink-0 rounded-full bg-[#e8a33c] px-1.5 py-0.5 text-[9px] font-black text-white">MAX</span>}
+          {n >= cap && !DAILY_PAID.has(game) && <span className="shrink-0 rounded-full bg-[#e8a33c] px-1.5 py-0.5 text-[9px] font-black text-white">MAX</span>}
           <PieceCount n={n} size={11} />
         </li>
       ))}
@@ -86,7 +90,28 @@ function GameWins({ row, cap }: { row: Row; cap: number }) {
           <PieceCount n={row.per_game.proposition_go} size={11} />
         </li>
       )}
+      {!!tower && (
+        <li className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-bold">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#5b7cff]" />
+          <span className="min-w-0 flex-1 truncate">{tr('towerRow')}</span>
+          <PieceCount n={tower} size={11} />
+        </li>
+      )}
     </ul>
+  );
+}
+
+/** Every way to earn a piece (piece_race_rows and piece_win_source in SQL). */
+function PieceWays() {
+  const t = useTranslations('Records');
+  return (
+    <details open className="group mt-2 rounded-2xl border border-[#e8a33c]/40 bg-[#fffaf0] px-3.5 py-3 text-[#5a3d0c]">
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[13px] font-black [&::-webkit-details-marker]:hidden"><Piece size={13} />{t('wayTitle')}<ChevronDown size={15} className="ml-auto transition group-open:rotate-180" /></summary>
+      <dl className="mt-2 grid gap-x-5 gap-y-1.5 text-[11.5px] leading-[17px] sm:grid-cols-2">
+        {(['Hard', 'Win', 'Daily', 'Stage', 'Tower', 'Prop'] as const).map((k) => <div key={k} className="flex gap-2"><dt className="w-[92px] shrink-0 break-keep font-black">{t(`way${k}T`)}</dt><dd className="min-w-0 break-keep font-bold text-black/60">{t(`way${k}`)}</dd></div>)}
+      </dl>
+      <p className="mt-2 break-keep border-t border-[#e8a33c]/25 pt-2 text-[10.5px] font-bold leading-[16px] text-black/45">{t('wayNote')}</p>
+    </details>
   );
 }
 
@@ -105,7 +130,8 @@ export function WeekSplit({ perWeek, label, dark = false }: { perWeek?: Record<s
 }
 
 /**
- * 피스 경쟁전: everyone on one board. Each win against the hard AI (any game) is one piece, at most PIECE_WEEKS[week].cap per game
+ * 피스 경쟁전: everyone on one board. Each win against the hard AI, and since 12/30 the day's first win of every other game
+ * and each finished daily challenge (20280101008000_piece_first_wins.sql), is one piece, at most PIECE_WEEKS[week].cap per game
  * (the server caps it; 러시안 룰렛 and 인디언 포커 do not count); most pieces first,
  * a tie goes to whoever got there first. The top three stand on a podium; tap anyone to see their wins by game.
  * The "전체" tab ranks the pieces earned over every week (competition_alltime): spending never lowers it.
@@ -174,6 +200,7 @@ export default function CompetitionBoard() {
           <DeadlineLeft ends={ends} className="rounded-full border border-[#17201e]/25 bg-white px-3 py-1 text-[11px] font-black text-[#c2410c]" />
           <p className="inline-flex items-center gap-1.5 rounded-full border border-[#e8a33c]/40 bg-[#fff6e2] px-3 py-1 text-[11px] font-bold text-[#8a5a12]"><Piece size={12} />{t('pieceRule')}</p>
         </div>
+        <PieceWays />
         <p className="mt-1.5 text-[10px] font-bold text-black/35">{t('rankChangeHint')}</p>
         <p className="mt-2 flex items-start gap-1.5 break-keep rounded-2xl border border-[#8b5cf6]/25 bg-[#f4efff] px-3 py-2 text-[11px] font-bold leading-4 text-[#4a2a99]"><SageToken size={16} className="mt-px" />{tokensBegun(now) ? t('pieceTokenNote') : t('pieceTokenSoon')}</p>
         <WeekReward week={week} />

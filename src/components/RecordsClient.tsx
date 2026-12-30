@@ -22,6 +22,7 @@ import SideStickyAd from './SideStickyAd';
 import CompetitionBoard from './CompetitionBoard';
 import BlackPieceBoard from './hell/BlackPieceBoard';
 import TotalPieceBoard from './TotalPieceBoard';
+import { HallPerksBanner, HallPerksStrip } from './HallPerks';
 import { hellLabel } from '@/lib/hell';
 import PushSettingsLink from './push/PushSettingsLink';
 import { byGameOrder } from './recordOrder';
@@ -291,6 +292,7 @@ export default function RecordsClient() {
 
         {recordView === 'ai' ? (
           <>
+            <HallPerksStrip onOpen={() => { setRecordView('total'); document.getElementById('competition')?.scrollIntoView({ block: 'start' }); }} />
             <section className="mt-10">
               <h2 className="flex items-center gap-2 text-xl font-black"><Trophy size={20} className="text-[#e8a33c]" />{t('hallTitle')}</h2>
               <p className="mt-1 text-xs text-black/45">{t('hallDesc')}</p>
@@ -332,7 +334,7 @@ export default function RecordsClient() {
         ) : recordView === 'black-piece' ? (
           <BlackPieceBoard />
         ) : recordView === 'total' ? (
-          <TotalPieceBoard />
+          <><HallPerksBanner /><TotalPieceBoard /></>
         ) : recordView === 'challenge' ? (
           <ChallengeRecords results={results} signedIn={!!user} />
         ) : (

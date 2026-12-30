@@ -1,5 +1,6 @@
 "use client";
 
+import { hpNameKey } from './HallPerkIcons';
 import { useCallback } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { CERT_GAMES } from '@/lib/hardClear';
@@ -69,6 +70,7 @@ export function useIconLabel() {
     if (ref.kind === 'dev') return t('dev_founder');
     if (ref.kind === 'event') return t(`ev_${ref.event}`);
     if (ref.kind === 'stage') return t(stageIconNameKey(ref.tier));
+    if (ref.kind === 'perk') return t(hpNameKey(ref.tier));
     if (ref.kind === 'composer') return t('stage_composer');
     if (ref.kind === 'app') return t('app_welcome');
     if (ref.kind === 'play') return t('playHours', { n: ref.hours });

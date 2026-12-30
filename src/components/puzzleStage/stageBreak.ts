@@ -10,6 +10,7 @@
 //  · 준비가 안 됐거나, 막혔거나, 앱 안이면 곧장 결과예요. 연습, 일시정지, 그만두기에는 부르지 않아요.
 import { ADSENSE_CLIENT } from '@/lib/adsense';
 import { isPlayApp } from '@/lib/playApp';
+import { perkTier } from '@/lib/perks';
 import { hush, unlock } from './stageAudio';
 
 /** 스위치. 꺼져 있으면 구글에 아무것도 보내지 않고 화면도 그대로예요. */
@@ -24,11 +25,11 @@ const push = (o: Record<string, unknown>) => { (window.adsbygoogle = window.adsb
 
 /** 첫 화면에서 한 번: 광고를 미리 받아 둬요. 준비되면 ready. */
 export function prepareBreak() {
-  if (!STAGE_BREAK || asked || !ADSENSE_CLIENT || isPlayApp()) return;
+  if (!STAGE_BREAK || perkTier() || asked || !ADSENSE_CLIENT || isPlayApp()) return;
   asked = true;
   try { push({ preloadAdBreaks: 'on', sound: 'on', onReady: () => { ready = true; } }); } catch { /* 광고 차단기 */ }
 }
-export const breakReady = () => STAGE_BREAK && ready && performance.now() - last > EVERY;
+export const breakReady = () => STAGE_BREAK && !perkTier() && ready && performance.now() - last > EVERY;
 
 /** 「결과 보기」를 누른 순간에 불러요. 광고가 나오든 안 나오든 done 은 꼭 한 번 불려요. */
 export function showBreak(done: () => void) {

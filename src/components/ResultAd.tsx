@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocale } from 'next-intl';
+import { RESULT_EVENT, usePerkTier } from '@/lib/perks';
 import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 import AdSlot from './AdSlot';
 
@@ -49,6 +50,7 @@ const BOX = 'w-[min(300px,calc(100vw-24px))] h-[250px] rounded-xl';
  *   default, `puzzle` does not wait, and 명예의 전당 waits longer (its fireworks are drawn over the card for the first
  *   seconds, and nothing may be drawn over an ad).
  * - While it is mounted, PlayAreaAd renders nothing (useResultAdShown), so a result never shows two ads at once.
+ * - 명예의 전당 특전 (src/lib/perks.ts): a member from 500 points sees none; it still counts as shown, so no play-area ad takes its place.
  * - On a 퍼즐의 탑 floor the game's own result screen shows none: the tower's result (TowerResultView, `tower`) carries
  *   the one ad, over the game.
  */
@@ -59,7 +61,7 @@ export default function ResultAd({ placement = 'result', tone = 'dark', classNam
   /** Place the ad this long after the box appears (the box's space is held from the start). */
   delayMs?: number;
 }) {
-  const skip = !!useTowerPlay() && !tower;
+  const skip = !!useTowerPlay() && !tower, free = usePerkTier() > 0;
   const ref = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(delayMs <= 0);
   const [late, setLate] = useState(false);
@@ -67,6 +69,7 @@ export default function ResultAd({ placement = 'result', tone = 'dark', classNam
   useEffect(() => {
     if (skip) return;
     shown += 1; emit();
+    window.dispatchEvent(new Event(RESULT_EVENT));
     return () => { shown = Math.max(0, shown - 1); emit(); };
   }, [skip]);
   useEffect(() => {
@@ -83,6 +86,7 @@ export default function ResultAd({ placement = 'result', tone = 'dark', classNam
     return () => window.clearTimeout(id);
   }, [skip, on]);
   if (skip) return null;
+  if (free) return <div aria-hidden className={`h-3 ${className}`} />; // the ad's own space above the buttons, no more
   return (
     <div ref={ref} data-play-hide="ads" className={`result-ad relative flex w-full flex-col items-center pb-4 pt-3 ${late ? 'ad-late' : ''} ${className}`}>
       {on ? (

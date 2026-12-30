@@ -2006,16 +2006,16 @@
     "totalTitle": "All-time ranking",
     "totalDesc": "Every piece and black piece earned since week 1, added up. A black piece counts as 1.5. Spending them never lowers your rank.",
     "totalEmpty": "Nobody has earned a piece yet.",
-    "competitionDesc": "A new week starts every Wednesday 00:00 (KST), ranked by wins against the hard AI. Each game gives at most 5 pieces a week, so the more games you win, the higher you climb. Solving Proposition Go within 5 minutes gives 1 piece, and the day's top three get 5 more the next day. Luck-heavy Russian Roulette, Indian Poker and Two-Sided Poker don't count. On equal pieces, whoever got there first is ahead. Tap a name to see pieces by game.",
-    "pieceRule": "1 hard-AI win = 1 piece · up to 5 per game",
+    "competitionDesc": "A new week starts every Wednesday 00:00 (KST), ranked by the pieces earned that week. Each game gives at most 5 pieces a week, so the more games you win, the higher you climb. On a tie, whoever got there first is ahead. Tap a name for pieces by game.",
+    "pieceRule": "Up to 5 per game a week · every game pays",
     "rankChangeHint": "▲▼ change since midnight (KST)",
     "rankUp": "Up {n}",
     "rankDown": "Down {n}",
     "rankSame": "No change",
     "rankNew": "New today",
     "competitionLoading": "Loading the ranking…",
-    "competitionEmpty": "Nobody has beaten the hard AI yet. Take the first piece!",
-    "competitionNotYet": "No pieces yet. Beat the hard AI in any game to join the ranking.",
+    "competitionEmpty": "Nobody has a piece this week yet. Take the first one!",
+    "competitionNotYet": "No pieces yet. Clear a puzzle or beat a hard AI to join the ranking.",
     "piecesOf": "{name}: {n} pieces",
     "me": "me",
     "chMagicswap": "Magic Square maps",
@@ -2061,7 +2061,22 @@
     "mtNone": "No games match.",
     "mtReplay": "Replay",
     "chOxQuiz": "OX: Skill & Luck · most passed in a day",
-    "myOx": "{n} {n, plural, one {day} other {days}} · best {best}/20"
+    "myOx": "{n} {n, plural, one {day} other {days}} · best {best}/20",
+    "wayTitle": "How to earn pieces",
+    "wayHardT": "Beat a hard AI",
+    "wayHard": "1 per win · up to 5 per game a week",
+    "wayWinT": "Puzzles and other games",
+    "wayWin": "1 for your first clear or win of the day · up to 5 per game a week",
+    "wayDailyT": "Daily challenges",
+    "wayDaily": "1 each day you finish Puzzle Half, OX Quiz or the Cube",
+    "wayStageT": "PUZZLSTAGE",
+    "wayStage": "Clear a song with grade A or better: 1 a day · up to 5 a week",
+    "wayTowerT": "Puzzle Tower",
+    "wayTower": "1 on a day you clear a new floor · up to 5 a week",
+    "wayPropT": "Proposition Go",
+    "wayProp": "1 for solving it within 5 minutes; the day’s top three get 5 more the next day",
+    "wayNote": "Score games pay from: Equation Traffic Light 3, Tower of Equations 15, Gyul! Hap! 10, Hexagon 5, Count the Rectangles 5, Three Doors room 10. Russian Roulette, Indian Poker and Two-Sided Poker pay 1 on a day you beat Hard. Practice games and games with items don’t count.",
+    "towerRow": "Puzzle Tower"
   },
   "RussianJanggi": {
     "metaTitle": "Russian Janggi — Stacking Tic-Tac-Toe, Play Online Free",
@@ -7495,7 +7510,7 @@
     "howPlay": "Play for {n} hours in total, all games together.",
     "howHard": "Clear {game} on Hard for the first time.",
     "how2048": "Make a {n} block in 2048.",
-    "howPiece": "Finish this week’s Piece Race (week {week}) at #{place}. Beat Hard AIs to collect pieces.",
+    "howPiece": "Finish this week’s Piece Race (week {week}) at #{place}. Beat Hard AIs or clear puzzles to collect pieces.",
     "howPastPiece": "Given to #{place} of Piece Race week {week}. That week is over, but this week has its own icons.",
     "howHell": "Finish the weekly Black Piece race at #{place}. Clear Very Hard to collect black pieces.",
     "howOpen": "Reach #{place} by total open-match wins across every game.",
@@ -7522,7 +7537,11 @@
     "stDesc_knock-knock": "Get A or better on “Knock Knock” Hard.",
     "stDesc_ride-the-light": "Get A or better on “Ride the Light” Hard.",
     "stDesc_glass-violin": "Get A or better on “Glass Violin” Hard.",
-    "stDesc_the-duel": "Get A or better on “The Duel” Hard."
+    "stDesc_the-duel": "Get A or better on “The Duel” Hard.",
+    "rowPerk": "Hall of Fame Honors",
+    "howPerk500": "Reach a total score of 500. Ads at the end of a game disappear too.",
+    "howPerk1000": "Reach a total score of 1,000. All ads disappear for good.",
+    "goHall": "See the hall"
   },
   "Icons": {
     "crownLostTitle": "{name} took your #1 in {game}",
@@ -7808,7 +7827,9 @@
     "stLine_knock-knock": "Kept knocking on the beat until the door opened.",
     "stLine_ride-the-light": "Rode a single ray of light across the snow.",
     "stLine_glass-violin": "The clearest note came from cracked glass.",
-    "stLine_the-duel": "Neither gave ground until the last stroke of the bow."
+    "stLine_the-duel": "Neither gave ground until the last stroke of the bow.",
+    "hp_500": "Radiant Stone",
+    "hp_1000": "Immortal Stone"
   },
   "PuzzleCrimeRanking": {
     "title": "Deduction ranking",
@@ -12656,7 +12677,9 @@
     "line_stage": "PUZZLSTAGE Hard mastered",
     "line_stage_5b": "Cleared a 5-stone chart",
     "line_stage_5a": "A on a 5-stone chart",
-    "line_stage_5s": "S on a 5-stone chart"
+    "line_stage_5s": "S on a 5-stone chart",
+    "line_perk_500": "500 points · Radiant",
+    "line_perk_1000": "1,000 points · Immortal"
   },
   "FocusMode": {
     "shrink": "Shrink",
@@ -14853,5 +14876,33 @@
     "rwAskSubject": "PUZZLSTAGE question",
     "rwAskBody": "\n\n\n---\nYour device and browser details, used only to find the problem:",
     "rwAskHint": "If no mail app opens, copy the address and write to us from the mail you use."
+  },
+  "Perks": {
+    "kicker": "PUZZLTHINK HALL OF FAME",
+    "close": "Close",
+    "enter": "Enter the hall",
+    "later": "Later",
+    "name500": "Radiant Stone",
+    "name1000": "Immortal Stone",
+    "title100": "The Hall of Fame awaits you",
+    "title500": "You have reached Radiance",
+    "title1000": "You have become Immortal",
+    "body100": "{name}, your <b>{score} points</b> have been counted. To those who have stood long before the board, PUZZLTHINK offers two honors.",
+    "body500": "{name}, <b>{score} points</b> in all. From now on, no ad appears when a game ends. Take the Radiant Stone as its proof.",
+    "body1000": "{name}, <b>{score} points</b> in all. From today, every ad on PUZZLTHINK steps aside for good. Take the Immortal Stone as its proof.",
+    "points": "{n} pts",
+    "gift500": "No ads when a game ends",
+    "gift1000": "No ads at all, forever",
+    "plusIcon": "+ “{name}” icon",
+    "held": "Earned",
+    "left": "{n} to go",
+    "mine": "My total score",
+    "bannerTitle": "Hall of Fame Honors",
+    "bannerDesc": "Earned with your total score: every piece and Black Piece you have won. A Black Piece counts 1.5.",
+    "signIn": "Sign in to see your score and how far you have to go",
+    "forever": "Once earned, an honor stays even if you spend your pieces. Scores are recounted every 10 minutes; points from unfair records don’t count.",
+    "strip": "500 pts: no end-of-game ads · 1,000 pts: no ads, forever",
+    "gotWin": "First win of the day · +{n} piece",
+    "gotDaily": "Daily challenge done · +{n} piece"
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { HP_TIERS, hpNameKey } from '../HallPerkIcons';
 import { useMemo, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { GameId } from '@/lib/stats';
@@ -155,6 +156,7 @@ export function useIconCatalog({ appGift, ep3, stage }: { appGift: boolean; ep3:
     const piece = (w: number, place: 1 | 2 | 3, how: string, note: string) =>
       icon(`w${w}-${place}`, ti('pieceLabel', { week: w, place, name: champ(w, place) }), how, [race], note);
     const rank: CatalogRow[] = [
+      row('perk', t('rowPerk'), HP_TIERS.map((n) => icon(`hp-${n}`, ti(hpNameKey(n)), t(`howPerk${n}`), [{ label: t('goHall'), href: '/records', hash: 'total' }], keep))),
       row('piece', t('rowPiece'), PLACES.map((place) => piece(week, place, t('howPiece', { week, place }), t('noteWeekly')))),
       row('hell', t('rowHell'), PLACES.map((place) => ({
         ...icon(`h-${place}`, ti(`hellName${place}`), t('howHell', { place }), [{ label: t('goHell'), href: '/hell' }, { label: t('goRanking'), href: '/records', hash: 'black-piece' }], t('noteWeekly')), art: `h1-${place}`,

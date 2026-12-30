@@ -218,6 +218,8 @@ button:disabled { cursor: default; }
 }
 
 /* AdSense: collapse a unit (and its label) when Google has no ad to show. */
+/* 명예의 전당 특전 (src/lib/perks.ts), before React has read it: tier 2 no ads, tier 1 none when a game ends. */
+html[data-perk="2"] [data-play-hide="ads"], html[data-perk] .result-ad { display: none !important; }
 .ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
 /* a home grid row that only holds an ad (no gap left behind when Google sends none) */
 .ad-row:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }

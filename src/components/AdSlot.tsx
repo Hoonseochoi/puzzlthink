@@ -6,6 +6,7 @@ import { usePathname } from '@/i18n/routing';
 import { ADSENSE_CLIENT, AD_KIND, AD_SLOTS, type AdPlacement } from '@/lib/adsense';
 import { isPlayApp, PLAY_APP_HIDE } from '@/lib/playApp';
 import { useAdTrial } from '@/lib/adTrial';
+import { adHidden, perkTier, usePerkTier } from '@/lib/perks';
 import Island from './Island';
 
 declare global {
@@ -69,12 +70,13 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card: asked = 
   const ref = useRef<HTMLModElement>(null);
   // The trial: on phones, on its days, these two card units are the plain unit Google sizes (as `inline` is).
   const phone = useSyncExternalStore(onPhone, isPhone, () => false), trial = useAdTrial();
+  const gone = adHidden(usePerkTier(), placement); // 명예의 전당 특전: this member sees no such ad
   const card = trial && phone && !fixedCard && (placement === 'intro' || placement === 'list') ? false : asked;
 
   useEffect(() => {
     const ins = ref.current;
     // Each <ins> may be filled only once; StrictMode re-runs effects, so skip already-claimed units.
-    if (!ins || ins.dataset.adsbygoogleStatus || (PLAY_APP_HIDE.ads && isPlayApp())) return; // skipped in the Play app while PLAY_APP_HIDE.ads is on
+    if (!ins || ins.dataset.adsbygoogleStatus || (PLAY_APP_HIDE.ads && isPlayApp()) || adHidden(perkTier(), placement)) return; // skipped in the Play app while PLAY_APP_HIDE.ads is on
     const fill = () => {
       if (ins.dataset.adsbygoogleStatus) return;
       // `element` pins the request to this unit; a bare push({}) fills the first unclaimed <ins> on the page,
@@ -94,7 +96,7 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card: asked = 
     }, { rootMargin: margin });
     io.observe(ins);
     return () => io.disconnect();
-  }, [slot, pathname, margin, card]);
+  }, [slot, placement, pathname, margin, card, gone]);
 
   const label = LABEL[locale as keyof typeof LABEL] ?? LABEL.en;
   // Result-screen units (result, puzzle) stay visible in 전체 모드: a game turns 전체 모드 on when it starts and it is
@@ -112,6 +114,7 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card: asked = 
   // short banner, so they keep the small reservation.
   const height = compact ? 'min-h-[100px] max-h-[120px]' : 'min-h-[280px] sm:min-h-[100px]';
 
+  if (gone) return null;
   if (!ADSENSE_CLIENT || !slot) {
     if (process.env.NODE_ENV !== 'development') return null;
     return (
