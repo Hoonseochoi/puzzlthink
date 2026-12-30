@@ -8,11 +8,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import { RotateCcw, Sparkles, TowerControl } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import type { TowerResult } from '@/lib/puzzleTower/api';
-import { NAME_KEY, TOWER_TOP, bandOf, floorOf } from '@/lib/puzzleTower/floors';
+import { NAME_KEY, TOWER_TOP, bandOf, floorOf, type TowerGame } from '@/lib/puzzleTower/floors';
 import { BAND_COLOR, floorFeel, floorLine } from '@/lib/puzzleTower/floorText';
 import { TowerIconStone, isTowerIconFloor, towerIconNameKey } from './TowerIcons';
 import { TowerBorderPreview } from './TowerBorderPreview';
 import ResultAd from '@/components/ResultAd';
+import ReadCard from '@/components/ReadCard';
+import { GAMES } from '@/lib/gameCatalog';
 import { MomentCard } from '@/components/MomentShare';
 
 const WHY: Record<'ko' | 'en', Record<string, string>> = {
@@ -29,6 +31,9 @@ const WHY: Record<'ko' | 'en', Record<string, string>> = {
     passes: 'No run got through enough rooms in a row in time.',
   },
 };
+
+/** Fails that say nothing about how the floor was played. */
+const NO_READ = new Set<string>(['record', 'flag', 'left', 'error', 'hint']);
 
 const CSS = `
 @keyframes tw-beam { 0% { transform: scaleY(0); opacity: 0 } 30% { opacity: 1 } 100% { transform: scaleY(1); opacity: .85 } }
@@ -87,6 +92,7 @@ export default function TowerResultView({ result, floor, nickname, stone, onNext
   if (!result.ok) {
     // a 3개의 문 floor fails by the clock as a rule: say what fell short, not that time ran out
     const why = result.why === 'passes' ? WHY[l].passes : result.timeUp ? WHY[l].slow : WHY[l][result.why] ?? WHY[l].error;
+    const gamePath = GAMES.find((g) => g.id === NAME_KEY[floorOf(floor)?.game as TowerGame])?.href;
     return (
       <div data-testid="tower-fail" className="fixed inset-0 z-[80] flex flex-col items-center overflow-y-auto overscroll-contain bg-[#04061a]/80 p-5 backdrop-blur-sm [&>div]:my-auto [&>div]:shrink-0">
         <style>{CSS}</style>
@@ -100,6 +106,8 @@ export default function TowerResultView({ result, floor, nickname, stone, onNext
           <ResultAd placement="puzzle" tower className="mt-1" />
           <button type="button" onClick={onRetry} data-testid="tower-retry" className="flex w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(180deg,#ffe9a8,#f5b83d)] py-3 text-sm font-black text-[#2a1903]"><RotateCcw size={16} />{en ? 'Try again' : '다시 도전'}</button>
           <Link href="/puzzle-tower" className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-white/[0.07] py-3 text-sm font-bold text-white/75"><TowerControl size={16} />{en ? 'Back to the tower' : '탑으로'}</Link>
+          {/* one thing to read on this floor's game, under both buttons; not when the judge refused or never saw the run */}
+          {!NO_READ.has(result.why) && gamePath && <ReadCard path={gamePath} moment="tower" skin="quiet" className="mt-4" />}
         </div>
       </div>
     );

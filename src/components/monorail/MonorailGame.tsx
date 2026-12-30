@@ -142,7 +142,7 @@ export default function MonorailGame() {
                   {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20) */}
                   <ResultAd className="mt-1" />
                   <div className="grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={() => restart()} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={15} />{t('rematch')}</button></div>
-                  <GuideNudge path="/monorail" lost={game.winner === 1} className="mt-2" />
+                  <GuideNudge path="/monorail" lost={game.winner === 1} best={level === 'hard' && game.winner === 0} className="mt-2" />
                   <ResultExtras canReplay={frames.length > 1} onReplay={() => setReplaying(true)} onViewBoard={() => setShowResult(false)} />
                   <GameReviews game="monorail" className="mt-4" />
                 </div>

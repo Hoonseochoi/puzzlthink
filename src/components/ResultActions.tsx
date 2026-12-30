@@ -63,12 +63,13 @@ function RecordPrompt() {
  * `won` picks the sponsor card's copy (unknown → the winning line).
  * `lost`: the game is on the record as a loss, which offers the game's guide under the buttons (GuideNudge). Defaults to
  *  `won === false`; pass it where that is also a draw or a middle place.
+ * `hardWin`: a win over the AI at 어려움 or above, which offers a top player's column for games that have one.
  * `gamePath` is the game page (e.g. "/heavy13"); 홈으로 (HomeButton) leaves for the home page.
  * `moment`: the 「SNS에 공유해 주세요!」 card's moment (MomentShare), below the buttons; a win defaults to a clear
  * ("{게임} 클리어!"), `null` turns it off. The 카카오톡 / X / 스레드 row stays where it is either way (owner, 12/26).
  */
-export default function ResultActions({ onAgain, waitingLabel, gamePath, primaryClass, won, lost, replay, moment }: {
-  onAgain?: () => void; waitingLabel?: string; gamePath: string; primaryClass: string; won?: boolean; lost?: boolean; replay?: React.ReactNode;
+export default function ResultActions({ onAgain, waitingLabel, gamePath, primaryClass, won, lost, hardWin = false, replay, moment }: {
+  onAgain?: () => void; waitingLabel?: string; gamePath: string; primaryClass: string; won?: boolean; lost?: boolean; hardWin?: boolean; replay?: React.ReactNode;
   moment?: Moment | null;
 }) {
   const t = useTranslations('Common');
@@ -132,7 +133,7 @@ export default function ResultActions({ onAgain, waitingLabel, gamePath, primary
             {copied ? <Check size={14} /> : <Share2 size={14} />}{copied ? t('linkCopied') : t('share')}
           </button>
         </div>
-        <GuideNudge path={gamePath} lost={lost ?? won === false} />
+        <GuideNudge path={gamePath} lost={lost ?? won === false} best={hardWin && won === true} />
         <SocialShareButtons kakao url={`/${locale}${gamePath}`} buttonClassName="rounded-[12px]" />
       </div>
       </div>

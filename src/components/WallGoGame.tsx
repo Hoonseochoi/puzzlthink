@@ -440,7 +440,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
           frames={frames} replay={replay} replaying={replaying} setReplaying={setReplaying}>
           {(openReplay) => <>
             {difficulty === 'top' && styleScene && <WallGoStyleScene variant={variant} scene={styleScene} name={playerNames[1]} />}
-            <ResultActions replay={frames.length > 1 && <ReplayButton onClick={openReplay} />} won={winners.includes(0)} onAgain={tower ? undefined : () => resetGame()} gamePath={PATH} primaryClass={WALL_PRIMARY} />
+            <ResultActions replay={frames.length > 1 && <ReplayButton onClick={openReplay} />} won={winners.includes(0)} hardWin={difficulty === 'hard' || searches(difficulty)} onAgain={tower ? undefined : () => resetGame()} gamePath={PATH} primaryClass={WALL_PRIMARY} />
           </>}
         </WallResult>
       )}

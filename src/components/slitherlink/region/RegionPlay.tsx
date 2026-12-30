@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, Check, Clock3, Crown, Eraser, Flag, Loader2, PenLine, Swords, Trash2, TriangleAlert, Undo2, X } from 'lucide-react';
 import { type Mark, type Puzzle, formatClock, geometry, meetsClues } from '@/lib/slitherlink';
 import { type ReplayStep, type RunBoard, finishCleared, finishRun, pauseRun, watchToken } from '@/lib/slitherChallenge';
-import { type RegionOutcome, type RegionRun, THRONE, awayBack, cellLabel, gapText, teamName, teamOf } from '@/lib/regionWar';
+import { type RegionOutcome, type RegionRun, THRONE, awayBack, cellLabel, gapText, teamName, teamOf, regionWon } from '@/lib/regionWar';
 import { useInputNote } from '@/lib/regionInput';
 import { useSlitherPrefs } from '@/lib/slitherTheme';
 import { useFocusPlay } from '@/components/focus/focusStore';
@@ -15,6 +15,7 @@ import FlagNotice, { type FlagReason } from '@/components/FlagNotice';
 import { BTN, BTN_ACCENT, KICKER, seg } from '@/components/ui/gameUi';
 import SlitherBoard, { type Tool, undoOf, useUndoKey } from '../SlitherBoard';
 import ResultAd from '@/components/ResultAd';
+import ReadCard from '@/components/ReadCard';
 
 type Step = { changes: [number, Mark][]; t?: number };
 type Phase = 'play' | 'checking' | 'done' | 'gaveUp';
@@ -277,6 +278,7 @@ export default function RegionPlay({ run, board, restore, onExit }: {
           {/* the result's ad in 지도로's place, the button under it (owner, 12/20) */}
           {(phase === 'done' || phase === 'gaveUp') && <ResultAd placement="puzzle" className="mt-1" />}
           {(phase === 'done' || phase === 'gaveUp') && <button type="button" onClick={() => onExit(true)} className={`${BTN_ACCENT} w-full py-3 text-sm`}><ArrowLeft size={15} />{t('backToMap')}</button>}
+          {(phase === 'gaveUp' || (phase === 'done' && !!outcome && !flagReason && !regionWon(r))) && <ReadCard path="/slitherlink" moment="region" skin="quiet" className="mt-3" />}
         </div>
       )}
       {leaveTo && (
@@ -295,7 +297,7 @@ export default function RegionPlay({ run, board, restore, onExit }: {
   );
 
   function result(r: RegionOutcome | undefined, ms: number, margin: number | null) {
-    const won = r && (r.result === 'claim' || r.result === 'capture' || r.result === 'defend');
+    const won = regionWon(r);
     const team = r?.team ? teamName(r.team, locale) : '';
     return <>
       <p className="flex items-center justify-center gap-2 text-2xl font-black">{won ? <Check size={24} className="text-[#7ee2ae]" /> : <X size={24} className="text-[#ff8f8f]" />}{formatClock(ms)}</p>
