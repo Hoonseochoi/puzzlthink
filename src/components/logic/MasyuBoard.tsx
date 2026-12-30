@@ -7,6 +7,8 @@ import { Bulb, SantaHat } from '@/components/xmas/XmasPieces';
 import { Corona, Craters, GalaxyDefs, StarBead } from '@/components/galaxy/GalaxyPieces';
 import { XMAS, XMAS_FRAME } from '@/lib/xmasTheme';
 import type { BoardSkin } from '@/lib/boardSkin';
+import { type AnswerCheck, drawRanks } from '@/lib/answerCheck';
+import { ANSWER_MINE, ANSWER_TRACK, AnswerTrack, WrongCross, WrongLine } from './AnswerMarks';
 import { StoneDefs, StoneFace } from './StoneFace';
 
 const BG = '#f7f2e8';
@@ -23,10 +25,11 @@ type Point = { x: number; y: number };
  * Tap between two cell centers to cycle line → ✕ → empty; or drag from cell to cell to draw (dragging over a line erases).
  * `onMarks` gets [edge, value] pairs with a gesture id (one undo step per tap or drag).
  * `festive` draws the Christmas look, `skin` a picked one (looks only); `motion` lets the season's lights move.
+ * `check`: a room match is over: the answer over my marks, with the wrong ones and the ones left (looks only).
  */
-export default function MasyuBoard({ board, marks, onMarks, readOnly = false, solutionLines = null, dimLines = false, solved = false, festive = false, motion = false, skin = null }: {
+export default function MasyuBoard({ board, marks, onMarks, readOnly = false, solutionLines = null, dimLines = false, solved = false, festive = false, motion = false, skin = null, check = null }: {
   board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
-  readOnly?: boolean; solutionLines?: number[] | null; dimLines?: boolean; solved?: boolean; festive?: boolean; motion?: boolean; skin?: BoardSkin | null;
+  readOnly?: boolean; solutionLines?: number[] | null; dimLines?: boolean; solved?: boolean; festive?: boolean; motion?: boolean; skin?: BoardSkin | null; check?: AnswerCheck | null;
 }) {
   const n = board.size;
   const look = festive ? { bg: XMAS.paper, grid: XMAS.grid, dot: XMAS.dot, line: XMAS.pine, cross: XMAS.cross } : skin ? { bg: skin.paper, grid: skin.grid, dot: skin.dot, line: skin.line, cross: skin.cross } : { bg: BG, grid: GRID, dot: DOT, line: LINE, cross: '#a89d8a' };
@@ -41,11 +44,13 @@ export default function MasyuBoard({ board, marks, onMarks, readOnly = false, so
 
   // Stone faces follow the lines on show: the answer once it is revealed, else the player's own.
   const faceLines = useMemo(() => {
+    if (check) return board.answer;
     if (!solutionLines) return marks;
     const list = new Array<number>(g.edgeCount).fill(0);
     for (const e of solutionLines) list[e] = 1;
     return list;
-  }, [solutionLines, marks, g]);
+  }, [solutionLines, marks, g, check, board]);
+  const ranks = useMemo(() => (check ? drawRanks(g.ends, board.answer) : null), [check, board, g]);
   const broken = useMemo(() => brokenPearls({ id: 0, size: n, pearls: board.pearls }, faceLines), [board, faceLines, n]);
   const degree = useMemo(() => {
     const d = new Array<number>(n * n).fill(0);
@@ -108,6 +113,10 @@ export default function MasyuBoard({ board, marks, onMarks, readOnly = false, so
     onMarks?.([[edge, now === 0 ? 1 : now === 1 ? 2 : 0]], d.gesture);
   };
 
+  const lineOf = (edge: number) => {
+    const { horizontal, r, c } = edgeAt(n, edge);
+    return [c + 0.5, r + 0.5, horizontal ? c + 1.5 : c + 0.5, horizontal ? r + 0.5 : r + 1.5] as const;
+  };
   const seg = (edge: number, color: string, width: number, key: string, opacity = 1) => {
     const { horizontal, r, c } = edgeAt(n, edge);
     const x1 = c + 0.5, y1 = r + 0.5;
@@ -135,15 +144,20 @@ export default function MasyuBoard({ board, marks, onMarks, readOnly = false, so
         </g>
       ))}
       {Array.from({ length: n * n }, (_, i) => <circle key={`d${i}`} cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.045} fill={look.dot} />)}
-      {marks.map((m, e) => (m === 2 ? cross(e) : null))}
-      {skin?.glow && !dimLines && <g opacity={0.24}>{marks.map((m, e) => (m === 1 ? seg(e, skin.glow!, 0.36, `w${e}`) : null))}</g>}
-      {marks.map((m, e) => (m === 1 ? seg(e, look.line, festive ? 0.12 : 0.17, `l${e}`, dimLines ? 0.25 : 1) : null))}
-      {festive && !dimLines && marks.map((m, e) => {
+      {marks.map((m, e) => (m === 2 && !check?.wrong.has(e) ? cross(e) : null))}
+      {ranks && <AnswerTrack ranks={ranks} line={lineOf} color={ANSWER_TRACK[festive ? 'xmas' : skin?.id ?? 'classic']} width={check!.touched ? 0.4 : 0.17} solid={!check!.touched} />}
+      {skin?.glow && !dimLines && !check && <g opacity={0.24}>{marks.map((m, e) => (m === 1 ? seg(e, skin.glow!, 0.36, `w${e}`) : null))}</g>}
+      {marks.map((m, e) => (m === 1 && !check?.wrong.has(e) ? seg(e, check && (!skin || skin.id === 'wood') ? ANSWER_MINE : look.line, festive || check ? 0.12 : 0.17, `l${e}`, dimLines ? 0.25 : 1) : null))}
+      {check && [...check.wrong].map((e) => {
+        const [x1, y1, x2, y2] = lineOf(e);
+        return marks[e] === 1 ? <WrongLine key={`w${e}`} line={[x1, y1, x2, y2]} width={0.15} /> : <WrongCross key={`w${e}`} x={(x1 + x2) / 2} y={(y1 + y2) / 2} />;
+      })}
+      {festive && !dimLines && !check && marks.map((m, e) => {
         if (m !== 1) return null;
         const { horizontal, r, c } = edgeAt(n, e);
         return <Bulb key={`b${e}`} x={horizontal ? c + 1 : c + 0.5} y={horizontal ? r + 0.5 : r + 1} k={r * 3 + c * 2 + (horizontal ? 1 : 0)} lit={solved} motion={motion} delay={(r + c) * 70} />;
       })}
-      {galaxy && !dimLines && marks.map((m, e) => {
+      {galaxy && !dimLines && !check && marks.map((m, e) => {
         if (m !== 1) return null;
         const { horizontal, r, c } = edgeAt(n, e);
         return <StarBead key={`b${e}`} x={horizontal ? c + 1 : c + 0.5} y={horizontal ? r + 0.5 : r + 1} k={r * 3 + c * 2 + (horizontal ? 1 : 0)} lit={solved} motion={motion} delay={(r + c) * 70} />;

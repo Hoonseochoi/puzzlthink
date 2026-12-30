@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo } from 'react';
-import { walk, wrongNumbers } from '@/lib/onestroke';
+import { type AnswerCheck, drawRanks } from '@/lib/answerCheck';
+import { geometry, walk, wrongNumbers } from '@/lib/onestroke';
 import type { OneStrokeBoard as Board } from '@/lib/logicPuzzles';
 import { GoldStar, OrnamentCap, SantaHat } from '@/components/xmas/XmasPieces';
 import { PlanetRing, Rocket, StarBead } from '@/components/galaxy/GalaxyPieces';
 import { XMAS, XMAS_FRAME } from '@/lib/xmasTheme';
 import type { BoardSkin } from '@/lib/boardSkin';
+import { ANSWER_MINE, ANSWER_TRACK, AnswerTrack, WrongCross, WrongLine } from './AnswerMarks';
 import { edgeCells } from './edgeGeometry';
 import { useEdgeInput } from './useEdgeInput';
 
@@ -23,10 +25,11 @@ const WORLDS = [['#a99ae6', '#5443a6', '#1f1358'], ['#ff9fe0', '#c22a93', '#4f0a
  * The part of the line that runs unbroken from stone 1 glows; numbers passed out of order get a red ring.
  * Drag from cell to cell to draw (starting on a line erases), or tap between two cells to cycle line → ✕ → empty.
  * `festive` draws the Christmas look, `skin` a picked one (looks only); `motion` lets Galaxy's stars light up in turn.
+ * `check`: a room match is over: the answer over my marks, with the wrong ones and the ones left (looks only).
  */
-export default function OneStrokeBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, festive = false, motion = false, skin = null }: {
+export default function OneStrokeBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, festive = false, motion = false, skin = null, check = null }: {
   board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
-  readOnly?: boolean; solved?: boolean; showAnswer?: boolean; festive?: boolean; motion?: boolean; skin?: BoardSkin | null;
+  readOnly?: boolean; solved?: boolean; showAnswer?: boolean; festive?: boolean; motion?: boolean; skin?: BoardSkin | null; check?: AnswerCheck | null;
 }) {
   const n = board.size;
   const look = festive ? { bg: XMAS.paper, grid: XMAS.grid, dot: XMAS.dot, line: XMAS.red, cross: XMAS.cross } : skin ? { bg: skin.paper, grid: skin.grid, dot: skin.dot, line: skin.line, cross: skin.cross } : { bg: BG, grid: GRID, dot: DOT, line: LINE, cross: '#a89d8a' };
@@ -40,9 +43,14 @@ export default function OneStrokeBoard({ board, marks, onMarks, readOnly = false
     if (order) for (let i = 0; i + 1 < order.length; i++) set.add(`${Math.min(order[i], order[i + 1])}-${Math.max(order[i], order[i + 1])}`);
     return { fromStart: set, reached: new Set(order) };
   }, [p, marks]);
+  const ranks = useMemo(() => (check ? drawRanks(geometry(n).ends, board.answer, [board.numbers.indexOf(1)]) : null), [check, board, n]);
   const last = Math.max(...board.numbers);
   const galaxy = skin?.id === 'galaxy';
 
+  const lineOf = (e: number) => {
+    const [a, b] = edgeCells(n, e);
+    return [(a % n) + 0.5, Math.floor(a / n) + 0.5, (b % n) + 0.5, Math.floor(b / n) + 0.5] as const;
+  };
   const seg = (e: number, color: string, width: number, key: string, opacity = 1) => {
     const [a, b] = edgeCells(n, e);
     return <line key={key} className={readOnly ? undefined : 'bd-line'} x1={(a % n) + 0.5} y1={Math.floor(a / n) + 0.5} x2={(b % n) + 0.5} y2={Math.floor(b / n) + 0.5} stroke={color} strokeWidth={width} strokeLinecap="round" opacity={opacity} />;
@@ -69,13 +77,15 @@ export default function OneStrokeBoard({ board, marks, onMarks, readOnly = false
         <g key={`g${i}`} stroke={look.grid} strokeWidth={0.02}><line x1={i + 1} y1={0} x2={i + 1} y2={n} /><line x1={0} y1={i + 1} x2={n} y2={i + 1} /></g>
       ))}
       {Array.from({ length: n * n }, (_, i) => <circle key={`d${i}`} cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.045} fill={look.dot} />)}
-      {!showAnswer && marks.map((m, e) => (m === 2 ? cross(e) : null))}
+      {(!showAnswer || check) && marks.map((m, e) => (m === 2 && !check?.wrong.has(e) ? cross(e) : null))}
+      {ranks && <AnswerTrack ranks={ranks} line={lineOf} color={ANSWER_TRACK[festive ? 'xmas' : skin?.id ?? 'classic']} width={check!.touched ? 0.44 : 0.2} solid={!check!.touched} />}
       {skin?.glow && !showAnswer && <g opacity={0.22}>{marks.map((m, e) => (m === 1 ? seg(e, skin.glow!, 0.42, `w${e}`) : null))}</g>}
       {marks.map((m, e) => {
-        if (m !== 1) return null;
+        if (m !== 1 || check?.wrong.has(e)) return null;
         const [a, b] = edgeCells(n, e);
         const lit = fromStart.has(`${Math.min(a, b)}-${Math.max(a, b)}`);
         const opacity = showAnswer ? 0.25 : lit ? 1 : 0.55;
+        if (check) return seg(e, !skin || skin.id === 'wood' ? ANSWER_MINE : look.line, 0.15, `l${e}`);
         if (!festive) return seg(e, look.line, 0.2, `l${e}`, opacity);
         // A candy cane: white stripes along the red line.
         return (
@@ -91,7 +101,11 @@ export default function OneStrokeBoard({ board, marks, onMarks, readOnly = false
         const r = Math.floor(a / n), c = a % n;
         return <StarBead key={`b${e}`} x={(c + (b % n)) / 2 + 0.5} y={(r + Math.floor(b / n)) / 2 + 0.5} k={r * 3 + c * 2 + (b - a === 1 ? 1 : 0)} r={0.1} lit={solved} motion={motion} delay={(r + c) * 70} />;
       })}
-      {showAnswer && board.answer.map((v, e) => (v ? seg(e, skin?.solution ?? SOLUTION, 0.2, `s${e}`) : null))}
+      {check && [...check.wrong].map((e) => {
+        const [x1, y1, x2, y2] = lineOf(e);
+        return marks[e] === 1 ? <WrongLine key={`r${e}`} line={[x1, y1, x2, y2]} width={0.16} /> : <WrongCross key={`r${e}`} x={(x1 + x2) / 2} y={(y1 + y2) / 2} />;
+      })}
+      {showAnswer && !check && board.answer.map((v, e) => (v ? seg(e, skin?.solution ?? SOLUTION, 0.2, `s${e}`) : null))}
       {board.numbers.map((k, cell) => {
         if (!k) return null;
         const cx = (cell % n) + 0.5, cy = Math.floor(cell / n) + 0.5;

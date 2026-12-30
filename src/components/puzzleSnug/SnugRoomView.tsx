@@ -25,6 +25,7 @@ import {
   type BattleSeat, type BattleView,
 } from '@/lib/snugApi';
 import SnugPlay from './SnugPlay';
+import SnugAnswer, { useSnugAnswer } from './SnugAnswer';
 import SnugReplay from './SnugReplay';
 import { LOOK, SnugSky } from './SnugArt';
 import { MyBar, Satellite, leaderOf, pctOf, tierOf, type Tier } from './SnugBattle';
@@ -36,10 +37,12 @@ import { setSnugSound, sfx, snugSoundOn } from './snugSound';
 const clockNow = () => performance.now();
 const wallNow = () => Date.now();
 type Mine = { battle: string; token: string; seat: number; board: string; pieces: string; steps: Step[]; clock: number };
+const NO_SEATS: BattleSeat[] = [];
 type Feed = { k: number; text: string; tone: 'lead' | 'tier' | 'done' };
 
 export default function SnugRoomView({ code }: { code: string }) {
   const t = useTranslations('PuzzleSnug');
+  const tk = useTranslations('AnswerCheck');
   const locale = useLocale();
   const en = locale === 'en';
   const [defaultName] = useState(() => `${t('bt.guest')} ${Math.floor(1000 + Math.random() * 9000)}`);
@@ -166,6 +169,9 @@ export default function SnugRoomView({ code }: { code: string }) {
       }
     }
   }, [view, over, state, me?.isHost, mySeat, mine, dispatch, sound]);
+
+  // the answer next to my board, once the server says it is over (the logs come only then); not for a board I finished
+  const compared = useSnugAnswer(over ? view.replay : null, view?.seats ?? NO_SEATS, mine && mine.battle === view?.id ? mine.seat : null);
 
   const live = state?.phase === 'playing' && !over;
   useEffect(() => { music.setIntense(!!live); }, [live, music]);
@@ -369,6 +375,7 @@ export default function SnugRoomView({ code }: { code: string }) {
 
   // ── over ──
   const winnerSeat = v?.winner ?? null;
+  const comparing = compared && !compared.mine.done ? compared : null;
   const ranked = v ? [...v.seats].sort((a, b) => (a.place ?? 9) - (b.place ?? 9)) : [];
   const result = v && v.over && (
     <div className="mx-auto grid w-full max-w-[1100px] gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -380,7 +387,7 @@ export default function SnugRoomView({ code }: { code: string }) {
               <h2 className="break-keep text-[21px] font-black tracking-[-0.04em] text-white">
                 {winnerSeat === null ? t('bt.noWinner') : winnerSeat === mine?.seat ? t('bt.youWin') : t('bt.winnerIs', { name: v.seats.find((s) => s.seat === winnerSeat)?.name ?? '' })}
               </h2>
-              {myPlace && <p className={`text-[12.5px] ${muted}`}>{t('bt.yourPlace', { n: myPlace, total: v.seats.length })}</p>}
+              {myPlace && <p className={`text-[12.5px] ${muted}`}>{t('bt.yourPlace', { n: myPlace, total: v.seats.length })}{comparing?.mine.touched && <> · {comparing.mine.wrong.length ? tk('piecesWrong', { n: comparing.mine.wrong.length }) : tk('piecesNoneWrong')}{comparing.mine.left.length > 0 && <> · {tk('piecesLeft', { n: comparing.mine.left.length })}</>}</>}</p>}
             </div>
           </div>
           <ol className="mt-3 space-y-1.5">
@@ -398,11 +405,14 @@ export default function SnugRoomView({ code }: { code: string }) {
               <button type="button" onClick={() => dispatch({ t: 'lobby' })} className={cta}><RotateCcw size={14} />{t('bt.again')}</button>
             </div>
           ) : <p className={`text-center text-[12.5px] ${muted}`}>{t('bt.againWait')}</p>}
+          {/* on a phone right under 다시 하기, before the reviews; on a wide screen beside the result */}
+          {v.replay && comparing && <SnugAnswer id="p" board={v.replay.board} answer={comparing.answer} mine={comparing.mine} className="mt-4 lg:hidden" />}
           <GuideNudge path="/puzzle-snug" lost={!!mine && winnerSeat !== null && winnerSeat !== mine.seat} className="mt-2" />
           <GameReviews game="puzzle_snug" className="mt-4" />
         </section>
       </div>
       <aside className="min-w-0 lg:order-1">
+        {v.replay && comparing && <SnugAnswer id="w" board={v.replay.board} answer={comparing.answer} mine={comparing.mine} className="mb-4 hidden lg:block" />}
         {v.replay && <SnugReplay board={v.replay.board} pieces={v.replay.pieces} logs={v.replay.logs} seats={v.seats} total={v.total} mySeat={mine?.seat ?? null}
           labels={{ title: t('bt.replay'), play: t('bt.play'), pause: t('bt.pause'), again: t('bt.replayAgain'), speed: t('bt.speed'), done: t('bt.doneStamp'), me: t('bt.me'), place: (n) => t('bt.placeN', { n }), gaveUp: t('bt.gaveUpTag') }} />}
       </aside>

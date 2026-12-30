@@ -3,9 +3,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Volume2, VolumeX } from 'lucide-react';
+import type { AnswerCheck } from '@/lib/answerCheck';
 import { feedback, isSolved } from '@/lib/nurikabe';
 import type { NurikabeBoard as Board } from '@/lib/logicPuzzles';
 import { logicSoundOn, playLogicChime, playLogicTok, setLogicSound } from '@/lib/gameAudio';
+import { GhostStone, LEFT_OPACITY, LeftRing, WrongCell } from './AnswerMarks';
 import { StoneDefs, StoneFace } from './StoneFace';
 import { NumberStone } from './NuriStone';
 
@@ -21,10 +23,11 @@ const SOLUTION = '#8fe05a';
  * Stones in a full 2×2 frown, a number frowns when its island is too big or touches another number, and smiles
  * (with a green ring) when its island is the right size and walled in. Everything smiles once the board is solved.
  * `onMarks` gets [cell, value] pairs with a gesture id (one undo step per tap or drag).
+ * `check`: a room match is over: the answer over my marks, with the wrong ones and the ones left (looks only).
  */
-export default function NurikabeBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false }: {
+export default function NurikabeBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, check = null }: {
   board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
-  readOnly?: boolean; solved?: boolean; showAnswer?: boolean;
+  readOnly?: boolean; solved?: boolean; showAnswer?: boolean; check?: AnswerCheck | null;
 }) {
   const t = useTranslations('Logic');
   const n = board.size;
@@ -107,20 +110,25 @@ export default function NurikabeBoard({ board, marks, onMarks, readOnly = false,
         <rect x={0} y={0} width={n} height={n} fill="none" stroke={EDGE} strokeWidth={0.12} />
         {/* Land dots. */}
         {shown.map((m, cell) => {
-          if (m !== 2 || board.clues[cell]) return null;
+          if ((check ? marks[cell] !== 2 || check.wrong.has(cell) : m !== 2) || board.clues[cell]) return null;
           return <circle key={`d${cell}`} cx={(cell % n) + 0.5} cy={Math.floor(cell / n) + 0.5} r={0.11} fill={DOT} pointerEvents="none" />;
         })}
         {/* The sea: black stone characters. */}
         {shown.map((m, cell) => {
           if (m !== 1 || board.clues[cell]) return null;
           const cx = (cell % n) + 0.5, cy = Math.floor(cell / n) + 0.5;
-          const missed = showAnswer && marks[cell] !== 1;
+          const left = check?.left.has(cell), missed = showAnswer && !check && marks[cell] !== 1;
           return (
-            <g key={`s${cell}`} pointerEvents="none">
+            <g key={`s${cell}`} pointerEvents="none" opacity={left ? LEFT_OPACITY : undefined}>
+              {left && <LeftRing cx={cx} cy={cy} r={0.44} color={EDGE} />}
               {missed && <circle cx={cx} cy={cy} r={0.45} fill="none" stroke={SOLUTION} strokeWidth={0.06} />}
-              <StoneFace prefix={prefix} kind="black" cx={cx} cy={cy} r={0.38} mood={!showAnswer && bad.has(cell) ? 'worried' : allHappy ? 'happy' : 'idle'} />
+              <StoneFace prefix={prefix} kind="black" cx={cx} cy={cy} r={0.38} mood={!showAnswer && bad.has(cell) ? 'worried' : allHappy && !left ? 'happy' : 'idle'} />
             </g>
           );
+        })}
+        {check && [...check.wrong].map((cell) => {
+          const x = cell % n, y = Math.floor(cell / n), mine = marks[cell] === 1;
+          return <g key={`w${cell}`}>{mine && <GhostStone prefix={prefix} kind="black" cx={x + 0.5} cy={y + 0.5} r={0.33} />}<WrongCell x={x} y={y} was={mine ? undefined : 'dot'} /></g>;
         })}
         {board.clues.map((v, cell) => v ? (
           <NumberStone key={`n${cell}`} prefix={prefix} cx={(cell % n) + 0.5} cy={Math.floor(cell / n) + 0.5} value={v}

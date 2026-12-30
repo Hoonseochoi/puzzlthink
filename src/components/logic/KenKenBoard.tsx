@@ -3,9 +3,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Eraser, PencilLine, Volume2, VolumeX } from 'lucide-react';
+import type { AnswerCheck } from '@/lib/answerCheck';
 import { cageIndex, cageLabel, feedback, isSolved } from '@/lib/kenken';
 import type { KenKenBoard as Board } from '@/lib/logicPuzzles';
 import { logicSoundOn, playLogicChime, playLogicTok, setLogicSound } from '@/lib/gameAudio';
+import { LEFT_OPACITY, LeftRing, WrongCell } from './AnswerMarks';
 import { StoneDefs } from './StoneFace';
 import { NumberStone } from './NuriStone';
 
@@ -22,12 +24,14 @@ const WALL = '#d9cd62';
  * candidate notes in the cell instead (on this page only; they are not moves). Numbers repeated in a row or column and
  * cages that miss their target frown; a cage that makes its target smiles with a lemon ring.
  * `onMarks` gets [cell, value] pairs with a gesture id (one undo step per input).
+ * `check`: a room match is over: the answer over my marks, with the wrong ones and the ones left (looks only).
  */
-export default function KenKenBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, embedded = false }: {
+export default function KenKenBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, embedded = false, check = null }: {
   board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
   readOnly?: boolean; solved?: boolean; showAnswer?: boolean;
   /** The screen around it plays the sound and shows the switch (see gameAudio.setLogicSoundHost). */
   embedded?: boolean;
+  check?: AnswerCheck | null;
 }) {
   const t = useTranslations('Logic');
   const n = board.size;
@@ -170,15 +174,17 @@ export default function KenKenBoard({ board, marks, onMarks, readOnly = false, s
         {shown.map((v, cell) => {
           if (!v) return null;
           const k = of[cell], wrong = !showAnswer && (dup.has(cell) || badCage.has(k));
-          const missed = showAnswer && marks[cell] !== v;
+          const left = check?.left.has(cell), missed = showAnswer && !check && marks[cell] !== v;
           return (
-            <g key={`v${cell}`} pointerEvents="none">
+            <g key={`v${cell}`} pointerEvents="none" opacity={left ? LEFT_OPACITY : undefined}>
+              {left && <LeftRing cx={(cell % n) + 0.5} cy={Math.floor(cell / n) + 0.58} r={0.37} color={KENKEN_LEMON} />}
               {missed && <circle cx={(cell % n) + 0.5} cy={Math.floor(cell / n) + 0.58} r={0.38} fill="none" stroke={KENKEN_LEMON} strokeWidth={0.05} />}
               <NumberStone prefix={prefix} cx={(cell % n) + 0.5} cy={Math.floor(cell / n) + 0.58} r={0.31} value={v} ring={KENKEN_LEMON} ink="#2a2400"
-                mood={wrong ? 'worried' : allHappy || doneCage.has(k) ? 'happy' : 'idle'} />
+                mood={wrong ? 'worried' : !left && (allHappy || doneCage.has(k)) ? 'happy' : 'idle'} />
             </g>
           );
         })}
+        {check && [...check.wrong].map((cell) => <WrongCell key={`w${cell}`} x={cell % n} y={Math.floor(cell / n)} was={marks[cell]} />)}
       </svg>
       {!readOnly && (
         <>

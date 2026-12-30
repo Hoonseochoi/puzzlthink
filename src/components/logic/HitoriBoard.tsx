@@ -3,9 +3,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Volume2, VolumeX } from 'lucide-react';
+import type { AnswerCheck } from '@/lib/answerCheck';
 import { feedback, isSolved } from '@/lib/hitori';
 import type { HitoriBoard as Board } from '@/lib/logicPuzzles';
 import { logicSoundOn, playLogicChime, playLogicTok, setLogicSound } from '@/lib/gameAudio';
+import { LeftRing, WrongCell } from './AnswerMarks';
 import { StoneDefs, StoneFace } from './StoneFace';
 import { NumberStone } from './NuriStone';
 
@@ -22,12 +24,14 @@ const EDGE = '#150f1b';
  * bar; touching stones, rings sharing a number, and stones that wall off part of the board frown. Kept numbers smile
  * with an orchid ring, and everything smiles once the board is solved.
  * `onMarks` gets [cell, value] pairs with a gesture id (one undo step per tap or drag).
+ * `check`: a room match is over: the answer over my marks, with the wrong ones and the ones left (looks only).
  */
-export default function HitoriBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, embedded = false }: {
+export default function HitoriBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, embedded = false, check = null }: {
   board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
   readOnly?: boolean; solved?: boolean; showAnswer?: boolean;
   /** The screen around it plays the sound and shows the switch (see gameAudio.setLogicSoundHost). */
   embedded?: boolean;
+  check?: AnswerCheck | null;
 }) {
   const t = useTranslations('Logic');
   const n = board.size;
@@ -121,11 +125,12 @@ export default function HitoriBoard({ board, marks, onMarks, readOnly = false, s
           const m = shown[cell];
           const worried = !showAnswer && bad.has(cell);
           if (m === 1) {
-            const missed = showAnswer && marks[cell] !== 1;
+            const left = check?.left.has(cell), missed = showAnswer && !check && marks[cell] !== 1;
             return (
-              <g key={`s${cell}`} pointerEvents="none">
+              <g key={`s${cell}`} pointerEvents="none" opacity={left ? 0.8 : undefined}>
+                {left && <LeftRing cx={cx} cy={cy} r={0.45} color={HITORI_ORCHID} />}
                 {missed && <circle cx={cx} cy={cy} r={0.46} fill="none" stroke={HITORI_ORCHID} strokeWidth={0.06} />}
-                <StoneFace prefix={prefix} kind="black" cx={cx} cy={cy} r={0.4} mood={worried ? 'worried' : allHappy ? 'happy' : 'idle'} />
+                <StoneFace prefix={prefix} kind="black" cx={cx} cy={cy} r={0.4} mood={worried ? 'worried' : allHappy && !left ? 'happy' : 'idle'} />
                 <text x={cx} y={cy + 0.25} textAnchor="middle" fontSize={0.24} fontWeight={800} fill="#ffffff" opacity={0.38} fontFamily="ui-rounded, system-ui, sans-serif">{v}</text>
               </g>
             );
@@ -134,11 +139,12 @@ export default function HitoriBoard({ board, marks, onMarks, readOnly = false, s
           return (
             <g key={`n${cell}`}>
               <NumberStone prefix={prefix} cx={cx} cy={cy} value={v} ring={HITORI_ORCHID} ink={repeated ? '#8a2fb8' : '#241a2c'}
-                mood={worried ? 'worried' : allHappy || m === 2 ? 'happy' : 'idle'} />
+                mood={worried ? 'worried' : (check ? marks[cell] === 2 : allHappy || m === 2) ? 'happy' : 'idle'} />
               {repeated && !worried && <rect x={cx - 0.16} y={cy + 0.4} width={0.32} height={0.055} rx={0.03} fill={HITORI_ORCHID} pointerEvents="none" />}
             </g>
           );
         })}
+        {check && [...check.wrong].map((cell) => <WrongCell key={`w${cell}`} x={cell % n} y={Math.floor(cell / n)} was={marks[cell] === 1 ? 'black' : 'ring'} />)}
       </svg>
       {!readOnly && !embedded && (
         <button type="button" onClick={() => { setLogicSound(!sound); setSound(!sound); }} aria-label={t(sound ? 'vs_soundOff' : 'vs_soundOn')} aria-pressed={sound}

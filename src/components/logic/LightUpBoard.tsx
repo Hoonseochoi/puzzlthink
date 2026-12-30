@@ -3,9 +3,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Volume2, VolumeX } from 'lucide-react';
+import type { AnswerCheck } from '@/lib/answerCheck';
 import { WHITE, feedback, isSolved } from '@/lib/lightup';
 import type { LightUpBoard as Board } from '@/lib/logicPuzzles';
 import { logicSoundOn, playLogicChime, playLogicTok, setLogicSound } from '@/lib/gameAudio';
+import { GhostStone, LEFT_OPACITY, LeftRing, WrongCell } from './AnswerMarks';
 import { StoneDefs, StoneFace } from './StoneFace';
 
 /** 라이트업's accent: the lamp light on lit cells and the ring of a number that has all its bulbs. */
@@ -23,12 +25,14 @@ const EDGE = '#0b0c12';
  * frown with a red ring and the light between them turns red; a number with too many bulbs (or too few free cells
  * left) turns red, and a number with exactly its bulbs gets a lamp ring. Everything smiles once the board is solved.
  * `onMarks` gets [cell, value] pairs with a gesture id (one undo step per tap or drag).
+ * `check`: a room match is over: the answer over my marks, with the wrong ones and the ones left (looks only).
  */
-export default function LightUpBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, embedded = false }: {
+export default function LightUpBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, embedded = false, check = null }: {
   board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
   readOnly?: boolean; solved?: boolean; showAnswer?: boolean;
   /** The screen around it plays the sound and shows the switch (see gameAudio.setLogicSoundHost). */
   embedded?: boolean;
+  check?: AnswerCheck | null;
 }) {
   const t = useTranslations('Logic');
   const n = board.size;
@@ -160,14 +164,21 @@ export default function LightUpBoard({ board, marks, onMarks, readOnly = false, 
           const cx = (cell % n) + 0.5, cy = Math.floor(cell / n) + 0.5;
           if (m === 2) return showAnswer ? null : <circle key={`d${cell}`} cx={cx} cy={cy} r={0.08} fill="rgba(255,255,255,.55)" pointerEvents="none" />;
           const worried = !showAnswer && clash.has(cell);
-          const missed = showAnswer && marks[cell] !== 1;
+          const left = check?.left.has(cell), missed = showAnswer && !check && marks[cell] !== 1;
           return (
-            <g key={`b${cell}`} pointerEvents="none">
+            <g key={`b${cell}`} pointerEvents="none" opacity={left ? LEFT_OPACITY : undefined}>
+              {left && <LeftRing cx={cx} cy={cy} r={0.43} color="#ffffff" />}
               <circle cx={cx} cy={cy} r={0.56} fill={`url(#${prefix}-glow)`} />
               {missed && <circle cx={cx} cy={cy} r={0.45} fill="none" stroke={LAMP} strokeWidth={0.06} strokeDasharray="0.12 0.08" />}
-              <StoneFace prefix={prefix} kind="white" cx={cx} cy={cy} r={0.34} mood={worried ? 'worried' : allHappy ? 'happy' : 'idle'} />
+              <StoneFace prefix={prefix} kind="white" cx={cx} cy={cy} r={0.34} mood={worried ? 'worried' : allHappy && !left ? 'happy' : 'idle'} />
             </g>
           );
+        })}
+        {/* After a match: my right dots stay, my wrong bulbs and dots are boxed. */}
+        {check && marks.map((m, cell) => (m === 2 && !check.wrong.has(cell) ? <circle key={`o${cell}`} cx={(cell % n) + 0.5} cy={Math.floor(cell / n) + 0.5} r={0.08} fill="rgba(255,255,255,.55)" pointerEvents="none" /> : null))}
+        {check && [...check.wrong].map((cell) => {
+          const x = cell % n, y = Math.floor(cell / n), mine = marks[cell] === 1;
+          return <g key={`w${cell}`}>{mine && <GhostStone prefix={prefix} kind="white" cx={x + 0.5} cy={y + 0.5} r={0.31} />}<WrongCell x={x} y={y} was={mine ? undefined : 'dot'} /></g>;
         })}
       </svg>
       {!readOnly && !embedded && (

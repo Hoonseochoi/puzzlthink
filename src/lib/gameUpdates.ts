@@ -2332,6 +2332,22 @@ for (const [key, log] of Object.entries(GAME_UPDATES)) {
   } satisfies GameUpdate, ...log.items].sort(newestFirst);
 }
 
+// Rooms, over: the answer over my own board with my wrong places marked (src/lib/answerCheck.ts, 12/30).
+const answerCheckNote = (key: string): GameUpdate => (key === 'puzzle_snug' ? {
+  date: '12/30', icon: Eye,
+  ko: { title: '대결이 끝나면 내 판과 정답을 나란히 보여 줘요', desc: '버튼을 누르지 않아도 내 판 옆에 정답이 나와요. 틀린 자리에 둔 조각에는 빨간 테두리와 ✕가 붙고, 못 놓은 조각이 몇 개인지도 알려 줘요.' },
+  en: { title: 'After a battle: your board next to the answer', desc: 'It opens by itself. Pieces that sat in the wrong place get a red outline and an ✕, and you see how many were not placed yet.' },
+} : {
+  date: '12/30', icon: Eye,
+  ko: { title: '친구·오픈 대전이 끝나면 정답과 틀린 곳을 바로 보여 줘요', desc: '버튼을 누르지 않아도 내 판 위에 정답이 나오고, 틀린 곳은 빨간색으로 표시돼요. 아직 못 푼 곳은 틀린 곳과 따로 세고, 「내 풀이만 보기」로 내 판만 볼 수도 있어요.' },
+  en: { title: 'After a friend or open match: the answer and what you got wrong', desc: 'The answer appears over your own board by itself, with your wrong places in red. Places you had not done yet are counted apart, and "Show only my work" hides the answer.' },
+});
+GAME_UPDATES.blockglass ??= { name: { ko: '블록쌓기 · 유리', en: 'Block Stack · Glass' }, items: [] };
+for (const key of ['slitherlink', 'hexslither', 'starbattle', 'nonogram', 'colorlink', 'onestroke', 'binairo', 'masyu', 'nurikabe', 'hitori', 'kenken', 'lightup', 'kakuro', 'magicswap', 'blockstack', 'blockglass', 'puzzle_snug']) {
+  const log = GAME_UPDATES[key];
+  if (log) log.items = [answerCheckNote(key), ...log.items].sort(newestFirst);
+}
+
 // The January season look, 은하 / Galaxy (src/lib/season.ts): it starts by itself at 2027-01-01 00:00 KST, and so do its notes.
 const GALAXY_LOOK: Record<string, { ko: string; en: string }> = {
   slitherlink: { ko: '선을 그을 때마다 별빛이 반짝하고, 고리를 완성하면 선을 따라 별이 차례로 켜지며 은하가 펼쳐져요. 공유 카드도 은하로 바뀌어요.', en: 'Every line you draw throws a spark; close the loop and stars light up along it as a galaxy opens. Share cards change too.' },

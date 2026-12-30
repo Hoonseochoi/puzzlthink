@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from 'react';
+import { type AnswerCheck, drawRanks } from '@/lib/answerCheck';
 import { feedback, geometry, isSolved, loopOrder } from '@/lib/hexslither';
 import type { HexSlitherBoard as Board } from '@/lib/logicPuzzles';
 import { HEX_DIGITS } from '@/lib/hexslitherDigits';
@@ -10,6 +11,7 @@ import type { BoardSkin } from '@/lib/boardSkin';
 import { Bulb, GoldStar } from '@/components/xmas/XmasPieces';
 import { PlanetTopper, StarBead } from '@/components/galaxy/GalaxyPieces';
 import { playLogicChime, playLogicTok } from '@/lib/gameAudio';
+import { ANSWER_TRACK, AnswerTrack, WrongCross, WrongLine } from './AnswerMarks';
 
 /** 육각 슬리더링크's accent: pale snowflake ice. */
 export const HEX_ICE = '#9ad8ff';
@@ -45,10 +47,11 @@ function Snowflake({ x, y, r }: { x: number; y: number; r: number }) {
  * little gold star).
  * `festive` = the Christmas look, `skin` = a picked one (looks only); `motion` lets the season's lights move. `onMarks` gets [side, value] pairs with a
  * gesture id (one undo step per tap or drag).
+ * `check`: a room match is over: the answer over my marks, with the wrong ones and the ones left (looks only).
  */
-export default function HexSlitherBoard({ board, marks, tool = 'pen', onMarks, readOnly = false, solved = false, showAnswer = false, festive = false, motion = false, skin = null }: {
+export default function HexSlitherBoard({ board, marks, tool = 'pen', onMarks, readOnly = false, solved = false, showAnswer = false, festive = false, motion = false, skin = null, check = null }: {
   board: Board; marks: number[]; tool?: HexTool; onMarks?: (changes: [number, number][], gesture: number) => void;
-  readOnly?: boolean; solved?: boolean; showAnswer?: boolean; festive?: boolean; motion?: boolean; skin?: BoardSkin | null;
+  readOnly?: boolean; solved?: boolean; showAnswer?: boolean; festive?: boolean; motion?: boolean; skin?: BoardSkin | null; check?: AnswerCheck | null;
 }) {
   const g = geometry(board.size);
   const galaxy = skin?.id === 'galaxy', wrong = skin?.wrong ?? WRONG;
@@ -159,7 +162,9 @@ export default function HexSlitherBoard({ board, marks, tool = 'pen', onMarks, r
     const R = board.size - 1;
     return Array.from({ length: 6 }, (_, k) => { const a = (Math.PI / 3) * k + Math.PI / 6, d = Math.sqrt(3) * R + 1; return { x: Math.sin(a) * d, y: -Math.cos(a) * d }; });
   }, [board.size]);
-  const shown = showAnswer ? board.answer : marks;
+  const shown = check ? marks.map((m, e) => (check.wrong.has(e) ? 0 : m)) : showAnswer ? board.answer : marks;
+  const ranks = useMemo(() => (check ? drawRanks(g.edges.map((ed) => [ed.u, ed.v] as const), board.answer) : null), [check, board, g]);
+  const lineOf = (e: number) => { const a = g.verts[g.edges[e].u], b = g.verts[g.edges[e].v]; return [a.x, a.y, b.x, b.y] as const; };
 
   return (
     <svg
@@ -218,16 +223,18 @@ export default function HexSlitherBoard({ board, marks, tool = 'pen', onMarks, r
         );
       })}
       {/* ✕ marks */}
-      {!showAnswer && marks.map((m, e) => {
-        if (m !== 2) return null;
+      {(!showAnswer || check) && marks.map((m, e) => {
+        if (m !== 2 || check?.wrong.has(e)) return null;
         const q = mid(e), s = 0.12;
         return <path key={`x${e}`} className={readOnly ? undefined : 'bd-x'} d={`M${q.x - s} ${q.y - s}L${q.x + s} ${q.y + s}M${q.x + s} ${q.y - s}L${q.x - s} ${q.y + s}`} stroke={look.cross} strokeWidth={0.06} strokeLinecap="round" pointerEvents="none" />;
       })}
       {/* lines */}
       <g pointerEvents="none">
-        {showAnswer && marks.map((m, e) => (m === 1 ? seg(e, look.line, 0.2, `pl${e}`, 0.22) : null))}
+        {showAnswer && !check && marks.map((m, e) => (m === 1 ? seg(e, look.line, 0.2, `pl${e}`, 0.22) : null))}
+        {ranks && <AnswerTrack ranks={ranks} line={lineOf} color={ANSWER_TRACK[festive ? 'xmas' : skin?.id ?? 'classic']} width={check!.touched ? 0.46 : 0.22} solid={!check!.touched} />}
         {skin?.glow && !showAnswer && <g opacity={0.24}>{marks.map((m, e) => (m === 1 ? seg(e, skin.glow!, 0.46, `w${e}`) : null))}</g>}
-        {shown.map((m, e) => (m === 1 ? seg(e, showAnswer ? skin?.solution ?? SOLUTION : look.line, festive ? 0.17 : 0.22, `l${e}`) : null))}
+        {shown.map((m, e) => (m === 1 ? seg(e, showAnswer && !check ? skin?.solution ?? SOLUTION : look.line, festive ? 0.17 : check ? 0.18 : 0.22, `l${e}`) : null))}
+        {check && [...check.wrong].map((e) => (marks[e] === 1 ? <WrongLine key={`r${e}`} line={lineOf(e)} width={0.18} /> : <WrongCross key={`r${e}`} x={mid(e).x} y={mid(e).y} />))}
         {galaxy && !showAnswer && marks.map((m, e) => {
           if (m !== 1) return null;
           const q = mid(e);

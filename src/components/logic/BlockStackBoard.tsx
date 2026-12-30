@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Eye, RotateCcw, RotateCw, Volume2, VolumeX, X } from 'lucide-react';
+import type { AnswerCheck } from '@/lib/answerCheck';
 import { type BlockStackBoard as Board, partLength } from '@/lib/logicPuzzles';
 import { type Face, FACES, GLASS, buildFaults, countBlocks, faceMatches, heightAt, isSolved, viewsOf } from '@/lib/blockstack';
 import { FACE_THETA, VS_COLORS, VS_GLASS, cubeColor, shade } from '@/lib/blockstackIso';
@@ -47,11 +48,13 @@ function ViewMini({ target, mine, w, h, top, hidden, happy = false }: { target: 
  *   (or a long press) the top cube comes off. Each cell shows its stack as coloured ticks and its height.
  * Marks: index z·n² + cell → 0 empty, 1…8 colour, 9 glass. `onMarks` gets one change per tap, each its own gesture.
  */
-export default function BlockStackBoard({ board, marks, onMarks, onPickColour, readOnly = false, erase = false, solved = false, showAnswer = false }: {
+export default function BlockStackBoard({ board, marks, onMarks, onPickColour, readOnly = false, erase = false, solved = false, showAnswer = false, check = null }: {
   board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
   /** Picking a colour while erasing switches back to stacking. */
   onPickColour?: () => void;
   readOnly?: boolean; erase?: boolean; solved?: boolean; showAnswer?: boolean;
+  /** A room match is over: the answer's build, with the stacks I had wrong boxed and the ones not done yet dashed, my own stack beside it. */
+  check?: AnswerCheck | null;
 }) {
   const t = useTranslations('Logic');
   const parts = board.parts.length;
@@ -260,7 +263,7 @@ export default function BlockStackBoard({ board, marks, onMarks, onPickColour, r
                 {board.parts.map((_, k) => (
                   <button key={k} type="button" onClick={() => { setPart(k); setLastCell(null); }} aria-pressed={k === part} aria-label={t('vs_partN', { n: k + 1, total: parts })}
                     className={`flex items-center gap-0.5 px-2 py-0.5 ${k === part ? 'bg-(--accent) text-(--accent-ink)' : 'bg-black/55 text-white/70'}`}>
-                    {partSolved[k] && <Check size={10} strokeWidth={4} />}{k + 1}/{parts}
+                    {partSolved[k] && <Check size={10} strokeWidth={4} />}{check && [...check.wrong].some((at) => Math.floor(at / nn) === k) && <X size={10} strokeWidth={4} className="text-[#ff6b72]" aria-hidden />}{k + 1}/{parts}
                   </button>
                 ))}
               </span>
@@ -314,6 +317,8 @@ export default function BlockStackBoard({ board, marks, onMarks, onPickColour, r
                 const topV = h ? build[(h - 1) * nn + cell] : 0;
                 const glassTop = topV === GLASS;
                 const shaking = bump?.cell === cell;
+                const wrong = check?.wrong.has(part * nn + cell), left = check?.left.has(part * nn + cell);
+                const own = wrong || left ? Array.from({ length: heightAt(n, H, marks.slice(off, off + len), cell) }, (_, z) => marks[off + z * nn + cell]) : [];
                 return (
                   <button
                     key={cell} type="button" disabled={readOnly} data-cell={cell}
@@ -349,7 +354,15 @@ export default function BlockStackBoard({ board, marks, onMarks, onPickColour, r
                         </> : <BlockFace v={topV} mood={mood} />}
                       </svg>
                     )}
-                    {glassTop && <span className="pointer-events-none absolute inset-0 rounded-[9px] ring-2 ring-inset ring-[#ff4d5e]" />}
+                    {glassTop && !check && <span className="pointer-events-none absolute inset-0 rounded-[9px] ring-2 ring-inset ring-[#ff4d5e]" />}
+                    {wrong && <span data-answer="wrong" className="pointer-events-none absolute inset-0 rounded-[9px] border-[3px] border-[#e5484d] ring-1 ring-inset ring-white/70" />}
+                    {left && <span data-answer="left" className="pointer-events-none absolute inset-0 rounded-[9px] border-2 border-dashed border-white/80" />}
+                    {/* My own stack, beside the answer's. */}
+                    {own.length > 0 && (
+                      <span className={`pointer-events-none absolute bottom-1 right-1 flex flex-col-reverse gap-[2px] rounded-[3px] p-[2px] ${wrong ? 'bg-[#e5484d]' : 'bg-black/55'}`}>
+                        {own.map((v, z) => <span key={z} className="block h-[4px] w-[9px] rounded-[1.5px]" style={{ background: v === GLASS ? '#e9f8ff' : cubeColor(v), opacity: v === GLASS ? 0.6 : 1 }} />)}
+                      </span>
+                    )}
                     {shaking && <span className="pointer-events-none absolute inset-x-0 bottom-0.5 text-center text-[9px] font-black text-white drop-shadow">{bump?.why === 'full' ? 'MAX' : t('vs_noGlass')}</span>}
                   </button>
                 );

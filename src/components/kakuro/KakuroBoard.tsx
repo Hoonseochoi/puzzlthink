@@ -3,8 +3,10 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Eraser, Lightbulb, PencilLine, Volume2, VolumeX } from 'lucide-react';
+import type { AnswerCheck } from '@/lib/answerCheck';
 import { combosFor, feedback, isSolved, runIndex, runs, type KakuroPuzzle } from '@/lib/kakuro';
 import { logicSoundOn, playLogicChime, playLogicTok, setLogicSound } from '@/lib/gameAudio';
+import { LEFT_OPACITY, LeftRing, WrongCell } from '@/components/logic/AnswerMarks';
 import { StoneDefs } from '@/components/logic/StoneFace';
 import { NumberStone } from '@/components/logic/NuriStone';
 import { KAKURO_ACCENT, KAKURO_INK } from './KakuroArt';
@@ -24,10 +26,11 @@ export type KakuroNotes = Record<number, number>;
  * M toggles notes). 메모 keeps small candidate digits in the cell (not moves; placing a digit clears it from the notes
  * of its runs). A digit repeated in a run frowns in red; a clue whose run can no longer make its sum turns red, and
  * one whose run is full and right lights up. 조합 shows the digit sets that still make the selected cell's two sums.
+ * `check`: a room match is over: the answer over my marks, with the wrong ones and the ones left (looks only).
  */
-export default function KakuroBoard({ puzzle, marks, answer, notes, onNotes, onMarks, readOnly = false, solved = false, showAnswer = false }: {
+export default function KakuroBoard({ puzzle, marks, answer, notes, onNotes, onMarks, readOnly = false, solved = false, showAnswer = false, check = null }: {
   puzzle: KakuroPuzzle; marks: number[]; answer: number[]; notes: KakuroNotes; onNotes: (next: KakuroNotes) => void;
-  onMarks?: (cell: number, value: number) => void; readOnly?: boolean; solved?: boolean; showAnswer?: boolean;
+  onMarks?: (cell: number, value: number) => void; readOnly?: boolean; solved?: boolean; showAnswer?: boolean; check?: AnswerCheck | null;
 }) {
   const t = useTranslations('Kakuro');
   const n = puzzle.size;
@@ -178,16 +181,18 @@ export default function KakuroBoard({ puzzle, marks, answer, notes, onNotes, onM
           if (!v || puzzle.black[cell]) return null;
           const full = (k: number) => k >= 0 && rs[k].cells.every((c) => shown[c]);
           const wrong = !showAnswer && (dup.has(cell) || of[cell].some((k) => full(k) && badRun.has(k)));
-          const missed = showAnswer && marks[cell] !== v;
+          const left = check?.left.has(cell), missed = showAnswer && !check && marks[cell] !== v;
           const happy = allDone || of[cell].every((k) => k < 0 || doneRun.has(k));
           return (
-            <g key={`v${cell}`} pointerEvents="none">
+            <g key={`v${cell}`} pointerEvents="none" opacity={left ? LEFT_OPACITY : undefined}>
+              {left && <LeftRing cx={(cell % n) + 0.5} cy={Math.floor(cell / n) + 0.52} r={0.43} color={KAKURO_ACCENT} />}
               {missed && <circle cx={(cell % n) + 0.5} cy={Math.floor(cell / n) + 0.52} r={0.44} fill="none" stroke={KAKURO_ACCENT} strokeWidth={0.05} strokeDasharray="0.1 0.07" />}
               <NumberStone prefix={prefix} cx={(cell % n) + 0.5} cy={Math.floor(cell / n) + 0.52} r={0.36} value={v} ring={KAKURO_ACCENT} ink={KAKURO_INK}
-                mood={wrong ? 'worried' : happy ? 'happy' : 'idle'} />
+                mood={wrong ? 'worried' : happy && !left ? 'happy' : 'idle'} />
             </g>
           );
         })}
+        {check && [...check.wrong].map((cell) => <WrongCell key={`w${cell}`} x={cell % n} y={Math.floor(cell / n)} was={marks[cell]} />)}
       </svg>
       {!readOnly && (
         <>
