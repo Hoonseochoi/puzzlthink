@@ -236,7 +236,7 @@ const guide: GameGuide = {
         title: '1:1 첫 배치, 어디가 좋을까요? 엔진으로 둬 봤어요',
         lead: '첫 말을 놓을 수 있는 칸은 45칸이지만, 뒤집거나 돌려서 겹치는 자리를 빼면 14가지예요.',
         blocks: [
-          { type: 'p', text: '매우 어려움 AI와 같은 엔진 둘을 붙이고, 선공의 첫 말만 14가지 자리에 차례로 고정한 뒤 끝까지 두게 했어요. 모두 2,240판이고, 한 수에 0.015초만 생각하게 해서 실제 매우 어려움보다는 약해요.' },
+          { type: 'p', text: '이 글을 쓸 때의 매우 어려움 엔진 둘을 붙이고, 선공의 첫 말만 14가지 자리에 차례로 고정한 뒤 끝까지 두게 했어요. 모두 2,240판이고, 한 수에 0.015초만 생각하게 해서 실제 매우 어려움보다는 약해요.' },
           { type: 'table', caption: '첫 말의 자리에 따른 선공의 결과 (같은 엔진끼리)', head: ['첫 말 자리', '판 수', '선공 승', '비김'], fit: true, rows: [
             ['테두리 (A1~G1 쪽)', '1,120', '45%', '5%'],
             ['안쪽 둘째 줄', '480', '49%', '5%'],
@@ -330,7 +330,7 @@ const guide: GameGuide = {
             { tag: '쉬움', title: '넓게 벌리면 이겨요', body: '괜찮은 수의 절반 가운데 아무거나 골라서, 이기는 수가 있어도 지나칠 때가 있어요. 말을 벌려 놓고 갇히지만 않으면 돼요.' },
             { tag: '보통', title: '한 번의 실수를 기다리기', body: '바로 끝낼 수 있는 수는 놓치지 않지만, 그 밖에는 가장 좋아 보이는 세 수 중 하나를 무작위로 둬요. 무리하지 말고 두다가 틈이 보일 때 판을 크게 가르세요.' },
             { tag: '어려움', title: '두 차례 뒤를 노리기', body: '내 다음 수까지는 읽지만 그 뒤는 못 봐요. 벽 두 장이 있어야 닫히는 방을 미리 준비하면 늦게 알아채요. 열린 문은 바로 닫으러 오니 오래 비워 두지 마세요.' },
-            { tag: '매우 어려움', title: '끝내기 전에 앞서기', body: '주인이 정해지지 않은 칸이 14개 이하로 줄면 끝까지 계산하려고 해요. 끝내기로 뒤집기는 어려우니 판이 넓은 중반에 차이를 만들어야 해요. 1:1에서만 고를 수 있어요.' },
+            { tag: '매우 어려움', title: '끝내기 전에 앞서기', body: '주인이 정해지지 않은 땅이 좁아지면 끝까지 계산해요. 끝내기로 뒤집기는 어려우니 판이 넓은 중반에 차이를 만들어야 해요. 1:1에서만 고를 수 있어요.' },
           ] },
           { type: 'p', text: 'AI가 수를 고르는 과정은 [벽바둑 AI는 어떻게 두나](/devlog/ai-wallgo)에 그대로 적어 뒀어요.' },
         ],
@@ -516,7 +516,7 @@ const guide: GameGuide = {
         title: 'Where should the first piece go? An engine test',
         lead: 'There are 45 open squares for the first piece in 1:1, but only 14 different ones once you turn and flip the board.',
         blocks: [
-          { type: 'p', text: 'We played the engine behind the Very Hard AI against itself, fixing only the first player’s first piece on each of the 14 squares in turn: 2,240 games in all. It had just 0.015 seconds per turn, so it is weaker here than the real Very Hard.' },
+          { type: 'p', text: 'We played the Very Hard engine of the time against itself, fixing only the first player’s first piece on each of the 14 squares in turn: 2,240 games in all. It had just 0.015 seconds per turn, so it is weaker here than the real Very Hard.' },
           { type: 'table', caption: 'Results for the first player, by first square (same engine on both sides)', head: ['First piece', 'Games', 'Wins', 'Ties'], fit: true, rows: [
             ['Edge', '1,120', '45%', '5%'],
             ['Second row in', '480', '49%', '5%'],
@@ -610,7 +610,7 @@ const guide: GameGuide = {
             { tag: 'EASY', title: 'Spread out', body: 'It picks freely from the better half of its moves and can walk past a winning one. Place your pieces apart and avoid being boxed in.' },
             { tag: 'NORMAL', title: 'Wait for one slip', body: 'It never misses a move that wins at once, but otherwise plays one of its three best-looking moves at random. Stay solid, then cut the board when a gap appears.' },
             { tag: 'HARD', title: 'Aim two turns ahead', body: 'It reads your next reply and no further. Prepare a room that needs two walls to close and it notices late. It does come to shut open gates, so do not leave yours open.' },
-            { tag: 'VERY HARD', title: 'Lead before the endgame', body: 'Once 14 or fewer squares are undecided it tries to calculate to the end. Late comebacks are rare, so build your lead while the board is open. It is offered in 1:1 only.' },
+            { tag: 'VERY HARD', title: 'Lead before the endgame', body: 'Once the undecided area gets small, it calculates to the end. Late comebacks are rare, so build your lead while the board is open. It is offered in 1:1 only.' },
           ] },
           { type: 'p', text: 'How the AI picks its moves is written up in [how the Wall Go AI plays](/devlog/ai-wallgo).' },
         ],

@@ -2,7 +2,7 @@
 // getWallOptions, getTerritory incl. the "frozen" case, noOneCanMove, getWinners with tiebreakLargest, chooseBotAction
 // levels), src/components/WallGoGame.tsx (90-second turns, random move/wall on timeout, turn skip, take-back before the
 // wall, random first mover in 1:1, hell = 1:1 only), src/lib/wallgoRoom.ts (TURN_MS 90 s, random order in rooms),
-// src/lib/wallgoHell.ts + wallgoHellClient.ts (iterative deepening, 1.5 s per move, 1 s on touch screens) and the
+// src/lib/wallgoEngine.ts + wallgoHellClient.ts (iterative deepening, up to 2 s per move) and the
 // WallGo2Guide / WallGo messages in src/messages/ko.json.
 // WallGoDiagram draws every piece the same way, so captions say which piece is square (□) and which is round (○).
 // Coordinates as in WallGoDiagram: columns A–G, rows 1–7 from the top. Player 0 is red (you), 1 blue, 2 grey.
@@ -223,7 +223,7 @@ const guide: GameGuide = {
             ['쉬움', '괜찮은 수 절반 가운데서 무작위로 골라 실수가 잦아요.'],
             ['보통', '바로 끝낼 수 있는 수는 놓치지 않고, 그 밖에는 상위 세 수 중 하나를 골라요.'],
             ['어려움', '좋은 후보마다 다음 사람의 최선 응수(3인전에서는 세 번째 사람까지)를 읽고 골라요.'],
-            ['매우 어려움', '1:1 전용이에요. 한 차례(이동+벽)를 한 수로 보고 몇 차례 앞까지 깊게 읽어요. 한 수에 1.5초(터치 화면에서는 1초) 정도 생각하고, 판이 단순해지면 끝까지 읽어요. AI 헬모드 페이지에서도 시작할 수 있어요.'],
+            ['매우 어려움', '1:1 전용이에요. 한 차례(이동+벽)를 한 수로 보고 몇 차례 앞까지 깊게 읽어요. 한 수에 길게는 2초쯤 생각하고, 판이 단순해지면 끝까지 읽어요. AI 헬모드 페이지에서도 시작할 수 있어요.'],
             ['친구 방', '링크나 4자리 코드로 방을 만들어 실시간으로 둬요. 한 차례는 90초이고, 놓는 순서는 무작위로 정해져요. 오픈 대전에 방을 열면 모르는 사람과도 둘 수 있어요.'],
             ['복기', '끝난 판은 배치·이동·벽 하나하나를 다시 볼 수 있어요. 어디서 방이 쪼개졌는지 확인해 보세요.'],
           ] },
@@ -429,7 +429,7 @@ const guide: GameGuide = {
             ['Easy', 'Picks at random from the better half of its moves, so it slips often.'],
             ['Normal', 'Never misses a move that ends the game in its favour; otherwise picks one of its top three moves.'],
             ['Hard', 'For each promising move it reads the next player’s best reply (and, with three players, the third player’s too).'],
-            ['Very Hard', '1:1 only. It treats a whole turn (move + wall) as one ply and reads several turns deep, thinking about 1.5 seconds a move (1 second on touch screens) and reading to the end once the board is simple. You can also start it from the AI Hell Mode page.'],
+            ['Very Hard', '1:1 only. It treats a whole turn (move + wall) as one ply and reads several turns deep, thinking for up to about 2 seconds a move and reading to the end once the board is simple. You can also start it from the AI Hell Mode page.'],
             ['Friend rooms', 'Create a room and share the link or 4-digit code to play live. Turns are 90 seconds and the placement order is drawn at random. Open a room in Open match to play strangers.'],
             ['Replay', 'Finished games can be stepped through placement by placement, move by move and wall by wall — find where your room was split.'],
           ] },
