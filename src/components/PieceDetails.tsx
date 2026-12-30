@@ -50,7 +50,7 @@ export function GameWins({ row, cap = Infinity, puzzle = false }: { row: { per_g
   );
 }
 
-const WAYS = { piece: ['Hard', 'Luck', 'Liar'], puzzle: ['Win', 'Daily', 'Prop', 'Stage', 'Tower'] } as const;
+const WAYS = { piece: ['Hard', 'HardFew', 'Luck', 'Liar'], puzzle: ['Win', 'Daily', 'Prop', 'Stage', 'Tower'] } as const;
 /** Every way to earn a 피스, or a 퍼즐피스 (piece_race_rows and piece_win_source in SQL). */
 export function PieceWays({ kind = 'piece', open = true }: { kind?: keyof typeof WAYS; /** Unfolded at first. */ open?: boolean }) {
   const t = useTranslations('Records');

@@ -5,6 +5,7 @@ import { useLocale } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, Check, ChevronDown, Copy, Crown, Flag, Hand, History, Loader2, Moon, Pencil, Play, RotateCcw, Sparkles, Sunrise, Swords, Trophy, Volume2, VolumeX, Wind, X } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
+import { GuestMapCard } from '@/components/GuestPieceCard';
 import { useAuth } from '@/components/AuthProvider';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
@@ -843,6 +844,7 @@ function ResultBelow({ view, c, night, share, copied, again, pick, newMap, toBea
           <button type="button" onClick={pick} className={`flex-1 rounded-full py-2.5 text-[13px] font-black ring-1 ${ring}`}>{c.otherSize}</button>
         </>}
       </div>
+      {clear && !map && <GuestMapCard game="fog_slither" onStart={newMap} className="mt-4" />}
       <GuideNudge path="/fog-slither" className="mt-2" lost={view.result === 'fail'}
         clear={clear && !(view.kind === 'beat' && view.outcome?.won) ? { game: 'fog_slither', level: view.mode === 'map' && view.n > 8 ? `${view.level}${view.n}` : view.level, ms: view.ms } : null} />
       <GameReviews game="fog_slither" tone={night ? 'dark' : 'light'} className="mt-4" />
