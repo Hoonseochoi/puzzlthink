@@ -11,8 +11,10 @@ import { getSupabase } from './supabase';
 
 export const FOG_SIZES = [5, 7, 10] as const;
 export type FogSize = (typeof FOG_SIZES)[number];
-/** A map is an 8×8 (normal). */
-export const FOG_MAP_SIZE = 8;
+/** Map sizes (all 'normal'): each has its own new maps, steal list and ranking (20280101007800_fog_map_sizes.sql). */
+export const FOG_MAP_SIZES = [8, 9, 10] as const;
+export type FogMapSize = (typeof FOG_MAP_SIZES)[number];
+export const fogMapSize = (n: unknown): FogMapSize => FOG_MAP_SIZES.find((s) => s === Number(n)) ?? 8;
 /** Score penalties: per mistake and per 새벽바람. */
 export const FOG_MISTAKE_MS = 30_000;
 export const FOG_HINT_MS = 20_000;
@@ -34,7 +36,7 @@ export type FogResult = [number, 1 | 0 | -1, 0 | 1];
 export type FogReveal = [number, string];
 export type FogMoveReply = { results: FogResult[]; reveal: FogReveal[]; view: FogView };
 export type FogRankRow = { rank: number; nickname: string; maps: number; best_ms: number; is_me: boolean; map: string | null; map_ms: number | null; tried: boolean; prev_rank: number | null };
-export type FogMapRow = { id: string; holder: string; holder_ms: number; first_name: string; attempts: number; takeovers: number; published_at: string; tried: boolean; mine: boolean };
+export type FogMapRow = { id: string; holder: string; holder_ms: number; first_name: string; attempts: number; takeovers: number; published_at: string; tried: boolean; mine: boolean; /** Board size (the my-maps list leaves it out). */ n?: number };
 export type FogHistoryRow = { nth: number; kind: 'new' | 'beat'; nickname: string; ms: number; at: string; is_me: boolean; took: boolean };
 export type FogMe = { rank: number; maps: number; total: number };
 
@@ -68,7 +70,7 @@ const keepPractice = (v: FogView) => { if (v.mode === 'practice') write(RUN_KEY,
 
 const done = <T,>(res: Rpc<T>): T | { error: string } => (res.error || !res.data ? { error: res.error ?? 'network' } : res.data);
 
-export async function fogMapNew() { return done(await rpc<FogView>('fog_map_new')); }
+export async function fogMapNew(n: FogMapSize) { return done(await rpc<FogView>('fog_map_new', { p_n: n })); }
 export async function fogMapBeat(map: string) { return done(await rpc<FogView>('fog_map_beat', { p_map: map })); }
 /** The member's open map run, or null. */
 export async function fogCurrent() { const res = await rpc<FogView | null>('fog_current'); return res.error ? { error: res.error } : { run: res.data }; }
@@ -99,10 +101,10 @@ export async function fogAway(run: string, back: boolean) {
   if (!back) keepaliveRpc('fog_away', { p_run: run, p_back: false });
   return done(await rpc<{ left: boolean; view: FogView }>('fog_away', { p_run: run, p_back: back }));
 }
-export async function fogRanking(limit = 10) { const res = await rpc<FogRankRow[]>('fog_ranking', { p_limit: limit }); return res.data ?? null; }
-export async function fogMe() { const res = await rpc<FogMe[]>('fog_me'); return res.data?.[0] ?? null; }
-/** 맵 뺏기: the longest records first, 30 at most; signed in, only maps I can still challenge. With `map`, that one map (mine or tried too). */
-export async function fogMaps(limit = STEAL_LIST_SIZE, map?: string) { const res = await rpc<FogMapRow[]>('fog_maps_list', { p_limit: limit, p_map: map ?? null }); return res.data ?? null; }
+export async function fogRanking(n: FogMapSize, limit = 10) { const res = await rpc<FogRankRow[]>('fog_ranking', { p_limit: limit, p_n: n }); return res.data ?? null; }
+export async function fogMe(n: FogMapSize) { const res = await rpc<FogMe[]>('fog_me', { p_n: n }); return res.data?.[0] ?? null; }
+/** 맵 뺏기, one size: the longest records first, 30 at most; signed in, only maps I can still challenge. With `map`, that one map (mine or tried too) whatever its size. */
+export async function fogMaps(n: FogMapSize, limit = STEAL_LIST_SIZE, map?: string) { const res = await rpc<FogMapRow[]>('fog_maps_list', { p_limit: limit, p_map: map ?? null, p_n: n }); return res.data ?? null; }
 export async function fogMapHistory(map: string) { const res = await rpc<FogHistoryRow[]>('fog_map_history', { p_map: map }); return res.data ?? null; }
 export const countFogPlay = () => { getSupabase()?.rpc('count_play', { p_game: 'fog_slither', p_mode: 'solo' }).then(() => {}, () => {}); };
 

@@ -3264,7 +3264,7 @@
         "tagline": "A slitherlink with most of its numbers hidden in fog. Settle a line or an ✕ and the cells it touches come out of the fog; get it wrong and a lamp goes out. Solve maps nobody has solved to claim them, solve other players' maps faster to steal them, and rank by how many maps you hold.",
         "hook": "Light the fog <b>one lamp at a time</b> and close the loop. Claim maps, steal maps.",
         "players": "1 player",
-        "pace": "One map 8×8 · 5–15 min",
+        "pace": "Maps 8×8 · 9×9 · 10×10 · 5–15 min",
         "level": "Medium (practice from starter to hard)",
         "solo": "New map · steal a map (ranked by maps held) · practice 5×5 / 7×7 / 10×10",
         "rules": [

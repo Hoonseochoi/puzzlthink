@@ -15,23 +15,23 @@ const COPY = {
 const LIMIT = 30;
 
 /** `stamp` changes when the lists should be read again (after a run). */
-export default function MyMapsFold({ game, stamp, className = '', listClassName = '', row }: {
-  game: string; stamp: number; className?: string; listClassName?: string; row: (m: MyMapRow) => React.ReactNode;
+export default function MyMapsFold({ game, size, stamp, className = '', listClassName = '', row }: {
+  game: string; size?: number; stamp: number; className?: string; listClassName?: string; row: (m: MyMapRow) => React.ReactNode;
 }) {
   const c = COPY[useLocale() === 'en' ? 'en' : 'ko'];
   const [open, setOpen] = useState<MyMapsKind | null>(null);
-  const [got, setGot] = useState<{ kind: MyMapsKind; rows: MyMapRow[] | null } | null>(null);
+  const [got, setGot] = useState<{ kind: MyMapsKind; size?: number; rows: MyMapRow[] | null } | null>(null);
   useEffect(() => {
     if (!open) return;
     let live = true;
-    void fetchMyMaps(game, open, LIMIT).then((rows) => {
+    void fetchMyMaps(game, open, LIMIT, size).then((rows) => {
       if (!live) return;
-      setGot({ kind: open, rows });
+      setGot({ kind: open, size, rows });
       if (open === 'mine' && rows?.length) offerPush('my-maps');
     });
     return () => { live = false; };
-  }, [game, open, stamp]);
-  const shown = got && got.kind === open ? got : null;
+  }, [game, size, open, stamp]);
+  const shown = got && got.kind === open && got.size === size ? got : null;
   return (
     <div className={className} data-my-maps>
       <div className="flex flex-wrap gap-1.5">

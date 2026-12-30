@@ -13,10 +13,10 @@ span as (select (date '{d}' - 6)::timestamp at time zone 'Asia/Seoul' s, (date '
 used as (
   select game, (published_at at time zone 'Asia/Seoul')::date d, count(*) n from public.logic_boards, span where published_at >= s and published_at < e group by 1, 2
   union all
-  select 'fog_slither', (published_at at time zone 'Asia/Seoul')::date, count(*) from public.fog_maps, span where n = 8 and published_at >= s and published_at < e group by 1, 2),
+  select case n when 8 then 'fog_slither' else 'fog_slither_' || n end, (published_at at time zone 'Asia/Seoul')::date, count(*) from public.fog_maps, span where published_at >= s and published_at < e group by 1, 2),
 stock as (
   select game, count(*) filter (where not used) n from public.logic_pool group by 1
-  union all select 'fog_slither', count(*) filter (where not used) from public.fog_boards where purpose = 'map' and n = 8),
+  union all select case n when 8 then 'fog_slither' else 'fog_slither_' || n end, count(*) filter (where not used) from public.fog_boards where purpose = 'map' group by n),
 mix as (select (m->>1)::int size, (m->>2)::int cells from public.rw_settings, jsonb_array_elements(pt_mix) m where m->>0 = 'fog')
 select json_build_object(
   'maps', (select json_agg(json_build_object('id', k.game, 'left', k.n, 'per_day', (select coalesce(max(u.n), 0) from used u where u.game = k.game))) from stock k),
@@ -43,7 +43,9 @@ def pools(raw, names):
         out.append({"id": pid, "name": name, "left": left, "per_day": round(per_day, 1), "days": days, "low": days is not None and days < LIMIT, "empty": empty})
 
     for m in raw["maps"]:
-        row(m["id"], f"{names.get(m['id'], m['id'])} 새로운 맵", m["left"], m["per_day"], FAIL)
+        base, _, size = m["id"].partition("fog_slither_")  # 안개 슬리더 9×9 and 10×10 have pools of their own
+        title = f"{names.get('fog_slither', '안개 슬리더')} {size}×{size}" if size else names.get(base, base)
+        row(m["id"], f"{title} 새로운 맵", m["left"], m["per_day"], FAIL)
     for m in raw["parking"]:  # 27 + 3 lots a day (parking_pool_status)
         if m["level"].startswith("lot"):
             row("parking", "오늘의 주차장 20~29수", m["left"], 27, REPEAT)

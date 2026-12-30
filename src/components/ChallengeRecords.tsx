@@ -15,13 +15,14 @@ import { blockOfSub } from '@/lib/merge2048';
 import { fmtCube } from '@/lib/cube/time';
 import { accOf } from '@/lib/half/share';
 
-type Board = 'ox_quiz' | 'puzzle_half' | 'ice_delivery' | 'puzzle_cube' | 'puzzle_snug' | 'parking' | 'three_doors' | 'hidden_word' | 'hidden_word_plus' | 'merge2048' | 'magicswap' | 'blockstack' | 'blockglass' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither' | 'lightup' | 'kakuro' | 'masyu' | 'nonogram' | 'slither' | 'gyulhap10' | 'gyulhap5' | 'hexagon' | 'eqsignal' | 'eqtower' | 'mystery_sign' | 'fog_slither' | 'nemo_easy' | 'nemo_normal' | 'nemo_hard';
+type Board = 'ox_quiz' | 'puzzle_half' | 'ice_delivery' | 'puzzle_cube' | 'puzzle_snug' | 'parking' | 'three_doors' | 'hidden_word' | 'hidden_word_plus' | 'merge2048' | 'magicswap' | 'blockstack' | 'blockglass' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither' | 'lightup' | 'kakuro' | 'masyu' | 'nonogram' | 'slither' | 'gyulhap10' | 'gyulhap5' | 'hexagon' | 'eqsignal' | 'eqtower' | 'mystery_sign' | 'fog_slither' | 'fog_slither_9' | 'fog_slither_10' | 'nemo_easy' | 'nemo_normal' | 'nemo_hard';
 type Row = { rank: number; nickname: string; avatar_url: string | null; score: number; sub: number | null; prev_rank?: number | null };
 type Card = { key: string; game: GameId; boards: Board[]; title: string };
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 const NEMO: Board[] = ['nemo_hard', 'nemo_normal', 'nemo_easy'];
-const BOARDS: Board[] = ['magicswap', 'blockstack', 'blockglass', 'slither', 'binairo', 'onestroke', 'colorlink', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'hexslither', 'lightup', 'kakuro', 'masyu', 'nonogram', 'gyulhap10', 'gyulhap5', 'hexagon', 'eqsignal', 'eqtower', 'mystery_sign', 'three_doors', 'fog_slither', 'ice_delivery', 'ox_quiz', 'puzzle_half', 'puzzle_cube', 'puzzle_snug', 'parking', 'merge2048', 'hidden_word', 'hidden_word_plus', ...NEMO];
+const FOG: Board[] = ['fog_slither', 'fog_slither_9', 'fog_slither_10']; // a map ranking per size: 8×8, 9×9, 10×10
+const BOARDS: Board[] = ['magicswap', 'blockstack', 'blockglass', 'slither', 'binairo', 'onestroke', 'colorlink', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'hexslither', 'lightup', 'kakuro', 'masyu', 'nonogram', 'gyulhap10', 'gyulhap5', 'hexagon', 'eqsignal', 'eqtower', 'mystery_sign', 'three_doors', ...FOG, 'ice_delivery', 'ox_quiz', 'puzzle_half', 'puzzle_cube', 'puzzle_snug', 'parking', 'merge2048', 'hidden_word', 'hidden_word_plus', ...NEMO];
 const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`;
 
 /** Solo challenges in 기록실: a top-3 board per challenge, then my own best runs. Games follow the site order; boards nobody is on yet go last. */
@@ -31,6 +32,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
   const [tops, setTops] = useState<Partial<Record<Board, Row[]>>>({});
   const [cubeLast, setCubeLast] = useState(false);
   const [nemoLevel, setNemoLevel] = useState<Board>('nemo_hard');
+  const [fogSize, setFogSize] = useState<Board>('fog_slither');
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -80,7 +82,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     { key: 'eqtower', game: 'equation_tower', boards: ['eqtower'], title: t('chEqTower') },
     { key: 'mystery_sign', game: 'mystery_sign', boards: ['mystery_sign'], title: t('chMysterySign') },
     { key: 'three_doors', game: 'three_doors', boards: ['three_doors'], title: t('chThreeDoors') },
-    { key: 'fog_slither', game: 'fog_slither', boards: ['fog_slither'], title: t('chFogSlither') },
+    { key: 'fog_slither', game: 'fog_slither', boards: FOG, title: t('chFogSlither') },
     { key: 'ice_delivery', game: 'ice_delivery', boards: ['ice_delivery'], title: t('chIceDelivery') },
     { key: 'ox_quiz', game: 'ox_quiz', boards: ['ox_quiz'], title: t('chOxQuiz') },
     { key: 'puzzle_half', game: 'puzzle_half', boards: ['puzzle_half'], title: t('chPuzzleHalf') },
@@ -91,7 +93,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     { key: 'hidden_word', game: 'hidden_word', boards: ['hidden_word'], title: t('chHiddenWord') },
     { key: 'hidden_word_plus', game: 'hidden_word_plus', boards: ['hidden_word_plus'], title: t('chHiddenWordPlus') },
   ];
-  const stat = (b: Board, r: Row) => b === 'puzzle_cube' ? fmtCube(r.score) : b === 'puzzle_half' ? accOf(r.score) : b === 'ox_quiz' ? `${r.score}/20` : b === 'parking' || b === 'puzzle_snug' || b === 'ice_delivery' ? t('chParkPts', { n: r.score }) : b === 'slither' || b === 'binairo' || b === 'onestroke' || b === 'colorlink' || b === 'magicswap' || b === 'blockstack' || b === 'blockglass' || b === 'starbattle' || b === 'nurikabe' || b === 'hitori' || b === 'kenken' || b === 'hexslither' || b === 'lightup' || b === 'kakuro' || b === 'fog_slither' || b === 'masyu' || b === 'nonogram' ? t('chMaps', { n: r.score })
+  const stat = (b: Board, r: Row) => b === 'puzzle_cube' ? fmtCube(r.score) : b === 'puzzle_half' ? accOf(r.score) : b === 'ox_quiz' ? `${r.score}/20` : b === 'parking' || b === 'puzzle_snug' || b === 'ice_delivery' ? t('chParkPts', { n: r.score }) : b === 'slither' || b === 'binairo' || b === 'onestroke' || b === 'colorlink' || b === 'magicswap' || b === 'blockstack' || b === 'blockglass' || b === 'starbattle' || b === 'nurikabe' || b === 'hitori' || b === 'kenken' || b === 'hexslither' || b === 'lightup' || b === 'kakuro' || b.startsWith('fog_slither') || b === 'masyu' || b === 'nonogram' ? t('chMaps', { n: r.score })
     : b.startsWith('nemo') ? t('chCorrect', { n: r.score }) : b === 'hidden_word' || b === 'hidden_word_plus' ? t('chRankScore', { n: (r.score / 10).toFixed(1) }) : b === 'mystery_sign' ? t('chSolved', { n: r.score }) : b === 'three_doors' ? t('chRooms', { n: r.score }) : t('chScore', { n: r.score });
   const filled = (c: Card) => c.boards.some((b) => (tops[b]?.length ?? 0) > 0);
   const ordered = byGameOrder(cards, (c) => c.game, filled);
@@ -211,7 +213,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
         <p className="mt-1 text-xs text-black/45">{t('chDesc')}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {ordered.map((card) => {
-            const board = card.key === 'nemo' ? nemoLevel : card.boards[0];
+            const board = card.key === 'nemo' ? nemoLevel : card.key === 'fog_slither' ? fogSize : card.boards[0];
             const rows = tops[board] ?? [];
             return (
               <section key={card.key} className="rounded-[24px] border border-black/10 bg-[#f9f7f1] p-4">
@@ -222,6 +224,11 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
                 {card.key === 'nemo' && (
                   <div className="mt-2 grid grid-cols-3 gap-1">
                     {NEMO.map((b) => <button key={b} type="button" onClick={() => setNemoLevel(b)} className={`rounded-lg py-1 text-[10px] font-black ${nemoLevel === b ? 'bg-[#17201e] text-white' : 'bg-white/70 text-black/50'}`}>{t(`ch_${b}`)}</button>)}
+                  </div>
+                )}
+                {card.key === 'fog_slither' && (
+                  <div className="mt-2 grid grid-cols-3 gap-1">
+                    {FOG.map((b) => { const n = b.split('_')[2] ?? '8'; return <button key={b} type="button" onClick={() => setFogSize(b)} className={`rounded-lg py-1 text-[10px] font-black ${fogSize === b ? 'bg-[#17201e] text-white' : 'bg-white/70 text-black/50'}`}>{n}×{n}</button>; })}
                   </div>
                 )}
                 <ol className="mt-3 space-y-2">

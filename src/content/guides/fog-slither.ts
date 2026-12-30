@@ -1,5 +1,5 @@
 // 안개 슬리더 guide. Rules follow supabase/migrations/20271226100000_fog_slither.sql and src/lib/fogSlither.ts:
-// square boards (maps 8×8, practice 5×5 / 7×7 / 10×10), 3 lamps, a settled edge reveals the 1–2 cells it touches,
+// square boards (maps 8×8 / 9×9 / 10×10, practice 5×5 / 7×7 / 10×10), 3 lamps, a settled edge reveals the 1–2 cells it touches,
 // a wrong settle costs a lamp and the edge is set the right way, one Dawn Wind per board (3×3 around a cell),
 // score = time + 30 s a miss + 20 s for the wind, maps are members-only (claim a new one, or one try per map to steal
 // it with a lower score; ranked by maps held), the clock never stops.
@@ -52,13 +52,13 @@ const guide: GameGuide = {
           ] },
           { type: 'h3', text: '맵 모으기와 연습' },
           { type: 'table', head: ['', '새로운 맵', '맵 뺏기', '연습'], rows: [
-            ['판', '아무도 풀지 않은 8×8', '남이 가진 8×8 맵', '5×5 입문 · 7×7 보통 · 10×10 어려움'],
+            ['판', '아무도 풀지 않은 8×8 · 9×9 · 10×10', '남이 가진 맵 (크기별로)', '5×5 입문 · 7×7 보통 · 10×10 어려움'],
             ['기회', '몇 개든 (로그인)', '맵마다 한 번 (로그인)', '몇 판이든, 로그인 없이도'],
             ['이기면', '그 맵이 내 맵', '주인보다 기록이 좋으면 내 맵', '—'],
             ['기록', '시간 + 실수 1번당 30초 + 새벽바람 20초', '같음 (주인 기록을 넘기면 그 자리에서 끝)', '기록 없음'],
             ['포기', '가능 (정답은 안 보여 줘요)', '가능 (다시 못 해요)', '가능, 정답을 보여 줘요'],
           ] },
-          { type: 'p', text: '순위는 **지금 가진 맵 개수**예요. 맵을 뺏기면 개수가 줄어요. 맵은 한 번에 하나씩 풀고, 다른 맵을 시작하면 하던 맵은 실패로 끝나요.' },
+          { type: 'p', text: '순위는 **지금 가진 맵 개수**이고, 8×8 · 9×9 · 10×10을 **크기별로 따로** 매겨요. 맵을 뺏기면 개수가 줄어요. 맵은 한 번에 하나씩 풀고, 다른 맵을 시작하면 하던 맵은 실패로 끝나요.' },
           { type: 'callout', tone: 'note', title: '같은 맵, 다른 방향', text: '같은 맵이라도 사람마다 판이 **돌아가거나 뒤집혀** 나와요. 난이도는 똑같고, 남의 화면을 그대로 따라 그리면 틀려요.' },
         ],
       },
@@ -119,7 +119,7 @@ const guide: GameGuide = {
         blocks: [
           { type: 'p', text: '맵 기록은 **걸린 시간 + 실수 1번당 30초 + 새벽바람 20초**예요. 시계는 서버에서 재고, 창을 닫아도 멈추지 않아요. 맵을 열면 바로 끝까지 푸는 게 좋아요.' },
           { type: 'p', text: '맵 뺏기에서는 화면 위 막대에 **주인 기록까지 남은 시간**이 보여요. 실수와 바람을 더한 기록이 주인 기록에 닿으면 그 자리에서 도전이 끝나요.' },
-          { type: 'p', text: '순위는 **가진 맵 개수** 순, 같으면 가진 맵 가운데 가장 좋은 기록 순이에요. 맵에서는 실패해도 정답을 보여 주지 않아요. 다른 사람이 계속 도전하는 맵이라서요.' },
+          { type: 'p', text: '순위는 크기마다 따로 있어요. **가진 맵 개수** 순, 같으면 가진 맵 가운데 가장 좋은 기록 순이에요. 맵에서는 실패해도 정답을 보여 주지 않아요. 다른 사람이 계속 도전하는 맵이라서요.' },
         ],
       },
     ],
@@ -133,7 +133,7 @@ const guide: GameGuide = {
       { q: '연필로 그린 선은 어디에 저장되나요?', a: '지금 쓰는 기기에만 저장돼요. 서버로 가지 않고, 안개도 걷지 않고, 기록에도 영향이 없어요.' },
       { q: '실수했는데 판이 왜 바뀌었어요?', a: '틀린 변은 맞는 쪽으로 정해지고 붉은 흉터가 남아요. 등불은 하나 꺼지지만 그 변의 정답과 닿은 칸을 얻으니, 거기서 이어 가면 돼요.' },
     ],
-    cta: { title: '첫 맵을 차지해 볼까요?', body: '아무도 풀지 않은 8×8이 기다려요. 연습은 로그인 없이 바로.', button: '안개 슬리더 하러 가기' },
+    cta: { title: '첫 맵을 차지해 볼까요?', body: '아무도 풀지 않은 맵이 8×8부터 10×10까지 기다려요. 연습은 로그인 없이 바로.', button: '안개 슬리더 하러 가기' },
   },
   en: {
     meta: {
@@ -176,13 +176,13 @@ const guide: GameGuide = {
           ] },
           { type: 'h3', text: 'Map collection and practice' },
           { type: 'table', head: ['', 'New map', 'Steal a map', 'Practice'], rows: [
-            ['Board', 'An 8×8 nobody has solved', 'An 8×8 map someone holds', '5×5 starter · 7×7 medium · 10×10 hard'],
+            ['Board', 'An 8×8, 9×9 or 10×10 nobody has solved', 'A map someone holds, by size', '5×5 starter · 7×7 medium · 10×10 hard'],
             ['Tries', 'As many as you like (sign-in)', 'One per map (sign-in)', 'As many as you like, no sign-in'],
             ['Win', 'The map is yours', 'Beat the holder\'s score and it is yours', '—'],
             ['Score', 'Time + 30 s a miss + 20 s for the wind', 'The same (it ends once you pass the holder)', 'Not recorded'],
             ['Give up', 'Yes (no answer shown)', 'Yes (no second try)', 'Yes, and the answer is shown'],
           ] },
-          { type: 'p', text: 'The ranking counts **the maps you hold now**. Lose a map and the count drops. Maps are solved one at a time: starting another ends the one in progress as a loss.' },
+          { type: 'p', text: 'The ranking counts **the maps you hold now**, with **a separate ranking for 8×8, 9×9 and 10×10**. Lose a map and the count drops. Maps are solved one at a time: starting another ends the one in progress as a loss.' },
           { type: 'callout', tone: 'note', title: 'Same map, turned around', text: 'Even on the same map, each player sees the board **rotated or mirrored**. The difficulty is identical; copying someone else\'s screen line for line goes wrong.' },
         ],
       },
@@ -243,7 +243,7 @@ const guide: GameGuide = {
         blocks: [
           { type: 'p', text: 'A map score is **time taken + 30 s a miss + 20 s for the wind**. The server keeps the clock, and closing the window does not stop it: once you open a map, solve it through.' },
           { type: 'p', text: 'When stealing, the bar above the board shows **how much time is left before the holder\'s score**. Once your score (misses and wind included) reaches it, the try ends on the spot.' },
-          { type: 'p', text: 'The ranking goes by **maps held**, then by the best score among them. A map never shows its answer, even after a loss, because others keep trying it.' },
+          { type: 'p', text: 'Each size has its own ranking. It goes by **maps held**, then by the best score among them. A map never shows its answer, even after a loss, because others keep trying it.' },
         ],
       },
     ],
@@ -257,7 +257,7 @@ const guide: GameGuide = {
       { q: 'Where are my Pencil marks saved?', a: 'Only on the device you are using. They never go to the server, lift no fog and do not touch your score.' },
       { q: 'I made a mistake and the board changed. Why?', a: 'A wrong edge is set the right way and keeps a red scar. You lose a lamp but gain that edge\'s answer and the cells it touches, so carry on from there.' },
     ],
-    cta: { title: 'Claim your first map?', body: 'An 8×8 nobody has solved is waiting. Practice right away, no sign-in.', button: 'Play Fog Slither' },
+    cta: { title: 'Claim your first map?', body: 'Maps nobody has solved are waiting, from 8×8 to 10×10. Practice right away, no sign-in.', button: 'Play Fog Slither' },
   },
 };
 

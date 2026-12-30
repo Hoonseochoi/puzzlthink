@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     locale, path: '/fog-slither',
     title: korean ? '안개 슬리더 — 숫자가 안개에 숨은 슬리더링크, 맵 차지·맵 뺏기 온라인 무료' : 'Fog Slither — Slitherlink with Hidden Numbers, Free Online',
     description: korean
-      ? '숫자 대부분이 안개에 가려진 새로운 슬리더링크. 선이나 ✕를 확정하면 닿은 칸의 숫자가 드러나고, 틀리면 등불이 꺼져요. 아무도 풀지 않은 맵을 차지하고 남의 맵을 더 빨리 풀어 뺏는 맵 개수 랭킹, 5×5·7×7·10×10 연습까지 무료. PUZZLTHINK 오리지널 퍼즐.'
-      : 'A new slitherlink with most numbers hidden in fog. Settle a line or an ✕ and the cells it touches are revealed; a wrong move puts out a lamp. Claim maps nobody has solved, steal others by solving faster, ranked by maps held, plus 5×5 · 7×7 · 10×10 practice, free. A PUZZLTHINK original.',
+      ? '숫자 대부분이 안개에 가려진 새로운 슬리더링크. 선이나 ✕를 확정하면 닿은 칸의 숫자가 드러나고, 틀리면 등불이 꺼져요. 아무도 풀지 않은 맵을 차지하고 남의 맵을 더 빨리 풀어 뺏어요. 8×8·9×9·10×10 크기별 랭킹과 연습까지 무료. PUZZLTHINK 오리지널 퍼즐.'
+      : 'A new slitherlink with most numbers hidden in fog. Settle a line or an ✕ and the cells it touches are revealed; a wrong move puts out a lamp. Claim maps nobody has solved, steal others by solving faster, with a ranking each for 8×8, 9×9 and 10×10, plus practice, free. A PUZZLTHINK original.',
     keywords: korean
       ? ['안개 슬리더', '안개 슬리더링크', '슬리더링크', '슬리더링크 온라인', '슬리더링크 맵 뺏기', '논리 퍼즐', '고리 퍼즐', '퍼즐띵크 오리지널']
       : ['Fog Slither', 'Fog Slitherlink', 'slitherlink', 'slitherlink online', 'map challenge', 'loop puzzle', 'logic puzzle', 'PUZZLTHINK original'],

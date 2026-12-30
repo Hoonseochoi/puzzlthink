@@ -4,6 +4,7 @@
 // Usage: node scripts/fog-slither/pool.ts <out.sql> [map8=2000] [practice5=200] [practice7=200] [practice10=150]
 //        node scripts/fog-slither/pool.ts <out.sql> region [r10=600] [r11=170] [r12=40]   (슬리더링크 대항전 cells)
 //        node scripts/fog-slither/pool.ts <out.sql> tower [t11=300] [t13=200]   (퍼즐의 탑's top floors, 'hard')
+//        node scripts/fog-slither/pool.ts <out.sql> maps [m9=1500] [m10=500]   (the 9×9 and 10×10 maps, 20280101007800; run several at once)
 //        node scripts/fog-slither/pool.ts <out.sql> pt [p8=250] [p9=120]   (퍼즐띵크 지역대전: the 8×8 and 9×9 cells; 10/11 come from 'region')
 import { writeFileSync } from 'node:fs';
 import { randomInt } from 'node:crypto';
@@ -30,6 +31,13 @@ if (process.argv[3] === 'tower') {
   plan = [
     { n: 8, level: 'normal', purpose: 'region', count: p8 },
     { n: 9, level: 'normal', purpose: 'region', count: p9 },
+  ];
+} else if (process.argv[3] === 'maps') {
+  // the bigger maps to claim: 9×9 and 10×10, 'normal' like the 8×8 ones
+  const [m9, m10] = [4, 5].map((i, k) => Number(process.argv[i] ?? [1500, 500][k]));
+  plan = [
+    { n: 9, level: 'normal', purpose: 'map', count: m9 },
+    { n: 10, level: 'normal', purpose: 'map', count: m10 },
   ];
 } else if (process.argv[3] === 'region') {
   // 대항전 cells: 10×10 on the outer rings, 11×11 on rings 1–2, 12×12 for the throne (rw_settings.ring_dots − 1)

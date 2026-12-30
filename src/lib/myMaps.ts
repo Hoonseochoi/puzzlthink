@@ -8,10 +8,10 @@ export const STEAL_LIST_SIZE = 30;
 export type MyMapsKind = 'mine' | 'tried';
 export type MyMapRow = { id: string; holder: string; holder_ms: number; first_name: string; attempts: number; takeovers: number; published_at: string; tried: boolean; mine: boolean };
 
-/** My maps, or the maps I tried and do not hold, the latest run first. `game`: a logic game id, 'slitherlink' or 'fog_slither'. */
-export async function fetchMyMaps(game: string, kind: MyMapsKind, limit = 30): Promise<MyMapRow[] | null> {
+/** My maps, or the maps I tried and do not hold, the latest run first. `game`: a logic game id, 'slitherlink' or 'fog_slither' (`size`: only its maps of that size). */
+export async function fetchMyMaps(game: string, kind: MyMapsKind, limit = 30, size?: number): Promise<MyMapRow[] | null> {
   const supabase = getSupabase();
   if (!supabase) return null;
-  const { data, error } = await supabase.rpc('my_maps_list', { p_game: game, p_kind: kind, p_limit: limit });
+  const { data, error } = await supabase.rpc('my_maps_list', { p_game: game, p_kind: kind, p_limit: limit, ...(size ? { p_n: size } : {}) });
   return error ? null : (data as MyMapRow[]);
 }

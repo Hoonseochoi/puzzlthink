@@ -16,8 +16,8 @@ import { TowerActions, TowerBackLink, TowerTitle } from '@/components/puzzleTowe
 import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 import { edgeAt } from '@/lib/slitherlink';
 import {
-  FOG_HINT_MS, FOG_MISTAKE_MS, FOG_SIZES, type FogHistoryRow, type FogMapRow, type FogMe, type FogRankRow, type FogSize, type FogView,
-  countFogPlay, fmtClock, fogCurrent, fogGeometry, fogGiveUp, fogHint, fogMapBeat, fogMapHistory, fogMapNew, fogMaps, fogMe, fogMove,
+  FOG_HINT_MS, FOG_MAP_SIZES, FOG_MISTAKE_MS, FOG_SIZES, type FogHistoryRow, type FogMapRow, type FogMapSize, type FogMe, type FogRankRow, type FogSize, type FogView,
+  countFogPlay, fmtClock, fogCurrent, fogGeometry, fogGiveUp, fogHint, fogMapBeat, fogMapHistory, fogMapNew, fogMapSize, fogMaps, fogMe, fogMove,
   fogPracticeStart, fogRanking, fogView, forgetPracticeRun, parseKnown, parseShown, savedPracticeRun, shareText,
 } from '@/lib/fogSlither';
 import FogBoard, { type FogLook, type FogTool, type Pencil as PencilMap } from './FogBoard';
@@ -74,6 +74,9 @@ export default function FogSlitherGame() {
   const night = look === 'night';
   const [phase, setPhase] = useState<Phase>('loading');
   const [mode, setModeState] = useState<Mode>(modeOf(params.get('mode')));
+  // the map size on show: new maps, the steal list, my maps and the ranking are all of this size (?size=)
+  const [size, setSizeState] = useState<FogMapSize>(fogMapSize(params.get('size')));
+  const sizeRef = useRef(size);
   const [focusMap, setFocusMap] = useState<string | null>(params.get('map'));
   const [view, setView] = useState<FogView | null>(null);
   const [known, setKnown] = useState<number[]>([]);
@@ -98,6 +101,7 @@ export default function FogSlitherGame() {
   // the map a shared link opens (?map=): fetched on its own, since the list holds only 30 maps still open to me
   const [linkId] = useState<string | null>(params.get('map'));
   const [linked, setLinked] = useState<FogMapRow | null>(null);
+  const linkOpened = useRef(false);
   const [openRun, setOpenRun] = useState<FogView | null>(null);
   const [savedRun, setSavedRun] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
@@ -129,6 +133,17 @@ export default function FogSlitherGame() {
     } catch { /* optional */ }
   };
 
+  const showSize = useCallback((n: FogMapSize) => {
+    if (sizeRef.current === n) return;
+    sizeRef.current = n;
+    setSizeState(n); setRanking(null); setMaps(null); setMe(null); // the old size's lists go at once
+    try {
+      const url = new URL(window.location.href);
+      if (n === 8) url.searchParams.delete('size'); else url.searchParams.set('size', String(n));
+      window.history.replaceState(window.history.state, '', url);
+    } catch { /* optional */ }
+  }, []);
+
   // the clock ticks once a second while a run is going
   useEffect(() => {
     if (!view || view.over) return;
@@ -151,19 +166,24 @@ export default function FogSlitherGame() {
     setConfirmGiveUp(false);
     queue.current = [];
     try { setPencil(new Map(JSON.parse(localStorage.getItem(pencilKey(v.id)) ?? '[]'))); } catch { setPencil(new Map()); }
+    if (v.mode === 'map') showSize(fogMapSize(v.n)); // the ranking beside the board is the run's size
     setPhase('play');
-  }, []);
+  }, [showSize]);
 
   // ranking, my place, the maps (refreshed on entering the lobby and after a map run)
   useEffect(() => {
     if (mode === 'practice' || inTower) return;
     let live = true;
-    void fogRanking(10).then((r) => { if (live) setRanking(r ?? []); });
-    void fogMaps().then((r) => { if (live) setMaps((cur) => r ?? cur ?? []); });
-    if (linkId && mode === 'beat') void fogMaps(1, linkId).then((r) => { if (live) setLinked(r?.[0] ?? null); });
-    if (user) void fogMe().then((r) => { if (live) setMe(r); });
+    void fogRanking(size, 10).then((r) => { if (live) setRanking(r ?? []); });
+    void fogMaps(size).then((r) => { if (live) setMaps((cur) => r ?? cur ?? []); });
+    if (linkId && mode === 'beat') void fogMaps(size, 1, linkId).then((r) => {
+      if (!live) return;
+      setLinked(r?.[0] ?? null);
+      if (r?.[0] && !linkOpened.current) { linkOpened.current = true; showSize(fogMapSize(r[0].n)); } // the link opens the list of its map's size
+    });
+    if (user) void fogMe(size).then((r) => { if (live) setMe(r); });
     return () => { live = false; };
-  }, [mode, user?.id, listTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mode, size, user?.id, listTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── entering a mode: maps show the lobby (with the open run to carry on); practice shows the size picker ──
   useEffect(() => {
@@ -220,7 +240,7 @@ export default function FogSlitherGame() {
     if (starting) return;
     unlockFogAudio();
     setStarting(true);
-    const v = map ? await fogMapBeat(map) : await fogMapNew();
+    const v = map ? await fogMapBeat(map) : await fogMapNew(size);
     setStarting(false);
     if ('error' in v) {
       showToast(v.error.includes('tried') ? (en ? 'You already tried this map' : '이미 도전한 맵이에요') : v.error.includes('mine') ? (en ? 'This map is yours' : '내 맵이에요') : errText(v.error));
@@ -445,10 +465,22 @@ export default function FogSlitherGame() {
     </div>
   );
 
+  const sizes = mode !== 'practice' && (
+    <div role="radiogroup" aria-label={c.sizePick} className="mx-auto mb-4 grid w-full max-w-md grid-cols-3 gap-2" data-fog-sizes>
+      {FOG_MAP_SIZES.map((n) => (
+        <button key={n} type="button" role="radio" aria-checked={size === n} onClick={() => showSize(n)}
+          className={`rounded-2xl border px-2 py-2 text-center backdrop-blur transition ${size === n ? `border-[#ffb547] bg-[#ffb547]/15 ${ink}` : `${panel} ${muted} hover:border-[#ffb547]/50`}`}>
+          <span className="block font-mono text-[17px] font-black tracking-[-0.03em]">{c.size(n)}</span>
+          <span className="block break-keep text-[10.5px] font-bold">{c.mapSizeDesc[n]}</span>
+        </button>
+      ))}
+    </div>
+  );
+
   const rankingPanel = mode !== 'practice' && !inTower && (
     <section className={`rounded-[18px] border p-4 backdrop-blur ${panel}`}>
       <div className="flex items-center justify-between">
-        <h3 className={`flex items-center gap-1.5 text-[13px] font-black ${ink}`}><Trophy size={15} className="text-[#ffb547]" />{c.ranking}</h3>
+        <h3 className={`flex items-center gap-1.5 text-[13px] font-black ${ink}`}><Trophy size={15} className="text-[#ffb547]" />{c.ranking(size)}</h3>
         {user && <span className={`text-[11px] font-bold ${muted}`}>{me ? c.me(me.maps, me.rank, me.total) : c.meNone}</span>}
       </div>
       {ranking === null ? <p className={`mt-3 text-xs ${muted}`}><Loader2 size={13} className="mr-1 inline animate-spin" /></p>
@@ -512,7 +544,8 @@ export default function FogSlitherGame() {
         <button type="button" onClick={() => setMode('practice')} className={`text-sm font-black underline-offset-4 hover:underline ${amber}`}>{c.tryPractice} →</button>
       </section>
     );
-    const rows = (maps ?? []).filter((m) => m.id !== linked?.id);
+    const link = linked && fogMapSize(linked.n) === size ? linked : null;
+    const rows = (maps ?? []).filter((m) => m.id !== link?.id);
     const mapRow = (m: FogMapRow) => (
       <MapRow key={m.id} m={m} c={c} night={night} signedIn={!!user} busy={starting} focus={m.id === focusMap} onGo={() => startMap(m.id)} onFocus={() => setFocusMap(m.id === focusMap ? null : m.id)} />
     );
@@ -522,7 +555,7 @@ export default function FogSlitherGame() {
         <div className="relative flex items-start gap-4">
           <Keeper size={76} className="shrink-0" />
           <div className="min-w-0">
-            <p className={`text-[10px] font-black tracking-[0.2em] ${amber}`}>{c.newKicker}</p>
+            <p className={`text-[10px] font-black tracking-[0.2em] ${amber}`}>{c.newKicker(size)}</p>
             <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">{c.newTitle}</h2>
             <p className={`mt-2 break-keep text-[13px] leading-6 ${muted}`}>{c.newLead}</p>
           </div>
@@ -535,18 +568,19 @@ export default function FogSlitherGame() {
       <section className={`fog-rise rounded-[22px] border p-5 backdrop-blur ${panel} ${ink}`}>
         <h2 className="flex items-center gap-2 text-lg font-black tracking-[-0.03em]"><Swords size={18} className="text-[#ffb547]" />{c.beatTitle}</h2>
         <p className={`mt-1 break-keep text-[12.5px] leading-5 ${muted}`}>{c.beatLead}</p>
-        {linked && <ul className="mt-4">{mapRow(linked)}</ul>}
+        {link && <ul className="mt-4">{mapRow(link)}</ul>}
         {maps === null ? <p className={`mt-4 text-xs ${muted}`}><Loader2 size={13} className="mr-1 inline animate-spin" /></p>
           : !maps.length ? <div className={`mt-4 rounded-xl border border-dashed p-6 text-center ${night ? 'border-white/15' : 'border-[#1d2a3a]/15'}`}>
             <p className={`break-keep text-xs leading-5 ${muted}`}>{c.beatEmpty}</p>
             <button type="button" onClick={() => setMode('challenge')} className={`${primary} mt-3 px-5 py-2 text-[12.5px]`}><Sparkles size={14} />{c.modes.challenge}</button>
           </div>
-          : <SlideList name="fog_slither" order={rows.map((m) => m.id).join()} className={`${linked ? 'mt-2' : 'mt-4'} space-y-2`}>{rows.map(mapRow)}</SlideList>}
-        {user && <MyMapsFold game="fog_slither" stamp={listTick} className="mt-4" listClassName="space-y-2" row={mapRow} />}
+          : <SlideList name="fog_slither" order={rows.map((m) => m.id).join()} className={`${link ? 'mt-2' : 'mt-4'} space-y-2`}>{rows.map(mapRow)}</SlideList>}
+        {user && <MyMapsFold game="fog_slither" size={size} stamp={listTick} className="mt-4" listClassName="space-y-2" row={mapRow} />}
       </section>
     );
     body = <div className="relative mx-auto w-full max-w-[1060px]">
       {tabs}
+      {sizes}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-4">{openCard}{signIn}{main}</div>
         {user && <PuzzleLobbyAd mobile={mode === 'challenge'} tone={night ? 'dark' : 'light'} />}
@@ -810,7 +844,7 @@ function ResultBelow({ view, c, night, share, copied, again, pick, newMap, toBea
         </>}
       </div>
       <GuideNudge path="/fog-slither" className="mt-2" lost={view.result === 'fail'}
-        clear={clear && !(view.kind === 'beat' && view.outcome?.won) ? { game: 'fog_slither', level: view.level, ms: view.ms } : null} />
+        clear={clear && !(view.kind === 'beat' && view.outcome?.won) ? { game: 'fog_slither', level: view.mode === 'map' && view.n > 8 ? `${view.level}${view.n}` : view.level, ms: view.ms } : null} />
       <GameReviews game="fog_slither" tone={night ? 'dark' : 'light'} className="mt-4" />
     </div>
   );

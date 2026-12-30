@@ -229,7 +229,9 @@ begin
   if c <> 2 then raise exception 'challenge_rows: %', c; end if;
   select count(*) into c from public.fog_moves;
   if c < 10 then raise exception 'moves not logged'; end if;
-  if (select count(*) from public.fog_boards where used) <> 4 then raise exception 'boards used'; end if;
+  -- a claimed map keeps its board; a new map that failed gives it back (20271229130000_fog_recycle_failed_maps.sql)
+  if exists (select 1 from public.fog_boards b where b.used is distinct from exists (select 1 from public.fog_maps m left join public.fog_runs r on r.map_id = m.id and r.kind = 'new'
+       where m.board_id = b.id and (m.published_at is not null or r.finished_at is null))) then raise exception 'boards used'; end if;
 end $$;
 
 select 'fog trial ok';
