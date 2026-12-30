@@ -24,7 +24,7 @@ export function Section({ id, title, note, action, children, className = 'mt-8 l
   return (
     <section id={id} className={className}>
       <div className="flex min-h-6 items-baseline gap-2">
-        <h2 className="shrink-0 text-[19px] font-black leading-6 tracking-[-0.05em] lg:text-[23px] lg:leading-7">{title}</h2>
+        <h2 className="min-w-0 break-keep text-[19px] font-black leading-6 tracking-[-0.05em] lg:text-[23px] lg:leading-7">{title}</h2>
         {action && <span className="ml-auto shrink-0">{action}</span>}
       </div>
       {note && <p className={`mt-1 ${NOTE}`}>{note}</p>}
