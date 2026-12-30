@@ -1,8 +1,8 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Award, Bot, Clock3, Crown, DoorOpen, Flame, Gamepad2, LogOut, Medal, Skull, Swords, Trophy, UserX } from 'lucide-react';
+import { Award, Bot, Clock3, Crown, DoorOpen, Flame, Gamepad2, History, LogOut, type LucideIcon, Skull, Swords, Trophy, UserRound, UserX } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import RecordsNav from './RecordsNav';
 import MatchRecords from './records/MatchRecords';
@@ -13,7 +13,7 @@ import { getSupabase } from '@/lib/supabase';
 import AuthButton from './AuthButton';
 import { avatarUrl, displayName, useAuth } from './AuthProvider';
 import StoneAvatar from './StoneAvatar';
-import StonePicker from './StonePicker';
+import StonePicker, { MY_ICON_ANCHOR } from './StonePicker';
 import OpenRankingBoard from './OpenRankingBoard';
 import RankMove from './RankMove';
 import ChallengeRecords from './ChallengeRecords';
@@ -79,6 +79,20 @@ const GAMES: { id: GameId; href: string; color: string }[] = [
 /** Common message key for each game's name. */
 const GAME_LABEL: Record<GameId, string> = { puzzle_stage: 'puzzleStage', ox_quiz: 'oxQuiz', puzzle_half: 'puzzleHalf', ice_delivery: 'iceDelivery', puzzle_cube: 'puzzleCube', puzzle_snug: 'puzzleSnug', parking: 'parking', three_doors: 'threeDoors', fog_slither: 'fogSlither', mystery_sign: 'mysterySign', choice_holdem: 'choiceHoldem', hidden_word_liar: 'hiddenWordLiar', proposition_go: 'propositionGo', sniper_holdem: 'sniperHoldem', hidden_word: 'hiddenWord', hidden_word_plus: 'hiddenWordPlus', equation_signal: 'equationSignal', equation_tower: 'equationTower', gradation: 'gradation', card_janggi: 'cardJanggi', color_link_duel: 'colorLinkDuel', hit_stay: 'hitStay', time_auction: 'timeAuction', mine_oblivion: 'mineOblivion', three_story_omok: 'threeStoryOmok', gold_silver_bronze: 'goldSilverBronze', point_omok: 'pointOmok', merge2048: 'merge2048', magicswap: 'magicswap', blockstack: 'blockstack', blockglass: 'blockglass', four_three: 'fourThree', binairo: 'binairo', onestroke: 'onestroke', colorlink: 'colorlink', starbattle: 'starbattle', nurikabe: 'nurikabe', hitori: 'hitori', kenken: 'kenken', hexslither: 'hexslither', lightup: 'lightup', kakuro: 'kakuro', masyu: 'masyu', nonogram: 'nonogram', two_sided_poker: 'twoSidedPoker', monorail: 'monorail', flip_omok: 'flipOmok', nine_mens_morris: 'nineMensMorris', wallgo2: 'wallgo2', slitherlink: 'slitherlink', gyulhap: 'gyulhap', indian_poker: 'indianPoker', wallgo: 'wallgo', heavy13: 'heavy13', janggi: 'janggi', russian_janggi: 'russianJanggi', russian_roulette: 'russianRoulette', blind_gomoku: 'blindGomoku', laser_janggi: 'laserJanggi', nemo_count: 'nemoCount', black_white: 'blackWhite', black_white_2: 'blackWhite2', piggy_bank: 'piggyBank', hexagon: 'hexagon', sudoku: 'sudoku' };
 const MEDALS = ['🥇', '🥈', '🥉'];
+type View = 'mine' | 'replay' | 'all';
+type Board = 'ai' | 'open' | 'challenge' | 'competition' | 'black-piece' | 'total';
+const VIEWS: { id: View; label: string; icon: LucideIcon }[] = [
+  { id: 'mine', label: 'viewMine', icon: UserRound }, { id: 'replay', label: 'viewReplay', icon: History }, { id: 'all', label: 'viewAll', icon: Trophy },
+];
+const BOARDS: Board[] = ['ai', 'open', 'challenge', 'competition', 'black-piece', 'total'];
+const BOARD_TABS: { id: Board; label: string; icon: LucideIcon; on: string }[] = [
+  { id: 'ai', label: 'aiTab', icon: Bot, on: 'bg-[#17201e] text-white shadow-sm' },
+  { id: 'open', label: 'openTab', icon: DoorOpen, on: 'bg-[#ff4d5e] text-white shadow-sm' },
+  { id: 'challenge', label: 'challengeTab', icon: Flame, on: 'bg-[#8f7cff] text-white shadow-sm' },
+  { id: 'competition', label: 'competitionTab', icon: Swords, on: 'bg-[#e8a33c] text-white shadow-sm' },
+  { id: 'black-piece', label: 'blackPieceTab', icon: Skull, on: 'bg-[#07060a] text-[#ff3355] shadow-[0_0_16px_rgba(255,51,85,.45)] ring-1 ring-[#ff3355]/60' },
+  { id: 'total', label: 'totalTab', icon: Crown, on: 'bg-[#241a0d] text-[#ffd36b] shadow-sm ring-1 ring-[#e8c77a]/60' },
+];
 /** Solo challenges have their own tab (they never appear in the AI Hall of Fame). */
 const CHALLENGE_GAMES = new Set<GameId>(['puzzle_stage', 'ox_quiz', 'puzzle_half', 'ice_delivery', 'puzzle_cube', 'puzzle_snug', 'parking', 'three_doors', 'fog_slither', 'proposition_go', 'hidden_word', 'hidden_word_plus', 'slitherlink', 'gyulhap', 'nemo_count', 'hexagon', 'masyu', 'nonogram', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'hexslither', 'lightup', 'kakuro', 'binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack', 'blockglass', 'merge2048', 'equation_signal', 'equation_tower', 'mystery_sign']);
 
@@ -105,17 +119,36 @@ export default function RecordsClient() {
   const [saved, setSaved] = useState(false);
   const [nameTaken, setNameTaken] = useState(false);
   const [nameRefused, setNameRefused] = useState(false);
-  const [recordView, setRecordView] = useState<'ai' | 'open' | 'challenge' | 'competition' | 'black-piece' | 'total'>('ai');
+  const [recordView, setRecordView] = useState<Board>('ai');
+  // null until a tab is picked: members start on their own records, visitors on everybody's
+  const [picked, setPicked] = useState<View | null>(null);
+  const view: View = picked ?? (ready && !user ? 'all' : 'mine');
   const [certs, setCerts] = useState<{ id: string; game: GameId; clear_no: number }[]>([]);
   const [hellCerts, setHellCerts] = useState<{ id: string; game: GameId; clear_no: number }[]>([]);
   const locale = useLocale();
 
-  // Links can open a tab directly (#competition = 피스 경쟁전, #black-piece = 블랙피스 경쟁전, #total = 누적 종합 랭킹).
+  // Links and the back button open a tab directly: #competition, #black-piece, #total… (전체 기록), #matches (복기), #my-icon (내 기록).
   useEffect(() => {
-    const tab = window.location.hash.slice(1);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the hash is only readable in the browser
-    if (tab === 'competition' || tab === 'black-piece' || tab === 'total' || tab === 'open' || tab === 'challenge') setRecordView(tab);
+    const open = (hash: string) => {
+      const board = BOARDS.find((b) => b === hash);
+      const next: View | null = board || hash === 'all' ? 'all' : hash === 'replay' || hash === 'matches' ? 'replay' : hash === 'mine' || hash === MY_ICON_ANCHOR ? 'mine' : null;
+      if (!next) return;
+      setPicked(next);
+      if (board) { setRecordView(board); requestAnimationFrame(() => document.getElementById('record-tabs')?.scrollIntoView({ block: 'start' })); }
+    };
+    const read = () => open(window.location.hash.slice(1));
+    // a link to one of these from this very page (a popup, the header) moves no page and may fire no hashchange
+    const onClick = (e: MouseEvent) => { const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href*="/records#"]') : null; if (a) open(a.hash.slice(1)); };
+    read();
+    window.addEventListener('hashchange', read);
+    document.addEventListener('click', onClick);
+    return () => { window.removeEventListener('hashchange', read); document.removeEventListener('click', onClick); };
   }, []);
+  // The address follows the tab, so a reload, or coming back from a replay, lands on the same one.
+  const show = (next: View, board: Board = recordView) => {
+    setPicked(next); setRecordView(board);
+    window.history.replaceState(window.history.state, '', `#${next === 'all' ? board === 'ai' ? 'all' : board : next}`);
+  };
   useEffect(() => { fetchHallOfFame().then(({ entries, error }) => { setHall(entries); if (error) setLoadError(error); }); }, []);
   useEffect(() => {
     if (!user) return;
@@ -127,24 +160,6 @@ export default function RecordsClient() {
     getSupabase()?.rpc('my_hard_clears').then(({ data }) => { if (Array.isArray(data)) setCerts(data); });
     getSupabase()?.rpc('my_hell_clears').then(({ data }) => { if (Array.isArray(data)) setHellCerts(data); });
   }, [user]);
-
-  const byGame = useMemo(() => {
-    const blank = () => ({
-      ai: { win: 0, loss: 0, draw: 0 },
-      friend: { win: 0, loss: 0, draw: 0 },
-      open: { win: 0, loss: 0, draw: 0 },
-      solo: { win: 0, loss: 0, draw: 0 },
-      total: 0,
-    });
-    const map = Object.fromEntries(GAMES.map((g) => [g.id, blank()])) as Record<GameId, ReturnType<typeof blank>>;
-    for (const r of results) {
-      if (!map[r.game]) continue;
-      map[r.game][r.mode][r.result] += 1;
-      if (r.mode === 'friend' && r.detail.open === true) map[r.game].open[r.result] += 1;
-      map[r.game].total += 1;
-    }
-    return map;
-  }, [results]);
 
   const onSave = async () => {
     const error = await saveProfile(nickname, showInHall);
@@ -160,37 +175,7 @@ export default function RecordsClient() {
   };
 
   const needsSetup = loadError && /relation|function|does not exist|schema cache/i.test(loadError);
-  const line = (rec: { win: number; loss: number; draw: number }, game: GameId) =>
-    game === 'heavy13' ? t('heavyLine', { first: rec.win, mid: rec.draw, out: rec.loss })
-      : game === 'russian_roulette' ? t('rouletteLine', { s: rec.win, h: rec.loss })
-      : rec.draw ? t('wldLine', { w: rec.win, l: rec.loss, d: rec.draw }) : t('wlLine', { w: rec.win, l: rec.loss });
-  const rate = (rec: { win: number; loss: number; draw: number }) => {
-    const n = rec.win + rec.loss + rec.draw;
-    return n ? `${Math.round((rec.win / n) * 100)}%` : '—';
-  };
   const hallGames = byGameOrder(GAMES.filter((g) => !CHALLENGE_GAMES.has(g.id) && g.id !== 'hidden_word_liar'), (g) => g.id, (g) => hall.some((e) => e.game === g.id));
-  const recordCards = (view: 'ai' | 'open') => {
-    const pool = view === 'open' ? GAMES.filter((game) => game.id !== 'sudoku') : GAMES.filter((game) => !CHALLENGE_GAMES.has(game.id));
-    const recordOf = (id: GameId) => (view === 'open' ? byGame[id].open : id === 'sudoku' ? byGame[id].solo : byGame[id].ai);
-    const games = byGameOrder(pool, (g) => g.id, (g) => { const r = recordOf(g.id); return r.win + r.loss + r.draw > 0; });
-    return (
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {games.map((game) => {
-          const stats = byGame[game.id];
-          const record = view === 'open' ? stats.open : game.id === 'sudoku' ? stats.solo : stats.ai;
-          return (
-            <Link key={game.id} data-play-game={game.id} href={game.href} className="rounded-[24px] border border-black/10 bg-[#f9f7f1] p-4 transition hover:-translate-y-0.5 hover:bg-white">
-              <div className="flex items-center justify-between"><h3 className="text-sm font-black">{tc(GAME_LABEL[game.id])}</h3><span className="h-2.5 w-2.5 rounded-full" style={{ background: game.color }} /></div>
-              <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-black/40">{view === 'open' ? t('openLabel') : game.id === 'sudoku' ? t('soloLabel') : t('aiLabel')}</p>
-              <p className="mt-0.5 text-xl font-black">{game.id === 'sudoku' ? t('solvedLine', { s: record.win, f: record.loss }) : line(record, game.id)}</p>
-              <p className="text-[11px] text-black/45">{t('winRate', { r: rate(record) })}</p>
-            </Link>
-          );
-        })}
-      </div>
-    );
-  };
-
   return (
     <main className="min-h-screen bg-[#f3f0e8] px-4 pb-20 pt-10 text-[#17201e] sm:px-5 sm:pt-14">
       <div className="relative mx-auto max-w-5xl">
@@ -199,11 +184,19 @@ export default function RecordsClient() {
         <span className="text-[10px] font-black tracking-[0.2em] text-[#ff6b4a]">RECORDS</span>
         <h1 className="mt-2 text-4xl font-black tracking-[-0.04em] sm:text-5xl">{t('title')}</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-black/55">{t('intro')}</p>
-        <RecapStrip className="mt-5" />
         {needsSetup && <p className="mt-4 rounded-2xl border border-[#ff6b4a]/30 bg-[#fff0eb] px-4 py-3 text-xs font-bold text-[#c2410c]">{t('setupNeeded')}</p>}
 
-        {/* Account and nickname stay above every record view. */}
-        <section className="mt-8">
+        <div id="record-tabs" role="tablist" aria-label={t('viewTabsLabel')} className="mt-5 grid scroll-mt-20 grid-cols-3 border-b-2 border-black/10">
+          {VIEWS.map(({ id, label, icon: Icon }) => (
+            <button key={id} type="button" role="tab" aria-selected={view === id} data-testid={`view-${id}`} onClick={() => show(id)}
+              className={`-mb-0.5 flex min-h-12 items-center justify-center gap-1.5 border-b-[3px] px-1 text-[15px] font-black transition sm:text-base ${view === id ? 'border-[#ff6b4a] text-[#17201e]' : 'border-transparent text-black/45 hover:text-black/70'}`}>
+              <Icon size={16} className={view === id ? 'text-[#ff6b4a]' : ''} aria-hidden />{t(label)}
+            </button>
+          ))}
+        </div>
+
+        {view === 'mine' && <section className="mt-6">
+          <RecapStrip className="mb-6" />
           <h2 className="flex items-center gap-2 text-xl font-black"><Crown size={20} className="text-[#ff6b4a]" />{t('nicknameTitle')}</h2>
           {!ready ? null : !user ? (
             <div className="mt-4 flex flex-col items-start gap-3 rounded-[24px] border border-black/10 bg-[#f9f7f1] p-6">
@@ -273,26 +266,24 @@ export default function RecordsClient() {
               </div>
             </>
           )}
-        </section>
+        </section>}
 
-        <MatchRecords />
+        {view !== 'all' && (user || view === 'replay') && <MatchRecords part={view} />}
+        {view === 'mine' && user && <ChallengeRecords part="mine" results={results} />}
 
-        <span id="black-piece" className="block scroll-mt-24" aria-hidden />
-        <span id="total" className="block scroll-mt-24" aria-hidden />
-        <div id="competition" className="mt-10 scroll-mt-24 rounded-[22px] border border-black/10 bg-[#e9e5dc] p-1.5" role="tablist" aria-label={t('recordTabsLabel')}>
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-6">
-            <button type="button" role="tab" aria-selected={recordView === 'ai'} onClick={() => setRecordView('ai')} className={`flex items-center justify-center gap-2 rounded-[16px] px-4 py-3 text-sm font-black transition ${recordView === 'ai' ? 'bg-[#17201e] text-white shadow-sm' : 'text-black/50 hover:bg-white/60'}`}><Bot size={16} />{t('aiTab')}</button>
-            <button type="button" role="tab" aria-selected={recordView === 'open'} onClick={() => setRecordView('open')} className={`flex items-center justify-center gap-2 rounded-[16px] px-4 py-3 text-sm font-black transition ${recordView === 'open' ? 'bg-[#ff4d5e] text-white shadow-sm' : 'text-black/50 hover:bg-white/60'}`}><DoorOpen size={16} />{t('openTab')}</button>
-            <button type="button" role="tab" aria-selected={recordView === 'challenge'} onClick={() => setRecordView('challenge')} className={`flex items-center justify-center gap-2 rounded-[16px] px-4 py-3 text-sm font-black transition ${recordView === 'challenge' ? 'bg-[#8f7cff] text-white shadow-sm' : 'text-black/50 hover:bg-white/60'}`}><Flame size={16} />{t('challengeTab')}</button>
-            <button type="button" role="tab" aria-selected={recordView === 'competition'} onClick={() => setRecordView('competition')} className={`flex items-center justify-center gap-2 rounded-[16px] px-4 py-3 text-sm font-black transition ${recordView === 'competition' ? 'bg-[#e8a33c] text-white shadow-sm' : 'text-black/50 hover:bg-white/60'}`}><Swords size={16} />{t('competitionTab')}</button>
-            <button type="button" role="tab" aria-selected={recordView === 'black-piece'} onClick={() => setRecordView('black-piece')} className={`flex items-center justify-center gap-2 rounded-[16px] px-4 py-3 text-sm font-black transition ${recordView === 'black-piece' ? 'bg-[#07060a] text-[#ff3355] shadow-[0_0_16px_rgba(255,51,85,.45)] ring-1 ring-[#ff3355]/60' : 'text-black/50 hover:bg-white/60'}`}><Skull size={16} />{t('blackPieceTab')}</button>
-            <button type="button" role="tab" aria-selected={recordView === 'total'} onClick={() => setRecordView('total')} className={`flex items-center justify-center gap-2 rounded-[16px] px-4 py-3 text-sm font-black transition ${recordView === 'total' ? 'bg-[#241a0d] text-[#ffd36b] shadow-sm ring-1 ring-[#e8c77a]/60' : 'text-black/50 hover:bg-white/60'}`}><Crown size={16} />{t('totalTab')}</button>
-          </div>
+        {view === 'all' && <>
+        <div role="tablist" aria-label={t('recordTabsLabel')} className="mt-5 grid grid-cols-3 gap-1 rounded-[20px] border border-black/10 bg-[#e9e5dc] p-1 lg:grid-cols-6">
+          {BOARD_TABS.map(({ id, label, icon: Icon, on }) => (
+            <button key={id} type="button" role="tab" aria-selected={recordView === id} data-testid={`board-${id}`} onClick={() => show('all', id)}
+              className={`flex min-h-11 items-center justify-center gap-1.5 break-keep rounded-[15px] px-1.5 text-[12.5px] font-black leading-4 transition sm:text-sm ${recordView === id ? on : 'text-black/50 hover:bg-white/60'}`}>
+              <Icon size={15} className="hidden shrink-0 min-[380px]:block" aria-hidden />{t(label)}
+            </button>
+          ))}
         </div>
 
         {recordView === 'ai' ? (
           <>
-            <HallPerksStrip onOpen={() => { setRecordView('total'); document.getElementById('competition')?.scrollIntoView({ block: 'start' }); }} />
+            <HallPerksStrip onOpen={() => { show('all', 'total'); document.getElementById('record-tabs')?.scrollIntoView({ block: 'start' }); }} />
             <section className="mt-10">
               <h2 className="flex items-center gap-2 text-xl font-black"><Trophy size={20} className="text-[#e8a33c]" />{t('hallTitle')}</h2>
               <p className="mt-1 text-xs text-black/45">{t('hallDesc')}</p>
@@ -323,11 +314,6 @@ export default function RecordsClient() {
                 })}
               </div>
             </section>
-            <section className="mt-14">
-              <h2 className="flex items-center gap-2 text-xl font-black"><Medal size={20} className="text-[#4b7bff]" />{t('aiRecordsTitle')}</h2>
-              <p className="mt-1 text-xs text-black/45">{t('aiRecordsDesc')}</p>
-              {user ? recordCards('ai') : <p className="mt-4 rounded-[24px] border border-black/10 bg-[#f9f7f1] p-5 text-sm text-black/55">{t('loginPrompt')}</p>}
-            </section>
           </>
         ) : recordView === 'competition' ? (
           <CompetitionBoard />
@@ -336,20 +322,14 @@ export default function RecordsClient() {
         ) : recordView === 'total' ? (
           <><HallPerksBanner /><TotalPieceBoard /></>
         ) : recordView === 'challenge' ? (
-          <ChallengeRecords results={results} signedIn={!!user} />
+          <ChallengeRecords part="top" />
         ) : (
-          <>
-            <OpenRankingBoard />
-            <section className="mt-14">
-              <h2 className="flex items-center gap-2 text-xl font-black"><Medal size={20} className="text-[#ff4d5e]" />{t('openRecordsTitle')}</h2>
-              <p className="mt-1 text-xs text-black/45">{t('openRecordsDesc')}</p>
-              {user ? recordCards('open') : <p className="mt-4 rounded-[24px] border border-black/10 bg-[#f9f7f1] p-5 text-sm text-black/55">{t('loginPrompt')}</p>}
-            </section>
-          </>
+          <OpenRankingBoard />
         )}
+        </>}
         {/* One ad at the end, under whichever board is open: a tall clear band above keeps it ~150px from that board's
-            last cards and links. */}
-        <AdBand className="pt-36" />
+            last cards and links. A signed-out visitor's own tabs hold only a sign-in box, so no ad there. */}
+        {(user || view === 'all') && <AdBand className="pt-36" />}
       </div>
     </main>
   );

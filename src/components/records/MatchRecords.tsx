@@ -24,14 +24,15 @@ const FIRST_CARDS = 6;
 /** Survival and place games: a "win rate" there is not comparable with a two-player game's. */
 const NO_BEST = new Set<GameId>(['heavy13', 'russian_roulette']);
 
-export default function MatchRecords() {
+/** part: 'mine' = totals and each game's record (내 기록), 'replay' = recent games with their 복기 button (복기). */
+export default function MatchRecords({ part }: { part: 'mine' | 'replay' }) {
   const t = useTranslations('Records');
   const { user, ready } = useAuth();
   return (
-    <section id="matches" className="mt-10 scroll-mt-24">
-      <h2 className="flex items-center gap-2 text-xl font-black"><Swords size={20} className="text-[#ff6b4a]" />{t('mtTitle')}</h2>
-      <p className="mt-1 break-keep text-xs text-black/50">{t('mtDesc')}</p>
-      {!ready ? <div className={`mt-4 h-40 animate-pulse ${CARD}`} /> : user ? <Mine key={user.id} /> : (
+    <section className={part === 'mine' ? 'mt-10' : 'mt-6'}>
+      <h2 className="flex items-center gap-2 text-xl font-black">{part === 'mine' ? <Swords size={20} className="text-[#ff6b4a]" /> : <History size={20} className="text-[#4b7bff]" />}{t(part === 'mine' ? 'mtTitle' : 'mtRecent')}</h2>
+      <p className="mt-1 break-keep text-xs text-black/50">{t(part === 'mine' ? 'mtDesc' : 'mtReplayNote')}</p>
+      {!ready ? <div className={`mt-4 h-40 animate-pulse ${CARD}`} /> : user ? <Mine key={user.id} part={part} /> : (
         <div className={`mt-4 flex flex-col items-start gap-3 p-6 ${CARD}`}>
           <p className="break-keep text-sm text-black/60">{t('mtSignIn')}</p>
           <AuthButton source="records" />
@@ -41,7 +42,7 @@ export default function MatchRecords() {
   );
 }
 
-function Mine() {
+function Mine({ part }: { part: 'mine' | 'replay' }) {
   const t = useTranslations('Records');
   const [state, setState] = useState<{ data: MatchSummary | null; failed: boolean }>({ data: null, failed: false });
   const load = useCallback(() => { fetchMatchSummary().then((data) => setState({ data, failed: false }), () => setState({ data: null, failed: true })); }, []);
@@ -60,7 +61,7 @@ function Mine() {
       <Link href="/games" className="rounded-full bg-[#17201e] px-4 py-2 text-xs font-black text-white">{t('mtFindGame')}</Link>
     </div>
   );
-  return <><Overview data={state.data} /><Games games={state.data.games} /><Recent games={state.data.games} /></>;
+  return part === 'mine' ? <><Overview data={state.data} /><Games games={state.data.games} /></> : <Recent games={state.data.games} />;
 }
 
 function Overview({ data }: { data: MatchSummary }) {
@@ -175,9 +176,7 @@ function Recent({ games }: { games: GameRow[] }) {
 
   return (
     <>
-      <h3 className="mt-8 flex items-center gap-1.5 text-base font-black"><History size={16} className="text-[#4b7bff]" />{t('mtRecent')}</h3>
-      <p className="mt-1 break-keep text-xs text-black/50">{t('mtReplayNote')}</p>
-      <div className="mt-3 flex gap-2">
+      <div className="mt-4 flex gap-2">
         <select value={game ?? ''} onChange={(e) => setGame((e.target.value || null) as GameId | null)} aria-label={t('mtFilterGame')} className={SELECT}>
           <option value="">{t('mtFilterAllGames')}</option>
           {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}

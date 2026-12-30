@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Flame, Medal } from 'lucide-react';
+import { ChevronDown, Flame, Medal } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import type { GameId, ResultRow } from '@/lib/stats';
 import { getSupabase } from '@/lib/supabase';
@@ -25,10 +25,19 @@ const FOG: Board[] = ['fog_slither', 'fog_slither_9', 'fog_slither_10']; // a ma
 const BOARDS: Board[] = ['magicswap', 'blockstack', 'blockglass', 'slither', 'binairo', 'onestroke', 'colorlink', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'hexslither', 'lightup', 'kakuro', 'masyu', 'nonogram', 'gyulhap10', 'gyulhap5', 'hexagon', 'eqsignal', 'eqtower', 'mystery_sign', 'three_doors', ...FOG, 'ice_delivery', 'ox_quiz', 'puzzle_half', 'puzzle_cube', 'puzzle_snug', 'parking', 'merge2048', 'hidden_word', 'hidden_word_plus', ...NEMO];
 const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`;
 
-/** Solo challenges in 기록실: a top-3 board per challenge, then my own best runs. Games follow the site order; boards nobody is on yet go last. */
-export default function ChallengeRecords({ results, signedIn }: { results: ResultRow[]; signedIn: boolean }) {
+/** Cards shown before 모두 보기. */
+const FIRST_CARDS = 6;
+
+/**
+ * Solo challenges in 기록실: part 'top' is a top-3 board per challenge (전체 기록), part 'mine' my own best runs (내 기록).
+ * Games follow the site order; boards nobody is on yet go last, and challenges I have not played are left out of mine.
+ */
+export default function ChallengeRecords(props: { part: 'top' } | { part: 'mine'; results: ResultRow[] }) {
+  return props.part === 'top' ? <Tops /> : <Mine results={props.results} />;
+}
+
+function Tops() {
   const t = useTranslations('Records');
-  const tc = useTranslations('Common');
   const [tops, setTops] = useState<Partial<Record<Board, Row[]>>>({});
   const [cubeLast, setCubeLast] = useState(false);
   const [nemoLevel, setNemoLevel] = useState<Board>('nemo_hard');
@@ -98,6 +107,58 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
   const filled = (c: Card) => c.boards.some((b) => (tops[b]?.length ?? 0) > 0);
   const ordered = byGameOrder(cards, (c) => c.game, filled);
 
+  return (
+    <section className="mt-10">
+      <h2 className="flex items-center gap-2 text-xl font-black"><Flame size={20} className="text-[#8f7cff]" />{t('chTitle')}</h2>
+      <p className="mt-1 text-xs text-black/45">{t('chDesc')}</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {ordered.map((card) => {
+          const board = card.key === 'nemo' ? nemoLevel : card.key === 'fog_slither' ? fogSize : card.boards[0];
+          const rows = tops[board] ?? [];
+          return (
+            <section key={card.key} className="rounded-[24px] border border-black/10 bg-[#f9f7f1] p-4">
+              <div className="flex items-center justify-between gap-2">
+                <Link href={CERT_GAMES[card.game].href} className="min-w-0 truncate text-sm font-black hover:underline">{card.title}</Link>
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: CERT_GAMES[card.game].color }} />
+              </div>
+              {card.key === 'nemo' && (
+                <div className="mt-2 grid grid-cols-3 gap-1">
+                  {NEMO.map((b) => <button key={b} type="button" onClick={() => setNemoLevel(b)} className={`rounded-lg py-1 text-[10px] font-black ${nemoLevel === b ? 'bg-[#17201e] text-white' : 'bg-white/70 text-black/50'}`}>{t(`ch_${b}`)}</button>)}
+                </div>
+              )}
+              {card.key === 'fog_slither' && (
+                <div className="mt-2 grid grid-cols-3 gap-1">
+                  {FOG.map((b) => { const n = b.split('_')[2] ?? '8'; return <button key={b} type="button" onClick={() => setFogSize(b)} className={`rounded-lg py-1 text-[10px] font-black ${fogSize === b ? 'bg-[#17201e] text-white' : 'bg-white/70 text-black/50'}`}>{n}×{n}</button>; })}
+                </div>
+              )}
+              <ol className="mt-3 space-y-2">
+                {[0, 1, 2].map((i) => {
+                  const r = rows[i];
+                  return (
+                    <li key={i} className={`flex items-center gap-2.5 rounded-2xl px-2.5 py-2 ${r ? 'bg-white' : 'border border-dashed border-black/10'}`}>
+                      <span className="w-6 text-center text-lg">{MEDALS[i]}</span>
+                      {r ? <>
+                        {board === 'merge2048' && <RankBlock block={blockOfSub(r.sub)} name={r.nickname} size={26} />}
+                        <span className="min-w-0 flex-1 truncate text-xs font-extrabold">{r.nickname}</span>
+                        <span className="shrink-0 font-mono text-[11px] font-black text-black/55">{stat(board, r)}</span>
+                        <RankMove rank={r.rank} prev={r.prev_rank} />
+                      </> : <span className="text-[11px] text-black/30">{t('emptySpot')}</span>}
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function Mine({ results }: { results: ResultRow[] }) {
+  const t = useTranslations('Records');
+  const tc = useTranslations('Common');
+  const [all, setAll] = useState(false);
   // My best runs, from my own results.
   const mine = useMemo(() => {
     const best = (list: number[]) => (list.length ? Math.max(...list) : null);
@@ -166,6 +227,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
       hiddenWordGames: solo.filter((r) => r.game === 'hidden_word').length,
       hiddenWordPlus: solo.filter((r) => r.game === 'hidden_word_plus').reduce((sum, r) => sum + (Number.isFinite(num(r.detail.score)) ? num(r.detail.score) : 0), 0),
       hiddenWordPlusGames: solo.filter((r) => r.game === 'hidden_word_plus').length,
+      sudoku: { win: solo.filter((r) => r.game === 'sudoku' && r.result === 'win').length, loss: solo.filter((r) => r.game === 'sudoku' && r.result === 'loss').length },
       nemo: Object.fromEntries(['easy', 'normal', 'hard'].map((lv) => [lv, pick('nemo_count', (d) => d.difficulty === lv, 'correct')])) as Record<string, number | null>,
     };
   }, [results]);
@@ -204,70 +266,26 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     { game: 'merge2048' as GameId, title: t('chMerge2048'), line: mine.merge2048 !== null ? t('chScore', { n: mine.merge2048 }) : null },
     { game: 'hidden_word' as GameId, title: t('chHiddenWord'), line: mine.hiddenWordGames ? t('chAvgGames', { n: (mine.hiddenWord / mine.hiddenWordGames + Math.min(mine.hiddenWordGames, 20) * 0.3).toFixed(1), a: (mine.hiddenWord / mine.hiddenWordGames).toFixed(1), g: mine.hiddenWordGames }) : null },
     { game: 'hidden_word_plus' as GameId, title: t('chHiddenWordPlus'), line: mine.hiddenWordPlusGames ? t('chAvgGames', { n: (mine.hiddenWordPlus / mine.hiddenWordPlusGames + Math.min(mine.hiddenWordPlusGames, 20) * 0.3).toFixed(1), a: (mine.hiddenWordPlus / mine.hiddenWordPlusGames).toFixed(1), g: mine.hiddenWordPlusGames }) : null },
-  ], (c) => c.game, (c) => c.line !== null);
+    { game: 'sudoku' as GameId, title: tc('sudoku'), line: mine.sudoku.win + mine.sudoku.loss ? t('solvedLine', { s: mine.sudoku.win, f: mine.sudoku.loss }) : null },
+  ], (c) => c.game, () => true).filter((c) => c.line !== null);
+  const shown = all ? myCards : myCards.slice(0, FIRST_CARDS);
 
   return (
-    <>
-      <section className="mt-10">
-        <h2 className="flex items-center gap-2 text-xl font-black"><Flame size={20} className="text-[#8f7cff]" />{t('chTitle')}</h2>
-        <p className="mt-1 text-xs text-black/45">{t('chDesc')}</p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {ordered.map((card) => {
-            const board = card.key === 'nemo' ? nemoLevel : card.key === 'fog_slither' ? fogSize : card.boards[0];
-            const rows = tops[board] ?? [];
-            return (
-              <section key={card.key} className="rounded-[24px] border border-black/10 bg-[#f9f7f1] p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <Link href={CERT_GAMES[card.game].href} className="min-w-0 truncate text-sm font-black hover:underline">{card.title}</Link>
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: CERT_GAMES[card.game].color }} />
-                </div>
-                {card.key === 'nemo' && (
-                  <div className="mt-2 grid grid-cols-3 gap-1">
-                    {NEMO.map((b) => <button key={b} type="button" onClick={() => setNemoLevel(b)} className={`rounded-lg py-1 text-[10px] font-black ${nemoLevel === b ? 'bg-[#17201e] text-white' : 'bg-white/70 text-black/50'}`}>{t(`ch_${b}`)}</button>)}
-                  </div>
-                )}
-                {card.key === 'fog_slither' && (
-                  <div className="mt-2 grid grid-cols-3 gap-1">
-                    {FOG.map((b) => { const n = b.split('_')[2] ?? '8'; return <button key={b} type="button" onClick={() => setFogSize(b)} className={`rounded-lg py-1 text-[10px] font-black ${fogSize === b ? 'bg-[#17201e] text-white' : 'bg-white/70 text-black/50'}`}>{n}×{n}</button>; })}
-                  </div>
-                )}
-                <ol className="mt-3 space-y-2">
-                  {[0, 1, 2].map((i) => {
-                    const r = rows[i];
-                    return (
-                      <li key={i} className={`flex items-center gap-2.5 rounded-2xl px-2.5 py-2 ${r ? 'bg-white' : 'border border-dashed border-black/10'}`}>
-                        <span className="w-6 text-center text-lg">{MEDALS[i]}</span>
-                        {r ? <>
-                          {board === 'merge2048' && <RankBlock block={blockOfSub(r.sub)} name={r.nickname} size={26} />}
-                          <span className="min-w-0 flex-1 truncate text-xs font-extrabold">{r.nickname}</span>
-                          <span className="shrink-0 font-mono text-[11px] font-black text-black/55">{stat(board, r)}</span>
-                          <RankMove rank={r.rank} prev={r.prev_rank} />
-                        </> : <span className="text-[11px] text-black/30">{t('emptySpot')}</span>}
-                      </li>
-                    );
-                  })}
-                </ol>
-              </section>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="mt-14">
+      <section className="mt-12">
         <h2 className="flex items-center gap-2 text-xl font-black"><Medal size={20} className="text-[#8f7cff]" />{t('chMineTitle')}</h2>
         <p className="mt-1 text-xs text-black/45">{t('chMineDesc')}</p>
-        {signedIn ? (
+        {myCards.length ? (
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {myCards.map((c) => (
+            {shown.map((c) => (
               <Link key={c.title} href={CERT_GAMES[c.game].href} className="rounded-[24px] border border-black/10 bg-[#f9f7f1] p-4 transition hover:-translate-y-0.5 hover:bg-white">
                 <div className="flex items-center justify-between"><h3 className="text-sm font-black">{c.title}</h3><span className="h-2.5 w-2.5 rounded-full" style={{ background: CERT_GAMES[c.game].color }} /></div>
-                <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-black/40">{tc(GAME_LABEL[c.game])} · {t('chBest')}</p>
-                <p className="mt-0.5 text-xl font-black">{c.line ?? <span className="text-sm font-bold text-black/35">{t('chNone')}</span>}</p>
+                <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-black/40">{tc(GAME_LABEL[c.game])} · {t(c.game === 'sudoku' ? 'soloLabel' : 'chBest')}</p>
+                <p className="mt-0.5 text-xl font-black">{c.line}</p>
               </Link>
             ))}
           </div>
-        ) : <p className="mt-4 rounded-[24px] border border-black/10 bg-[#f9f7f1] p-5 text-sm text-black/55">{t('loginPrompt')}</p>}
+        ) : <p className="mt-4 rounded-[24px] border border-black/10 bg-[#f9f7f1] p-5 text-sm text-black/55">{t('chNone')}</p>}
+        {myCards.length > shown.length && <button type="button" onClick={() => setAll(true)} className="mx-auto mt-4 flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-5 py-2.5 text-xs font-black text-black/70 hover:bg-black/[0.04]"><ChevronDown size={14} />{t('chAllMine', { n: myCards.length })}</button>}
       </section>
-    </>
   );
 }
