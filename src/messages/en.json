@@ -2066,7 +2066,7 @@
     "wayStageT": "PUZZLSTAGE",
     "wayStage": "1 for each clear with grade A or better · up to 5 a day",
     "wayTowerT": "Puzzle Tower",
-    "wayTower": "1 for each new floor · up to 5 a day",
+    "wayTower": "1 for every 5th floor (5, 10 … 100)",
     "wayPropT": "Proposition Go",
     "wayProp": "1 for solving it within 5 minutes; the day’s top three get 5 more the next day",
     "wayNote": "Puzzles give Puzzle Pieces instead. Games with items don’t count.",
