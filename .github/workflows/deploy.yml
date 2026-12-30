@@ -25,8 +25,19 @@ jobs:
       # layout a new route needs for it; fails only if a hand-written route layout lacks <RouteMessages>.
       - name: Route message namespaces
         run: node scripts/i18n/client-namespaces.mjs --write
+      # Cloudflare measures the Worker's start-up on every upload, and the same code reads anywhere from 0.3 s to over the
+      # 1 s limit. On that error alone, upload the same build again (up to 3 times); any other error fails at once.
       - name: Build and deploy
-        run: npx vinext-cloudflare deploy
+        run: |
+          deploy() { npx vinext-cloudflare deploy "$@" 2>&1 | tee deploy.log; return "${PIPESTATUS[0]}"; }
+          deploy && exit 0
+          for try in 1 2 3; do
+            grep -q 'Script startup exceeded CPU time limit' deploy.log || exit 1
+            echo "::warning::Start-up measured over the limit; uploading the same build again ($try/3)"
+            sleep 10
+            deploy --skip-build && exit 0
+          done
+          exit 1
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
