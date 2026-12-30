@@ -53,13 +53,14 @@ let lastChart: readonly string[] | undefined;
 export const rememberChart = (chart: readonly string[]) => { lastChart = chart; };
 export const knownChart = () => lastChart;
 
-type HomeUpdate = { id: GameId; day: string; /** Its picture wears UPDATE and a border all over the home: redesign-size updates only. */ mark?: boolean; ko: string; en: string };
+type HomeUpdate = { id: GameId; day: string; /** Its picture wears UPDATE and a border all over the home: redesign-size updates, or one the owner picks. */ mark?: boolean; ko: string; en: string };
 /**
  * 업데이트된 게임: the home's row of games that changed in a way worth coming back for (a new look, AI or mode), newest first.
  * `day` is KST; an entry leaves by itself 14 days later. Not for new games (RELEASED has them) or for small fixes. One short
  * line each: what is different now. The full note stays in gameUpdates.ts.
  */
 const UPDATED: readonly HomeUpdate[] = [
+  { id: 'fogSlither', day: '2026-12-30', mark: true, ko: '9×9와 10×10 맵이 열렸어요. 순위도 크기별로', en: '9×9 and 10×10 maps, each with its own ranking' },
   { id: 'wallgo', day: '2026-12-30', mark: true, ko: '차지한 땅이 솟아올라요. 「1위\u00a0스타일」 AI도 등장', en: 'Your land rises, and a “No.\u00a01’s\u00a0style” AI joins' },
   { id: 'wallgo2', day: '2026-12-30', mark: true, ko: '새 디자인에서 「1위\u00a0스타일」 AI와 붙어 보세요', en: 'A new look and a “No.\u00a01’s\u00a0style” AI to beat' },
   { id: 'janggi', day: '2026-12-25', ko: '나무판 위에서 말이 미끄러지듯 움직여요', en: 'A wooden board, and pieces that glide' },
