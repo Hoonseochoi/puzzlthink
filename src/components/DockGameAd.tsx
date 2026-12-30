@@ -64,7 +64,7 @@ export default function DockGameAd() {
   }, []);
 
   return <>
-    <PlayExtraAds tall={false} />
+    <PlayExtraAds />
     <div style={{ '--dock-ad-pad': `${pad}px` } as CSSProperties}>
       <AdSlot placement="inline" tone="dark" keepInFocus
         className="relative z-10 w-full bg-[#0b0b0e] px-[max(12px,calc((100%-1180px)/2))] pt-[200px] pb-(--dock-ad-pad)" />

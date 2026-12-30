@@ -219,7 +219,7 @@ export default function TowerShell({ slug, children }: { slug: string; children?
                   onSolved={(steps, clock) => { stepsRef.current = { steps, clock }; if (!overRef.current) { overRef.current = true; setOver(true); judge(live, null, steps, clock); } }}
                   onMiss={(steps, clock) => { stepsRef.current = { steps, clock }; if (!overRef.current) { overRef.current = true; setOver(true); judge(live, null, steps, clock); } }}
                 />
-                <PlayAreaAd bar="#090c2a" />
+                <PlayAreaAd />
               </div>
             ) : (
               <>

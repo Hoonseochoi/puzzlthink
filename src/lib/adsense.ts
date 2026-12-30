@@ -34,8 +34,8 @@ export const AD_SLOTS = {
    *  and puzzle lobbies (SideStickyAd), and beside a game being played (PlayExtraAds); and the one unit on the mock exam screen, on phones too (job/ExamAd). AdSense unit
    *  pt-sticky-top. */
   stickySide: process.env.NEXT_PUBLIC_ADSENSE_SLOT_STICKY?.trim() || '',
-  /** Small phone banners: above and under a game being played (PlayExtraAds), and a solo puzzle's lobby, under the
-   *  새로운 맵 start button (PuzzleLobbyAd). It reuses AdSense unit pt-howto,
+  /** Small phone banners outside a game being played: a solo puzzle's lobby, under the 새로운 맵 start button
+   *  (PuzzleLobbyAd), 퍼즐스테이지's album screen, and OX's answer card. It reuses AdSense unit pt-howto,
    *  which had no place since the how-to-play section's ad was taken off (12/21: almost never seen). */
   lobby: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOWTO?.trim() || '',
 } as const;

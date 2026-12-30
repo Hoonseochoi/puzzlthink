@@ -26,7 +26,7 @@ import WallPiece from './wallgo/WallPiece';
 import WallResult from './wallgo/WallResult';
 import WallTable, { WallPage, WallTools } from './wallgo/WallTable';
 import { LookCard, useWallLook } from './wallgo/look';
-import { accentOf, groundOf } from './wallgoTheme';
+import { accentOf } from './wallgoTheme';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import PlayerStrip, { roomPlayers } from './ui/PlayerStrip';
@@ -219,7 +219,7 @@ export default function WallGoRoom({ code, variant = 1 }: { code: string; varian
               {mySeat === null && <p className="wgl-notice"><Eye size={15} />{t('spectating')}</p>}
             </div>
           )}
-          <PlayAreaAd grid tone={old ? 'dark' : 'light'} bar={groundOf(variant, old ? 'old' : 'new')} />
+          <PlayAreaAd grid tone={old ? 'dark' : 'light'} />
 
           <aside className="wgl-side">
             <section className="wgl-card">

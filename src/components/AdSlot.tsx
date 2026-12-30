@@ -68,7 +68,7 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card: asked = 
   const pathname = usePathname();
   const ref = useRef<HTMLModElement>(null);
   // The trial: on phones, on its days, these two card units are the plain unit Google sizes (as `inline` is).
-  const phone = useSyncExternalStore(onPhone, isPhone, () => false), trial = useAdTrial('fluid');
+  const phone = useSyncExternalStore(onPhone, isPhone, () => false), trial = useAdTrial();
   const card = trial && phone && !fixedCard && (placement === 'intro' || placement === 'list') ? false : asked;
 
   useEffect(() => {

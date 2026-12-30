@@ -354,7 +354,7 @@ export default function ThreeDoorsGame() {
       {phase === 'result' && final ? (
         <TdResult final={final} theme={theme} onAgain={() => void begin()} />
       ) : stageBox}
-      {phase !== 'result' && <PlayAreaAd grid side={false} bar="#040406" />}
+      {phase !== 'result' && <PlayAreaAd grid side={false} />}
     </div>
   );
 }

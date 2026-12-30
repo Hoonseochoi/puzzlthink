@@ -465,7 +465,7 @@ export default function SnugGame() {
               {levelPicker}
               {body}
             </div>
-            <PlayAreaAd grid tone="dark" bar="#070d26" />
+            <PlayAreaAd grid tone="dark" />
             <aside className="space-y-4">{rankingPanel}{tips}</aside>
           </div>
         </main>

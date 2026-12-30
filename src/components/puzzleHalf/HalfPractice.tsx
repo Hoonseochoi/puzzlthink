@@ -13,7 +13,6 @@ import type { PracticeShape } from '@/lib/half/practice';
 import { countHalfPlay, readPractice, readTool, savePractice, saveTool } from '@/lib/halfApi';
 import type { Tool } from './scene';
 import HalfStage, { type StageCtl } from './HalfStage';
-import { ScreenTopAd } from '@/components/PlayExtraAds';
 import HalfScreen, { Dot, useBack } from './HalfScreen';
 import HalfThumb from './HalfThumb';
 import { CutControls, HALF_LEVELS, LevelBadge, NextButton, Verdict, gradeWith, type HalfT } from './HalfControls';
@@ -65,7 +64,6 @@ export default function HalfPractice({ t, music, first, onClose, onFirstDone }: 
   return (
     <HalfScreen label={t('practice')}>
       <div className="mx-auto flex h-full max-w-[620px] flex-col pb-[max(14px,env(safe-area-inset-bottom))] pt-[max(8px,env(safe-area-inset-top))]">
-        <ScreenTopAd className="mb-1.5" />
         <div className="flex items-center gap-2 px-3">
           <Dot label={first ? t('close') : t('toList')} onClick={back}>{first ? <X size={19} /> : <LayoutGrid size={17} />}</Dot>
           <div className="min-w-0 flex-1 text-center"><p className="truncate text-[17px] font-black tracking-[-0.03em]" data-half-name>{en ? shape.en : shape.ko}</p><p className="mt-1 flex items-center justify-center gap-1.5 text-[11.5px] font-bold text-white/55"><LevelBadge level={shape.level} t={t} />{first ? t('firstTag') : best[shape.id] !== undefined ? t('bestIs', { n: (Math.floor(best[shape.id] / 100 + 0.5) / 10).toFixed(1) }) : t('practice')}</p></div>

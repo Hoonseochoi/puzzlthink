@@ -510,7 +510,7 @@ export default function IceGame() {
               {levelPicker}
               {body}
             </div>
-            <PlayAreaAd grid tone="dark" bar="#0b1636" />
+            <PlayAreaAd grid tone="dark" />
             <aside className={`space-y-4 ${showAside ? '' : 'hidden lg:block'}`}>{tab === 'challenge' && rankingPanel}{tips}</aside>
           </div>
         </main>

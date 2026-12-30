@@ -25,7 +25,6 @@ import { EndRevealBanner } from '@/components/ui/EndReveal';
 import { ChallengeBanner, MONORAIL_ACCENT, MONORAIL_INK, MonorailBoard, MonorailTurnDock, ResultExtras, TileDeck, TurnControls, monorailFrames, useFrameCaption, useMonorailDraft } from './MonorailParts';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
-import PlayExtraAds from '@/components/PlayExtraAds';
 import RoomLobbyAd from '@/components/RoomLobbyAd';
 import ResultAd from '@/components/ResultAd';
 import GuideNudge from '@/components/GuideNudge';
@@ -146,7 +145,7 @@ export default function MonorailRoomView({ code }: { code: string }) {
         </main>
         {/* phones: the play-area ad is desktop-only here (the phone dock), so the waiting room gets its own */}
         {state.phase === 'lobby' && <RoomLobbyAd className="relative z-10 mx-auto max-w-[1180px] px-3 sm:px-4 lg:hidden" />}
-        <PlayExtraAds side={false} /><PlayAreaAd only="desktop" className="relative z-10 mx-auto w-full max-w-[1180px] px-6" /></>
+        <PlayAreaAd only="desktop" className="relative z-10 mx-auto w-full max-w-[1180px] px-6" /></>
       )}
       <MonorailTurnDock active={myTurn} state={game} draft={draft} onCommit={commit} onImpossible={impossible} onProve={prove} onGiveUp={giveUp} />
     </div>

@@ -657,7 +657,7 @@ export default function FogSlitherGame() {
         </div>}
         {!over && view.mode === 'map' && <p className={`mt-1 text-[10.5px] font-bold ${muted}`}>{c.penalty} · {c.clockNote}</p>}
       </div>
-      <PlayAreaAd grid tone={night ? 'dark' : 'light'} bar={night ? undefined : '#f3f6f9'} />
+      <PlayAreaAd grid tone={night ? 'dark' : 'light'} />
       <aside className="space-y-4">
         {rankingPanel}
         {tips}

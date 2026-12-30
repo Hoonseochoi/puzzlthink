@@ -164,7 +164,7 @@ export default function HalfGame() {
             </section>
           </div>
 
-          {inLobby && <PlayAreaAd grid tone="dark" bar="#150e1f" />}
+          {inLobby && <PlayAreaAd grid tone="dark" />}
           <aside className="min-w-0 space-y-4">
             <HalfRanking lobby={lobby} t={t} />
             {solo?.open && (

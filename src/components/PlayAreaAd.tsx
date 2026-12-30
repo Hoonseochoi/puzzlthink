@@ -2,8 +2,7 @@
 
 import AdSlot from '@/components/AdSlot';
 import { useResultAdShown } from '@/components/ResultAd';
-import { useAdTrial } from '@/lib/adTrial';
-import PlayExtraAds, { PlayBottomAd } from '@/components/PlayExtraAds';
+import PlayExtraAds from '@/components/PlayExtraAds';
 
 /**
  * The one display ad under a game's play area (the board and its controls), before whatever follows it
@@ -29,33 +28,25 @@ import PlayExtraAds, { PlayBottomAd } from '@/components/PlayExtraAds';
  * link duel, gradation and sniper hold'em use DockGameAd instead (after the game's shell, clear of the dock); monorail's
  * dock is phone-only, so it shows `only="desktop"`.
  * Both bands collapse with the unit when Google sends no ad, and the Play app shows none (AdSlot).
- * With it come the ads beside and above the game (PlayExtraAds) and, on phones, a small banner 72px under the last control
- * (PlayBottomAd; owner, 12/27). This unit then starts as far from the controls as before.
+ * With it comes the ad beside the game on desktop (PlayExtraAds). On phones this unit is the only ad while a game is played.
  * While a result screen or popup shows its medium banner (ResultAd), this unit is not rendered: one ad per screen.
  * Room views keep it in the lobby too (the waiting room before a match): there it falls after the lobby's last control
  * (invite, nickname, 시작) with the same 200px band, and it stays in place when the match starts, so nothing moves.
  */
-export default function PlayAreaAd({ tone = 'dark', grid = false, only, side = true, bottom = true, bar, className = '' }: {
+export default function PlayAreaAd({ tone = 'dark', grid = false, only, side = true, className = '' }: {
   tone?: 'light' | 'dark'; grid?: boolean; only?: 'mobile' | 'desktop'; className?: string;
   /** false: a game whose scene fills the window's width, where the ad beside the game would lie on the picture. */
   side?: boolean;
-  /** false: a game with a control panel fixed over the phone screen, which the small banner would pass under. */
-  bottom?: boolean;
-  /** The colour of the game's header, behind the banner above it (PlayExtraAds). */
-  bar?: string;
 }) {
   const resultAd = useResultAdShown();
-  const small = !useAdTrial('noBottom') && bottom; // on trial: every other day without the small banner
   const place = [
-    `w-full pb-[120px] ${only === 'desktop' || !small ? 'pt-[200px]' : 'pt-[60px] md:pt-[200px]'}`,
+    'w-full pb-[120px] pt-[200px]',
     grid ? 'lg:order-last lg:col-span-full' : '',
     only === 'mobile' ? 'lg:hidden' : only === 'desktop' ? 'hidden lg:block' : '',
     className,
   ].filter(Boolean).join(' ');
-  // One element shape with and without a result: PlayExtraAds must stay mounted (its phone row holds the page's top).
   return <>
-    {!resultAd && small && only !== 'desktop' && <PlayBottomAd tone={tone} className={className} />}
     {!resultAd && <AdSlot placement="inline" tone={tone} keepInFocus className={place} />}
-    <PlayExtraAds tone={tone} side={side && only !== 'mobile'} top={only !== 'desktop'} tall={bottom} bar={bar} />
+    {side && only !== 'mobile' && <PlayExtraAds tone={tone} />}
   </>;
 }

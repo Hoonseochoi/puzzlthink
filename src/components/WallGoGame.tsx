@@ -45,7 +45,6 @@ import WallGoStyleScene, { type StyleScene } from './WallGoStyleScene';
 import { MyPieces } from './PieceStone';
 import WallGoTutorial from './WallGoTutorial';
 import { ReplayButton } from './ui/ReplayBar';
-import { groundOf } from './wallgoTheme';
 import { LookCard, useWallLook } from './wallgo/look';
 import WallResult from './wallgo/WallResult';
 import WallTable, { WallPage, WallTools } from './wallgo/WallTable';
@@ -412,7 +411,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
           onCell={handleCellClick} onWall={placeHumanWall} onBreak={(key) => setPendingBreak((current) => (current === key ? null : key))}
           frames={frames} replay={replaying ? replay : null} caption={replay.at === 0 ? tc('replayStart') : frame?.caption} onReplayClose={() => setReplaying(false)}
         />
-        <PlayAreaAd grid tone={old ? 'dark' : 'light'} bar={groundOf(variant, old ? 'old' : 'new')} />
+        <PlayAreaAd grid tone={old ? 'dark' : 'light'} />
 
         <aside className="wgl-side">
           {!tower && <section className="wgl-card" data-focus-hide={begun ? '' : undefined}>

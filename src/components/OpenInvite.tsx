@@ -224,7 +224,7 @@ export default function OpenInvitePopup() {
   const color = GAMES.find((g) => g.id === invite.game)?.color ?? '#3ddc97';
 
   return (
-    <div data-top-notice className="pointer-events-none fixed inset-x-0 top-[calc(0.5rem+env(safe-area-inset-top))] z-[70] flex justify-center px-3">
+    <div className="pointer-events-none fixed inset-x-0 top-[calc(0.5rem+env(safe-area-inset-top))] z-[70] flex justify-center px-3">
       <div key={key} data-open-invite={invite.kind} role="status" aria-live="polite"
         className={`invite-pop relative w-full max-w-[360px] overflow-hidden rounded-2xl border border-white/12 bg-[#15151b]/95 p-3 text-white shadow-[0_18px_44px_rgba(0,0,0,.5)] backdrop-blur ${armed ? 'pointer-events-auto' : ''}`}>
         <div className="flex items-start gap-2.5">

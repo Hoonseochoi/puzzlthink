@@ -141,7 +141,7 @@ export default function OxGame() {
             </section>
           </div>
 
-          {inLobby && <PlayAreaAd grid tone="dark" bar="#0f0c17" />}
+          {inLobby && <PlayAreaAd grid tone="dark" />}
           <aside className="min-w-0 space-y-4">
             <OxRanking lobby={lobby} t={t} />
             {solo?.open && (
