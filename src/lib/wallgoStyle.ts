@@ -1,7 +1,7 @@
 // 벽바둑 / 벽바둑 II "1위 스타일" AI for the 1:1 mode: how the player with the most wins over the
 // 매우 어려움 AI (벽바둑) or the 어려움 AI (벽바둑 II) plays.
 //
-// The 매우 어려움 search (wallgoHell.ts) scores every move; among the moves it rates nearly as good as its best one, this
+// The search in wallgoHell.ts scores every move; among the moves it rates nearly as good as its best one, this
 // file picks the one closest to that player's habits. A habit is a weight on a simple, board-symmetric feature
 // ("the new wall touches another wall", "the piece stays put"), fitted to the player's games by
 // scripts/wallgo-style/fit.ts. Only those weights are kept here, never a game. Solved endings and forced wins are the

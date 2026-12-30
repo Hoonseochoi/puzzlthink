@@ -1847,6 +1847,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '벽바둑', en: 'Wall Go' },
     items: [
       {
+        date: '12/31', icon: Swords,
+        ko: { title: '매우 어려움 AI가 훨씬 강해졌어요', desc: '1:1 매우 어려움 AI를 새로 만들었어요. 한 수에 길게는 2초쯤 생각하며 더 깊이 읽고, 중반부터 끝내기까지 더 정확하게 둬요. 다른 난이도와 「1위 스타일」은 그대로예요.' },
+        en: { title: 'The Very Hard AI is much stronger', desc: 'We rebuilt the 1:1 Very Hard AI. It thinks for up to about 2 seconds a turn, reads deeper and plays more precisely, from the middle game to the last wall. The other levels and the “No. 1’s style” AI are unchanged.' },
+      },
+      {
         date: '12/30', icon: Palette,
         ko: { title: '예전 디자인도 고를 수 있어요', desc: '위쪽 팔레트 버튼이나 「디자인」 카드에서 새 디자인과 예전 디자인을 바꿔요. 두는 중에도 바뀌고, 고른 디자인은 이 기기에 저장돼요. 벽바둑과 벽바둑 II에 함께 적용돼요.' },
         en: { title: 'The classic look is back as a choice', desc: 'Switch between the new and the classic look with the palette button at the top or the “Look” card, even mid-game. Your choice is kept on this device for both Wall Go and Wall Go II.' },
@@ -1901,6 +1906,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   wallgo2: {
     name: { ko: '벽바둑 II', en: 'Wall Go II' },
     items: [
+      {
+        date: '12/31', icon: Swords,
+        ko: { title: '매우 어려움 AI가 훨씬 강해졌어요', desc: '1:1 매우 어려움 AI를 새로 만들었어요. 한 수에 길게는 2초쯤 생각하며 더 깊이 읽고, 중반부터 끝내기까지 더 정확하게 둬요. 다른 난이도와 「1위 스타일」은 그대로예요.' },
+        en: { title: 'The Very Hard AI is much stronger', desc: 'We rebuilt the 1:1 Very Hard AI. It thinks for up to about 2 seconds a turn, reads deeper and plays more precisely, from the middle game to the last wall. The other levels and the “No. 1’s style” AI are unchanged.' },
+      },
       {
         date: '12/30', icon: Palette,
         ko: { title: '예전 디자인도 고를 수 있어요', desc: '위쪽 팔레트 버튼이나 「디자인」 카드에서 새 디자인과 예전 디자인을 바꿔요. 두는 중에도 바뀌고, 고른 디자인은 이 기기에 저장돼요. 벽바둑과 벽바둑 II에 함께 적용돼요.' },

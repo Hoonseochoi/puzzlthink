@@ -1,4 +1,5 @@
-// 벽바둑 / 벽바둑 II "매우 어려움" (hell) AI for the 1:1 mode.
+// 벽바둑 / 벽바둑 II search for the 1:1 mode, behind the "1위 스타일" AI (wallgoStyle.ts) and the 복기 review.
+// "매우 어려움" (hell) itself plays with wallgoEngine.ts, which shares the request and result types below.
 //
 // Iterative-deepening negamax with alpha-beta, a transposition table and forward pruning (only the best few
 // candidates by static evaluation are searched at each depth). One ply is a whole turn: a placement, or a move

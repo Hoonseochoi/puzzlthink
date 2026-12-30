@@ -13,7 +13,7 @@ import {
   MODES, MODES2, applyMove, chooseBotAction, chooseBotKind, chooseBotPlacement, getMoveOptions, getTerritory,
   getWallOptions, modeWinners, noOneCanMove, placementOrder, sameMove,
 } from '../src/lib/wallgo.ts';
-import { hellSearch } from '../src/lib/wallgoHell.ts';
+import { engineSearch } from '../src/lib/wallgoEngine.ts';
 import { styleSearch } from '../src/lib/wallgoStyle.ts';
 import { STYLE_WEIGHTS } from '../src/lib/wallgoStyleWeights.ts';
 
@@ -36,7 +36,7 @@ if (tried) { const [place, early, late] = tried.split(',').map(Number); STYLE_WE
 function choose(level: Level, pieces: Piece[], walls: Set<string>, player: PlayerId, queue: PlayerId[], first: PlayerId, depths: number[]) {
   const mode = (variant === 2 ? MODES2 : MODES).two;
   if (level === 'hell' || level === 'top') {
-    const result = (level === 'top' ? styleSearch : hellSearch)({ variant, pieces, walls: [...walls], toMove: player, placeQueue: queue, firstMover: first, timeMs: ms });
+    const result = (level === 'top' ? styleSearch : engineSearch)({ variant, pieces, walls: [...walls], toMove: player, placeQueue: queue, firstMover: first, timeMs: ms });
     if (result && level === hero) depths.push(result.depth);
     return result;
   }

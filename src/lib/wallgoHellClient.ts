@@ -1,4 +1,4 @@
-// Runs the 벽바둑 "매우 어려움" search and the "1위 스타일" AI built on it in a Web Worker (falls back to the main thread if workers are unavailable).
+// Runs the 벽바둑 "매우 어려움" engine and the "1위 스타일" AI in a Web Worker (falls back to the main thread if workers are unavailable).
 import type { HellRequest } from './wallgoHell';
 import type { StyleResult } from './wallgoStyle';
 
@@ -6,8 +6,10 @@ let worker: Worker | null = null;
 let seq = 0;
 const pending = new Map<number, (result: StyleResult | 'failed') => void>();
 
-/** About 1.5 s of thinking on desktop, 1 s on phones and tablets. */
-export const hellTimeMs = () => (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? 1000 : 1500);
+/** 매우 어려움 thinks for up to 2 s a turn in the worker. */
+const ENGINE_TIME_MS = 2000;
+/** 1위 스타일, and any search on the main thread: about 1.5 s on desktop, 1 s on phones and tablets. */
+const styleTimeMs = () => (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? 1000 : 1500);
 
 function dropWorker() {
   worker?.terminate();
@@ -34,20 +36,21 @@ function getWorker(): Worker | null {
   }
 }
 
-async function onMainThread(request: HellRequest, style: boolean): Promise<StyleResult> {
+async function onMainThread(turn: Omit<HellRequest, 'timeMs'>, style: boolean): Promise<StyleResult> {
+  const request: HellRequest = { ...turn, timeMs: styleTimeMs() };
   if (style) return (await import('./wallgoStyle')).styleSearch(request);
-  const { hellSearch } = await import('./wallgoHell');
-  return hellSearch(request);
+  const { engineSearch } = await import('./wallgoEngine');
+  return engineSearch(request);
 }
 
 /** `style`: the 1위 스타일 AI instead of 매우 어려움. */
 export async function askHell(request: Omit<HellRequest, 'timeMs'>, style = false): Promise<StyleResult> {
-  const full: HellRequest = { ...request, timeMs: hellTimeMs() };
   const target = getWorker();
-  if (!target) return onMainThread(full, style);
+  if (!target) return onMainThread(request, style);
+  const full: HellRequest = { ...request, timeMs: style ? styleTimeMs() : ENGINE_TIME_MS };
   const id = ++seq;
   const result = await new Promise<StyleResult | 'failed'>((resolve) => { pending.set(id, resolve); target.postMessage({ id, request: full, style }); });
-  return result === 'failed' ? onMainThread(full, style) : result;
+  return result === 'failed' ? onMainThread(request, style) : result;
 }
 
 /** Stops a search nobody is waiting for any more (new game, left the page). */
