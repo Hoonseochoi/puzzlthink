@@ -2427,11 +2427,12 @@ for (const [key, look] of Object.entries(GALAXY_LOOK)) {
   if (opened >= 0) log.items = log.items.slice(0, opened + 1);
 }
 
-// 퍼즐피스 (20280101008200_puzzle_pieces.sql, 12/30): what each puzzle pays is in puzzlePiece.ts; the matches pay 피스, 10 a day.
+// 퍼즐피스 (20280101008200_puzzle_pieces.sql, 12/30): what each puzzle pays is in puzzlePiece.ts; the matches pay 피스, 10 a day
+// (3 a day in the games most players win, from 01/01: 20280101013000_piece_easy_cap.sql).
 {
-  const note = (key: string, title: { ko: string; en: string }, desc: { ko: string; en: string }) => {
+  const note = (key: string, title: { ko: string; en: string }, desc: { ko: string; en: string }, date = '12/30') => {
     const log = GAME_UPDATES[key] ?? GAME_UPDATES[key.replace('_', '-')];
-    if (log) log.items = [{ date: '12/30', icon: Coins, ko: { title: title.ko, desc: desc.ko }, en: { title: title.en, desc: desc.en } } satisfies GameUpdate, ...log.items].sort(newestFirst);
+    if (log) log.items = [{ date, icon: Coins, ko: { title: title.ko, desc: desc.ko }, en: { title: title.en, desc: desc.en } } satisfies GameUpdate, ...log.items].sort(newestFirst);
   };
   for (const [key, pay] of Object.entries(PUZZLE_PAY)) {
     if (key === 'proposition_go') continue;
@@ -2444,9 +2445,12 @@ for (const [key, look] of Object.entries(GALAXY_LOOK)) {
   note('proposition_go', { ko: '이제 보랏빛 퍼즐피스를 드려요', en: 'Rewards are now Puzzle Pieces' }, {
     ko: '5분 안에 풀면 퍼즐피스 1개, 그날 1·2·3위는 다음 날 5개를 더 받아요. 퍼즐피스는 1개가 1.2점으로 종합 랭킹에 더해져요.', en: 'Solve within 5 minutes for 1 Puzzle Piece; the top three get 5 more the next day. Each counts 1.2 points in the overall ranking.' });
   const race = { ko: '피스는 피스 경쟁전 순위와 명예의 전당 누적 점수에 더해져요.', en: 'Pieces count in the Piece Race and in your Hall of Fame score.' };
-  for (const key of ['black_white_2', 'black_white', 'blind_gomoku', 'card_janggi', 'choice_holdem', 'color_link_duel', 'flip_omok', 'gold_silver_bronze', 'gradation', 'heavy13', 'janggi', 'laser_janggi', 'mine_oblivion',
-    'monorail', 'nine_mens_morris', 'piggy_bank', 'point_omok', 'russian_janggi', 'sniper_holdem', 'three_story_omok', 'time_auction', 'wallgo', 'wallgo2', 'russian_roulette', 'indian_poker', 'two_sided_poker'])
+  for (const key of ['black_white_2', 'blind_gomoku', 'card_janggi', 'choice_holdem', 'color_link_duel', 'flip_omok', 'gradation', 'heavy13', 'janggi', 'laser_janggi', 'point_omok', 'russian_janggi', 'three_story_omok', 'indian_poker'])
     note(key, { ko: '어려움 AI 피스, 이제 하루 10개까지', en: 'Hard AI pieces: now up to 10 a day' }, { ko: `어려움 AI를 이길 때마다 피스 1개를 얻고, 한 주 5개 한도 대신 하루 10개까지 받아요. ${race.ko}`, en: `Every win against the Hard AI pays 1 piece, up to 10 a day instead of 5 a week. ${race.en}` });
+  for (const key of ['black_white', 'gold_silver_bronze', 'mine_oblivion', 'monorail', 'nine_mens_morris', 'piggy_bank', 'time_auction', 'russian_roulette', 'two_sided_poker'])
+    note(key, { ko: '1월 1일부터 어려움 AI 피스는 하루 3개까지', en: 'From January 1, Hard AI pieces: up to 3 a day' }, { ko: `어려움 AI를 이길 때마다 피스 1개를 얻어요. 이 게임은 이기는 분이 많아서 1월 1일 0시부터 하루 10개 대신 3개까지 받아요. 이미 받은 피스는 그대로예요. ${race.ko}`, en: `Every win against the Hard AI pays 1 piece. Many players win this one, so from January 1 (KST) it pays up to 3 a day instead of 10. Pieces you already have stay. ${race.en}` }, '12/31');
+  for (const [key, ko, en] of [['sniper_holdem', '5인전', 'five-player games'], ['wallgo', '3인전', 'three-player games'], ['wallgo2', '3인전', 'three-player games']])
+    note(key, { ko: `1월 1일부터 ${ko} 어려움 피스는 하루 3개까지`, en: `From January 1, Hard ${en}: up to 3 pieces a day` }, { ko: `어려움 AI를 이길 때마다 피스 1개를 얻고, 하루 10개까지 받아요. 1월 1일 0시부터 ${ko}은 그 가운데 3개까지만 세요. 1:1은 그대로예요. ${race.ko}`, en: `Every win against the Hard AI pays 1 piece, up to 10 a day. From January 1 (KST) at most 3 of them can come from ${en}; 1:1 is unchanged. ${race.en}` }, '12/31');
   for (const key of ['hit_stay', 'four_three'])
     note(key, { ko: 'AI를 이기면 피스 1개, 하루 5개까지', en: '1 piece per win, up to 5 a day' }, { ko: `이제 이 게임에서도 AI를 이길 때마다 피스를 얻어요. ${race.ko}`, en: `Every win against the AI pays a piece here now. ${race.en}` });
 }
