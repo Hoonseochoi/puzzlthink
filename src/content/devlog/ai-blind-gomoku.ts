@@ -5,20 +5,21 @@ const article: DevlogArticle = {
   category: 'ai',
   games: ['blindGomoku'],
   published: '2026-11-26',
-  updated: '2026-11-26',
+  updated: '2026-12-31',
   ko: {
     meta: {
       title: '블라인드 오목 AI 개발기 — "기억력"으로 난이도를 만든 이유 | 개발 노트',
-      description: '블라인드 오목 AI는 수읽기가 아니라 기억력으로 난이도가 갈려요. 최근 3·8·36수만 기억하는 AI가 실제로 무엇을 잊는지, 판 전체를 기억하고 VCF·VCT 위협 탐색을 하는 매우 어려움(헬모드)은 어떻게 두는지, 사람이 노릴 수 있는 틈까지 정리했어요.',
+      description: '블라인드 오목 AI는 수읽기가 아니라 기억력으로 난이도가 갈려요. 최근 몇 수만 기억하는 AI가 실제로 무엇을 잊는지, 판 전체를 기억하고 VCF·VCT 위협 탐색을 하는 매우 어려움(헬모드)은 어떻게 두는지, 사람이 노릴 수 있는 틈까지 정리했어요.',
       keywords: ['블라인드 오목 AI', '블라인드 오목 헬모드', '데블스플랜 블라인드 오목', '오목 AI', 'VCF', 'VCT', '오목 위협 탐색', '게임 AI 개발기'],
     },
     title: '블라인드 오목 AI 개발기',
     lead: '수읽기는 똑같이, 기억력만 다르게.',
     intro: [
       '블라인드 오목은 겉면은 색만 보이고 밑면이 흑·백인 돌로 두는 오목이에요. 판 위에서는 어느 돌이 누구 것인지 보이지 않아요. 사람은 흑으로 먼저 두고, 매 차례 겉색을 고르면 AI는 직전에 사람이 쓴 것과 같은 겉색으로 둬요. 판을 뒤집어 흑·백을 5초 동안 확인하는 기회는 한 판에 두 번이에요.',
+      '**2026년 12월 31일에 색이 하나로 바뀌고 엔진도 새로 만들었어요.** 지금 규칙과 새 엔진은 맨 끝 「12월 31일」 장에 적었고, 그 앞은 11월에 처음 만들 때의 기록이에요.',
       '이 게임에서 컴퓨터에게 어려운 건 수읽기가 아니에요. 컴퓨터는 누가 어디에 두었는지 절대 잊지 않거든요. 그래서 난이도를 "몇 수까지 기억하느냐"로 만들었어요. 이 글은 그 기억력 AI와, 모든 걸 기억하는 매우 어려움 AI의 이야기예요.',
     ],
-    summary: '최근 3·8·36수만 기억하는 AI와, 판 전체를 기억하고 VCF·VCT 위협 탐색으로 두는 매우 어려움. 잊힌 돌이 어떻게 틈이 되는지.',
+    summary: '최근 몇 수만 기억하는 AI와, 판 전체를 기억하고 VCF·VCT 위협 탐색으로 두는 매우 어려움. 잊힌 돌이 어떻게 틈이 되는지.',
     sections: [
       {
         id: 'memory',
@@ -26,7 +27,7 @@ const article: DevlogArticle = {
         blocks: [
           { type: 'p', text: '블라인드 오목은 11월 17일 오전에 올라갔어요. 쉬움~어려움 AI는 같은 계산을 해요. 기존 돌 주변 2칸 안의 빈칸을 모두 후보로 놓고, 칸마다 네 방향의 줄 모양을 봐서 점수를 매겨요. 다섯이면 100만, 양쪽이 열린 넷이면 8만, 한쪽만 열린 넷이면 2만, 열린 셋 8,000, 막힌 셋 1,400, 열린 둘 420… 이런 식이에요. **내가 이 칸에 두었을 때의 공격 점수 × 1.08 + 상대가 이 칸에 두었을 때의 수비 점수**에 가운데 가산점과 작은 무작위를 더하고, 가장 높은 칸에 둬요.' },
           { type: 'p', text: '차이는 딱 하나예요. 줄 모양을 볼 때 **최근 몇 수의 돌만** 넣어요. 기억 밖의 돌은 계산에서 아예 사라져요. 내 돌로도, 상대 돌로도, 길을 막는 돌로도 보지 않아요. 다만 이미 돌이 있는 칸에 두지는 않아요. 판에 돌이 있다는 건 보이지만, 그게 누구 돌인지는 잊은 사람처럼 행동하는 거예요.' },
-          { type: 'table', head: ['난이도', '처음(11/17)', '11/20', '지금(11/26~)'], rows: [
+          { type: 'table', head: ['난이도', '처음(11/17)', '11/20', '11/26~12/30'], rows: [
             ['쉬움(하)', '최근 5수', '최근 3수', '최근 3수'],
             ['보통(중)', '최근 15수', '최근 8수', '최근 8수'],
             ['어려움(상)', '전부', '최근 24수', '최근 36수'],
@@ -86,6 +87,19 @@ const article: DevlogArticle = {
           ] },
         ],
       },
+      {
+        id: 'renewal',
+        title: '12월 31일: 색 하나, 새 엔진',
+        blocks: [
+          { type: 'p', text: '한 달 넘게 두어 보니 겉색은 기억을 돕는 메모지에 가까웠어요. 색마다 짝이 생기니 "빨강 중 내 것은 어느 쪽"만 외우면 됐거든요. 그래서 색을 없애고 **모든 돌이 똑같은 안대를 쓴 모습**으로 바꿨어요. 이제 단서는 둔 순서와 모양뿐이에요. 예전 판의 복기는 그대로 열려요.' },
+          { type: 'p', text: '엔진은 처음부터 다시 썼어요. 예전에는 돌 주변의 줄 모양을 매번 다시 셌는데, 이제는 열다섯 줄마다 모양을 숫자 하나로 들고 있다가 돌을 놓을 때 바뀐 부분만 고쳐요. 같은 시간에 훨씬 많은 수를 읽게 됐어요.' },
+          { type: 'cards', items: [
+            { tag: '읽기', title: '연속 4목을 어디서나', body: '예전에는 첫 수에서만 연속 4목(VCF)을 찾았는데, 지금은 읽어 나가는 모든 갈림길에서 찾아요. 몇 수 뒤에 생길 필승 수순도 미리 피하거나 노려요.' },
+            { tag: '변화', title: '판마다 다르게', body: '초반에는 점수가 비슷한 수들 가운데서 고르고, 내가 이긴 수순은 이 기기에 기억해 두었다가 다음 판에서 다른 길을 찾아요. 외운 수순 하나로 계속 이기기 어려워졌어요.' },
+            { tag: '난이도', title: '쉬움부터 매우 어려움까지 한 엔진', body: '쉬움 8수, 보통 12수, 어려움 28수만 기억해요. 잊은 돌은 놓을 수 없는 자리인 건 알지만 누구 것인지는 몰라요. 읽는 깊이도 난이도마다 달라요.' },
+          ] },
+        ],
+      },
     ],
     sources: [
       '`src/lib/blindGomoku.ts` — DIFFICULTY_MEMORY, linePotential, candidateScore, chooseAiMove',
@@ -99,16 +113,17 @@ const article: DevlogArticle = {
   en: {
     meta: {
       title: 'Blind Gomoku AI dev notes — difficulty made of memory | Dev notes',
-      description: 'In Blind Gomoku the AI levels differ in memory, not search. What an AI that remembers only the last 3, 8 or 36 moves actually forgets, how the Very Hard (hell mode) AI with full memory and VCF/VCT threat search plays, and the gaps a human can use.',
+      description: 'In Blind Gomoku the AI levels differ in memory, not search. What an AI that remembers only the last few moves actually forgets, how the Very Hard (hell mode) AI with full memory and VCF/VCT threat search plays, and the gaps a human can use.',
       keywords: ['Blind Gomoku AI', 'Blind Gomoku hell mode', "Devil's Plan Blind Gomoku", 'gomoku AI', 'VCF', 'VCT', 'threat-space search', 'game AI dev diary'],
     },
     title: 'Blind Gomoku AI dev notes',
     lead: 'The same reading at every level — only the memory changes.',
     intro: [
       'Blind Gomoku is gomoku with stones that show only a colour on top and hide black or white underneath, so you cannot see whose stone is whose. You play black and move first; each turn you choose an outer colour and the AI plays the same colour you just used. Twice per game you may flip the board for 5 seconds to see black and white.',
+      '**On 31 December 2026 the stones became one colour and the engine was rebuilt.** The last chapter covers the current rules and engine; everything before it is the record of the first version from November.',
       'For a computer the hard part is not reading — a computer never forgets who played where. So the levels were built on how many moves the AI remembers. This note is about those memory AIs, and the Very Hard AI that remembers everything.',
     ],
-    summary: 'AIs that remember only the last 3, 8 or 36 moves, and a Very Hard one with full memory and VCF/VCT threat search — and how forgotten stones become a weakness.',
+    summary: 'AIs that remember only the last few moves, and a Very Hard one with full memory and VCF/VCT threat search — and how forgotten stones become a weakness.',
     sections: [
       {
         id: 'memory',
@@ -116,7 +131,7 @@ const article: DevlogArticle = {
         blocks: [
           { type: 'p', text: 'Blind Gomoku launched on the morning of 17 November. Easy to Hard all compute the same thing: every empty cell within two of an existing stone is a candidate, scored by the line shapes in four directions — five 1,000,000, open four 80,000, closed four 20,000, open three 8,000, closed three 1,400, open two 420, and so on. **Attack score if I play here × 1.08 + defence score if the opponent played here**, plus a centre bonus and a little noise; the highest cell is played.' },
           { type: 'p', text: 'The one difference: line shapes are read from **the stones of the last few moves only**. Stones outside that memory vanish from the calculation — not mine, not theirs, not even blockers. It still never plays on an occupied cell. It acts like someone who can see there is a stone but has forgotten whose it is.' },
-          { type: 'table', head: ['Level', 'At launch (11/17)', '11/20', 'Now (from 11/26)'], rows: [
+          { type: 'table', head: ['Level', 'At launch (11/17)', '11/20', '11/26–12/30'], rows: [
             ['Easy', 'last 5 moves', 'last 3', 'last 3'],
             ['Normal', 'last 15', 'last 8', 'last 8'],
             ['Hard', 'all', 'last 24', 'last 36'],
@@ -173,6 +188,19 @@ const article: DevlogArticle = {
             { tag: 'Easy–Hard', title: 'Forgotten stones are not walls either', body: 'Its own forgotten stones vanish too, so it may take a blocked line for an open one and spend moves attacking it.' },
             { tag: 'Very Hard', title: 'An opponent who knows the order', body: 'There is no blindness for this AI — play it as an ordinary gomoku AI. It finds almost every VCF, so slow pressure with overlapping threes has a better chance than chains of fours. VCT is read four levels deep; longer pressure is left to the alpha-beta evaluation.' },
             { tag: 'All', title: 'Two flips', body: 'You may flip the board twice per game for 5 seconds. Save them for the middle game, when memory blurs, right before a big decision.' },
+          ] },
+        ],
+      },
+      {
+        id: 'renewal',
+        title: '31 December: one colour, a new engine',
+        blocks: [
+          { type: 'p', text: 'After more than a month of play, the colours turned out to be a set of sticky notes: every colour made pairs, so you only had to remember which red was yours. They are gone, and **every stone now wears the same blindfold**. The only clues are order and shape. Replays of older games still open as before.' },
+          { type: 'p', text: 'The engine was written again from scratch. The old one recounted the line shapes around each stone every time; the new one keeps each line as a number and updates only what a stone changes, so it reads far more positions in the same time.' },
+          { type: 'cards', items: [
+            { tag: 'Reading', title: 'Runs of fours, everywhere', body: 'It used to look for a run of fours (VCF) only from the current move. Now it looks at every branch it reads, so it sees wins a few moves ahead, for either side.' },
+            { tag: 'Variety', title: 'A different game each time', body: 'Early on it chooses among moves of similar value, and a line you beat it with is remembered on your device so it looks for another way next time. One memorised sequence no longer keeps winning.' },
+            { tag: 'Levels', title: 'One engine from Easy to Very Hard', body: 'Easy remembers 8 moves, Normal 12, Hard 28. It knows a forgotten stone is there, but not whose it is. How far it reads differs by level too.' },
           ] },
         ],
       },

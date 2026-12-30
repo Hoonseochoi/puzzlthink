@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { at, draw, range, Svg, trace, pathD, type Pt } from './LogicScenes';
+import { stoneUri } from '../blindGomoku/stoneArt';
 
 /**
  * Animated key art for the board games, built like LogicScenes.tsx: a 300×300 SVG whose elements run one-shot
@@ -52,17 +53,17 @@ export function FlipOmokArt() {
   );
 }
 
-/** 블라인드 오목: four colours hide black and white; at the end they show, and black has five. */
+/** 블라인드 오목: every stone wears the same blindfold; at the end the blindfolds come off, and black has five. */
 export function BlindGomokuArt() {
-  const hue = ['#ef4957', '#4e87ed', '#f4cf4b', '#49bf83'];
+  const stone = (face: 'covered' | 'black' | 'white', x: number, y: number) => <image href={stoneUri(face)} x={omP(x) - 15} y={omP(y) - 15} width={30} height={30} />;
+  const open = (i: number) => OM_DONE + 0.3 + i * 0.06;
   return (
     <Svg>
-      <OmokBoard bg="#0c1016" line="rgba(255,209,102,.25)" rim="rgba(255,209,102,.3)" />
-      {OM_MOVES.map(([x, y], i) => <g key={i} className="ka-pop" style={at(OM_T(i))}><Face x={omP(x)} y={omP(y)} color={hue[(i * 3 + x) % 4]} /></g>)}
-      {OM_MOVES.map(([x, y, p], i) => <g key={`r${i}`} className="ka-fade" style={at(OM_DONE + 0.3 + i * 0.06)}>
-        <circle cx={omP(x)} cy={omP(y)} r={12.5} fill={p ? '#f4efe4' : '#121317'} stroke={p ? '#fff' : '#555a66'} strokeWidth={2} />
+      <OmokBoard bg="#2f7a6b" line="#0e3c33" rim="#e6b45e" />
+      {OM_MOVES.map(([x, y, p], i) => <g key={i}>
+        <g className="ka-pop" style={at(OM_T(i))}><g className="ka-out" style={at(open(i))}>{stone('covered', x, y)}</g></g>
+        <g className="ka-fade" style={at(open(i))}>{stone(p ? 'white' : 'black', x, y)}</g>
       </g>)}
-      <g className="ka-pop" style={at(OM_DONE + 0.2)}><rect x={198} y={18} width={74} height={20} rx={10} fill="#17201e" /><text x={235} y={32.5} textAnchor="middle" fontSize={11} fontWeight={900} fill="#ffd166">REVEAL</text></g>
       <FiveLine color="#ffd166" s={OM_DONE + 1} />
     </Svg>
   );

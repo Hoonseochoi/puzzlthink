@@ -1,96 +1,132 @@
 "use client";
 
-import { BOARD_SIZE, STONE_COLORS, coordinateLabel, type GomokuMove, type StoneColor, type WinningLine } from '@/lib/blindGomoku';
+import { type KeyboardEvent, useRef, useState } from 'react';
+import { useLocale } from 'next-intl';
+import { BOARD_SIZE, coordinateLabel, type GomokuMove, type WinningLine } from '@/lib/blindGomoku';
 import BlindStone from './BlindStone';
+import { STONE_VARS } from './stoneArt';
 
-const MARGIN = 5.4;
-const SPAN = 100 - MARGIN * 2;
-const point = (value: number) => MARGIN + value * (SPAN / (BOARD_SIZE - 1));
-const colorHex = (color: StoneColor) => STONE_COLORS.find((item) => item.id === color)?.hex ?? '#ef4957';
-const STAR_POINTS = [[3, 3], [3, 11], [7, 7], [11, 3], [11, 11]];
+const N = BOARD_SIZE;
+const EDGE = 5.6; // the outer line, in percent of the board
+const point = (value: number) => EDGE + value * ((100 - EDGE * 2) / (N - 1));
+const cellOf = (m: { row: number; col: number }) => m.row * N + m.col;
+const LINES = Array.from({ length: N }, (_, i) => i);
+const STARS = [[3, 3], [3, 11], [7, 7], [11, 3], [11, 11]];
+const BITS = Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2, far = 300 + (i % 3) * 190; return { '--x': `${Math.round(Math.cos(a) * far)}%`, '--y': `${Math.round(Math.sin(a) * far * 1.4 - 200)}%`, '--r': `${(i % 2 ? 1 : -1) * 200}deg` } as React.CSSProperties; });
 
-function GridFace({ moves, revealed, lastMove, winningLine, interactive, previewColor, onPlace }: {
-  moves: GomokuMove[];
-  revealed: boolean;
-  lastMove?: GomokuMove;
-  winningLine?: WinningLine | null;
-  interactive: boolean;
-  previewColor: StoneColor;
-  onPlace: (row: number, col: number) => void;
-}) {
-  const occupied = new Set(moves.map((move) => `${move.row}:${move.col}`));
-  return (
-    <div
-      className="absolute inset-0 overflow-hidden rounded-[7px] border border-[#67e8ff]/20 bg-[#080c12] shadow-[inset_0_0_55px_rgba(0,0,0,.9),inset_0_0_24px_rgba(71,213,255,.08)]"
-      style={{ backgroundImage: revealed ? 'radial-gradient(circle at 50% 45%, rgba(255,209,102,.07), transparent 48%), linear-gradient(145deg,#0c121a,#06080d)' : 'radial-gradient(circle at 50% 45%, rgba(72,213,255,.09), transparent 50%), linear-gradient(145deg,#0c121a,#06080d)' }}
-    >
-      <div className="absolute inset-[5.4%]">
-        <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
-          {Array.from({ length: BOARD_SIZE }, (_, index) => {
-            const p = (index / (BOARD_SIZE - 1)) * 100;
-            return <g key={index}><line x1={p} y1="0" x2={p} y2="100" stroke="#67e8ff" strokeOpacity=".31" strokeWidth=".32" /><line x1="0" y1={p} x2="100" y2={p} stroke="#67e8ff" strokeOpacity=".31" strokeWidth=".32" /></g>;
-          })}
-        </svg>
-      </div>
-      {STAR_POINTS.map(([row, col]) => <span key={`${row}:${col}`} className="absolute h-[1.25%] w-[1.25%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#b8f6ff] shadow-[0_0_8px_#56ddff]" style={{ left: `${point(col)}%`, top: `${point(row)}%` }} />)}
-      {Array.from({ length: BOARD_SIZE * BOARD_SIZE }, (_, index) => {
-        const row = Math.floor(index / BOARD_SIZE);
-        const col = index % BOARD_SIZE;
-        const key = `${row}:${col}`;
-        const move = moves.find((item) => item.row === row && item.col === col);
-        const canPlace = interactive && !occupied.has(key);
-        return (
-          <button
-            key={key}
-            type="button"
-            disabled={!canPlace}
-            aria-label={move && revealed ? `${coordinateLabel(row, col)} ${move.owner}` : coordinateLabel(row, col)}
-            onClick={() => onPlace(row, col)}
-            className={`group absolute z-10 h-[6.35%] w-[6.35%] -translate-x-1/2 -translate-y-1/2 rounded-full outline-none ${canPlace ? 'cursor-pointer focus-visible:ring-2 focus-visible:ring-[#ffd76b]' : ''}`}
-            style={{ left: `${point(col)}%`, top: `${point(row)}%` }}
-          >
-            {move ? <BlindStone color={colorHex(move.color)} owner={move.owner} revealed={revealed} latest={move === lastMove} /> : canPlace ? <span className="block h-full w-full scale-75 rounded-full border border-white/25 opacity-0 shadow-[0_4px_10px_rgba(0,0,0,.45)] transition group-hover:scale-100 group-hover:opacity-55 group-focus-visible:scale-100 group-focus-visible:opacity-55" style={{ background: colorHex(previewColor) }} /> : null}
-          </button>
-        );
-      })}
-      {revealed && winningLine && <svg viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 z-30 h-full w-full" aria-hidden>
-        <line
-          x1={point(winningLine.start.col)} y1={point(winningLine.start.row)}
-          x2={point(winningLine.end.col)} y2={point(winningLine.end.row)}
-          stroke="#ff334d" strokeWidth="1.5" strokeLinecap="round"
-          className="blind-gomoku-win-line"
-        />
-        <line
-          x1={point(winningLine.start.col)} y1={point(winningLine.start.row)}
-          x2={point(winningLine.end.col)} y2={point(winningLine.end.row)}
-          stroke="#fff4cb" strokeWidth=".38" strokeLinecap="round"
-          className="blind-gomoku-win-line"
-        />
-      </svg>}
-    </div>
-  );
-}
-
-export default function BlindGomokuBoard({ moves, flipped, interactive, previewColor, winningLine, onPlace }: {
+/**
+ * The board. While `flipped` is false the page holds no owner anywhere: stones are listed by point (never in the order they
+ * were played, which would give black and white away), and the truth is only built while it is shown.
+ */
+export default function BlindGomokuBoard({ moves, flipped, interactive, winningLine, onPlace, aim = null, onAim, clock = false, word, hell = false }: {
   moves: GomokuMove[];
   flipped: boolean;
   interactive: boolean;
-  previewColor: StoneColor;
   winningLine?: WinningLine | null;
   onPlace: (row: number, col: number) => void;
+  /** Two-tap placing (touch): the point aimed at. Without `onAim` a press places at once. */
+  aim?: number | null;
+  onAim?: (cell: number) => void;
+  /** Shows five seconds running out. */
+  clock?: boolean;
+  /** Shouted over the board when a game ends. */
+  word?: { text: string; tone: 'win' | 'loss' } | null;
+  hell?: boolean;
 }) {
-  const lastMove = moves.at(-1);
+  const names = useLocale() === 'en' ? { stone: 'stone', black: 'black', white: 'white' } : { stone: '돌', black: '흑', white: '백' };
+  const last = moves.at(-1), lastCell = last ? cellOf(last) : -1;
+  // Turning over starts at the last stone and spreads; stones added later (복기) turn at once.
+  const [open, setOpen] = useState<{ from: number; count: number } | null>(null);
+  const [turned, setTurned] = useState(false); // has been open: the blindfolds go back on
+  if (flipped && !open) setOpen({ from: lastCell, count: moves.length });
+  if (!flipped && open) { setOpen(null); setTurned(true); }
+  const [focus, setFocus] = useState(112);
+  const cells = useRef<HTMLDivElement>(null);
+
+  const line = flipped && winningLine ? winningLine : null;
+  const five = new Map<number, number>();
+  if (line) {
+    const dr = Math.sign(line.end.row - line.start.row), dc = Math.sign(line.end.col - line.start.col);
+    for (let i = 0; i < N; i += 1) {
+      const row = line.start.row + dr * i, col = line.start.col + dc * i;
+      five.set(row * N + col, i);
+      if (row === line.end.row && col === line.end.col) break;
+    }
+  }
+  const stones = moves.map((m) => ({ cell: cellOf(m), row: m.row, col: m.col, owner: flipped ? m.owner : undefined })).sort((a, b) => a.cell - b.cell);
+  const at = new Map(stones.map((s) => [s.cell, s]));
+  const delay = (s: { row: number; col: number }) => (open && open.from >= 0 && open.count >= moves.length ? Math.min(0.42, Math.hypot(s.row - Math.floor(open.from / N), s.col - (open.from % N)) * 0.036) : 0);
+
+  const press = (cell: number) => {
+    if (!interactive || at.has(cell)) return;
+    if (onAim && aim !== cell) onAim(cell);
+    else onPlace(Math.floor(cell / N), cell % N);
+  };
+  const arrows = (event: KeyboardEvent) => {
+    const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    let r = Math.floor(focus / N), c = focus % N;
+    // Over the stones to the next free point.
+    do { r += step[0]; c += step[1]; } while (r >= 0 && r < N && c >= 0 && c < N && at.has(r * N + c));
+    if (r < 0 || r >= N || c < 0 || c >= N) return;
+    setFocus(r * N + c);
+    (cells.current?.children[r * N + c] as HTMLElement | undefined)?.focus();
+  };
+  const tabStop = at.has(focus) ? LINES.flatMap((r) => LINES.map((c) => r * N + c)).find((c) => !at.has(c)) : focus;
+
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[700px] [perspective:1500px]">
-      <div className={`relative h-full w-full transition-transform duration-1000 [transform-style:preserve-3d] ${flipped ? '[transform:rotateY(180deg)]' : ''}`}>
-        <div aria-hidden={flipped} className="absolute inset-0 rounded-[10px] bg-gradient-to-br from-[#74efff] via-[#26313f] to-[#9a69dc] p-[3px] shadow-[0_24px_60px_rgba(0,0,0,.78),0_0_28px_rgba(80,220,255,.12)] [backface-visibility:hidden]">
-          <GridFace moves={moves} revealed={false} lastMove={lastMove} interactive={interactive} previewColor={previewColor} onPlace={onPlace} />
-        </div>
-        <div aria-hidden={!flipped} className="absolute inset-0 rounded-[10px] bg-gradient-to-br from-[#ffd166] via-[#26313f] to-[#67e8ff] p-[3px] shadow-[0_24px_60px_rgba(0,0,0,.78),0_0_32px_rgba(255,209,102,.14)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
-          {/* The face-up side is only built while it is shown, so the page never holds whose stone is whose. */}
-          <GridFace moves={flipped ? moves : []} revealed lastMove={lastMove} winningLine={flipped ? winningLine : null} interactive={false} previewColor={previewColor} onPlace={onPlace} />
-        </div>
+    <div className="bg-board" data-open={flipped || undefined} data-win={line ? '' : undefined} data-hell={hell || undefined} style={STONE_VARS}>
+      <svg viewBox="0 0 100 100" className="bg-lines" aria-hidden>
+        {LINES.map((i) => <path key={i} d={`M${point(i)} ${EDGE}V${100 - EDGE}M${EDGE} ${point(i)}H${100 - EDGE}`} stroke="currentColor" strokeWidth={i % (N - 1) ? 0.26 : 0.5} strokeOpacity={i % (N - 1) ? 0.72 : 1} strokeLinecap="square" />)}
+        {STARS.map(([r, c]) => <circle key={`${r}:${c}`} cx={point(c)} cy={point(r)} r=".72" fill="currentColor" />)}
+      </svg>
+      <span className="bg-lamp" />
+
+      <div aria-hidden>
+        {stones.map((s) => {
+          const fresh = s.cell === lastCell && !line;
+          const n = five.get(s.cell);
+          return (
+            <span key={s.cell} className="bg-stone" data-new={fresh && !flipped ? '' : undefined} data-five={n === undefined ? undefined : ''}
+              style={{ left: `${point(s.col)}%`, top: `${point(s.row)}%`, '--d': `${delay(s).toFixed(3)}s`, '--n': n } as React.CSSProperties}>
+              {fresh && !flipped && <span className="bg-puff" />}
+              <span key={flipped ? 'shut' : 'on'} className="bg-turn" data-anim={flipped ? 'shut' : turned && !fresh ? 'back' : undefined}><BlindStone tie={fresh && !flipped} /></span>
+              {s.owner && <span className="bg-turn" data-anim="open"><BlindStone owner={s.owner} /></span>}
+              {fresh && <span className="bg-last" />}
+            </span>
+          );
+        })}
       </div>
+
+      {aim !== null && interactive && !at.has(aim) && (
+        <div className="bg-aim" aria-hidden>
+          <i style={{ left: `${point(aim % N)}%`, top: `${EDGE}%`, bottom: `${EDGE}%`, width: '1.5px', marginLeft: '-.75px' }} />
+          <i style={{ top: `${point(Math.floor(aim / N))}%`, left: `${EDGE}%`, right: `${EDGE}%`, height: '1.5px', marginTop: '-.75px' }} />
+          <b style={{ left: `${point(aim % N)}%`, top: `${point(Math.floor(aim / N))}%` }} />
+        </div>
+      )}
+
+      <div ref={cells} className="bg-cells" data-bg-cells="" data-live={interactive || undefined} onKeyDown={arrows}>
+        {LINES.flatMap((row) => LINES.map((col) => {
+          const cell = row * N + col, s = at.get(cell);
+          return <button key={cell} type="button" disabled={!interactive || !!s} tabIndex={cell === tabStop ? 0 : -1} onFocus={() => setFocus(cell)} onClick={() => press(cell)}
+            aria-label={`${coordinateLabel(row, col)}${s ? ` ${names[s.owner ?? 'stone']}` : ''}`} />;
+        }))}
+      </div>
+
+      {line && (
+        <svg viewBox="0 0 100 100" className="bg-ribbon" aria-hidden>
+          {([['#ff4d6d', 1.5], ['#fff6da', 0.45]] as const).map(([stroke, width]) => <line key={stroke} pathLength={100} x1={point(line.start.col)} y1={point(line.start.row)} x2={point(line.end.col)} y2={point(line.end.row)} stroke={stroke} strokeWidth={width} strokeLinecap="round" />)}
+        </svg>
+      )}
+      {word && (
+        <div className="bg-word" data-tone={word.tone} data-at={line ? (line.start.row + line.end.row > N - 1 ? 'top' : 'bottom') : undefined} aria-hidden>
+          {word.tone === 'win' && BITS.map((style, i) => <i key={i} className="bg-bit" style={{ ...style, backgroundImage: `var(--bg-${i % 3 === 0 ? 'covered' : i % 3 === 1 ? 'black' : 'white'})` }} />)}
+          <span>{word.text}</span>
+        </div>
+      )}
+      {clock && <span className="bg-clock" />}
     </div>
   );
 }

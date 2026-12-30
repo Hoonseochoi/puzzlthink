@@ -139,7 +139,7 @@ export const blindGomoku = uwGame({ season: S, slug: 'blind-gomoku', kind: 'ace'
   ],
   siteDiff: [
     { type: 'list', items: [
-      'PUZZLTHINK 블라인드 오목은 데블스 플랜 시즌1의 방식을 따라요. **판과 돌은 보이고**, 돌 윗면이 여러 색으로 칠해져 있어 **누구의 돌인지**를 기억해야 해요. 대학전쟁처럼 판 전체를 가리는 방식은 아니에요.',
+      'PUZZLTHINK 블라인드 오목은 데블스 플랜 시즌1의 방식에서 출발했어요. **판과 돌은 보이고**, 모든 돌이 똑같은 모습이라 **누구의 돌인지**를 기억해야 해요. 대학전쟁처럼 판 전체를 가리는 방식은 아니에요.',
       '사이트 버전은 **15×15판, 자유 고모쿠**(3-3 금지 없음, 장목도 승리)예요. 대학전쟁 방송은 3-3을 금지했어요.',
       '재착수 규칙과 3판 2선승은 없고, 한 판으로 끝나요. 혼자 할 때 AI의 기억력은 난이도마다 달라요.',
       '방송의 판 크기는 정리 자료에서 확인하지 못했어요.',
@@ -196,7 +196,7 @@ export const blindGomoku = uwGame({ season: S, slug: 'blind-gomoku', kind: 'ace'
   ],
   siteDiff: [
     { type: 'list', items: [
-      'PUZZLTHINK’s Blind Gomoku follows The Devil’s Plan season 1: **the board and stones are visible**, but stones are painted in many colours, so you must remember **whose** each is. The whole board is not hidden as on University War.',
+      'PUZZLTHINK’s Blind Gomoku starts from The Devil’s Plan season 1: **the board and stones are visible**, but every stone looks the same, so you must remember **whose** each is. The whole board is not hidden as on University War.',
       'The site plays **15×15 free-style gomoku** (no 3-3 ban, overlines win); the broadcast banned the 3-3.',
       'There is no retry rule or best of three; one game decides it. Solo, the AI’s memory depends on the level.',
       'The broadcast board size could not be confirmed.',

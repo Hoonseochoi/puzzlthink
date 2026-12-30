@@ -13,10 +13,10 @@ import BoardMarks, { type Marks } from '../BoardMarks';
 import { NoMoves, type ViewerProps } from '../ReplayClient';
 import ReplayShell, { useSides } from '../ReplayShell';
 
-/** On the face that is turned up; both faces hold the same 225 points in the same order. */
-const marksOf = ({ better }: ReviewPoint): Marks | null => (better.g === 'blind_gomoku' ? { to: (root) => root.querySelectorAll('[aria-hidden="false"] button')[better.at] ?? null } : null);
+/** The board's 225 points, row by row. */
+const marksOf = ({ better }: ReviewPoint): Marks | null => (better.g === 'blind_gomoku' ? { to: (root) => root.querySelectorAll('[data-bg-cells] button')[better.at] ?? null } : null);
 
-/** The game is over, so whose stone is whose is known (as in its own 복기); one tap shows the colours the players saw. */
+/** The game is over, so whose stone is whose is known (as in its own 복기); one tap puts the blindfolds back on. */
 export default function BlindGomokuViewer({ match }: ViewerProps) {
   const t = useTranslations('Replay');
   const sides = useSides(match);
@@ -31,7 +31,7 @@ export default function BlindGomokuViewer({ match }: ViewerProps) {
         caption={(at) => t('at', { who: names[(at - 1) % 2], at: coordinateLabel(moves[at - 1].row, moves[at - 1].col) })} turn={(at) => names[at % 2]}
         better={(p) => (p.better.g === 'blind_gomoku' ? t('rvAt', { at: coordinateLabel(Math.floor(p.better.at / 15), p.better.at % 15) }) : '')}
         extra={() => <div className="mt-3 flex justify-center"><button type="button" onClick={() => setTruth((v) => !v)} aria-pressed={truth} className={BTN}><FlipHorizontal2 size={14} />{t(truth ? 'colors' : 'truth')}</button></div>}>
-        {(at, hint) => <BoardMarks hint={hint} marksOf={marksOf}><BlindGomokuBoard moves={moves.slice(0, at)} flipped={truth} interactive={false} previewColor={moves[0].color} winningLine={at === moves.length ? findWinningLine(moves) : null} onPlace={() => {}} /></BoardMarks>}
+        {(at, hint) => <BoardMarks hint={hint} marksOf={marksOf}><BlindGomokuBoard moves={moves.slice(0, at)} flipped={truth} interactive={false} winningLine={at === moves.length ? findWinningLine(moves) : null} onPlace={() => {}} /></BoardMarks>}
       </ReplayShell>
     </MyPieces>
   );

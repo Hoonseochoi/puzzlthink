@@ -12,6 +12,7 @@ import { BinairoPreview, ColorLinkPreview, MagicSwapPreview, MasyuPreview, Nonog
 import SeasonHexArt from './titleScreen/SeasonHexArt';
 import { CUTE_DIGITS, DIGIT_PEN, DIGIT_STRIPE, DIGIT_STRIPE_DASH, starPath } from '@/lib/slitherDigits';
 import { MonorailBoard } from './monorail/MonorailParts';
+import { stoneUri } from './blindGomoku/stoneArt';
 import { FtBoard } from './fourThree/FourThreeParts';
 import type { Board } from '@/lib/fourThree';
 import { newMonorail } from '@/lib/monorail';
@@ -45,12 +46,6 @@ import { TowerTile } from './equationTower/TowerParts';
 import { PropTile } from './propositionGo/PropParts';
 import { MsTile } from './missingStudy/MsTile';
 import { CldTile } from './colorLinkDuel/CldPreview';
-
-function MiniFace({ color, shape = 'circle' }: { color: string; shape?: 'circle' | 'square' | 'hex' }) {
-  const shapeClass = shape === 'circle' ? 'rounded-full' : shape === 'square' ? 'rounded-[35%]' : '[clip-path:polygon(25%_5%,75%_5%,100%_50%,75%_95%,25%_95%,0_50%)]';
-  return <b className={`absolute inset-[16%] flex items-center justify-center gap-[14%] shadow-md ring-2 ring-white ${shapeClass}`} style={{ background: color }}><i className="h-[18%] w-[14%] rounded-full bg-white shadow-[inset_0_-2px_0_rgba(0,0,0,.18)]" /><i className="h-[18%] w-[14%] rounded-full bg-white shadow-[inset_0_-2px_0_rgba(0,0,0,.18)]" /></b>;
-}
-
 
 function MonorailPreview() {
   // A loop one tile away from closing: the last curve hovers in place, so the thumbnail shows the goal.
@@ -95,11 +90,14 @@ function FlipOmokPreview() {
 }
 
 function BlindGomokuPreview() {
-  const stones = new Map<number, string>([[7, '#ef4957'], [8, '#ef4957'], [12, '#4e87ed'], [13, '#f4cf4b'], [17, '#4e87ed'], [18, '#f4cf4b'], [19, '#49bf83']]);
-  return <div className="relative grid aspect-square w-full grid-cols-5 overflow-hidden rounded-xl border-[3px] border-[#17201e] bg-[#080c12] p-2 shadow-xl ring-1 ring-[#67e8ff]/30 sm:w-[62%] sm:rounded-2xl sm:border-4 sm:p-3 sm:shadow-2xl">
-    <div className="absolute inset-[12%]" style={{ backgroundImage: 'linear-gradient(to right, transparent 49%, rgba(103,232,255,.35) 49%, rgba(103,232,255,.35) 51%, transparent 51%), linear-gradient(to bottom, transparent 49%, rgba(103,232,255,.35) 49%, rgba(103,232,255,.35) 51%, transparent 51%)', backgroundSize: '25% 25%' }} />
-    {Array.from({ length: 25 }, (_, index) => <span key={index} className="relative z-10 flex items-center justify-center">{stones.has(index) && <MiniFace color={stones.get(index)!} />}</span>)}
-    <span className="absolute right-2 top-2 z-20 rounded-full bg-[#17201e] px-2 py-1 text-[7px] font-black tracking-wider text-[#ffd166] sm:right-3 sm:top-3 sm:text-[9px]">HIDDEN</span>
+  // Blindfolded stones; two of them show what is under it.
+  const stones = new Map<number, 'covered' | 'black' | 'white'>([[7, 'covered'], [8, 'white'], [11, 'covered'], [12, 'covered'], [13, 'covered'], [16, 'black'], [17, 'covered'], [18, 'covered']]);
+  return <div className="relative grid aspect-square w-full grid-cols-5 grid-rows-5 overflow-hidden rounded-xl border-[3px] border-[#12382f] bg-[linear-gradient(150deg,#469a89,#2f7a6b_58%,#226150)] p-2 shadow-xl ring-1 ring-[#e6b45e]/70 sm:w-[62%] sm:rounded-2xl sm:border-4 sm:p-3 sm:shadow-2xl">
+    <svg viewBox="0 0 5 5" className="absolute inset-2 sm:inset-3" aria-hidden><path d={[0.5, 1.5, 2.5, 3.5, 4.5].map((i) => `M${i} 0V5M0 ${i}H5`).join('')} stroke="#0e3c33" strokeWidth="1.4" vectorEffect="non-scaling-stroke" /></svg>
+    {Array.from({ length: 25 }, (_, index) => {
+      const face = stones.get(index);
+      return <span key={index} className="relative z-10 flex items-center justify-center">{face && <span className="aspect-square w-[92%] bg-contain" style={{ backgroundImage: `url("${stoneUri(face)}")` }} />}</span>;
+    })}
   </div>;
 }
 
