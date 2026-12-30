@@ -12,6 +12,7 @@ import { Piece } from './Piece';
 import { Meander, Pieces, RaceClock } from './PieceArena';
 import { GameWins, PieceWays, RankChange, RewardCard, WeekSplit } from './PieceDetails';
 import PieceHistory from './PieceHistory';
+import PieceToday from './PieceToday';
 import { CARD, EmptyState, MyPlace, NOTE, Podium, type PodiumRow, RankList, RankRow, Segmented, SkeletonRows, Stage } from './records/kit';
 import { SageToken } from './SageToken';
 import { Stone } from './StoneAvatar';
@@ -48,6 +49,7 @@ export default function CompetitionBoard() {
 
   return (
     <section id="piece-race" className="mt-5 scroll-mt-20">
+      {view === 'now' && <PieceToday from="race" className="mb-3" />}
       {view === 'past' && past === null ? <PieceHistory tabs={tabs} onOpenWeek={openWeek} />
         : <Board key={past ?? view} tabs={tabs} board={view === 'all' ? 'all' : past ?? current} live={view === 'now'} last={current - 1} onWeek={openWeek} />}
     </section>
