@@ -1,6 +1,7 @@
-// '매우 어려움' (hell) difficulty button: dark neon red, set apart from the accent-coloured levels.
-// Shared by 십이장기 and 러시아장기.
-export const hellSeg = (on: boolean) => `flex items-center justify-center gap-1.5 rounded-md border text-xs font-extrabold transition ${on
-  ? 'border-[#ff2a3d] bg-[#2a0509] text-[#ff4d5e] shadow-[0_0_18px_rgba(255,42,61,0.55),inset_0_0_12px_rgba(255,42,61,0.25)]'
-  : 'border-[#ff2a3d]/30 bg-[#160306] text-[#ff4d5e]/60 hover:border-[#ff2a3d]/70 hover:text-[#ff4d5e]'}`;
-export const HELL_HINT = 'mt-2 text-[10px] leading-4 text-[#ff6b78]/70';
+import '../hell/hell.css';
+// '매우 어려움' (hell) difficulty button: the hell page's five-colour fire, set apart from the accent-coloured levels.
+// Shared by every game that offers the level in its side panel.
+export const hellSeg = (on: boolean) => `flex items-center justify-center gap-1.5 rounded-lg text-[13px] font-black tracking-[-0.02em] transition ${on
+  ? 'hx-btn'
+  : 'bg-[#1a1028] text-[#ffc48a] ring-1 ring-inset ring-[#ff7a4a]/45 hover:ring-[#ffb52e] hover:text-[#ffe3b0]'}`;
+export const HELL_HINT = 'mt-2 text-[11px] leading-[17px] text-[#ffb98a]';

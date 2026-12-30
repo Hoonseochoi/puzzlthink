@@ -153,7 +153,7 @@ const guide: GameGuide = {
           { type: 'h3', text: '몰리는 순간: 짝 없는 색 1개, 새 선 자리 0개' },
           { type: 'p', text: '짝 없는 색이 3개 이상이면 위의 "짝 두 개 마무리" 수로 언제나 안전하게 둘 수 있어요. 위험한 건 짝 없는 색이 **딱 1개**일 때예요. 그 색의 짝을 마무리해도 두 번째 말은 새 색이어야 하고, 새 색은 6칸짜리 선이 들어갈 빈 땅이 있어야 해요. 그런 땅이 남아 있지 않으면, 어떤 두 칸에 놓아도 판이 깨져요. 남은 건 깨진 판을 넘기는 것뿐이고, 상대는 선언하면 이겨요.' },
           { type: 'p', text: '그래서 고수의 싸움은 "상대 차례에 짝 없는 색 1개 + 새 선 자리 없음"을 만드는 쪽으로 흘러가요. 내 수가 끝난 판에서 ① 짝 없는 색이 몇 개인지, ② 새 6칸 선이 몇 개 더 들어갈 수 있는지 세어 보세요. 새 선 자리가 한두 개 남았을 때는, 그 땅을 내가 마지막으로 쓰고 상대에게 빈손을 넘기는 순서를 찾는 게 핵심이에요.' },
-          { type: 'callout', tone: 'note', title: 'AI 매우 어려움이 하는 일', text: 'AI 매우 어려움은 정확히 이 계산을 해요. 상대를 "짝 없는 색 1개, 새 선 자리 없음"으로 만드는 배치를 칸마다 확인해 찾고, 못 찾으면 남은 6칸 선의 수를 세어 상대가 이길 수 없는 쪽으로 맞춰 가요. 선언은 판이 정말 이어지지 않을 때만 해요.' },
+          { type: 'callout', tone: 'note', title: '가장 센 AI가 하는 일', text: 'AI가 최선을 둘 때는 정확히 이 계산을 해요. 상대를 "짝 없는 색 1개, 새 선 자리 없음"으로 만드는 배치를 칸마다 확인해 찾고, 못 찾으면 남은 6칸 선의 수를 세어 상대가 이길 수 없는 쪽으로 맞춰 가요. 선언은 판이 정말 이어지지 않을 때만 해요.' },
           { type: 'h3', text: '증명 2분을 쓰는 요령' },
           { type: 'list', items: [
             '**길이 하나뿐인 선부터**: 구석·막다른 칸·좁은 통로의 선은 갈 길이 거의 정해져 있어요. 이걸 먼저 그리면 나머지 선의 길이 자연스럽게 좁혀져요.',
@@ -182,7 +182,7 @@ const guide: GameGuide = {
           { type: 'table', head: ['모드', '알아 둘 점'], rows: [
             ['AI 보통', '자기 수를 미리 계획하지 않고, 깨진 판을 두 번에 한 번꼴로 놓쳐요. 가끔(약 7%) 선을 확인하지 않고 놓아 스스로 판을 깨기도 해요. 판은 쉬움·보통 판 중에서 나와요.'],
             ['AI 어려움', '열 번 중 네 번쯤 공간 싸움을 계산하고, 깨진 판을 놓치는 일도 가끔 있어요(약 30%). 판은 어려움 판에서 나와요.'],
-            ['AI 매우 어려움', '모든 수에서 계산하고, 판이 정말 깨졌을 때만 빠짐없이 선언하며, 자기 판은 늘 증명해요. AI 헬모드에 들어 있고, 이기면 블랙피스와 인증서를 받아요. 판은 어려움 판이에요.'],
+            ['AI 매우 어려움 (2027년 1월 5일까지)', '모든 수에서 계산하고, 판이 정말 깨졌을 때만 빠짐없이 선언하며, 자기 판은 늘 증명해요. 1월 6일부터 헬 모드에서 빠지면서 고를 수 없게 돼요. 그전에 받은 블랙피스와 인증서는 그대로 남아요.'],
             ['친구 방', '링크나 4자리 코드로 초대해요. 방장이 13가지 판 중 하나를 고르거나 랜덤으로 정해요.'],
             ['공개방', '다른 플레이어와 1:1로 바로 만나요. 판 고르기 규칙은 친구 방과 같아요.'],
           ] },
@@ -208,7 +208,7 @@ const guide: GameGuide = {
     faq: [
       { q: '데블스 플랜 3 결승전 컬러 링크 규칙은?', a: '14가지 색 말(색마다 2개)을 둘이 번갈아 놓아요. 선공은 첫 수에 1개, 그 뒤로는 차례마다 서로 다른 색 2개를 1분 안에 놓아요. 같은 색끼리 선이 겹치지 않고 말 포함 6칸 이상으로 이어질 수 있어야 하고, 상대 판이 이어질 수 없다고 보면 불가능을 선언해요. 상대가 2분 안에 증명하지 못하면 선언한 쪽이 이겨요.' },
       { q: '혼자 하는 컬러 잇기와 무엇이 다른가요?', a: '컬러 잇기는 주어진 점을 혼자 잇는 퍼즐이고, 컬러 링크는 둘이 번갈아 말을 놓으며 상대에게 이을 수 없는 판을 넘기도록 몰아붙이는 대결이에요. 선 길이 6칸 이상이라는 조건도 컬러 링크에만 있어요.' },
-      { q: '판 난이도와 AI 난이도는 어떻게 다른가요?', a: '판은 넓고 트인 쉬움(네 방·도넛·액자·기둥 숲), 통로가 섞인 보통(계단·H·지그재그·화살표), 좁은 어려움(클래식·하트·다이아몬드·십자·모래시계)으로 나뉘어요. AI는 보통·어려움·매우 어려움 세 단계이고, AI 보통은 쉬움·보통 판에서, 어려움과 매우 어려움은 어려움 판에서 둬요.' },
+      { q: '판 난이도와 AI 난이도는 어떻게 다른가요?', a: '판은 넓고 트인 쉬움(네 방·도넛·액자·기둥 숲), 통로가 섞인 보통(계단·H·지그재그·화살표), 좁은 어려움(클래식·하트·다이아몬드·십자·모래시계)으로 나뉘어요. AI는 보통·어려움 두 단계이고(매우 어려움은 2027년 1월 5일까지), AI 보통은 쉬움·보통 판에서, 어려움과 매우 어려움은 어려움 판에서 둬요.' },
       { q: '불가능 선언은 언제 해야 하나요?', a: '구석에 갇힌 말, 바깥 테두리에서 엇갈린 두 짝, 두 선이 함께 지나야 하는 한 칸 통로처럼 이을 수 없는 이유를 하나 짚을 수 있을 때요. 선언이 틀리면 바로 지니까, 근거 없이 선언하지 마세요.' },
       { q: '친구와 함께 할 수 있나요?', a: '네. 친구 대전에서 링크나 4자리 코드로 초대하거나, 공개방에서 다른 플레이어와 1:1로 겨룰 수 있어요. 방장이 판을 고르거나 랜덤으로 정해요.' },
     ],
@@ -343,7 +343,7 @@ const guide: GameGuide = {
           { type: 'h3', text: 'The squeeze: one lone colour, no room for a new line' },
           { type: 'p', text: 'With three or more lone colours you can always play the safe "finish two partners" move. The danger is **exactly one** lone colour. You can finish it, but your second stone must start a new colour, and a new colour needs free ground for a 6-cell line. If none is left, every placement breaks the board; all you can do is hand over a broken board and lose to the call.' },
           { type: 'p', text: 'So strong play steers toward leaving the opponent with "one lone colour and no room for a new line". After your move, count (1) how many lone colours there are and (2) how many more 6-cell lines the free ground can take. When only one or two such spaces remain, look for the order in which you use the last one and hand over an empty-handed board.' },
-          { type: 'callout', tone: 'note', title: 'What the Very Hard AI does', text: 'The Very Hard AI runs exactly this calculation. It searches, cell by cell, for a placement that leaves you with one lone colour and no room; failing that, it counts the 6-cell lines the free ground still holds and steers to the side of that count you cannot win from. It calls impossible only when the board truly cannot be joined.' },
+          { type: 'callout', tone: 'note', title: 'What the strongest AI does', text: 'At its best the AI runs exactly this calculation. It searches, cell by cell, for a placement that leaves you with one lone colour and no room; failing that, it counts the 6-cell lines the free ground still holds and steers to the side of that count you cannot win from. It calls impossible only when the board truly cannot be joined.' },
           { type: 'h3', text: 'Using the 2-minute proof' },
           { type: 'list', items: [
             '**Forced lines first**: lines in corners, dead ends and corridors have almost no choice of route. Draw them first and the rest narrows down by itself.',
@@ -372,7 +372,7 @@ const guide: GameGuide = {
           { type: 'table', head: ['Mode', 'Good to know'], rows: [
             ['AI Normal', 'Never plans ahead and misses a broken board about half the time. Now and then (about 7%) it places without checking the lines and breaks the board itself. Boards come from the easy and normal tiers.'],
             ['AI Hard', 'Plans the space race on about four turns in ten and sometimes (about 30%) misses a broken board. Boards come from the hard tier.'],
-            ['AI Very Hard', 'Plans every turn, calls every truly broken board and always proves its own. Part of AI Hell Mode — a win earns a black piece and a certificate. Hard-tier boards.'],
+            ['AI Very Hard (until January 5, 2027)', 'Plans every turn, calls every truly broken board and always proves its own. It leaves Hell Mode on January 6 (KST) and can no longer be picked; black pieces and certificates earned before then stay.'],
             ['Friend room', 'Invite by link or 4-digit code. The host picks one of the 13 boards or leaves it random.'],
             ['Open room', 'Meet another player 1:1 right away. Boards are chosen as in friend rooms.'],
           ] },
@@ -398,7 +398,7 @@ const guide: GameGuide = {
     faq: [
       { q: "What are the rules of Color Link Duel from The Devil's Plan 3 final?", a: 'Two players place stones of 14 colours (two each) in turn: the opener places one, then each turn two of different colours within 1 minute. Every same-coloured pair must stay joinable by a line of 6 cells or more, with no lines sharing cells. If you think the board cannot be joined, call it impossible; if your opponent cannot draw every line within 2 minutes, you win.' },
       { q: 'How is it different from the solo Color Link puzzle?', a: 'Color Link is a puzzle where you join given dots on your own. Color Link Duel is a duel in which players take turns placing stones, each trying to leave the other a board that cannot be joined. The 6-cell minimum is unique to the duel.' },
-      { q: 'How do board tiers and AI levels differ?', a: 'Boards come in easy (Four Rooms, Donut, Frame, Pillar Forest), normal (Stairs, H, Zigzag, Arrow) and hard (Classic, Heart, Diamond, Cross, Hourglass). The AI has three levels: Normal plays on easy and normal boards, Hard and Very Hard on hard boards.' },
+      { q: 'How do board tiers and AI levels differ?', a: 'Boards come in easy (Four Rooms, Donut, Frame, Pillar Forest), normal (Stairs, H, Zigzag, Arrow) and hard (Classic, Heart, Diamond, Cross, Hourglass). The AI has two levels: Normal plays on easy and normal boards, Hard on hard boards (Very Hard is there until January 5, 2027).' },
       { q: 'When should I call impossible?', a: 'When you can name the reason: a boxed-in stone, two pairs interleaved on the outer edge, or two lines needing the same one-cell corridor. A wrong call loses at once, so never call on a hunch.' },
       { q: 'Can I play with friends?', a: 'Yes. Invite a friend by link or 4-digit code, or meet another player 1:1 in an open room. The host picks the board or leaves it random.' },
     ],

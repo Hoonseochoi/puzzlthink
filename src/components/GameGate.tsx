@@ -5,6 +5,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { BookOpen, Bot, ChevronRight, ChevronUp, DoorOpen, Flame, House, KeyRound, LayoutGrid, Link2, Loader2, Play, RefreshCw, Shapes, UserRound, UsersRound } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/routing';
 import { GAMES, isOriginal, type GameId } from '@/lib/gameCatalog';
+import { hellRetired } from '@/lib/hell';
+import { useNow } from '@/lib/useNow';
 import { isRoomCode } from '@/lib/room';
 import { type OpenRoomRow, isAppOnlyOpen, listOpenRooms, saveTitle, statsId } from '@/lib/openRooms';
 import { joinLobby } from '@/lib/aiLobby';
@@ -20,6 +22,7 @@ import { GameExitContext } from './ui/GameBackLink';
 import { leaveGame, requestGameFullscreen, useFocusSession } from './focus/focusStore';
 import { focusKindFor, focusFullscreen } from './focus/focusGames';
 import Island from './Island';
+import HellMood from './hell/HellMood';
 import SideStickyAd from './SideStickyAd';
 import { showsAds } from '@/lib/adFree';
 import GameReviews from './reviews/GameReviews';
@@ -59,7 +62,12 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
   // A game with a mode switch (블록쌓기): the picked mode's ways to start, and one start button in the bottom bar.
   const useStart = modes.useStart ?? noStart;
   const picked = useStart();
-  const ai = picked?.ai ?? modes.ai;
+  // A game that left 헬 모드 (컬러 링크, from 7W) no longer offers its 매우 어려움.
+  const noHell = hellRetired(game, useNow() || undefined);
+  const ai = useMemo(() => {
+    const all = picked?.ai ?? modes.ai;
+    return noHell ? all.filter((option) => !option.query?.split('&').includes('difficulty=hell')) : all;
+  }, [picked, modes, noHell]);
   const [started, setStarted] = useState(false);
   const [creating, setCreating] = useState<string | null>(null); // label of the room being created
   const [code, setCode] = useState('');
@@ -220,7 +228,7 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
   }), [ai, modes, openRooms, tutorial, watchCta, t, guestPractice]);
 
   if (started && !lock) {
-    if (!openRoom) return <GameExitContext.Provider value={exit}>{children}</GameExitContext.Provider>;
+    if (!openRoom) return <GameExitContext.Provider value={exit}>{children}<HellMood /></GameExitContext.Provider>;
     return <GameExitContext.Provider value={exit}><div style={accentVars(accent, ink)}><div className="lg:pl-[272px]"><OpenPracticeShell game={game}>{children}</OpenPracticeShell></div><OpenRoomPanel game={game} code={openRoom.code} variant={openRoom.variant} /></div></GameExitContext.Provider>;
   }
 

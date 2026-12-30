@@ -246,6 +246,7 @@
 .wgl-stats b { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .wgl-picks button small { display: block; margin-top: 1px; font-size: 11px; font-weight: 700; opacity: .72; }
 .wgl-picks button[data-row] { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 10px; text-align: left; padding: 8px 12px; }
+.wgl-picks button[data-hell][aria-pressed='true'] { background: linear-gradient(100deg, #f7a11a, #f4552c 32%, #e8247c 64%, #8a45f0); border-color: transparent; color: #fff; text-shadow: 0 1px 2px rgba(60, 0, 30, .55); }
 .wgl-picks button[data-row] small { margin: 0; text-align: right; }
 .wgl-picks button[data-row] small:has(+ small) { text-align: left; }
 .wgl-picks button[data-row] small + small { flex: 1 0 100%; margin-top: 3px; line-height: 1.5; text-align: left; }

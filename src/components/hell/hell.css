@@ -1,0 +1,64 @@
+/* AI 헬 모드, 「흑돌 일식」: a black go stone eclipsing a sun of flames. Night violet under gold, crimson, magenta, violet and blue fire;
+   every hell game burns in its own colour (--f, see flame.ts). Only transforms and opacity move, nothing is blurred while moving. */
+.hx { --f: #ffb52e; --hx-ink: #07050f; background-color: var(--hx-ink); background-image: radial-gradient(130% 760px at 50% -40px, #431650 0, #1c0c34 46%, rgba(7, 5, 15, 0) 100%), radial-gradient(90% 700px at 100% 1500px, rgba(63, 72, 214, .2), transparent), radial-gradient(90% 700px at 0 2300px, rgba(222, 47, 110, .18), transparent); }
+.hx-title { background: linear-gradient(180deg, #fff 8%, #ffeab4 44%, #ffa347 74%, #ff4f7b); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 rgba(40, 6, 30, .7)); }
+.hx-panel { position: relative; border-radius: 24px; background: linear-gradient(180deg, rgba(36, 24, 62, .9), rgba(15, 10, 28, .92)); box-shadow: inset 0 0 0 1px rgba(255, 224, 170, .13), inset 0 1px 0 rgba(255, 255, 255, .1); }
+.hx-line { height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #ffcf4d, #ff6a3a, #ff2f86, #9a55ff, #3fb6ff, transparent); }
+/* the hell button: five fires in one bar, with a light that sweeps by now and then */
+.hx-btn { position: relative; overflow: hidden; isolation: isolate; color: #fff; text-shadow: 0 1px 2px rgba(60, 0, 30, .55); background: linear-gradient(100deg, #f7a11a, #f4552c 32%, #e8247c 64%, #8a45f0); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 8px 24px -10px #ff2f86; }
+.hx-btn::after { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .5), transparent); transform: translateX(0); animation: hxSweep 5.5s ease-in-out infinite; }
+@keyframes hxSweep { 0%, 62% { transform: translateX(0); } 88%, 100% { transform: translateX(580%); } }
+
+/* the eclipse */
+.hx-eclipse { position: relative; width: var(--d); height: var(--d); isolation: isolate; }
+.hx-eclipse > * { position: absolute; }
+.hx-corona { inset: -78%; z-index: -3; border-radius: 50%; background: conic-gradient(from 20deg, #fff3c4, #ffb52e, #ff4d2e, #ff2f86, #a05bff, #3f9dff, #ffb0d0, #fff3c4); -webkit-mask: radial-gradient(circle, transparent 18%, #000 19.6%, rgba(0, 0, 0, .42) 27%, transparent 48%); mask: radial-gradient(circle, transparent 18%, #000 19.6%, rgba(0, 0, 0, .42) 27%, transparent 48%); animation: hxTurn 46s linear infinite; will-change: transform; }
+.hx-flames { inset: -50%; z-index: -2; animation: hxTurn 70s linear infinite; will-change: transform; }
+.hx-flames.back { animation-duration: 52s; animation-direction: reverse; }
+.hx-stone { inset: 0; animation: hxBreathe 6s ease-in-out infinite; }
+.hx-lids { transform-box: fill-box; transform-origin: 50% 50%; animation: hxOpen 1.1s .35s cubic-bezier(.2, 1.4, .4, 1) both, hxBlink 6.5s 2.2s infinite; }
+@keyframes hxTurn { to { transform: rotate(360deg); } }
+@keyframes hxBreathe { 50% { transform: scale(1.025); } }
+@keyframes hxOpen { from { transform: scaleY(.04); } to { transform: none; } }
+@keyframes hxBlink { 0%, 95%, 100% { transform: none; } 97% { transform: scaleY(.08); } }
+.hx-ember { position: absolute; bottom: -8px; width: var(--s, 5px); height: var(--s, 5px); border-radius: 50%; background: var(--c, #ffd98a); opacity: 0; animation: hxRise var(--t, 7s) var(--w, 0s) linear infinite; pointer-events: none; }
+@keyframes hxRise { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 12% { opacity: .95; } 70% { opacity: .7; } 100% { transform: translate(var(--x, 24px), -460px) scale(.2); opacity: 0; } }
+
+/* a game's card: its flame burns behind the picture */
+.hx-card { position: relative; display: block; overflow: hidden; border-radius: 24px; background: radial-gradient(130% 210px at 50% 0, color-mix(in srgb, var(--f) 58%, #1a0c26) 0, color-mix(in srgb, var(--f) 17%, #150d24) 62%, #120b20 100%); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--f) 62%, transparent), inset 0 1px 0 rgba(255, 255, 255, .28); transition: transform .2s ease, filter .2s ease; }
+a.hx-card:hover { transform: translateY(-4px); filter: brightness(1.08); }
+a.hx-card:active { transform: scale(.985); }
+.hx-card .hx-burst { position: absolute; left: 50%; top: 84px; width: 320px; height: 320px; margin: -160px 0 0 -160px; opacity: .5; color: var(--f); animation: hxTurn 60s linear infinite; }
+.hx-go { background: linear-gradient(180deg, color-mix(in srgb, var(--f) 78%, #fff), var(--f)); color: #180815; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6); }
+
+/* playing 매우 어려움: fire along the edges of the screen (its glow is wider where there is room beside the board), and the entrance */
+.hx-mood { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+.hx-mood i { position: absolute; left: 0; right: 0; height: 3px; overflow: hidden; }
+.hx-mood i:first-child { top: 0; } .hx-mood i:last-child { bottom: 0; }
+.hx-mood i::before { content: ''; position: absolute; inset: 0 -100% 0 0; background: repeating-linear-gradient(90deg, #ffcf4d 0, #ff6a3a 12.5%, #ff2f86 25%, #9a55ff 37.5%, #ffcf4d 50%); animation: hxSlide 9s linear infinite; }
+@keyframes hxSlide { to { transform: translateX(-25%); } }
+.hx-mood::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 122, 46, .26), transparent 26px), linear-gradient(0deg, rgba(210, 50, 160, .26), transparent 26px); }
+@media (min-width: 1024px) {
+  .hx-mood::before { background: linear-gradient(180deg, rgba(255, 122, 46, .3), transparent 44px), linear-gradient(0deg, rgba(210, 50, 160, .3), transparent 44px), radial-gradient(70px 62% at 0 50%, rgba(255, 90, 40, .4), transparent), radial-gradient(70px 62% at 100% 50%, rgba(160, 70, 255, .4), transparent); }
+}
+.hx-enter { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(64px, 17vw, 100px); background: radial-gradient(circle at 50% 46%, rgba(38, 10, 58, .9), rgba(7, 5, 15, .72) 60%, rgba(7, 5, 15, .5)); animation: hxEnter 1.9s ease-in both; }
+.hx-enter b { font-size: clamp(30px, 9vw, 52px); font-weight: 900; line-height: 1.1; letter-spacing: -.05em; }
+@keyframes hxEnter { 0% { opacity: 0; transform: scale(.86); } 14%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.12); } }
+
+/* the clear popup */
+.hx-burst-in { animation: hxBurst .9s cubic-bezier(.15, 1.3, .4, 1) both; }
+@keyframes hxBurst { from { transform: scale(.35) rotate(-24deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.hx-ring { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px; border-radius: 50%; border: 5px solid #ffd45e; animation: hxRing 1.1s .15s ease-out both; }
+.hx-ring.two { border-color: #ff3f86; animation-delay: .32s; }
+@keyframes hxRing { from { transform: scale(.4); opacity: .95; } to { transform: scale(5); opacity: 0; } }
+
+/* the 블랙피스 board, on the hell page and in 기록실: the older neon pieces take on this look */
+.hx .hell-surface { background-color: #0f0a1c; background-image: radial-gradient(90% 300px at 50% 0, rgba(160, 60, 190, .5), transparent), radial-gradient(60% 240px at 100% 0, rgba(255, 122, 46, .3), transparent), linear-gradient(180deg, #24143f, #0f0a1c 420px); }
+.hx .hell-scan::before { content: none; }
+.hx .hell-edge { box-shadow: inset 0 0 0 1px rgba(255, 224, 170, .2), inset 0 1px 0 rgba(255, 255, 255, .14); }
+.hx .hell-btn { background: linear-gradient(100deg, #f7a11a, #f4552c 34%, #e8247c 68%, #8a45f0); animation: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hx-btn::after, .hx-corona, .hx-flames, .hx-stone, .hx-lids, .hx-card .hx-burst, .hx-mood i::before, .hx-burst-in { animation: none; }
+  .hx-ember, .hx-ring, .hx-enter { display: none; }
+}

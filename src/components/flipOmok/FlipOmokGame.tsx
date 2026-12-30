@@ -20,6 +20,7 @@ import { BTN, BTN_ACCENT, KICKER, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, accent
 import HomeButton from '@/components/ui/HomeButton';
 import { reportGame } from '@/lib/stats';
 import { encodeFlipOmok, flipMove } from '@/lib/replay/encode';
+import { requestFlipHard } from '@/lib/flipOmokHardClient';
 import { FLIP_CHARGES, FLIP_RULES_VERSION, chooseMove, coordinateLabel, emptyBoard, fullCharges, isFull, other, owner, play, type Board, type Charges, type FlipDifficulty, type FlipMove, type Line, type Player } from '@/lib/flipOmok';
 import { ChargeDiamonds, Dot, FLIP_ACCENT, FLIP_INK, FlipOmokBoard, FlipPanel, STONE_HEX, flipSoundOn, setFlipSound, useFlipMoment, useFlipPicker } from './FlipOmokParts';
 import GameUpdates from '@/components/GameUpdates';
@@ -151,14 +152,18 @@ export default function FlipOmokGame() {
   // COCO: think, and when it is about to flip, show the stones it is aiming at for a beat first.
   useEffect(() => {
     if (!aiTurn) return;
-    let land = 0;
-    const timer = window.setTimeout(() => {
-      const move = chooseMove(board, 2, charges, difficulty);
+    let land = 0, gone = false;
+    const answer = (move: FlipMove) => {
+      if (gone) return;
       if (!move.flip) { apply(move, 2); return; }
       setAiAim(move);
       land = window.setTimeout(() => apply(move, 2), 750);
-    }, difficulty === 'hard' ? 120 : 520); // 어려움 spends its own time thinking
-    return () => { window.clearTimeout(timer); window.clearTimeout(land); };
+    };
+    const timer = window.setTimeout(() => {
+      if (difficulty === 'hard') void requestFlipHard(board, 2, charges).then(answer); // a deep search, in a worker
+      else answer(chooseMove(board, 2, charges, difficulty));
+    }, difficulty === 'hard' ? 120 : 520);
+    return () => { gone = true; window.clearTimeout(timer); window.clearTimeout(land); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aiTurn, board]);
 

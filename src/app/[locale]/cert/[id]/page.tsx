@@ -7,6 +7,8 @@ import { Link } from '@/i18n/routing';
 import { CERT_GAMES, certImagePath, clearLabel, fetchCert, formatClearDate } from '@/lib/hardClear';
 import { HELL_GAMES, hellHref, hellLabel, isHellNow } from '@/lib/hell';
 import { pageMetadata } from '@/lib/seo';
+import '@/components/hell/hell.css';
+import { FLAME_BY_STAT } from '@/components/hell/flame';
 
 type Params = { params: Promise<{ locale: string; id: string }> };
 
@@ -23,7 +25,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { ...base, openGraph: { ...base.openGraph, images: [image] }, twitter: { ...base.twitter, images: [image.url] } };
 }
 
-/** Public certificate page: what a shared link opens. 매우 어려움 certificates get the dark neon hell look. */
+/** Public certificate page: what a shared link opens. 매우 어려움 certificates get the hell mode look. */
 export default async function CertPage({ params }: Params) {
   const { locale, id } = await params;
   setRequestLocale(locale);
@@ -36,20 +38,20 @@ export default async function CertPage({ params }: Params) {
     const label = hellLabel(cert.game, locale);
     const hellGame = HELL_GAMES.find((g) => g.stat === cert.game);
     return (
-      <main className="hell-surface min-h-[80vh] px-4 py-10 text-white sm:py-14">
+      <main className="hx min-h-[80vh] px-4 py-10 text-white sm:py-14" style={{ '--f': FLAME_BY_STAT[cert.game] } as React.CSSProperties}>
         <div className="mx-auto max-w-2xl">
-          <p className="text-center text-[11px] font-black tracking-[0.3em] text-[#ff3355]">{t('certEyebrow')}</p>
-          <h1 className="mt-2 text-center text-2xl font-black tracking-tight sm:text-3xl"><span className="hell-neon !text-white">{t('pageTitle', { name: cert.nickname, n: cert.clear_no, label })}</span></h1>
-          <p className="mt-2 text-center text-sm text-white/55">{t('pageSub', { date: formatClearDate(cert.cleared_at), total: cert.total })}</p>
+          <p className="text-center text-xs font-black tracking-[0.2em] text-[#ffdf94]">{t('certEyebrow')}</p>
+          <h1 className="mt-2 break-keep text-center text-[26px] font-black leading-tight tracking-[-0.03em] sm:text-4xl"><span className="hx-title">{t('pageTitle', { name: cert.nickname, n: cert.clear_no, label })}</span></h1>
+          <p className="mt-2 text-center text-sm text-white/70">{t('pageSub', { date: formatClearDate(cert.cleared_at), total: cert.total })}</p>
           {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG, already sized */}
-          <img src={certImagePath(id, locale)} alt={t('imageAlt', { label, n: cert.clear_no })} width={1200} height={630} className="mt-6 w-full rounded-[16px] shadow-[0_0_60px_rgba(255,36,72,.35)] ring-1 ring-[#ff3355]/40" />
+          <img src={certImagePath(id, locale)} alt={t('imageAlt', { label, n: cert.clear_no })} width={1200} height={630} className="mt-6 w-full rounded-[18px] shadow-[0_24px_70px_-20px_var(--f)]" />
           <div className="mx-auto mt-6 max-w-sm space-y-3">
             {hellGame && isHellNow(hellGame.id)
-              ? <a href={`/${locale}${hellHref(hellGame)}`} className="hell-btn flex items-center justify-center gap-2 rounded-[12px] py-3.5 text-sm font-black text-white"><Swords size={16} />{t('certChallenge')}</a>
-              : <Link href="/hell" className="hell-btn flex items-center justify-center gap-2 rounded-[12px] py-3.5 text-sm font-black text-white"><Skull size={16} />{t('bannerCta')}</Link>}
+              ? <a href={`/${locale}${hellHref(hellGame)}`} className="hx-btn flex items-center justify-center gap-2 rounded-[14px] py-4 text-base font-black text-white"><Swords size={16} />{t('certChallenge')}</a>
+              : <Link href="/hell" className="hx-btn flex items-center justify-center gap-2 rounded-[14px] py-4 text-base font-black text-white"><Skull size={16} />{t('bannerCta')}</Link>}
             <CertShare id={id} text={t('shareText', { n: cert.clear_no, label })} />
           </div>
-          <p className="mt-8 text-center text-[11px] leading-5 text-white/35">{t('certNote')}</p>
+          <p className="mt-8 text-center text-[11px] leading-5 text-white/60">{t('certNote')}</p>
         </div>
       </main>
     );

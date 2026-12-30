@@ -22,6 +22,7 @@ import TsoResult, { matchHeadline, useTsoReport } from './TsoResult';
 import { StoneIcon } from './TsoStones';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
+import { useHellMood } from '../hell/HellMood';
 
 function readLevel(): TsoLevel {
   if (typeof window === 'undefined') return 'normal';
@@ -38,6 +39,7 @@ export default function ThreeStoryOmokGame() {
   const [level] = useState<TsoLevel>(() => (tower ? (['easy', 'normal', 'hard', 'hell'] as const).find((l) => l === tower.level) ?? 'normal' : readLevel()));
   const create = useCallback(() => createTsoRoom({ id: 'me', name: t.you, at: 0 }, { solo: true, level }), [t.you, level]);
   const { state, dispatch, reset } = useLocalRoom(THREE_STORY_OMOK_ROOM, create);
+  useHellMood(level === 'hell');
   const [rulesOpen, setRulesOpen] = useState(false);
   const [closedKey, setClosedKey] = useState<string | null>(null);
   const finished = state?.phase === 'finished';

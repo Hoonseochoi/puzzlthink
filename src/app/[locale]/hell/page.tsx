@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const tc = await getTranslations({ locale, namespace: 'Common' });
   return pageMetadata({
     locale, path: '/hell', title: t('metaTitle'), description: t('metaDescription', { games: hellGameList(hellGames().map((g) => tc(g.id)), locale) }), noIndex: !HELL_LIVE.length,
-    keywords: locale === 'en' ? ['very hard AI', 'hell mode', 'Wallgo AI', 'Janggi AI', 'Blind Gomoku AI'] : ['AI 헬모드', '매우 어려움 AI', '벽바둑 AI', '십이장기 AI', '블라인드 오목 AI', '블랙피스'],
+    keywords: locale === 'en' ? ['very hard AI', 'hell mode', 'Wallgo AI', 'Janggi AI', 'Blind Gomoku AI', '3-Story Omok AI'] : ['AI 헬모드', '매우 어려움 AI', '벽바둑 AI', '십이장기 AI', '블라인드 오목 AI', '3층 오목 AI', '블랙피스'],
   });
 }
 

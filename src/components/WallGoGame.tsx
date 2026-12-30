@@ -4,6 +4,7 @@ import BugReport from '@/components/BugReport';
 import StoneIconToggle from '@/components/StoneIconToggle';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusPlay } from './focus/focusStore';
+import { useHellMood } from './hell/HellMood';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft, BookOpen, RotateCcw } from 'lucide-react';
 import { Link } from '@/i18n/routing';
@@ -107,6 +108,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
   // 전체 모드 from the start; once the first stone is down, leaving loses the game (src/components/focus).
   const begun = phase === 'playing' || (phase === 'placement' && placementIndex > 0);
   useFocusPlay(phase !== 'finished', phase !== 'finished' && begun ? 'game' : false);
+  useHellMood(difficulty === 'hell');
 
   const mode = MODES[modeId];
   const playerNames = [t('you'), 'LEO', 'NOVA'];
@@ -422,7 +424,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
             <h2>{t('difficulty')}</h2>
             <div className="wgl-picks" data-thirds="">
               {DIFFICULTIES.map((level) => <button key={level} type="button" aria-pressed={difficulty === level} onClick={() => resetGame(level)}>{levelName(level)}</button>)}
-              {modeId === 'two' && DUEL_LEVELS.map(({ level, hint, ...more }) => <button key={level} type="button" data-row="" aria-pressed={difficulty === level} onClick={() => resetGame(level)}>{levelName(level)}<small>{tv(hint)}</small>{'about' in more && <small>{tv(more.about)}</small>}</button>)}
+              {modeId === 'two' && DUEL_LEVELS.map(({ level, hint, ...more }) => <button key={level} type="button" data-row="" data-hell={level === 'hell' ? '' : undefined} aria-pressed={difficulty === level} onClick={() => resetGame(level)}>{levelName(level)}<small>{tv(hint)}</small>{'about' in more && <small>{tv(more.about)}</small>}</button>)}
             </div>
           </section>}
           <LookCard />

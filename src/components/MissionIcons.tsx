@@ -10,6 +10,8 @@
  * All drawn in a 100×100 box like the stones.
  */
 
+import { AllHellArt } from './hell/HellIcons';
+
 export type Mission = 'hard' | 'hell' | 'rank';
 export const MISSIONS: Mission[] = ['hard', 'hell', 'rank'];
 
@@ -148,67 +150,7 @@ function AllHard({ id }: { id: string }) {
 // ─── ALL HELL ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 function AllHell({ id }: { id: string }) {
-  const flames = Array.from({ length: 14 }, (_, i) => {
-    const a = (i / 14) * Math.PI * 2 - Math.PI / 2;
-    const base = R + 3, tip = R + (i % 2 ? 13 : 19);
-    const bx1 = 50 + base * Math.cos(a - 0.2), by1 = CY + base * Math.sin(a - 0.2);
-    const bx2 = 50 + base * Math.cos(a + 0.2), by2 = CY + base * Math.sin(a + 0.2);
-    const tx = 50 + tip * Math.cos(a + 0.12), ty = CY + tip * Math.sin(a + 0.12);
-    return `M${bx1} ${by1} Q${50 + (tip - 6) * Math.cos(a - 0.15)} ${CY + (tip - 6) * Math.sin(a - 0.15)} ${tx} ${ty} Q${50 + (base + 4) * Math.cos(a + 0.3)} ${CY + (base + 4) * Math.sin(a + 0.3)} ${bx2} ${by2} Z`;
-  });
-  return (
-    <>
-      <defs>
-        <radialGradient id={`al-s-${id}`} cx="38%" cy="30%" r="80%">
-          <stop offset="0%" stopColor="#4a0d16" /><stop offset="50%" stopColor="#14030a" /><stop offset="100%" stopColor="#000000" />
-        </radialGradient>
-        <linearGradient id={`al-f-${id}`} x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0%" stopColor="#8a0a1e" /><stop offset="50%" stopColor="#ff3b1f" /><stop offset="100%" stopColor="#ffd36b" />
-        </linearGradient>
-        <linearGradient id={`al-h-${id}`} x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0%" stopColor="#1a0306" /><stop offset="60%" stopColor="#5a0d18" /><stop offset="100%" stopColor="#ffcf6b" />
-        </linearGradient>
-        <linearGradient id={`al-r-${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#ff5a3c" /><stop offset="100%" stopColor="#7a0a1a" />
-        </linearGradient>
-        <filter id={`al-b-${id}`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" /></filter>
-      </defs>
-      <circle cx="50" cy={CY} r="52" fill="#ff2a14" opacity=".22" filter={`url(#al-b-${id})`} />
-      {/* ring of flames, flickering */}
-      <g fill={`url(#al-f-${id})`}>
-        {flames.map((d, i) => <path key={i} d={d} opacity=".95"><animate attributeName="opacity" values=".95;.6;.95" dur={`${1.1 + (i % 4) * 0.23}s`} repeatCount="indefinite" /></path>)}
-      </g>
-      {/* great horns */}
-      <path d="M31 30 C18 26 8 12 12 -6 C18 8 28 14 42 20 Z" fill={`url(#al-h-${id})`} stroke="#000" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M69 30 C82 26 92 12 88 -6 C82 8 72 14 58 20 Z" fill={`url(#al-h-${id})`} stroke="#000" strokeWidth="1.8" strokeLinejoin="round" />
-      <circle cx="50" cy={CY + 3} r={R} fill="rgba(0,0,0,.5)" />
-      <circle cx="50" cy={CY} r={R} fill={`url(#al-s-${id})`} stroke="#ff3b1f" strokeWidth="2.2" />
-      {/* lava cracks */}
-      <g fill="none" stroke="#ff6a2a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d={`M24 ${CY + 6} L32 ${CY + 10} L30 ${CY + 18} L38 ${CY + 24}`} />
-        <path d={`M76 ${CY + 4} L68 ${CY + 12} L72 ${CY + 18} L64 ${CY + 27}`} />
-        <path d={`M44 ${CY + 33} L50 ${CY + 26} L56 ${CY + 33}`} />
-      </g>
-      <g fill="none" stroke="#ffd36b" strokeWidth=".6" strokeLinecap="round" opacity=".9">
-        <path d={`M24 ${CY + 6} L32 ${CY + 10} L30 ${CY + 18}`} /><path d={`M76 ${CY + 4} L68 ${CY + 12}`} />
-      </g>
-      {/* white-hot eyes */}
-      <g filter={`url(#al-b-${id})`}>
-        <path d={`M32 ${CY - 14} L46 ${CY - 7} L46 ${CY + 3} L32 ${CY - 2} Z`} fill="#ff5a1f" />
-        <path d={`M68 ${CY - 14} L54 ${CY - 7} L54 ${CY + 3} L68 ${CY - 2} Z`} fill="#ff5a1f" />
-      </g>
-      <path d={`M33 ${CY - 12} L45 ${CY - 6.5} L45 ${CY + 1.5} L33 ${CY - 3} Z`} fill="#fff3d6" />
-      <path d={`M67 ${CY - 12} L55 ${CY - 6.5} L55 ${CY + 1.5} L67 ${CY - 3} Z`} fill="#fff3d6" />
-      {/* iron crown with rubies */}
-      <path d="M33 25 L35 8 L42 16 L50 3 L58 16 L65 8 L67 25 Z" fill="#1c1c22" stroke="#ffcf6b" strokeWidth="1.5" strokeLinejoin="round" />
-      <rect x="32" y="22" width="36" height="6" rx="2" fill="#1c1c22" stroke="#ffcf6b" strokeWidth="1.3" />
-      <path d="M50 9 L54 14 L50 19 L46 14 Z" fill={`url(#al-r-${id})`} stroke="#ffcf6b" strokeWidth=".9" />
-      <circle cx="40" cy="25" r="1.7" fill="#ff3b1f" /><circle cx="60" cy="25" r="1.7" fill="#ff3b1f" />
-      {ribbon(`al-r-${id}`, 'ALL HELL', '#2a0208', '#fff0d6')}
-      <circle cx="90" cy="40" r="1.8" fill="#ffd36b"><animate attributeName="cy" values="42;30;42" dur="2.4s" repeatCount="indefinite" /></circle>
-      <circle cx="10" cy="62" r="1.5" fill="#ff7a3c"><animate attributeName="cy" values="64;52;64" dur="2.9s" repeatCount="indefinite" /></circle>
-    </>
-  );
+  return <AllHellArt id={id} ribbon={(gradient) => ribbon(gradient, 'ALL HELL', '#2a0208', '#ffffff')} />;
 }
 
 // ─── TOP 10 (average rank across every game) ────────────────────────────────────────────────────────────────────

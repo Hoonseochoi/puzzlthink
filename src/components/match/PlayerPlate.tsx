@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from 'react';
 import { Bot } from 'lucide-react';
+import { HellFace, useHellOn } from '../hell/HellMood';
 import StoneAvatar, { useStoneChoice } from '../StoneAvatar';
 import { RARITY_LOOK, rarityOf } from './rarity';
 
@@ -26,9 +27,10 @@ export function RimStone({ name, size, rim = 2 }: { name: string; size: number; 
  * The height matches the old 28 px plate with its padding, so phones keep the same bar height.
  */
 export default function PlayerPlate({ name, mine, ai, light, meLabel }: { name: string; mine: boolean; ai?: boolean; light?: boolean; meLabel: string }) {
+  const hell = useHellOn();
   return (
     <span className={`flex min-w-0 shrink-0 items-center gap-1.5 rounded-full py-0 pl-0 pr-2.5 ${mine ? (light ? 'bg-[#17201e] ring-1 ring-[#ffd36e]/60' : 'bg-[#ffd36e]/[.12] ring-1 ring-[#ffd36e]/45') : light ? 'bg-black/[.05]' : 'bg-white/[.06]'}`}>
-      {ai
+      {ai && hell ? <HellFace /> : ai
         ? <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/70"><Bot size={18} /></span>
         : <RimStone name={name} size={36} />}
       <span className={`max-w-[6.5rem] truncate text-[12px] font-black sm:max-w-[10rem] ${mine ? 'text-[#ffe9a8]' : light ? 'text-black/75' : 'text-white/85'}`}>{name}</span>

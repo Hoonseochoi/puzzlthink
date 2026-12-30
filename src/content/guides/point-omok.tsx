@@ -190,7 +190,7 @@ const guide: GameGuide = {
           { type: 'table', head: ['모드', '알아 둘 점'], rows: [
             ['AI 대국', '보통과 어려움 두 난이도예요. AI는 판, 지난 라운드 결과, 자기 배팅만 보고 정해요. 내 배팅이나 남은 포인트는 보지 않아요.'],
             ['보통', '세 점마다 판에 미치는 값을 계산해 그 비율대로 나눠 걸어요. 오목이 걸린 승부처에서는 가진 포인트를 다 써요.'],
-            ['어려움', '지급·이월 규칙과 지난 결과로 내 포인트 범위를 추정하고, 그 범위에서 내가 걸 법한 값을 수백 번 뽑아 기대값이 가장 높은 배팅을 골라요. 남겨서 넘길 포인트의 가치도 같이 계산해요.'],
+            ['어려움', '지급·이월 규칙과 지난 결과로 내 포인트 범위를 추정해요. 그 범위에서 내가 걸 수 있는 배팅과 자기 배팅을 모두 맞붙여 보고, 어떻게 걸어도 손해 보지 않는 비율을 찾아 그중 하나를 뽑아요. 남겨서 넘길 포인트의 가치도 같이 계산하고, 칸을 고를 때도 가장 유리한 줄을 이렇게 풀어서 골라요.'],
             ['배팅 성향', '판마다 균형형·저축형·공격형·저격형(한 점에 몰기)·분산형·변칙형 중 하나가 무작위로 정해지고, 일곱 라운드에 한 번꼴로 다른 성향이 섞여요. 승부처에서는 어떤 성향이든 이기는 쪽으로 걸어요. 이번 성향은 게임이 끝나면 알려 줘요.'],
             ['친구 방', '링크나 4자리 코드로 1:1 방을 만들어요. 배팅은 해시로 먼저 잠그고 둘 다 잠근 뒤에 공개돼서, 상대가 미리 볼 수 없어요. 오픈 방으로 처음 보는 사람과도 대결할 수 있어요.'],
             ['시간', '선택과 배팅 모두 90초예요. 세 라운드 연속 시간을 넘기면 패배예요.'],
@@ -368,7 +368,7 @@ const guide: GameGuide = {
           { type: 'table', head: ['Mode', 'Worth knowing'], rows: [
             ['AI games', 'Two levels, Normal and Hard. The AI sees the board, past round results and its own bids — never your bids or your points.'],
             ['Normal', 'Works out what each point is worth on the board and splits its bid in proportion. When a five is at stake it spends everything.'],
-            ['Hard', 'Bounds your points from the grant and carry rules and past results, samples hundreds of bids you might make within that range, and plays the split with the best expected value — including what the points it carries over are worth.'],
+            ['Hard', 'Bounds your points from the grant and carry rules and past results. It then plays every split it could bid against every split you could, finds the mix that cannot be taken advantage of, and draws its bid from it, counting what carried points are worth. It picks the three points to put up the same way.'],
             ['Bidding styles', 'Each game draws one style at random — balanced, saver, aggressive, sniper (piles onto one point), spread or bluffer — and about one round in seven mixes in another. At a decider every style bids to win. The style is shown when the game ends.'],
             ['Friend rooms', 'Create a 1:1 room with a link or 4-digit code. Bids are locked by hash first and revealed only when both are locked, so nobody sees the other’s early. Open rooms let you play strangers.'],
             ['Clocks', '90 seconds to choose and 90 to bid. Three rounds in a row on the clock lose the match.'],

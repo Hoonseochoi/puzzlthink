@@ -4,9 +4,9 @@
 // - Choosing: every legal line of three near the stones is scored by how the board would look for each of the eight
 //   ways the three points could be split, weighted by how likely each split is.
 // - Bidding (어려움): the other player's budget is narrowed to a range from the grant and carry rules and the results
-//   of earlier rounds; their bids are sampled from that range; every split of the AI's own budget is scored by its
-//   expected board value plus the worth of the points it would carry over; one is drawn from the best ones (mixed),
-//   so its bids cannot be read off the board.
+//   of earlier rounds. The round is then solved as a game of hidden bids: every split of the AI's budget against every
+//   split the other player could make, each side learning from its regrets, until neither gains by changing. The AI draws
+//   from the mix that comes out, so knowing how it bids does not help. Points carried over have a worth of their own.
 import {
   PO_CELLS, PO_DIRS, PO_GRANT, PO_SIZE, allTriples, carryOf, cellAt, colOf, countFives, onBoard, other, rowOf, sum,
   type PoBets, type PoBoard, type PoSeat, type PoTriple,
@@ -177,6 +177,11 @@ export function chooseTriple(view: PoAiView): PoTriple {
     });
   if (!scored.length) return pool[0];
   scored.sort((a, b) => b.score - a.score);
+  if (view.level === 'hard' && view.rounds.length && PO_TUNE.lines) {
+    // The best-looking lines are each solved as the bidding round they would become; one of the near-best is put up.
+    const tried = scored.slice(0, PO_TUNE.lines).map(({ t }) => ({ t, v: solve({ ...view, triple: t }, splitValues(view.board, t, view.me, base), view.style ?? 'balanced', rand, 120, 50).value }));
+    return pickSoft(tried.map((x) => x.t), tried.map((x) => x.v), 0.012, rand);
+  }
   const top = scored.slice(0, view.level === 'hard' ? 4 : 6);
   const spread = Math.abs(top[0].score - top[top.length - 1].score) || 1;
   return pickSoft(top.map((x) => x.t), top.map((x) => x.score), spread * (view.level === 'hard' ? 0.12 : 0.4), rand);
@@ -247,34 +252,82 @@ export function chooseBets(view: PoAiView): PoBets {
     return bids as PoBets;
   }
 
-  // 어려움: expected value against sampled bids from the range the other player can be in.
+  return solveBets(view, values, styleId, rand);
+}
+
+/** A board value as a chance to win: -1 lost … 1 won. */
+const chance = (v: number) => (v >= WIN ? 1 : v <= -WIN ? -1 : 0.92 * Math.tanh(v / PO_TUNE.scale));
+/** Worth (as a chance) of a point carried over, how many learning steps and opponent splits a bid is solved with, and how many lines are solved when choosing. */
+export const PO_TUNE = { scale: 900, carry: 0.022, steps: 220, columns: 420, lines: 12 };
+
+/** The round solved as a zero-sum game with hidden bids (regret matching): the AI's splits, how often to play each, and what the round is worth. */
+function solve(view: PoAiView, values: number[], styleId: PoStyle, rand: () => number, columns = PO_TUNE.columns, steps = PO_TUNE.steps) {
   const [lo, hi] = opponentBudgetRange(view.rounds, view.myBets, view.me);
-  const iChose = view.chooser === view.me;
-  const terminal = worth.some((x) => x >= WIN / 4);
-  const oppWorth = worth.map((x) => Math.min(x, terminal ? WIN : 600) + 6); // the stakes are the same for both sides
-  const samples: number[][] = [];
-  for (let k = 0; k < 360; k += 1) {
-    const b = lo + Math.floor(rand() * (hi - lo + 1));
-    const frac = terminal ? 0.85 + rand() * 0.15 : 0.5 + rand() * 0.5;
-    samples.push(sampleBid(b, oppWorth.map((x) => Math.pow(x, 0.8)), frac, rand));
+  const iChose = view.chooser === view.me, u = values.map(chance), style = STYLE[styleId];
+  let mine = allSplits(view.budget);
+  if (columns < PO_TUNE.columns && mine.length > 160) { const keep = 160 / mine.length; mine = mine.filter(() => rand() < keep); }
+  const n = mine.length;
+  // One kind of opponent for each budget they may have, all equally likely; each kind learns on its own.
+  const kinds: { from: number; to: number }[] = [], theirs: PoBets[] = [], theirBudget: number[] = [];
+  const each = Math.max(24, Math.floor(columns / (hi - lo + 1)));
+  for (let b = lo; b <= hi; b += 1) {
+    let list = allSplits(b);
+    if (list.length > each) { const keep = each / list.length; list = list.filter((x) => rand() < keep || sum(x) >= b - 1 && rand() < keep * 2); }
+    kinds.push({ from: theirs.length, to: theirs.length + list.length });
+    for (const x of list) { theirs.push(x); theirBudget.push(b); }
   }
-  // A carried point is worth about one point of bidding next round (already halved by the carry rule).
-  const scale = Math.max(4, Math.min(400, worth.reduce((a, b) => a + Math.min(b, 400), 0) / 3));
-  const lambda = (scale / 3.2) * 0.55 * style.carry;
-  // Style lean in quiet rounds: piling onto one point (focus > 1) or spreading out (focus < 1).
-  const lean = (style.focus - 1) * scale * 0.6;
-  const options = allSplits(budget);
-  const evs = options.map((bets) => {
-    let total = 0;
-    for (const o of samples) {
-      let mask = 0;
-      for (let i = 0; i < 3; i += 1) if (bets[i] > o[i] || (bets[i] === o[i] && !iChose)) mask |= 1 << i;
-      total += values[mask];
+  const m = theirs.length;
+  // A style only leans the worth of a saved point: a saver holds on to more, an aggressive one spends.
+  const carryMine = PO_TUNE.carry * (0.75 + 0.25 * style.carry);
+  const pay = new Float32Array(n * m);
+  for (let i = 0; i < n; i += 1) {
+    const [a, b, c] = mine[i], keep = carryMine * carryOf(view.budget, a + b + c);
+    for (let j = 0; j < m; j += 1) {
+      const [x, y, z] = theirs[j];
+      const mask = iChose ? (a > x ? 1 : 0) | (b > y ? 2 : 0) | (c > z ? 4 : 0) : (a >= x ? 1 : 0) | (b >= y ? 2 : 0) | (c >= z ? 4 : 0);
+      const v = u[mask];
+      // Points saved are worth nothing once the match is decided.
+      pay[i * m + j] = v >= 1 || v <= -1 ? v : v + keep - PO_TUNE.carry * carryOf(theirBudget[j], x + y + z);
     }
-    return total / samples.length + lambda * carryOf(budget, sum(bets)) + lean * (Math.max(...bets) - Math.min(...bets)) / budget;
-  });
-  const order = evs.map((ev, i) => ({ ev, i })).sort((a, b) => b.ev - a.ev).slice(0, 8);
-  const spread = Math.abs(order[0].ev - order[order.length - 1].ev) || 1;
-  const pick = pickSoft(order.map((x) => options[x.i]), order.map((x) => x.ev), spread * style.temp, rand);
-  return pick;
+  }
+  const regretA = new Float32Array(n), regretB = new Float32Array(m), mix = new Float64Array(n), p = new Float32Array(n), q = new Float32Array(m), gain = new Float32Array(n), loss = new Float32Array(m);
+  let worth = 0, weight = 0;
+  for (let step = 1; step <= steps; step += 1) {
+    let total = 0;
+    for (let i = 0; i < n; i += 1) total += p[i] = Math.max(0, regretA[i]);
+    for (let i = 0; i < n; i += 1) p[i] = total > 0 ? p[i] / total : 1 / n;
+    for (const { from, to } of kinds) {
+      let t = 0;
+      for (let j = from; j < to; j += 1) t += q[j] = Math.max(0, regretB[j]);
+      for (let j = from; j < to; j += 1) q[j] = (t > 0 ? q[j] / t : 1 / (to - from)) / kinds.length;
+    }
+    loss.fill(0);
+    let value = 0;
+    for (let i = 0; i < n; i += 1) {
+      const w = p[i], row = i * m;
+      let g = 0;
+      for (let j = 0; j < m; j += 1) { const v = pay[row + j]; g += v * q[j]; loss[j] += w * v; }
+      gain[i] = g; value += w * g;
+    }
+    worth += value * step; weight += step;
+    for (let i = 0; i < n; i += 1) { regretA[i] = Math.max(0, regretA[i] + gain[i] - value); mix[i] += p[i] * step; }
+    for (const { from, to } of kinds) {
+      let mean = 0;
+      for (let j = from; j < to; j += 1) mean += q[j] * kinds.length * loss[j];
+      for (let j = from; j < to; j += 1) regretB[j] = Math.max(0, regretB[j] + mean - loss[j]);
+    }
+  }
+  return { mine, mix, value: worth / weight };
+}
+
+/** 어려움's bid: one split drawn from the solved mix. */
+function solveBets(view: PoAiView, values: number[], styleId: PoStyle, rand: () => number): PoBets {
+  const { mine, mix } = solve(view, values, styleId, rand), n = mine.length;
+  // Splits the mix hardly uses are left over from learning, not part of the answer.
+  const top = mix.reduce((a, b) => Math.max(a, b), 0);
+  let total = 0;
+  for (let i = 0; i < n; i += 1) total += mix[i] = mix[i] < top * 0.04 ? 0 : mix[i];
+  let roll = rand() * total;
+  for (let i = 0; i < n; i += 1) { roll -= mix[i]; if (mix[i] && roll <= 0) return mine[i]; }
+  return mine[mix.indexOf(top)];
 }

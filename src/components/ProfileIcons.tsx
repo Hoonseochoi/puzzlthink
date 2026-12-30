@@ -120,51 +120,7 @@ export function parseIcon(stone: string | null | undefined): IconRef | null {
 
 // ─── 블랙피스 (hell) ────────────────────────────────────────────────────────────────────────────────────────────
 
-type HellLook = { stone: [string, string, string]; rim: string; eye: string; horn: [string, string]; halo: [string, string] };
-export const HELL_LOOKS: Record<1 | 2 | 3, HellLook> = {
-  1: { stone: ['#5a1020', '#1c0409', '#050102'], rim: '#ff2448', eye: '#ff3355', horn: ['#fff1c2', '#ff2448'], halo: ['#ffb02e', '#ff2448'] },
-  2: { stone: ['#4a0f3a', '#19041a', '#050106'], rim: '#ff2bd6', eye: '#ff6bea', horn: ['#ffd9f6', '#c8126f'], halo: ['#ff7ad9', '#8a1cff'] },
-  3: { stone: ['#4a1a10', '#1a0805', '#060201'], rim: '#ff7a2a', eye: '#ff9a4a', horn: ['#ffe0c2', '#a8401a'], halo: ['#ffb27a', '#7a1430'] },
-};
-
-export function HellStone({ id, name, size, place }: { id: string; name: string; size: number; place: 1 | 2 | 3 }) {
-  const k = HELL_LOOKS[place];
-  const cy = 58, r = 39;
-  return (
-    <svg viewBox="0 0 100 100" width={size} height={size} className="block shrink-0 overflow-visible" role="img" aria-label={name}>
-      <defs>
-        <radialGradient id={`hs-${id}`} cx="38%" cy="30%" r="80%">
-          <stop offset="0%" stopColor={k.stone[0]} /><stop offset="55%" stopColor={k.stone[1]} /><stop offset="100%" stopColor={k.stone[2]} />
-        </radialGradient>
-        <linearGradient id={`hh-${id}`} x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0%" stopColor={k.horn[1]} /><stop offset="100%" stopColor={k.horn[0]} />
-        </linearGradient>
-        <linearGradient id={`hf-${id}`} x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0%" stopColor={k.halo[1]} /><stop offset="100%" stopColor={k.halo[0]} />
-        </linearGradient>
-        <filter id={`hg-${id}`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" /></filter>
-      </defs>
-      {/* hellfire halo: a ring with flame tongues */}
-      <circle cx="50" cy={cy} r={r + 7} fill="none" stroke={`url(#hf-${id})`} strokeOpacity=".75" strokeWidth="5" strokeDasharray="7 4" />
-      <path d={`M14 ${cy + 6} q-6 -12 2 -22 q-1 8 6 10 z M86 ${cy + 6} q6 -12 -2 -22 q1 8 -6 10 z`} fill={k.halo[0]} opacity=".85" />
-      {/* horns */}
-      <path d="M33 30 C24 26 17 16 19 2 C25 12 33 16 44 21 Z" fill={`url(#hh-${id})`} stroke={k.stone[2]} strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M67 30 C76 26 83 16 81 2 C75 12 67 16 56 21 Z" fill={`url(#hh-${id})`} stroke={k.stone[2]} strokeWidth="1.6" strokeLinejoin="round" />
-      <circle cx="50" cy={cy + 3} r={r} fill="rgba(0,0,0,.35)" />
-      <circle cx="50" cy={cy} r={r} fill={`url(#hs-${id})`} stroke={k.rim} strokeWidth="2.4" />
-      <path d={`M24 ${cy + 22} q8 -6 14 2 q6 -9 12 -1 q6 -8 12 1 q6 -8 14 -2`} fill="none" stroke={k.rim} strokeOpacity=".35" strokeWidth="1.6" />
-      {place === 1 && <path d="M41 25 L44 13 L50 20 L56 13 L59 25 Z" fill="#ffd36b" stroke="#7a1430" strokeWidth="1.4" strokeLinejoin="round" />}
-      {/* slanted glowing eyes */}
-      <g filter={`url(#hg-${id})`} opacity=".9">
-        <path d={`M34 ${cy - 12} L46 ${cy - 7} L46 ${cy + 3} L34 ${cy} Z`} fill={k.eye} />
-        <path d={`M66 ${cy - 12} L54 ${cy - 7} L54 ${cy + 3} L66 ${cy} Z`} fill={k.eye} />
-      </g>
-      <path d={`M35 ${cy - 10} L45 ${cy - 6} L45 ${cy + 1} L35 ${cy - 1.5} Z`} fill="#fff4f6" />
-      <path d={`M65 ${cy - 10} L55 ${cy - 6} L55 ${cy + 1} L65 ${cy - 1.5} Z`} fill="#fff4f6" />
-      <path d="M88 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill={k.halo[0]} opacity=".9" />
-    </svg>
-  );
-}
+export { HellStone } from './hell/HellIcons';
 
 // ─── 2048 ──────────────────────────────────────────────────────────────────────────────────────────────────────
 

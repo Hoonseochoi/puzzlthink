@@ -20,6 +20,7 @@ import CldTable from './CldTable';
 import { CLD_ROOT_STYLE, cldCopy } from './copy';
 import GameUpdates from '@/components/GameUpdates';
 import DockGameAd from '@/components/DockGameAd';
+import { hellRetired } from '@/lib/hell';
 import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 
 const AI = 1 as const;
@@ -43,10 +44,13 @@ function askAi(request: CldAiRequest): Promise<CldAiAnswer> {
   });
 }
 const sleep = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
-/** The AI level picked on the entry screen (?difficulty=normal|hard|hell). Older links carried a board tier instead: they get 어려움. */
+/**
+ * The AI level picked on the entry screen (?difficulty=normal|hard|hell). Older links carried a board tier instead: they
+ * get 어려움, and so does a new game on 매우 어려움 once 컬러 링크 has left 헬 모드 (a game under way keeps its level).
+ */
 const readLevel = (): CldLevel => {
   const v = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('difficulty');
-  return isCldLevel(v) ? v : 'hard';
+  return isCldLevel(v) && !(v === 'hell' && hellRetired('colorLinkDuel')) ? v : 'hard';
 };
 /** 보통 is dealt the open boards (easy and normal tiers), 어려움 and 매우 어려움 the tight ones. */
 const tierFor = (level: CldLevel): CldTier => (level === 'normal' ? (Math.random() < 0.5 ? 'easy' : 'normal') : 'hard');

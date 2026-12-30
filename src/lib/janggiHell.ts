@@ -1,8 +1,9 @@
 // 십이장기 '매우 어려움' (hell) engine: iterative-deepening PVS (negamax alpha-beta) over a small
 // mutable board, with a Zobrist transposition table, killer/history move ordering, a capture/escape
 // quiescence search, exact king-capture / camp-entry wins, and a time budget.
-// No runtime imports, so it runs the same in the browser worker, on the main thread, and in Node scripts.
+// It imports only its own weights, so it runs the same in the browser worker, on the main thread, and in Node scripts.
 import type { Action, HandType, JanggiState, PieceType } from './janggi';
+import { NET_HIDDEN, NET_WEIGHTS } from './janggiHellNet';
 
 const ROWS = 4, COLS = 3, N = 12;
 const MAX_GAME_PLY = 200; // keep in step with janggi.ts MAX_PLY
@@ -77,16 +78,26 @@ const INF = 32000;
 
 let nodes = 0, deadline = 0, stopped = false;
 
-// Tunable evaluation weights (centi-pieces).
-export const EVAL = {
-  board: [380, 330, 0, 100, 470], // jang, sang, wang, ja, hu
-  hand: [420, 360, 0, 120, 0],
-  kingAdvance: 35,
-  kingNearCamp: 60, // extra when the king stands one row from the enemy camp
-  mobility: 6,
-  kingZone: 14, // enemy attacks on cells around a king
-  hanging: 0.35, // share of a hanging piece's value counted as already lost (side not to move)
-};
+/** Piece values, used for move ordering and hanging pieces (jang, sang, wang, ja, hu). */
+const PIECE = [380, 330, 0, 100, 470];
+
+// ---------- Position value: a small net (one hidden layer) trained on solved positions ----------
+// Inputs, seen from the side to move: 12 cells x 10 pieces, six hand counts, and four attack counts.
+const HID = NET_HIDDEN, NET_IN = 130;
+const NET = (() => {
+  const raw = atob(NET_WEIGHTS), out = new Float64Array(raw.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = (((raw.charCodeAt(2 * i) | (raw.charCodeAt(2 * i + 1) << 8)) << 16) >> 16) / 2048;
+  return out;
+})();
+const NET_BIAS = NET_IN * HID, NET_OUT = NET_BIAS + HID, NET_DIRECT = NET_OUT + HID, NET_BASE = NET_DIRECT + NET_IN;
+/** Net input of (side to move, code, cell). */
+const INPUT = new Int16Array(2 * 11 * N);
+for (let code = 1; code <= 10; code++) for (let i = 0; i < N; i++) {
+  INPUT[code * N + i] = i * 10 + code - 1;
+  INPUT[(11 + code) * N + i] = (N - 1 - i) * 10 + (code > 5 ? code - 5 : code + 5) - 1;
+}
+const hidden = new Float64Array(HID);
+const VALUE_SCALE = 200;
 
 const hashSet = (code: number, i: number) => { hLo ^= Z_PC_LO[code * N + i]; hHi ^= Z_PC_HI[code * N + i]; };
 const handSet = (k: number, delta: number) => {
@@ -198,31 +209,40 @@ function unmake(m: number, ply: number) {
 
 const popcount = (x: number) => { let n = 0; while (x) { x &= x - 1; n++; } return n; };
 
+/** The two rows ahead of a king, by side. */
+const AHEAD = [0b111111, 0b111111 << 6];
+
 /** Static evaluation from the side to move's point of view. */
 function evaluate(): number {
-  const me = side, op = side ^ 1;
-  const attMe = attacks(me), attOp = attacks(op);
-  let score = 0;
-  let worstHanging = 0;
+  const me = side, op = side ^ 1, view = me * 11 * N;
+  let attMe = 0, attOp = 0, ownMe = 0, ownOp = 0, direct = NET[NET_BASE];
+  for (let u = 0; u < HID; u++) hidden[u] = NET[NET_BIAS + u];
+  const feed = (input: number, amount: number) => {
+    direct += NET[NET_DIRECT + input] * amount;
+    for (let u = 0, at = input * HID; u < HID; u++, at++) hidden[u] += NET[at] * amount;
+  };
   for (let i = 0; i < N; i++) {
     const c = b[i];
     if (!c) continue;
-    const t = typeOf(c), o = ownerOf(c);
-    let v = EVAL.board[t];
-    if (t === T_WANG) {
-      const adv = o === 0 ? ROWS - 1 - rowOf(i) : rowOf(i);
-      v = adv * EVAL.kingAdvance + (adv === 2 ? EVAL.kingNearCamp : 0);
-    }
-    if (o === me) score += v; else score -= v;
-    // A piece of the side NOT to move, attacked and undefended, is likely lost.
-    if (o === op && t !== T_WANG && (attMe >> i) & 1 && !((attOp >> i) & 1)) worstHanging = Math.max(worstHanging, EVAL.board[t]);
+    if (ownerOf(c) === me) { attMe |= ATT[c * N + i]; ownMe |= 1 << i; } else { attOp |= ATT[c * N + i]; ownOp |= 1 << i; }
+    feed(INPUT[view + c * N + i], 1);
   }
-  score += worstHanging * EVAL.hanging;
-  for (let k = 0; k < 3; k++) score += (hand[me * 3 + k] * EVAL.hand[HAND_T[k]]) - (hand[op * 3 + k] * EVAL.hand[HAND_T[k]]);
-  score += (popcount(attMe) - popcount(attOp)) * EVAL.mobility;
-  const zone = (k: number) => ATT[(2 + 1) * N + k] | (1 << k); // wang code for side 0 is 3 (symmetric moves)
-  score += popcount(zone(king[op]) & attMe) * EVAL.kingZone - popcount(zone(king[me]) & attOp) * EVAL.kingZone;
-  return score | 0;
+  for (let k = 0; k < 3; k++) {
+    if (hand[me * 3 + k]) feed(120 + k, hand[me * 3 + k]);
+    if (hand[op * 3 + k]) feed(123 + k, hand[op * 3 + k]);
+  }
+  // A piece of the side NOT to move, attacked and undefended.
+  let loose = ownOp & attMe & ~attOp & ~(1 << king[op]), hanging = 0;
+  while (loose) { const i = 31 - Math.clz32(loose); loose &= ~(1 << i); hanging = Math.max(hanging, PIECE[typeOf(b[i])]); }
+  if (hanging) feed(126, hanging / 200);
+  const stepsMe = ATT[3 * N + king[me]], stepsOp = ATT[3 * N + king[op]]; // the king's steps are the same for both sides
+  if ((attOp >> king[me]) & 1) feed(127, 1);
+  const free = popcount(stepsMe & ~attOp & ~ownMe & AHEAD[me]) - popcount(stepsOp & ~attMe & ~ownOp & AHEAD[op]);
+  if (free) feed(128, free);
+  const zone = popcount((stepsOp | (1 << king[op])) & attMe) - popcount((stepsMe | (1 << king[me])) & attOp);
+  if (zone) feed(129, zone / 4);
+  for (let u = 0; u < HID; u++) if (hidden[u] > 0) direct += hidden[u] * NET[NET_OUT + u];
+  return Math.max(-20000, Math.min(20000, direct * VALUE_SCALE)) | 0;
 }
 
 /** How many times this position (same side to move) came up before, in the game or along the search path. */
@@ -253,8 +273,15 @@ function terminal(ply: number, attMe: number, attOp: number): number | null {
   return null;
 }
 
+/** The first few plies are always finished, however slow the device. */
+const MIN_DEPTH = 4;
+let mayStop = false, lastTick = 0;
 function checkTime() {
-  if ((++nodes & 1023) === 0 && Date.now() > deadline) stopped = true;
+  if ((++nodes & 1023) !== 0) return;
+  const now = Date.now();
+  if (now - lastTick > 400) deadline += now - lastTick; // the page was asleep: that time was not spent thinking
+  lastTick = now;
+  if (mayStop && now > deadline) stopped = true;
 }
 
 function orderMoves(ply: number, n: number, ttm: number) {
@@ -265,7 +292,7 @@ function orderMoves(ply: number, n: number, ttm: number) {
     if (m === ttm) sc = 1 << 30;
     else if (m < DROP) {
       const cap = b[m % N];
-      if (cap) sc = (1 << 28) + EVAL.board[typeOf(cap)] * 16 - EVAL.board[typeOf(b[(m / N) | 0])];
+      if (cap) sc = (1 << 28) + PIECE[typeOf(cap)] * 16 - PIECE[typeOf(b[(m / N) | 0])];
       else if (killers[ply * 2] === m) sc = 1 << 27;
       else if (killers[ply * 2 + 1] === m) sc = (1 << 27) - 1;
       else sc = hist[side * 180 + m];
@@ -386,6 +413,56 @@ function search(depth: number, alpha: number, beta: number, ply: number): number
   return best;
 }
 
+// ---------- Opening book ----------
+// Sound first moves worked out ahead of time (packed in janggiHellBook.ts, which only the worker loads). One entry per
+// position: hash gap (varint), counts (main moves | spare moves << 4), then the moves, all for the side to move at the bottom.
+const book = new Map<number, { main: number[]; spare: number[] }>();
+export function loadHellBook(packed: string) {
+  const raw = atob(packed);
+  let at = 0, hash = 0;
+  while (at < raw.length) {
+    let gap = 0, scale = 1, byte: number;
+    do { byte = raw.charCodeAt(at++); gap += (byte & 127) * scale; scale *= 128; } while (byte & 128);
+    hash += gap;
+    const counts = raw.charCodeAt(at++);
+    const read = (n: number) => Array.from({ length: n }, () => raw.charCodeAt(at++));
+    book.set(hash, { main: read(counts & 15), spare: read(counts >> 4) });
+  }
+}
+
+const turned = (m: number) => (m < DROP ? (N - 1 - ((m / N) | 0)) * N + N - 1 - (m % N) : m - (m - DROP) % N + N - 1 - (m - DROP) % N);
+const mirrorCell = (i: number) => i - (i % COLS) + COLS - 1 - (i % COLS);
+const mirrored = (m: number) => (m < DROP ? mirrorCell((m / N) | 0) * N + mirrorCell(m % N) : m - (m - DROP) % N + mirrorCell((m - DROP) % N));
+
+/** The position for the book: turned so the side to move is at the bottom, and mirrored to the smaller of the two keys. */
+function bookKey(): { hash: number; mirror: boolean } {
+  const cell = (i: number) => { const c = b[side ? N - 1 - i : i]; return c && side ? (c > 5 ? c - 5 : c + 5) : c; };
+  let lo = 0, hi = 0, lo2 = 0, hi2 = 0;
+  for (let i = 0; i < N; i++) {
+    const c = cell(i), d = cell(mirrorCell(i));
+    if (i < 8) { lo |= c << (4 * i); lo2 |= d << (4 * i); } else { hi |= c << (4 * i - 32); hi2 |= d << (4 * i - 32); }
+  }
+  for (let k = 0; k < 3; k++) { const h = (hand[side * 3 + k] << (16 + 2 * k)) | (hand[(side ^ 1) * 3 + k] << (22 + 2 * k)); hi |= h; hi2 |= h; }
+  lo >>>= 0; lo2 >>>= 0; hi >>>= 0; hi2 >>>= 0;
+  const mirror = hi2 < hi || (hi2 === hi && lo2 < lo);
+  let x = (mirror ? lo2 : lo) ^ Math.imul(mirror ? hi2 : hi, 0x9e3779b1);
+  x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16;
+  return { hash: x >>> 0, mirror };
+}
+
+/** A known sound move, if this position is in the book: rather one that does not bring an earlier position back. */
+function fromBook(roots: number[], random: () => number): number | undefined {
+  if (!book.size) return undefined;
+  const { hash, mirror } = bookKey();
+  const entry = book.get(hash);
+  if (!entry) return undefined;
+  const real = (list: number[]) => list.map((m) => { const x = mirror ? mirrored(m) : m; return side ? turned(x) : x; }).filter((m) => roots.includes(m));
+  const seen = (m: number) => { make(m, 0); const g = gameSeen.get(hLo), n = g && g[0] === hHi ? g[1] : 0; unmake(m, 0); return n; };
+  const main = real(entry.main), spare = real(entry.spare);
+  for (const list of [main.filter((m) => !seen(m)), spare.filter((m) => !seen(m)), main, spare]) if (list.length) return list[Math.floor(random() * list.length)];
+  return undefined;
+}
+
 // ---------- Root ----------
 
 const toAction = (m: number): Action => (m < DROP
@@ -402,7 +479,7 @@ export type HellResult = { action: Action; value: number; depth: number; nodes: 
  */
 export function chooseHellAction(
   state: JanggiState, allowed: Action[], history: JanggiState[] = [],
-  opts: { budgetMs?: number; maxDepth?: number; margin?: number; random?: () => number } = {},
+  opts: { budgetMs?: number; maxDepth?: number; margin?: number; random?: () => number; book?: boolean } = {},
 ): HellResult | null {
   const budgetMs = opts.budgetMs ?? 1500, maxDepth = opts.maxDepth ?? 40, margin = opts.margin ?? 12;
   const random = opts.random ?? Math.random;
@@ -420,7 +497,7 @@ export function chooseHellAction(
     if (g && g[0] === hHi) g[1]++; else if (!g) gameSeen.set(hLo, [hHi, 1]);
   }
   load(state);
-  deadline = Date.now() + budgetMs; stopped = false; nodes = 0;
+  lastTick = Date.now(); deadline = lastTick + budgetMs; stopped = false; nodes = 0; mayStop = false;
   killers.fill(-1);
   for (let i = 0; i < hist.length; i++) hist[i] >>= 2;
 
@@ -430,7 +507,10 @@ export function chooseHellAction(
   // Taking the king ends the game at once (the search below never plays that capture).
   const kingTake = roots.find((m) => m < DROP && b[m % N] && typeOf(b[m % N]) === T_WANG);
   if (kingTake !== undefined) return { action: toAction(kingTake), value: WIN, depth: 0, nodes: 0, candidates: 1 };
+  const known = opts.book === false ? undefined : fromBook(roots, random);
+  if (known !== undefined) return { action: toAction(known), value: 0, depth: 0, nodes: 0, candidates: 1 };
   for (let depth = 1; depth <= maxDepth; depth++) {
+    mayStop = depth > MIN_DEPTH;
     const next = roots.map(() => -INF);
     let best = -INF;
     pathLo[pathBase] = hLo; pathHi[pathBase] = hHi;
@@ -464,9 +544,9 @@ export function chooseHellAction(
   return { action: toAction(pick.m), value: pick.v, depth: doneDepth, nodes, candidates: pool.length };
 }
 
-/** Time budget for this device: about 1.5 s on desktop, 1 s on phones. */
+/** Time budget for this device: about 2.4 s on desktop, 2 s on phones. */
 export function hellBudgetMs(): number {
-  if (typeof navigator === 'undefined') return 1500;
+  if (typeof navigator === 'undefined') return 2400;
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-  return coarse ? 1000 : 1500;
+  return coarse ? 2000 : 2400;
 }
