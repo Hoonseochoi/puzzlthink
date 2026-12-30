@@ -12,6 +12,7 @@ import { Door, HellStoneArt, PutStone, TdRoom, themeFor } from '@/components/thr
 import { TD_CSS } from '@/components/threeDoors/tdStyle';
 import { buzz, playHell, playOpen, playPass, playPick, unlockTdAudio } from '@/components/threeDoors/tdAudio';
 import ResultAd from '@/components/ResultAd';
+import ReadCard from '@/components/ReadCard';
 
 type Stage = 'idle' | 'pick' | 'open' | 'reveal' | 'enter' | 'hell';
 const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, Math.max(0, ms)));
@@ -180,6 +181,7 @@ export default function TdRegionPlay({ run: first, onExit }: { run: TdRegionRun;
           <ResultAd placement="puzzle" className="mt-1" />
           <button type="button" disabled={busy} onClick={() => void again()} className={`${BTN_ACCENT} w-full py-3 text-sm`}><RotateCcw size={15} />{t('tdAgain')}</button>
           <button type="button" onClick={onExit} className={`${BTN} mt-2 w-full py-3 text-sm`}><ArrowLeft size={15} />{t('backToMap')}</button>
+          {!took && <ReadCard path="/three-doors" moment="region" skin="quiet" className="mt-3" />}
         </div>
       ) : (
         <button type="button" onClick={onExit} className={`${BTN} mt-3 w-full py-2.5`}><ArrowLeft size={14} />{t('tdStop')}</button>

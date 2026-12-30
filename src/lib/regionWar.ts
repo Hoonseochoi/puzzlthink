@@ -88,6 +88,8 @@ export type RegionOutcome = {
   result: 'claim' | 'capture' | 'defend' | 'too_slow' | 'slower_own' | 'no_clear' | 'hint' | 'no_team' | 'season_over' | 'no_cell';
   idx: number; team: TeamId | null; score: number; ms: number; prev_team: TeamId | null; prev_ms: number | null; prev_name: string | null; retry?: boolean;
 };
+/** The run took a cell or held the player's own record. */
+export const regionWon = (r: RegionOutcome | null | undefined) => !!r && (r.result === 'claim' || r.result === 'capture' || r.result === 'defend');
 
 async function call<T>(name: string, args: Record<string, unknown> = {}): Promise<{ data: T | null; error: string | null }> {
   const supabase = getSupabase();

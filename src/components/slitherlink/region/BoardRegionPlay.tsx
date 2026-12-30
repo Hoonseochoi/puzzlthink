@@ -9,7 +9,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, Check, Clock3, Crown, Flag, Loader2, RefreshCw, RotateCcw, Swords, TriangleAlert, X } from 'lucide-react';
 import { formatClock } from '@/lib/slitherlink';
 import { watchToken } from '@/lib/keepaliveRpc';
-import { type BoardAnswer, type BoardRun, GAME_KEY, THRONE, boardAway, boardFinish, boardGiveUp, boardSave, cellLabel, gapText, sizeText, teamName, teamOf } from '@/lib/regionWar';
+import { type BoardAnswer, type BoardGame, type BoardRun, GAME_KEY, THRONE, boardAway, boardFinish, boardGiveUp, boardSave, cellLabel, gapText, sizeText, teamName, teamOf, regionWon } from '@/lib/regionWar';
 import { useInputNote } from '@/lib/regionInput';
 import { type Letter, type Step as SnugStep, cellsOf } from '@/lib/snug';
 import { useFocusPlay } from '@/components/focus/focusStore';
@@ -17,6 +17,8 @@ import { setGameBackGuard } from '@/components/ui/GameBackLink';
 import { checkNewIcons } from '@/components/IconUnlock';
 import FlagNotice from '@/components/FlagNotice';
 import ResultAd from '@/components/ResultAd';
+import { GAMES, type GameId as CatalogId } from '@/lib/gameCatalog';
+import ReadCard from '@/components/ReadCard';
 import { BTN, BTN_ACCENT, KICKER } from '@/components/ui/gameUi';
 import SnugPlay, { type SnugCtl } from '@/components/puzzleSnug/SnugPlay';
 import { LOOK } from '@/components/puzzleSnug/SnugArt';
@@ -27,6 +29,9 @@ import { GameMark } from './GameMark';
 
 const SAVE_EVERY = 8000; // the server takes a page without a save for 25 s as gone
 type Phase = 'play' | 'sending' | 'done';
+
+/** The catalogue's id of a region board's game (its guide and columns). */
+const CATALOG_ID: Record<BoardGame, CatalogId> = { lightup: 'lightup', nonogram: 'nonogram', snug: 'puzzleSnug', colorlink: 'colorlink', hexslither: 'hexslither' };
 
 export default function BoardRegionPlay({ run, onExit }: { run: BoardRun; onExit: () => void }) {
   const t = useTranslations('RegionWar');
@@ -170,6 +175,7 @@ export default function BoardRegionPlay({ run, onExit }: { run: BoardRun; onExit
   const owner = teamOf(run.owner);
   const behind = target !== null && elapsed > target;
   const r = answer?.region ?? null;
+  const readPath = GAMES.find((g) => g.id === CATALOG_ID[run.game])?.href;
 
   return (
     <div ref={box} data-testid="rw-board-play" data-game={run.game}>
@@ -220,6 +226,7 @@ export default function BoardRegionPlay({ run, onExit }: { run: BoardRun; onExit
           {/* the result's ad in 지도로's place, the button under it (owner, 12/20) */}
           <ResultAd placement="puzzle" className="mt-1" />
           <button type="button" onClick={onExit} className={`${BTN_ACCENT} w-full py-3 text-sm`}><ArrowLeft size={15} />{t('backToMap')}</button>
+          {readPath && answer && !answer.left && !regionWon(r) && <ReadCard path={readPath} moment="region" skin="quiet" className="mt-3" />}
         </div>
       )}
 
@@ -240,7 +247,7 @@ export default function BoardRegionPlay({ run, onExit }: { run: BoardRun; onExit
 
   function result() {
     if (!answer) return <p className="text-sm font-bold text-white/70">{t('loading')}</p>;
-    const won = r && (r.result === 'claim' || r.result === 'capture' || r.result === 'defend');
+    const won = regionWon(r);
     const team = r?.team ? teamName(r.team, locale) : '';
     const ms = answer.ms ?? 0;
     const timed = r?.result === 'too_slow' || r?.result === 'slower_own' || r?.result === 'season_over';

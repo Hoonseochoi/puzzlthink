@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, Check, Clock3, CloudFog, Crown, Flag, Pencil, Swords, TriangleAlert, X } from 'lucide-react';
 import { formatClock, edgeAt } from '@/lib/slitherlink';
 import { watchToken } from '@/lib/slitherChallenge';
-import { type FogRegionRun, type RegionOutcome, THRONE, cellLabel, gapText, teamName, teamOf } from '@/lib/regionWar';
+import { type FogRegionRun, type RegionOutcome, THRONE, cellLabel, gapText, teamName, teamOf, regionWon } from '@/lib/regionWar';
 import { useInputNote } from '@/lib/regionInput';
 import { FOG_MISTAKE_MS, type FogView, fogAway, fogGeometry, fogGiveUp, fogMove, parseKnown, parseShown } from '@/lib/fogSlither';
 import { useFocusPlay } from '@/components/focus/focusStore';
@@ -17,6 +17,7 @@ import FogBoard, { type FogTool, type Pencil as PencilMap } from '@/components/f
 import { FogConfirmBar, Lamp } from '@/components/fogSlither/FogParts';
 import { buzz, playClear, playCross, playFail, playLamp, playReveal, playWrong, unlockFogAudio } from '@/components/fogSlither/fogAudio';
 import ResultAd from '@/components/ResultAd';
+import ReadCard from '@/components/ReadCard';
 
 /**
  * One cell of 대항전 on a 안개 board (from the season of 2026-12-21): the same cell rules as before, played as 안개 슬리더.
@@ -260,6 +261,7 @@ export default function FogRegionPlay({ run, onExit }: { run: FogRegionRun; onEx
           {/* the result's ad in 지도로's place, the button under it (owner, 12/20) */}
           <ResultAd placement="puzzle" className="mt-1" />
           <button type="button" onClick={onExit} className={`${BTN_ACCENT} w-full py-3 text-sm`}><ArrowLeft size={15} />{t('backToMap')}</button>
+          {!away5 && !regionWon(r) && <ReadCard path="/fog-slither" moment="region" skin="quiet" className="mt-3" />}
         </div>
       )}
 
@@ -279,7 +281,7 @@ export default function FogRegionPlay({ run, onExit }: { run: FogRegionRun; onEx
   );
 
   function result() {
-    const won = r && (r.result === 'claim' || r.result === 'capture' || r.result === 'defend');
+    const won = regionWon(r);
     const team = r?.team ? teamName(r.team, locale) : '';
     const ms = view.scoreMs ?? view.ms;
     return <>

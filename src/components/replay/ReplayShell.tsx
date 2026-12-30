@@ -12,6 +12,7 @@ import { CHIP, SHELL, STAGE, accentVars, fog } from '@/components/ui/gameUi';
 import { useReplayPlayer } from '@/hooks/useReplayFrames';
 import { type MatchReplay, matchGame } from '@/lib/matchRecords';
 import type { ReviewPoint } from '@/lib/replay/review/types';
+import ReadCard from '@/components/ReadCard';
 import { AdvicePanel, TipsPanel, useAdvice, useAdviceText } from './ReplayAdvice';
 
 const BACK = '/records#matches';
@@ -105,6 +106,8 @@ export default function ReplayShell({ match, total, caption, turn, ending, look,
           <p className="mt-3 hidden text-center text-[11px] text-white/35 sm:block">{t('keys')}</p>
         </section>
         <AdvicePanel match={match} ending={ending} advice={advice} better={better} active={hint} onMine={(p) => show(p, false)} onBetter={(p) => show(p, true)} />
+        {/* a lost game: why people lose it (the guide itself is linked from the tips below) */}
+        {info && match.result === 'loss' && <ReadCard path={info.href} moment="replay" skin="quiet" className="mt-4" />}
         {info && <div className="mt-4 text-center"><Link href={info.href} className="text-xs font-bold text-white/55 underline-offset-4 hover:text-white hover:underline">{t('again')}</Link></div>}
         <TipsPanel match={match} review={advice.review} />
         <AdBand placement="inline" tone="dark" className="pb-14 pt-10" />
