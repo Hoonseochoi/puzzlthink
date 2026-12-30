@@ -7,4 +7,5 @@ import { GAMES } from '@/lib/gameCatalog';
  * cover the game's own bottom buttons (초이스 홀덤, Hit, Stay, 컬러 링크 대전).
  */
 export const isGamePath = (pathname: string) => pathname === '/replay' || pathname.startsWith('/puzzle-tower/play/')
+  || pathname === '/block-stack-glass' || pathname.startsWith('/block-stack-glass/') // 블록쌓기 · 유리, no catalog entry of its own
   || GAMES.some((g) => pathname === g.href || pathname.startsWith(`${g.href}/`));
