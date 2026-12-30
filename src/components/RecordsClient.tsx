@@ -27,56 +27,9 @@ import { HallPerksBanner, HallPerksStrip } from './HallPerks';
 import { hellLabel } from '@/lib/hell';
 import PushSettingsLink from './push/PushSettingsLink';
 import { byGameOrder } from './recordOrder';
+import { GAMES, CHALLENGE_GAMES } from './records/hallGames';
 import { AppTesterSettings } from './AppTesterInvite';
 
-const GAMES: { id: GameId; href: string; color: string }[] = [
-  { id: 'gyulhap', href: '/gyulhap', color: '#ffcf3f' },
-  { id: 'indian_poker', href: '/indian-poker', color: '#e6b94f' },
-  { id: 'wallgo', href: '/wallgo', color: '#ff6b4a' },
-  { id: 'four_three', href: '/four-three', color: '#ffb52e' },
-  { id: 'proposition_go', href: '/proposition-go', color: '#9b7bff' },
-  { id: 'flip_omok', href: '/flip-omok', color: '#3fb8ff' },
-  { id: 'nine_mens_morris', href: '/nine-mens-morris', color: '#3ec9d6' },
-  { id: 'wallgo2', href: '/wallgo-2', color: '#e0283a' },
-  { id: 'heavy13', href: '/heavy13', color: '#c9a061' },
-  { id: 'janggi', href: '/janggi', color: '#e8a33c' },
-  { id: 'russian_janggi', href: '/russian-janggi', color: '#f2b84b' },
-  { id: 'russian_roulette', href: '/russian-roulette', color: '#65e5ff' },
-  { id: 'blind_gomoku', href: '/blind-gomoku', color: '#d39b2f' },
-  { id: 'laser_janggi', href: '/laser-janggi', color: '#28b9d7' },
-  { id: 'black_white', href: '/black-white', color: '#e9c46a' },
-  { id: 'black_white_2', href: '/black-white-2', color: '#ef3340' },
-  { id: 'hexagon', href: '/hexagon', color: '#e8b04a' },
-  { id: 'merge2048', href: '/2048', color: '#ff8fa3' },
-  { id: 'point_omok', href: '/point-omok', color: '#ff5d8f' },
-  { id: 'gradation', href: '/gradation', color: '#3fd67a' },
-  { id: 'hidden_word_plus', href: '/hidden-word-plus', color: '#b79cff' },
-  { id: 'hidden_word', href: '/hidden-word', color: '#a8ef70' },
-  { id: 'equation_signal', href: '/equation-signal', color: '#b6e33a' },
-  { id: 'equation_tower', href: '/equation-tower', color: '#f08c5a' },
-  { id: 'card_janggi', href: '/card-janggi', color: '#b07cff' },
-  { id: 'sniper_holdem', href: '/sniper-holdem', color: '#ff4f5e' },
-  { id: 'hit_stay', href: '/hit-stay', color: '#6f7dff' },
-  { id: 'time_auction', href: '/time-auction', color: '#ff3b30' },
-  { id: 'mine_oblivion', href: '/mine-of-oblivion', color: '#ffb020' },
-  { id: 'gold_silver_bronze', href: '/gold-silver-bronze', color: '#f2c14e' },
-  { id: 'three_story_omok', href: '/three-story-omok', color: '#f5b83d' },
-  { id: 'choice_holdem', href: '/choice-holdem', color: '#4fe3c1' },
-  { id: 'three_doors', href: '/three-doors', color: '#ffcf7a' },
-  { id: 'fog_slither', href: '/fog-slither', color: '#ffb547' },
-  { id: 'ice_delivery', href: '/ice-delivery', color: '#ff5a5f' },
-  { id: 'puzzle_stage', href: '/puzzle-stage', color: '#a56bff' },
-  { id: 'ox_quiz', href: '/ox-quiz', color: '#e4203a' },
-  { id: 'puzzle_half', href: '/puzzle-half', color: '#ff6b57' },
-  { id: 'puzzle_cube', href: '/puzzle-cube', color: '#3d8bff' },
-  { id: 'puzzle_snug', href: '/puzzle-snug', color: '#b49bff' },
-  { id: 'parking', href: '/parking', color: '#ffc83d' },
-  { id: 'mystery_sign', href: '/mystery-sign', color: '#ff5bd6' },
-  { id: 'color_link_duel', href: '/color-link-duel', color: '#7c6cff' },
-  { id: 'piggy_bank', href: '/piggy-bank', color: '#e0a91c' },
-  { id: 'nemo_count', href: '/nemo-count', color: '#7d86a8' },
-  { id: 'sudoku', href: '/play', color: '#4b7bff' },
-];
 /** Common message key for each game's name. */
 const GAME_LABEL: Record<GameId, string> = { puzzle_stage: 'puzzleStage', ox_quiz: 'oxQuiz', puzzle_half: 'puzzleHalf', ice_delivery: 'iceDelivery', puzzle_cube: 'puzzleCube', puzzle_snug: 'puzzleSnug', parking: 'parking', three_doors: 'threeDoors', fog_slither: 'fogSlither', mystery_sign: 'mysterySign', choice_holdem: 'choiceHoldem', hidden_word_liar: 'hiddenWordLiar', proposition_go: 'propositionGo', sniper_holdem: 'sniperHoldem', hidden_word: 'hiddenWord', hidden_word_plus: 'hiddenWordPlus', equation_signal: 'equationSignal', equation_tower: 'equationTower', gradation: 'gradation', card_janggi: 'cardJanggi', color_link_duel: 'colorLinkDuel', hit_stay: 'hitStay', time_auction: 'timeAuction', mine_oblivion: 'mineOblivion', three_story_omok: 'threeStoryOmok', gold_silver_bronze: 'goldSilverBronze', point_omok: 'pointOmok', merge2048: 'merge2048', magicswap: 'magicswap', blockstack: 'blockstack', blockglass: 'blockglass', four_three: 'fourThree', binairo: 'binairo', onestroke: 'onestroke', colorlink: 'colorlink', starbattle: 'starbattle', nurikabe: 'nurikabe', hitori: 'hitori', kenken: 'kenken', hexslither: 'hexslither', lightup: 'lightup', kakuro: 'kakuro', masyu: 'masyu', nonogram: 'nonogram', two_sided_poker: 'twoSidedPoker', monorail: 'monorail', flip_omok: 'flipOmok', nine_mens_morris: 'nineMensMorris', wallgo2: 'wallgo2', slitherlink: 'slitherlink', gyulhap: 'gyulhap', indian_poker: 'indianPoker', wallgo: 'wallgo', heavy13: 'heavy13', janggi: 'janggi', russian_janggi: 'russianJanggi', russian_roulette: 'russianRoulette', blind_gomoku: 'blindGomoku', laser_janggi: 'laserJanggi', nemo_count: 'nemoCount', black_white: 'blackWhite', black_white_2: 'blackWhite2', piggy_bank: 'piggyBank', hexagon: 'hexagon', sudoku: 'sudoku' };
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -95,9 +48,6 @@ const BOARD_TABS: { id: Board; label: string; icon: LucideIcon; on: string }[] =
   { id: 'black-piece', label: 'blackPieceTab', icon: Skull, on: 'bg-[#07060a] text-[#ff3355] shadow-[0_0_16px_rgba(255,51,85,.45)] ring-1 ring-[#ff3355]/60' },
   { id: 'total', label: 'totalTab', icon: Crown, on: 'bg-[#241a0d] text-[#ffd36b] shadow-sm ring-1 ring-[#e8c77a]/60' },
 ];
-/** Solo challenges have their own tab (they never appear in the AI Hall of Fame). */
-const CHALLENGE_GAMES = new Set<GameId>(['puzzle_stage', 'ox_quiz', 'puzzle_half', 'ice_delivery', 'puzzle_cube', 'puzzle_snug', 'parking', 'three_doors', 'fog_slither', 'proposition_go', 'hidden_word', 'hidden_word_plus', 'slitherlink', 'gyulhap', 'nemo_count', 'hexagon', 'masyu', 'nonogram', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'hexslither', 'lightup', 'kakuro', 'binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack', 'blockglass', 'merge2048', 'equation_signal', 'equation_tower', 'mystery_sign']);
-
 function formatDuration(seconds: number, t: (k: string, v?: Record<string, number>) => string) {
   const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60);
   return h ? t('hoursMinutes', { h, m }) : t('minutes', { m });

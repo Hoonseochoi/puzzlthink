@@ -15,13 +15,13 @@ import { blockOfSub } from '@/lib/merge2048';
 import { fmtCube } from '@/lib/cube/time';
 import { accOf } from '@/lib/half/share';
 
-type Board = 'ox_quiz' | 'puzzle_half' | 'ice_delivery' | 'puzzle_cube' | 'puzzle_snug' | 'parking' | 'three_doors' | 'hidden_word' | 'hidden_word_plus' | 'merge2048' | 'magicswap' | 'blockstack' | 'blockglass' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither' | 'lightup' | 'kakuro' | 'masyu' | 'nonogram' | 'slither' | 'gyulhap10' | 'gyulhap5' | 'hexagon' | 'eqsignal' | 'eqtower' | 'mystery_sign' | 'fog_slither' | 'fog_slither_9' | 'fog_slither_10' | 'nemo_easy' | 'nemo_normal' | 'nemo_hard';
-type Row = { rank: number; nickname: string; avatar_url: string | null; score: number; sub: number | null; prev_rank?: number | null };
-type Card = { key: string; game: GameId; boards: Board[]; title: string };
+export type Board = 'ox_quiz' | 'puzzle_half' | 'ice_delivery' | 'puzzle_cube' | 'puzzle_snug' | 'parking' | 'three_doors' | 'hidden_word' | 'hidden_word_plus' | 'merge2048' | 'magicswap' | 'blockstack' | 'blockglass' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither' | 'lightup' | 'kakuro' | 'masyu' | 'nonogram' | 'slither' | 'gyulhap10' | 'gyulhap5' | 'hexagon' | 'eqsignal' | 'eqtower' | 'mystery_sign' | 'fog_slither' | 'fog_slither_9' | 'fog_slither_10' | 'nemo_easy' | 'nemo_normal' | 'nemo_hard';
+export type Row = { rank: number; nickname: string; avatar_url: string | null; score: number; sub: number | null; prev_rank?: number | null };
+export type Card = { key: string; game: GameId; boards: Board[]; title: string };
 
 const MEDALS = ['🥇', '🥈', '🥉'];
-const NEMO: Board[] = ['nemo_hard', 'nemo_normal', 'nemo_easy'];
-const FOG: Board[] = ['fog_slither', 'fog_slither_9', 'fog_slither_10']; // a map ranking per size: 8×8, 9×9, 10×10
+export const NEMO: Board[] = ['nemo_hard', 'nemo_normal', 'nemo_easy'];
+export const FOG: Board[] = ['fog_slither', 'fog_slither_9', 'fog_slither_10']; // a map ranking per size: 8×8, 9×9, 10×10
 const BOARDS: Board[] = ['magicswap', 'blockstack', 'blockglass', 'slither', 'binairo', 'onestroke', 'colorlink', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'hexslither', 'lightup', 'kakuro', 'masyu', 'nonogram', 'gyulhap10', 'gyulhap5', 'hexagon', 'eqsignal', 'eqtower', 'mystery_sign', 'three_doors', ...FOG, 'ice_delivery', 'ox_quiz', 'puzzle_half', 'puzzle_cube', 'puzzle_snug', 'parking', 'merge2048', 'hidden_word', 'hidden_word_plus', ...NEMO];
 const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`;
 
@@ -36,36 +36,19 @@ export default function ChallengeRecords(props: { part: 'top' } | { part: 'mine'
   return props.part === 'top' ? <Tops /> : <Mine results={props.results} />;
 }
 
-function Tops() {
+/** The cube's ranking starts over every three days: until somebody is on the new one, the one that just closed is shown. */
+export async function lastCubeTop(): Promise<Row[]> {
+  const supabase = getSupabase();
+  if (!supabase) return [];
+  const read = async (period: number | null) => (await supabase.rpc('cube_ranking', { p_period: period, p_limit: 3 })).data as { period: number; ranking: { rank: number; name: string; ms: number; no: number | null }[] } | null;
+  const now = await read(null);
+  const last = now && !now.ranking.length ? await read(now.period - 1) : null;
+  return (last?.ranking ?? []).map((r) => ({ rank: r.rank, nickname: r.name, avatar_url: null, score: r.ms, sub: r.no }));
+}
+
+/** Every challenge board, with its name and how its number reads. `cubeLast`: the cube card shows the three days that just closed. */
+export function useChallengeCards(cubeLast = false) {
   const t = useTranslations('Records');
-  const [tops, setTops] = useState<Partial<Record<Board, Row[]>>>({});
-  const [cubeLast, setCubeLast] = useState(false);
-  const [nemoLevel, setNemoLevel] = useState<Board>('nemo_hard');
-  const [fogSize, setFogSize] = useState<Board>('fog_slither');
-
-  useEffect(() => {
-    const supabase = getSupabase();
-    if (!supabase) return;
-    let alive = true;
-    Promise.all(BOARDS.map(async (b) => {
-      const { data } = await supabase.rpc('challenge_top', { p_board: b, p_limit: 3 });
-      return [b, (data as Row[] | null) ?? []] as const;
-    })).then(async (entries) => {
-      if (!alive) return;
-      const all: Partial<Record<Board, Row[]>> = Object.fromEntries(entries);
-      setTops(all);
-      // the cube's ranking starts over every three days: until somebody is on the new one, show the one that just closed
-      if (all.puzzle_cube?.length) return;
-      const read = async (period: number | null) => (await supabase.rpc('cube_ranking', { p_period: period, p_limit: 3 })).data as { period: number; ranking: { rank: number; name: string; ms: number; no: number | null }[] } | null;
-      const now = await read(null);
-      const last = now && !now.ranking.length ? await read(now.period - 1) : null;
-      if (!alive || !last?.ranking.length) return;
-      setCubeLast(true);
-      setTops({ ...all, puzzle_cube: last.ranking.map((r) => ({ rank: r.rank, nickname: r.name, avatar_url: null, score: r.ms, sub: r.no })) });
-    });
-    return () => { alive = false; };
-  }, []);
-
   const cards: Card[] = [
     { key: 'slither', game: 'slitherlink', boards: ['slither'], title: t('chSlither') },
     { key: 'binairo', game: 'binairo', boards: ['binairo'], title: t('chBinairo') },
@@ -104,6 +87,37 @@ function Tops() {
   ];
   const stat = (b: Board, r: Row) => b === 'puzzle_cube' ? fmtCube(r.score) : b === 'puzzle_half' ? accOf(r.score) : b === 'ox_quiz' ? `${r.score}/20` : b === 'parking' || b === 'puzzle_snug' || b === 'ice_delivery' ? t('chParkPts', { n: r.score }) : b === 'slither' || b === 'binairo' || b === 'onestroke' || b === 'colorlink' || b === 'magicswap' || b === 'blockstack' || b === 'blockglass' || b === 'starbattle' || b === 'nurikabe' || b === 'hitori' || b === 'kenken' || b === 'hexslither' || b === 'lightup' || b === 'kakuro' || b.startsWith('fog_slither') || b === 'masyu' || b === 'nonogram' ? t('chMaps', { n: r.score })
     : b.startsWith('nemo') ? t('chCorrect', { n: r.score }) : b === 'hidden_word' || b === 'hidden_word_plus' ? t('chRankScore', { n: (r.score / 10).toFixed(1) }) : b === 'mystery_sign' ? t('chSolved', { n: r.score }) : b === 'three_doors' ? t('chRooms', { n: r.score }) : t('chScore', { n: r.score });
+  return { cards, stat };
+}
+
+function Tops() {
+  const t = useTranslations('Records');
+  const [tops, setTops] = useState<Partial<Record<Board, Row[]>>>({});
+  const [cubeLast, setCubeLast] = useState(false);
+  const [nemoLevel, setNemoLevel] = useState<Board>('nemo_hard');
+  const [fogSize, setFogSize] = useState<Board>('fog_slither');
+
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    let alive = true;
+    Promise.all(BOARDS.map(async (b) => {
+      const { data } = await supabase.rpc('challenge_top', { p_board: b, p_limit: 3 });
+      return [b, (data as Row[] | null) ?? []] as const;
+    })).then(async (entries) => {
+      if (!alive) return;
+      const all: Partial<Record<Board, Row[]>> = Object.fromEntries(entries);
+      setTops(all);
+      if (all.puzzle_cube?.length) return;
+      const last = await lastCubeTop();
+      if (!alive || !last.length) return;
+      setCubeLast(true);
+      setTops({ ...all, puzzle_cube: last });
+    });
+    return () => { alive = false; };
+  }, []);
+
+  const { cards, stat } = useChallengeCards(cubeLast);
   const filled = (c: Card) => c.boards.some((b) => (tops[b]?.length ?? 0) > 0);
   const ordered = byGameOrder(cards, (c) => c.game, filled);
 
@@ -155,10 +169,10 @@ function Tops() {
   );
 }
 
-function Mine({ results }: { results: ResultRow[] }) {
+/** My own best runs, one line per challenge I have played, in the site's order. */
+export function useMyChallenges(results: ResultRow[]) {
   const t = useTranslations('Records');
   const tc = useTranslations('Common');
-  const [all, setAll] = useState(false);
   // My best runs, from my own results.
   const mine = useMemo(() => {
     const best = (list: number[]) => (list.length ? Math.max(...list) : null);
@@ -232,7 +246,7 @@ function Mine({ results }: { results: ResultRow[] }) {
     };
   }, [results]);
 
-  const myCards = byGameOrder([
+  return byGameOrder([
     { game: 'slitherlink' as GameId, title: t('chSlither'), line: mine.slither.clears ? t('mySlither', { n: mine.slither.clears, time: mine.slither.fastest ? clock(mine.slither.fastest) : '—' }) : null },
     { game: 'binairo' as GameId, title: t('chBinairo'), line: mine.binairo.clears ? t('mySlither', { n: mine.binairo.clears, time: mine.binairo.fastest ? clock(mine.binairo.fastest) : '—' }) : null },
     { game: 'onestroke' as GameId, title: t('chOnestroke'), line: mine.onestroke.clears ? t('mySlither', { n: mine.onestroke.clears, time: mine.onestroke.fastest ? clock(mine.onestroke.fastest) : '—' }) : null },
@@ -268,6 +282,13 @@ function Mine({ results }: { results: ResultRow[] }) {
     { game: 'hidden_word_plus' as GameId, title: t('chHiddenWordPlus'), line: mine.hiddenWordPlusGames ? t('chAvgGames', { n: (mine.hiddenWordPlus / mine.hiddenWordPlusGames + Math.min(mine.hiddenWordPlusGames, 20) * 0.3).toFixed(1), a: (mine.hiddenWordPlus / mine.hiddenWordPlusGames).toFixed(1), g: mine.hiddenWordPlusGames }) : null },
     { game: 'sudoku' as GameId, title: tc('sudoku'), line: mine.sudoku.win + mine.sudoku.loss ? t('solvedLine', { s: mine.sudoku.win, f: mine.sudoku.loss }) : null },
   ], (c) => c.game, () => true).filter((c) => c.line !== null);
+}
+
+function Mine({ results }: { results: ResultRow[] }) {
+  const t = useTranslations('Records');
+  const tc = useTranslations('Common');
+  const [all, setAll] = useState(false);
+  const myCards = useMyChallenges(results);
   const shown = all ? myCards : myCards.slice(0, FIRST_CARDS);
 
   return (
