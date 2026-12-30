@@ -10,7 +10,8 @@ import { ArrowRight, Check, ChevronRight, X } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
 import { getSupabase } from '@/lib/supabase';
 import { isGamePath } from '@/lib/siteBus';
-import { keepPerk, PERK_POINTS, RESULT_EVENT, usePerk, type Perk, type PerkTier } from '@/lib/perks';
+import { keepPerk, PERK_POINTS, perkEventOn, RESULT_EVENT, usePerk, type Perk, type PerkTier } from '@/lib/perks';
+import { useNow } from '@/lib/useNow';
 import { walletChanged } from '@/lib/pieceWallet';
 import { useAuth } from './AuthProvider';
 import { ICONS_CHECK_EVENT } from './IconUnlock';
@@ -121,6 +122,12 @@ export function PerkCard({ stage, perk, onClose }: { stage: Stage; perk: Perk; o
   );
 }
 
+/** On the 1,000-point perk: 「새해 이벤트 · 1/31까지」, then that it is over. */
+function EventTag({ className = '' }: { className?: string }) {
+  const t = useTranslations('Perks'), on = perkEventOn(useNow());
+  return <span data-perk-event className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-[3px] text-[10.5px] font-black leading-none ${on ? 'bg-[linear-gradient(90deg,#ff4f7a,#ff9a3c)] text-white' : 'bg-white/15 text-white/70'} ${className}`}>{t(on ? 'eventTag' : 'eventOver')}</span>;
+}
+
 const Corner = ({ className }: { className: string }) => <svg viewBox="0 0 30 30" width="30" height="30" aria-hidden className={className}><path d="M2 28 V8 Q2 2 8 2 H28 M7 22 V12 Q7 7 12 7 H22" fill="none" stroke="#e8c77a" strokeWidth="1.3" /><path d="M7 3.4 L10.6 7 L7 10.6 L3.4 7 Z" fill="#ffe9b0" /></svg>;
 const Rule = () => <span aria-hidden className="relative mx-auto my-3 flex w-[210px] items-center gap-2"><i className="h-px flex-1 bg-gradient-to-r from-transparent to-[#e8c77a]" /><i className="h-1.5 w-1.5 rotate-45 bg-[#ffe9b0]" /><i className="h-px flex-1 bg-gradient-to-l from-transparent to-[#e8c77a]" /></span>;
 
@@ -137,6 +144,7 @@ function Tier({ tier, score, had, serif = false }: { tier: HpTier; score: number
           {held ? <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#ffe9b0] px-2 py-1 text-[10.5px] font-black text-[#2a1a04]"><Check size={11} strokeWidth={3.4} />{t('held')}</span>
             : score > 0 && <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-black text-white/60">{t('left', { n: points(Math.max(0, tier - score)) })}</span>}</span>
         <span className="mt-0.5 block break-keep text-[13.5px] font-black leading-[1.4] text-white">{t(`gift${tier}`)}</span>
+        {prism && !held && <EventTag className="mt-1" />}
       </span>
     </li>
   );
@@ -163,7 +171,7 @@ export function HallPerksBanner() {
   const t = useTranslations('Perks');
   const en = useLocale() === 'en';
   const { user } = useAuth();
-  const perk = usePerk();
+  const perk = usePerk(), on = perkEventOn(useNow());
   return (
     <section data-perk-banner className="relative mt-6 overflow-hidden rounded-[26px] p-[2.5px]">
       <style href="hall-perks" precedence="low">{CSS}</style>
@@ -171,7 +179,7 @@ export function HallPerksBanner() {
       <div className="relative overflow-hidden rounded-[24px] bg-[radial-gradient(80%_70%_at_50%_0%,#7a4bff55,transparent_70%),radial-gradient(60%_60%_at_100%_100%,#ff4fb044,transparent_70%),linear-gradient(165deg,#2b1a4e,#171029_52%,#0c0818)] px-4 pb-5 pt-6 text-white sm:px-7">
         <Glory tone="prism" />
         <div className="relative text-center">
-          <p className="text-[11px] font-black tracking-[0.2em] text-[#ffe08a]">{t('kicker')}</p>
+          <p className="text-[11px] font-black tracking-[0.2em] text-[#ffe08a]">{t(on ? 'eventKicker' : 'kicker')}</p>
           <h2 className={`hpk-title mt-1.5 break-keep font-black leading-[1.15] tracking-[-0.04em] ${en ? 'text-[25px] sm:text-[34px]' : 'text-[28px] sm:text-[38px]'}`}>{t('bannerTitle')}</h2>
           <p className="mx-auto mt-2 max-w-md break-keep text-[13px] font-bold leading-5 text-white/75">{t('bannerDesc')}</p>
         </div>
@@ -184,6 +192,7 @@ export function HallPerksBanner() {
                 <HpIconStone id={`bn${p}`} name={t(`name${p}`)} size={116} tier={p} />
                 <b className={`mt-3 font-mono text-[25px] font-black leading-none ${prism ? 'text-white' : 'text-[#ffe08a]'}`}>{t('points', { n: p.toLocaleString('en-US') })}</b>
                 <span className="mt-1.5 break-keep text-[17px] font-black leading-snug tracking-[-0.02em]">{t(`gift${p}`)}</span>
+                {prism && <EventTag className="mt-1.5" />}
                 <span className="mt-1 text-[12px] font-bold text-white/65">{t('plusIcon', { name: t(`name${p}`) })}</span>
               </div>
             );
@@ -192,7 +201,7 @@ export function HallPerksBanner() {
         <div className="relative">
           {perk && <Progress perk={perk} />}
           {!user && <p className="mt-4 text-center text-[12px] font-bold text-white/60">{t('signIn')}</p>}
-          <p className="mt-3 break-keep text-center text-[11.5px] font-bold leading-[1.6] text-white/55">{t('forever')}</p>
+          <p className="mt-3 break-keep text-center text-[11.5px] font-bold leading-[1.6] text-white/55">{on && <span className="mb-1 block text-[#ffe9b0]">{t('eventNote')}</span>}{t('forever')}</p>
         </div>
       </div>
     </section>
@@ -201,14 +210,14 @@ export function HallPerksBanner() {
 
 /** Over the AI hall of fame in 기록실: one line of the same light that opens the hall's tab. */
 export function HallPerksStrip({ onOpen }: { onOpen: () => void }) {
-  const t = useTranslations('Perks');
+  const t = useTranslations('Perks'), on = perkEventOn(useNow());
   return (
     <button type="button" data-perk-strip onClick={onOpen} className="relative mt-6 block w-full overflow-hidden rounded-[20px] p-[2px] text-left transition active:scale-[.99]">
       <style href="hall-perks" precedence="low">{CSS}</style>
       <span aria-hidden className="hpk-edge" />
       <span className="relative flex items-center gap-3 overflow-hidden rounded-[18px] bg-[linear-gradient(110deg,#3a2210,#2a1650_55%,#1a1040)] px-3.5 py-3 text-white">
         <span className="flex shrink-0 items-center pt-1"><HpIconStone id="st500" name="" size={42} tier={500} /><span className="-ml-1.5"><HpIconStone id="st1000" name="" size={46} tier={1000} /></span></span>
-        <span className="min-w-0 flex-1"><b className="hpk-title block break-keep text-[16px] font-black leading-tight tracking-[-0.03em] sm:text-[19px]">{t('bannerTitle')}</b><span className="mt-0.5 block break-keep text-[11.5px] font-bold leading-4 text-white/70">{t('strip')}</span></span>
+        <span className="min-w-0 flex-1"><b className="hpk-title block break-keep text-[16px] font-black leading-tight tracking-[-0.03em] sm:text-[19px]">{t('bannerTitle')}</b><span className="mt-0.5 block break-keep text-[11.5px] font-bold leading-4 text-white/70">{t(on ? 'strip' : 'stripOver')}</span></span>
         <ChevronRight size={18} className="shrink-0 text-[#ffe08a]" />
       </span>
     </button>

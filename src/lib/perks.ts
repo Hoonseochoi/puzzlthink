@@ -6,6 +6,10 @@ import { useSyncExternalStore } from 'react';
 import { PERK_KEY } from './playApp';
 
 export const PERK_POINTS = [500, 1000] as const;
+/** 새해 이벤트 (owner 12/31): 1,000 points give the no-ads-for-good perk only until 2027-01-31 24:00 KST (perk_tick in SQL). */
+export const PERK_EVENT_ENDS = Date.parse('2027-02-01T00:00:00+09:00');
+/** `now` is useNow(): 0 = not known yet, taken as open. */
+export const perkEventOn = (now: number) => now < PERK_EVENT_ENDS;
 /** Members from here on are told of the hall once. */
 export const PERK_NOTICE = 100;
 export type PerkTier = 0 | 1 | 2;

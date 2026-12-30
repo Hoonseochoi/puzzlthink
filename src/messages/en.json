@@ -7567,7 +7567,7 @@
     "stDesc_the-duel": "Get A or better on “The Duel” Hard.",
     "rowPerk": "Hall of Fame Honors",
     "howPerk500": "Reach a total score of 500. Ads at the end of a game disappear too.",
-    "howPerk1000": "Reach a total score of 1,000. All ads disappear for good.",
+    "howPerk1000": "New Year event: reach a total score of 1,000 by January 31. Every ad disappears for good.",
     "goHall": "See the hall"
   },
   "Icons": {
@@ -14912,7 +14912,7 @@
     "title100": "The Hall of Fame awaits you",
     "title500": "You have reached Radiance",
     "title1000": "You have become Immortal",
-    "body100": "{name}, your <b>{score} points</b> have been counted. To those who have stood long before the board, PUZZLTHINK offers two honors.",
+    "body100": "{name}, your <b>{score} points</b> have been counted. For the New Year, PUZZLTHINK offers two honors to those who have stood long before the board.",
     "body500": "{name}, <b>{score} points</b> in all. From now on, no ad appears when a game ends. Take the Radiant Stone as its proof.",
     "body1000": "{name}, <b>{score} points</b> in all. From today, every ad on PUZZLTHINK steps aside for good. Take the Immortal Stone as its proof.",
     "points": "{n} pts",
@@ -14926,9 +14926,14 @@
     "bannerDesc": "Earned with your total score: every piece, Puzzle Piece and Black Piece you have won. A Puzzle Piece counts 1.2, a Black Piece 1.5.",
     "signIn": "Sign in to see your score and how far you have to go",
     "forever": "Once earned, an honor stays even if you spend your pieces. Scores are recounted every 10 minutes; points from unfair records don’t count.",
-    "strip": "500 pts: no end-of-game ads · 1,000 pts: no ads, forever",
+    "strip": "New Year event: 1,000 pts by Jan 31, no ads forever",
     "gotWin": "+{n} piece",
     "gotPuzzle": "+{n} Puzzle Piece",
-    "gotToday": "{nth}/{cap} today"
+    "gotToday": "{nth}/{cap} today",
+    "eventKicker": "2027 NEW YEAR EVENT",
+    "eventTag": "New Year event · until Jan 31",
+    "eventOver": "Event over",
+    "eventNote": "No ads forever is a New Year event: reach 1,000 points by midnight on January 31 (KST) and it is yours for good, even after the event ends.",
+    "stripOver": "500 pts: no ads when a game ends"
   }
 }
