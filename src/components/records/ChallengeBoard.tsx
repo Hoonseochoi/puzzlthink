@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { CERT_GAMES } from '@/lib/hardClear';
 import { blockOfSub } from '@/lib/merge2048';
 import { getSupabase } from '@/lib/supabase';
-import { type Board, type Row, FOG, NEMO, lastCubeTop, useChallengeCards } from '../ChallengeRecords';
+import { type Board, type Row, FOG, NEMO, fogBoardSize, lastCubeTop, useChallengeCards } from '../ChallengeRecords';
 import RankBlock from '../merge2048/RankBlock';
 import { byGameOrder } from '../recordOrder';
 import { BoardCard, GamePick, GRID, MoreButton, useBoardPick, useEach } from './cards';
@@ -39,7 +39,7 @@ export default function ChallengeBoard() {
           const pick = (options: { id: Board; label: string }[]) => <Segmented items={options} value={board} onChange={(b) => setLevel((now) => ({ ...now, [c.key]: b }))} label={c.title} />;
           return (
             <BoardCard key={c.key} game={c.game} title={c.title} href={CERT_GAMES[c.game].href} empty={t('emptySpot')}
-              control={c.key === 'nemo' ? pick(NEMO.map((b) => ({ id: b, label: t(`ch_${b}`) }))) : c.key === 'fog_slither' ? pick(FOG.map((b) => { const n = b.split('_')[2] ?? '8'; return { id: b, label: `${n}×${n}` }; })) : undefined}
+              control={c.key === 'nemo' ? pick(NEMO.map((b) => ({ id: b, label: t(`ch_${b}`) }))) : c.key === 'fog_slither' ? pick(FOG.map((b) => ({ id: b, label: fogBoardSize(b) ?? t('ch_fogAll') }))) : undefined}
               rows={top?.rows.map((r) => ({ rank: r.rank, name: r.nickname, prev: r.prev_rank, value: stat(board, r), mark: board === 'merge2048' ? <RankBlock block={blockOfSub(r.sub)} name={r.nickname} size={24} /> : undefined })) ?? null} />
           );
         })}

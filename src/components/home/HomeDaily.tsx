@@ -7,6 +7,7 @@ import { Link } from '@/i18n/routing';
 import { GAMES } from '@/lib/gameCatalog';
 import type { Glance } from '@/lib/regionWar';
 import { FitTile } from '../FitTile';
+import { PieceTodayTag } from '../PieceToday';
 import { PuzzlePiece } from '../PuzzlePiece';
 import { MiniBoard } from '../slitherlink/region/MiniBoard';
 import { pushRecent, tint } from './homeData';
@@ -15,7 +16,7 @@ import { homeClick } from './homeClick';
 import { GameArt, SectionHead, Shelf } from './HomeTiles';
 import type { HomeBoard } from './useHomeBoard';
 
-/** 오늘의 도전: what renews daily (dailyEntries.ts). */
+/** 오늘의 도전: what renews daily (dailyEntries.ts), with today's pieces as a tag beside the title. */
 export default function HomeDaily({ board, region, owners }: { board: HomeBoard | null | undefined; region: string | null | undefined; owners: Glance['owners'] }) {
   const t = useTranslations('Daily');
   const me = board?.me ?? null;
@@ -24,7 +25,7 @@ export default function HomeDaily({ board, region, owners }: { board: HomeBoard 
   const note: ReactNode = me ? (n === entries.length ? <span className="text-[#0b7a4b]">{t('dailyAll')}</span> : t('dailyDone', { n, m: entries.length })) : null;
   return (
     <>
-      <SectionHead title={t('daily')} note={note} />
+      <SectionHead title={t('daily')} note={note} action={<PieceTodayTag />} />
       <Shelf label={t('daily')} gap="gap-2 sm:gap-5 lg:gap-0" className="mt-2 [&>ul]:py-1.5 lg:[&>ul]:justify-between lg:[&>ul]:px-2">
         {entries.map((e) => {
           const color = GAMES.find((g) => g.id === e.game)?.color ?? '#8f7cff';

@@ -302,6 +302,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '안개 슬리더', en: 'Fog Slither' },
     items: [
       {
+        date: '12/31', icon: Trophy,
+        ko: { title: '종합 순위가 생겼어요', desc: '8×8 · 9×9 · 10×10에서 가진 맵을 모두 합친 종합 순위가 먼저 보여요. 크기별 순위는 옆 탭에서 그대로 볼 수 있어요.' },
+        en: { title: 'An overall ranking', desc: 'The first ranking now counts the maps you hold on 8×8, 9×9 and 10×10 together. Each size still has its own on the next tabs.' },
+      },
+      {
         date: '12/30', icon: Sparkles,
         ko: { title: '9×9와 10×10 맵이 생겼어요', desc: '새로운 맵과 맵 뺏기에서 8×8 · 9×9 · 10×10 가운데 크기를 골라요. 순위도 크기별로 따로 매겨서, 9×9와 10×10은 모두 0개에서 시작해요. 지금까지 모은 8×8 맵과 순위는 그대로예요.' },
         en: { title: '9×9 and 10×10 maps', desc: 'Pick 8×8, 9×9 or 10×10 for new maps and for stealing. Each size has its own ranking, so everyone starts from zero on 9×9 and 10×10. Your 8×8 maps and rank stay as they were.' },

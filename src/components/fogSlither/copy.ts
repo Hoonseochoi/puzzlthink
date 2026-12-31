@@ -27,7 +27,7 @@ export const FOG_COPY = {
     history: '기록 내역', historyEmpty: '아직 기록이 없어요.', historyNew: '차지', historyBeat: '뺏기', historyClear: '완주',
     signInTitle: '맵 모으기는 로그인하고 해요', signInLead: '맵을 차지하고 뺏으며 가진 맵 개수로 순위를 겨뤄요. 연습은 로그인 없이 할 수 있어요.', tryPractice: '연습 먼저 해 보기',
     openTitle: '진행 중인 맵이 있어요', openNew: '새로운 맵', openBeat: (n: string) => `${n}님의 맵 뺏기`, openResume: '이어 하기', openDrop: '포기하기', openNote: '시계는 멈추지 않아요. 다른 맵을 시작하면 이 맵은 실패로 끝나요.',
-    ranking: (n: number) => `${n}×${n} 맵 순위`, rankingEmpty: '아직 맵을 가진 사람이 없어요. 첫 번째 주인이 되어 보세요.', maps: (k: number) => `맵 ${k}개`,
+    ranking: (n: number) => (n ? `${n}×${n} 맵 순위` : '종합 순위 · 보유 맵'), rankBoard: (n: number) => (n ? `${n}×${n}` : '종합'), rankPick: '순위 고르기', rankingEmpty: '아직 맵을 가진 사람이 없어요. 첫 번째 주인이 되어 보세요.', maps: (k: number) => `맵 ${k}개`,
     me: (k: number, r: number, t: number) => `내 맵 ${k}개 · ${r}위 / ${t}명`, meNone: '아직 가진 맵이 없어요',
     // play
     newPlaying: '새로운 맵', beatPlaying: (n: string) => `${n}님의 맵`, target: '목표', over: '초과',
@@ -75,7 +75,7 @@ export const FOG_COPY = {
     history: 'Record history', historyEmpty: 'No records yet.', historyNew: 'Claimed', historyBeat: 'Stole', historyClear: 'Solved',
     signInTitle: 'Sign in to collect maps', signInLead: 'Claim and steal maps, ranked by how many you hold. Practice needs no sign-in.', tryPractice: 'Try practice first',
     openTitle: 'You have a map in progress', openNew: 'A new map', openBeat: (n: string) => `Stealing ${n}'s map`, openResume: 'Carry on', openDrop: 'Give up', openNote: 'The clock keeps running. Starting another map ends this one as a loss.',
-    ranking: (n: number) => `${n}×${n} map ranking`, rankingEmpty: 'Nobody holds a map yet. Be the first holder.', maps: (k: number) => `${k} maps`,
+    ranking: (n: number) => (n ? `${n}×${n} map ranking` : 'Overall · maps held'), rankBoard: (n: number) => (n ? `${n}×${n}` : 'Overall'), rankPick: 'Pick a ranking', rankingEmpty: 'Nobody holds a map yet. Be the first holder.', maps: (k: number) => `${k} maps`,
     me: (k: number, r: number, t: number) => `${k} maps · #${r} of ${t}`, meNone: 'You hold no maps yet',
     newPlaying: 'New map', beatPlaying: (n: string) => `${n}'s map`, target: 'Target', over: 'over',
     giveUpMap: 'Give up', giveUpMapSure: 'Tap again to give up (no second try on this map)',

@@ -49,7 +49,7 @@ export default function CompetitionBoard() {
 
   return (
     <section id="piece-race" className="mt-5 scroll-mt-20">
-      {view === 'now' && <PieceToday from="race" className="mb-3" />}
+      {view === 'now' && <PieceToday className="mb-3" />}
       {view === 'past' && past === null ? <PieceHistory tabs={tabs} onOpenWeek={openWeek} />
         : <Board key={past ?? view} tabs={tabs} board={view === 'all' ? 'all' : past ?? current} live={view === 'now'} last={current - 1} onWeek={openWeek} />}
     </section>

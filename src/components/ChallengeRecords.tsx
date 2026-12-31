@@ -15,13 +15,15 @@ import { blockOfSub } from '@/lib/merge2048';
 import { fmtCube } from '@/lib/cube/time';
 import { accOf } from '@/lib/half/share';
 
-export type Board = 'ox_quiz' | 'puzzle_half' | 'ice_delivery' | 'puzzle_cube' | 'puzzle_snug' | 'parking' | 'three_doors' | 'hidden_word' | 'hidden_word_plus' | 'merge2048' | 'magicswap' | 'blockstack' | 'blockglass' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither' | 'lightup' | 'kakuro' | 'masyu' | 'nonogram' | 'slither' | 'gyulhap10' | 'gyulhap5' | 'hexagon' | 'eqsignal' | 'eqtower' | 'mystery_sign' | 'fog_slither' | 'fog_slither_9' | 'fog_slither_10' | 'nemo_easy' | 'nemo_normal' | 'nemo_hard';
+export type Board = 'ox_quiz' | 'puzzle_half' | 'ice_delivery' | 'puzzle_cube' | 'puzzle_snug' | 'parking' | 'three_doors' | 'hidden_word' | 'hidden_word_plus' | 'merge2048' | 'magicswap' | 'blockstack' | 'blockglass' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither' | 'lightup' | 'kakuro' | 'masyu' | 'nonogram' | 'slither' | 'gyulhap10' | 'gyulhap5' | 'hexagon' | 'eqsignal' | 'eqtower' | 'mystery_sign' | 'fog_slither' | 'fog_slither_8' | 'fog_slither_9' | 'fog_slither_10' | 'nemo_easy' | 'nemo_normal' | 'nemo_hard';
 export type Row = { rank: number; nickname: string; avatar_url: string | null; score: number; sub: number | null; prev_rank?: number | null };
 export type Card = { key: string; game: GameId; boards: Board[]; title: string };
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 export const NEMO: Board[] = ['nemo_hard', 'nemo_normal', 'nemo_easy'];
-export const FOG: Board[] = ['fog_slither', 'fog_slither_9', 'fog_slither_10']; // a map ranking per size: 8×8, 9×9, 10×10
+export const FOG: Board[] = ['fog_slither', 'fog_slither_8', 'fog_slither_9', 'fog_slither_10']; // maps held: every size together (the main one), then 8×8, 9×9, 10×10
+/** '8×8' of a size's board; null for the overall one. */
+export const fogBoardSize = (b: Board) => { const n = b.split('_')[2]; return n ? `${n}×${n}` : null; };
 const BOARDS: Board[] = ['magicswap', 'blockstack', 'blockglass', 'slither', 'binairo', 'onestroke', 'colorlink', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'hexslither', 'lightup', 'kakuro', 'masyu', 'nonogram', 'gyulhap10', 'gyulhap5', 'hexagon', 'eqsignal', 'eqtower', 'mystery_sign', 'three_doors', ...FOG, 'ice_delivery', 'ox_quiz', 'puzzle_half', 'puzzle_cube', 'puzzle_snug', 'parking', 'merge2048', 'hidden_word', 'hidden_word_plus', ...NEMO];
 const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`;
 
@@ -141,8 +143,8 @@ function Tops() {
                 </div>
               )}
               {card.key === 'fog_slither' && (
-                <div className="mt-2 grid grid-cols-3 gap-1">
-                  {FOG.map((b) => { const n = b.split('_')[2] ?? '8'; return <button key={b} type="button" onClick={() => setFogSize(b)} className={`rounded-lg py-1 text-[10px] font-black ${fogSize === b ? 'bg-[#17201e] text-white' : 'bg-white/70 text-black/50'}`}>{n}×{n}</button>; })}
+                <div className="mt-2 grid grid-cols-4 gap-1">
+                  {FOG.map((b) => <button key={b} type="button" onClick={() => setFogSize(b)} className={`rounded-lg py-1 text-[10px] font-black ${fogSize === b ? 'bg-[#17201e] text-white' : 'bg-white/70 text-black/50'}`}>{fogBoardSize(b) ?? t('ch_fogAll')}</button>)}
                 </div>
               )}
               <ol className="mt-3 space-y-2">

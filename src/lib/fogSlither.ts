@@ -14,6 +14,9 @@ export type FogSize = (typeof FOG_SIZES)[number];
 /** Map sizes (all 'normal'): each has its own new maps, steal list and ranking (20280101007800_fog_map_sizes.sql). */
 export const FOG_MAP_SIZES = [8, 9, 10] as const;
 export type FogMapSize = (typeof FOG_MAP_SIZES)[number];
+/** Which ranking: 0 is the overall one (maps held on every size together), the game's main one (20280101014000_fog_total_ranking.sql). */
+export type FogRankBoard = 0 | FogMapSize;
+export const FOG_RANK_BOARDS: readonly FogRankBoard[] = [0, ...FOG_MAP_SIZES];
 export const fogMapSize = (n: unknown): FogMapSize => FOG_MAP_SIZES.find((s) => s === Number(n)) ?? 8;
 /** Score penalties: per mistake and per 새벽바람. */
 export const FOG_MISTAKE_MS = 30_000;
@@ -35,7 +38,8 @@ export type FogView = {
 export type FogResult = [number, 1 | 0 | -1, 0 | 1];
 export type FogReveal = [number, string];
 export type FogMoveReply = { results: FogResult[]; reveal: FogReveal[]; view: FogView };
-export type FogRankRow = { rank: number; nickname: string; maps: number; best_ms: number; is_me: boolean; map: string | null; map_ms: number | null; tried: boolean; prev_rank: number | null };
+/** `map`: the holder's map to go for (a size's ranking). `n8`–`n10`: how many of each size (the overall one). */
+export type FogRankRow = { rank: number; nickname: string; maps: number; best_ms: number; is_me: boolean; prev_rank: number | null; map?: string | null; map_ms?: number | null; tried?: boolean; n8?: number; n9?: number; n10?: number };
 export type FogMapRow = { id: string; holder: string; holder_ms: number; first_name: string; attempts: number; takeovers: number; published_at: string; tried: boolean; mine: boolean; /** Board size (the my-maps list leaves it out). */ n?: number };
 export type FogHistoryRow = { nth: number; kind: 'new' | 'beat'; nickname: string; ms: number; at: string; is_me: boolean; took: boolean };
 export type FogMe = { rank: number; maps: number; total: number };
@@ -101,8 +105,8 @@ export async function fogAway(run: string, back: boolean) {
   if (!back) keepaliveRpc('fog_away', { p_run: run, p_back: false });
   return done(await rpc<{ left: boolean; view: FogView }>('fog_away', { p_run: run, p_back: back }));
 }
-export async function fogRanking(n: FogMapSize, limit = 10) { const res = await rpc<FogRankRow[]>('fog_ranking', { p_limit: limit, p_n: n }); return res.data ?? null; }
-export async function fogMe(n: FogMapSize) { const res = await rpc<FogMe[]>('fog_me', { p_n: n }); return res.data?.[0] ?? null; }
+export async function fogRanking(n: FogRankBoard, limit = 10) { const res = await (n ? rpc<FogRankRow[]>('fog_ranking', { p_limit: limit, p_n: n }) : rpc<FogRankRow[]>('fog_ranking_total', { p_limit: limit })); return res.data ?? null; }
+export async function fogMe(n: FogRankBoard) { const res = await rpc<FogMe[]>('fog_me', { p_n: n }); return res.data?.[0] ?? null; }
 /** 맵 뺏기, one size: the longest records first, 30 at most; signed in, only maps I can still challenge. With `map`, that one map (mine or tried too) whatever its size. */
 export async function fogMaps(n: FogMapSize, limit = STEAL_LIST_SIZE, map?: string) { const res = await rpc<FogMapRow[]>('fog_maps_list', { p_limit: limit, p_map: map ?? null, p_n: n }); return res.data ?? null; }
 export async function fogMapHistory(map: string) { const res = await rpc<FogHistoryRow[]>('fog_map_history', { p_map: map }); return res.data ?? null; }

@@ -1920,6 +1920,7 @@
     "chScore": "{n} pts",
     "chSolved": "{n} solved",
     "chRooms": "{n} rooms",
+    "ch_fogAll": "Overall",
     "ch_nemo_hard": "Hard",
     "ch_nemo_normal": "Normal",
     "ch_nemo_easy": "Easy",

@@ -17,7 +17,7 @@ import { TowerActions, TowerBackLink, TowerTitle } from '@/components/puzzleTowe
 import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 import { edgeAt } from '@/lib/slitherlink';
 import {
-  FOG_HINT_MS, FOG_MAP_SIZES, FOG_MISTAKE_MS, FOG_SIZES, type FogHistoryRow, type FogMapRow, type FogMapSize, type FogMe, type FogRankRow, type FogSize, type FogView,
+  FOG_HINT_MS, FOG_MAP_SIZES, FOG_MISTAKE_MS, FOG_RANK_BOARDS, FOG_SIZES, type FogHistoryRow, type FogMapRow, type FogMapSize, type FogMe, type FogRankBoard, type FogRankRow, type FogSize, type FogView,
   countFogPlay, fmtClock, fogCurrent, fogGeometry, fogGiveUp, fogHint, fogMapBeat, fogMapHistory, fogMapNew, fogMapSize, fogMaps, fogMe, fogMove,
   fogPracticeStart, fogRanking, fogView, forgetPracticeRun, parseKnown, parseShown, savedPracticeRun, shareText,
 } from '@/lib/fogSlither';
@@ -75,7 +75,7 @@ export default function FogSlitherGame() {
   const night = look === 'night';
   const [phase, setPhase] = useState<Phase>('loading');
   const [mode, setModeState] = useState<Mode>(modeOf(params.get('mode')));
-  // the map size on show: new maps, the steal list, my maps and the ranking are all of this size (?size=)
+  // the map size on show: new maps, the steal list and my maps are all of this size (?size=)
   const [size, setSizeState] = useState<FogMapSize>(fogMapSize(params.get('size')));
   const sizeRef = useRef(size);
   const [focusMap, setFocusMap] = useState<string | null>(params.get('map'));
@@ -96,6 +96,8 @@ export default function FogSlitherGame() {
   const [toast, setToast] = useState<string | null>(null);
   const [offset, setOffset] = useState(0);
   const [now, setNow] = useState(0); // the clock's 'now', read in the tick (never Date.now() during render)
+  // the ranking on show: 0 the overall one (the main one, owner 12/31), or one size's. Its own choice, whatever size is picked above
+  const [board, setBoard] = useState<FogRankBoard>(0);
   const [ranking, setRanking] = useState<FogRankRow[] | null>(null);
   const [me, setMe] = useState<FogMe | null>(null);
   const [maps, setMaps] = useState<FogMapRow[] | null>(null);
@@ -137,7 +139,7 @@ export default function FogSlitherGame() {
   const showSize = useCallback((n: FogMapSize) => {
     if (sizeRef.current === n) return;
     sizeRef.current = n;
-    setSizeState(n); setRanking(null); setMaps(null); setMe(null); // the old size's lists go at once
+    setSizeState(n); setMaps(null); // the old size's list goes at once
     try {
       const url = new URL(window.location.href);
       if (n === 8) url.searchParams.delete('size'); else url.searchParams.set('size', String(n));
@@ -167,22 +169,30 @@ export default function FogSlitherGame() {
     setConfirmGiveUp(false);
     queue.current = [];
     try { setPencil(new Map(JSON.parse(localStorage.getItem(pencilKey(v.id)) ?? '[]'))); } catch { setPencil(new Map()); }
-    if (v.mode === 'map') showSize(fogMapSize(v.n)); // the ranking beside the board is the run's size
+    if (v.mode === 'map') showSize(fogMapSize(v.n));
     setPhase('play');
   }, [showSize]);
 
-  // ranking, my place, the maps (refreshed on entering the lobby and after a map run)
+  // the ranking and my place on it (asked again on entering the lobby and after a map run)
   useEffect(() => {
     if (mode === 'practice' || inTower) return;
     let live = true;
-    void fogRanking(size, 10).then((r) => { if (live) setRanking(r ?? []); });
+    void fogRanking(board, 10).then((r) => { if (live) setRanking(r ?? []); });
+    if (user) void fogMe(board).then((r) => { if (live) setMe(r); });
+    return () => { live = false; };
+  }, [mode, board, user?.id, listTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  const showBoard = (n: FogRankBoard) => { if (n !== board) { setBoard(n); setRanking(null); setMe(null); } };
+
+  // the maps (the same times)
+  useEffect(() => {
+    if (mode === 'practice' || inTower) return;
+    let live = true;
     void fogMaps(size).then((r) => { if (live) setMaps((cur) => r ?? cur ?? []); });
     if (linkId && mode === 'beat') void fogMaps(size, 1, linkId).then((r) => {
       if (!live) return;
       setLinked(r?.[0] ?? null);
       if (r?.[0] && !linkOpened.current) { linkOpened.current = true; showSize(fogMapSize(r[0].n)); } // the link opens the list of its map's size
     });
-    if (user) void fogMe(size).then((r) => { if (live) setMe(r); });
     return () => { live = false; };
   }, [mode, size, user?.id, listTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -481,8 +491,14 @@ export default function FogSlitherGame() {
   const rankingPanel = mode !== 'practice' && !inTower && (
     <section className={`rounded-[18px] border p-4 backdrop-blur ${panel}`}>
       <div className="flex items-center justify-between">
-        <h3 className={`flex items-center gap-1.5 text-[13px] font-black ${ink}`}><Trophy size={15} className="text-[#ffb547]" />{c.ranking(size)}</h3>
+        <h3 className={`flex items-center gap-1.5 text-[13px] font-black ${ink}`}><Trophy size={15} className="text-[#ffb547]" />{c.ranking(board)}</h3>
         {user && <span className={`text-[11px] font-bold ${muted}`}>{me ? c.me(me.maps, me.rank, me.total) : c.meNone}</span>}
+      </div>
+      <div role="tablist" aria-label={c.rankPick} className={`mt-3 grid grid-cols-4 gap-1 rounded-full p-1 ${night ? 'bg-black/25' : 'bg-[#1d2a3a]/[.07]'}`} data-fog-boards>
+        {FOG_RANK_BOARDS.map((n) => (
+          <button key={n} type="button" role="tab" aria-selected={board === n} onClick={() => showBoard(n)}
+            className={`min-h-9 rounded-full text-[12.5px] font-black tracking-[-0.02em] transition ${board === n ? 'bg-[#ffb547] text-[#1a1206]' : `${muted} hover:opacity-100`}`}>{c.rankBoard(n)}</button>
+        ))}
       </div>
       {ranking === null ? <p className={`mt-3 text-xs ${muted}`}><Loader2 size={13} className="mr-1 inline animate-spin" /></p>
         : !ranking.length ? <p className={`mt-3 break-keep text-xs leading-5 ${muted}`}>{c.rankingEmpty}</p>
@@ -491,7 +507,10 @@ export default function FogSlitherGame() {
             <li key={`${r.rank}-${r.nickname}`} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-[12.5px] ${r.is_me ? 'bg-[#ffb547]/15 ring-1 ring-[#ffb547]/40' : ''}`}>
               <span className={`w-6 text-right font-mono text-[11px] font-black ${r.rank <= 3 ? amber : muted}`}>{r.rank}</span>
               {r.rank === 1 && <Crown size={13} className="shrink-0 text-[#ffb547]" />}
-              <span className={`min-w-0 flex-1 truncate font-bold ${ink}`}>{r.nickname}</span>
+              <span className="min-w-0 flex-1">
+                <span className={`block truncate font-bold ${ink}`}>{r.nickname}</span>
+                {!!(r.n9 || r.n10) && <span className={`block truncate font-mono text-[10.5px] font-bold ${muted}`}>{FOG_MAP_SIZES.map((n) => [n, r[`n${n}`] ?? 0]).filter(([, k]) => k).map(([n, k]) => `${n}×${n} ${k}`).join(' · ')}</span>}
+              </span>
               <span className={`font-mono text-[12px] font-black ${ink}`}>{c.maps(r.maps)}</span>
               {!r.is_me && r.map && (
                 <button type="button" disabled={r.tried || !user || starting} onClick={() => startMap(r.map!)}

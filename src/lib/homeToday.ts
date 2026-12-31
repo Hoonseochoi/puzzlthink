@@ -64,7 +64,7 @@ const UPDATED: readonly HomeUpdate[] = [
   { id: 'janggi', day: '2026-12-31', mark: true, ko: '매우 어려움 AI가 훨씬 단단해졌어요', en: 'A much sturdier Very Hard AI' },
   { id: 'threeStoryOmok', day: '2026-12-31', mark: true, ko: '더 세진 매우 어려움으로 헬모드에 합류', en: 'A stronger Very Hard, now in Hell Mode' },
   { id: 'flipOmok', day: '2026-12-31', mark: true, ko: '여러 수 앞을 읽는 새 어려움 AI', en: 'A new Hard AI that reads ahead' },
-  { id: 'fogSlither', day: '2026-12-30', mark: true, ko: '9×9와 10×10 맵이 열렸어요. 순위도 크기별로', en: '9×9 and 10×10 maps, each with its own ranking' },
+  { id: 'fogSlither', day: '2026-12-30', mark: true, ko: '9×9와 10×10 맵이 열렸어요. 종합 순위까지', en: '9×9 and 10×10 maps, plus an overall ranking' },
   { id: 'wallgo', day: '2026-12-30', mark: true, ko: '차지한 땅이 솟아올라요. 「1위\u00a0스타일」 AI도 등장', en: 'Your land rises, and a “No.\u00a01’s\u00a0style” AI joins' },
   { id: 'wallgo2', day: '2026-12-30', mark: true, ko: '새 디자인에서 「1위\u00a0스타일」 AI와 붙어 보세요', en: 'A new look and a “No.\u00a01’s\u00a0style” AI to beat' },
   { id: 'heavy13', day: '2026-12-25', ko: '큐브가 쿵 내려앉고, 넘치면 무너져요', en: 'Cubes drop, settle and tumble over' },
