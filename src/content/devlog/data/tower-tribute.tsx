@@ -1,4 +1,4 @@
-// Shared parts of the floor-100 tribute columns from the third climber on (s0-0n-tower-100, daramjwi17-tower-100): the
+// Shared parts of the floor-100 tribute columns from the third climber on (s0-0n-, daramjwi17- and hkr-clone-tower-100): the
 // record cards, the day / wall / last-floors tables and the comparison of everyone who has cleared floor 100.
 // Numbers are the players' own tower attempts; the first two climbers' are those published in their columns.
 import type { GuideBlock } from '@/content/guides/types';
@@ -57,28 +57,30 @@ export const finalTable = (loc: Loc, rows: Final[]): GuideBlock => {
   return { type: 'table', fit: true, head: ko ? ['층', '게임', '도전 · 넘은 판'] : ['Floor', 'Game', 'Tries · the clear'], rows: rows.map(([f, n, tk, te]) => [ko ? `${f}층` : `${f}`, LAST_FLOORS[f][ko ? 0 : 1], ko ? `${n}번 · ${tk}` : `${n} · ${te}`]) };
 };
 
-/** Everyone on floor 100 as of 2026-12-29, in the order they got there. All four side by side on a phone too. */
-function Climbers({ loc, me }: { loc: Loc; me: number }) {
+/** The first `count` climbers of floor 100, in the order they got there. All side by side on a phone too. */
+function Climbers({ loc, me, count }: { loc: Loc; me: number; count: number }) {
   const ko = loc === 'ko';
   const n = (x: number) => (ko ? `${x}번` : `${x}`);
-  const names = ['킬러', '무나', 's0_0n', '다람쥐17'];
-  const rows: [string, string[]][] = [
-    [ko ? '전체 도전' : 'All attempts', [n(454), n(613), n(450), n(700)]],
-    [ko ? '1층에서 100층까지' : 'Floor 1 to 100', ko ? ['3일 8시간', '7일 18시간', '9일 5시간', '10일 21시간'] : ['3 d 8 h', '7 d 18 h', '9 d 5 h', '10 d 21 h']],
-    [ko ? '한 번에 넘은 층' : 'First-try floors', ko ? ['54개', '40개', '34개', '37개'] : ['54', '40', '34', '37']],
-    [ko ? '논리 퍼즐 47개 층' : 'Logic puzzles, 47 floors', [n(56), n(275), n(138), n(158)]],
-    [ko ? '안개 슬리더 7개 층' : 'Fog Slither, 7 floors', [n(25), n(116), n(23), n(98)]],
-    [ko ? 'AI 대전·점수 40개 층' : 'AI matches and scores, 40 floors', [n(180), n(213), n(270), n(398)]],
-    [ko ? '히든 워드 6개 층' : 'Hidden Word, 6 floors', [n(193), n(9), n(19), n(46)]],
-    [ko ? '100층을 푼 시간' : 'Floor 100 solved in', ko ? ['14분 23초', '18분 52초', '24분 16초', '14분 10초'] : ['14:23', '18:52', '24:16', '14:10']],
+  const names = ['킬러', '무나', 's0_0n', '다람쥐17', '현경렬클론'].slice(0, count);
+  const all: [string, string[]][] = [
+    [ko ? '전체 도전' : 'All attempts', [n(454), n(613), n(450), n(700), n(535)]],
+    [ko ? '1층에서 100층까지' : 'Floor 1 to 100', ko ? ['3일 8시간', '7일 18시간', '9일 5시간', '10일 21시간', '12일 4시간'] : ['3 d 8 h', '7 d 18 h', '9 d 5 h', '10 d 21 h', '12 d 4 h']],
+    [ko ? '한 번에 넘은 층' : 'First-try floors', ko ? ['54개', '40개', '34개', '37개', '34개'] : ['54', '40', '34', '37', '34']],
+    [ko ? '논리 퍼즐 47개 층' : 'Logic puzzles, 47 floors', [n(56), n(275), n(138), n(158), n(236)]],
+    [ko ? '안개 슬리더 7개 층' : 'Fog Slither, 7 floors', [n(25), n(116), n(23), n(98), n(73)]],
+    [ko ? 'AI 대전·점수 40개 층' : 'AI matches and scores, 40 floors', [n(180), n(213), n(270), n(398), n(204)]],
+    [ko ? '히든 워드 6개 층' : 'Hidden Word, 6 floors', [n(193), n(9), n(19), n(46), n(22)]],
+    [ko ? '100층을 푼 시간' : 'Floor 100 solved in', ko ? ['14분 23초', '18분 52초', '24분 16초', '14분 10초', '14분 34초'] : ['14:23', '18:52', '24:16', '14:10', '14:34']],
   ];
+  const rows = all.map(([label, cells]) => [label, cells.slice(0, count)] as const);
+  const many = count > 4;
   return (
     <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035]">
       <table className="w-full table-fixed border-collapse text-center text-[12px] tabular-nums sm:text-sm">
         <thead>
           <tr className="border-b border-white/10 align-bottom text-(--accent)">
-            <th className="w-[27%]" />
-            {names.map((name, i) => <th key={name} scope="col" className={`break-keep px-0.5 py-3 font-black ${i === me ? 'bg-white/[0.07]' : ''}`}><span className="block text-[10.5px] font-bold text-white/45">{ko ? `${i + 1}번째` : `#${i + 1}`}</span>{name}</th>)}
+            <th className={many ? 'w-[23%] sm:w-[27%]' : 'w-[27%]'} />
+            {names.map((name, i) => <th key={name} scope="col" className={`break-keep px-0.5 py-3 font-black ${many ? 'text-[10.5px] tracking-[-0.06em] sm:text-sm sm:tracking-normal' : ''} ${i === me ? 'bg-white/[0.07]' : ''}`}><span className="block text-[10.5px] font-bold text-white/45">{ko ? `${i + 1}번째` : `#${i + 1}`}</span>{name}</th>)}
           </tr>
         </thead>
         <tbody>
@@ -94,8 +96,8 @@ function Climbers({ loc, me }: { loc: Loc; me: number }) {
   );
 }
 
-/** `me`: the column's own climber, counted from 0. */
-export const climbersTable = (loc: Loc, me: number): GuideBlock => ({
-  type: 'figure', wide: true, node: <Climbers loc={loc} me={me} />,
-  caption: loc === 'ko' ? '2026년 12월 29일 기준이에요. 94층은 12월 25일에 조건이 바뀌어서, 킬러님은 바뀌기 전의 층을 넘었어요.' : 'As of 29 December 2026. Floor 94 changed on 25 December; 킬러 cleared it as it was before.',
+/** `me`: the column's own climber, counted from 0. `count`: how many had cleared floor 100 when the column was written. */
+export const climbersTable = (loc: Loc, me: number, count = 4): GuideBlock => ({
+  type: 'figure', wide: true, node: <Climbers loc={loc} me={me} count={count} />,
+  caption: loc === 'ko' ? `2026년 12월 ${count > 4 ? 31 : 29}일 기준이에요. 94층은 12월 25일에 조건이 바뀌어서, 킬러님은 바뀌기 전의 층을 넘었어요.` : `As of ${count > 4 ? 31 : 29} December 2026. Floor 94 changed on 25 December; 킬러 cleared it as it was before.`,
 });

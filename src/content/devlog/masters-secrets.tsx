@@ -12,6 +12,7 @@ import { type Loc, baseSources } from './masters-kit';
 
 /** One line per column: the KEY to remember. */
 const KEY: Record<string, { ko: string; en: string; rank: { ko: string; en: string } }> = {
+  'hkr-clone-tower-100': { ko: "535번 도전, 열사흘 개근. 92층 켄켄은 58번 만에 가장 빠른 11분 34초.", en: "535 attempts, thirteen days without one off: 58 at the floor 92 KenKen, then the fastest solve of it.", rank: { ko: '헌정 · 퍼즐의 탑 100층 다섯 번째 정복', en: 'Tribute · fifth to clear floor 100' } },
   'daramjwi17-tower-100': { ko: "700번 도전, 열하루 개근. 94층에서 111번, 100층은 가장 빠른 14분 10초.", en: "700 attempts, eleven days without one off: 111 at floor 94, and the fastest floor 100.", rank: { ko: '헌정 · 퍼즐의 탑 100층 네 번째 정복', en: 'Tribute · fourth to clear floor 100' } },
   's0-0n-tower-100': { ko: "450번, 가장 적은 도전으로 세 번째 100층. 마지막 층은 단 한 번에.", en: "The third floor 100, in the fewest attempts: 450. The last floor on the first try.", rank: { ko: '헌정 · 퍼즐의 탑 100층 세 번째 정복', en: 'Tribute · third to clear floor 100' } },
   'muna-tower-100': { ko: "613번 도전, 7일 18시간 23분. 막힌 층에서 돌아서지 않은 두 번째 100층.", en: "613 attempts in 7 days 18 hours: the second climb to floor 100, and no wall walked away from.", rank: { ko: '헌정 · 퍼즐의 탑 100층 두 번째 정복', en: 'Tribute · second to clear floor 100' } },
@@ -78,7 +79,7 @@ const INDEX: { game: { ko: string; en: string }; href: string; slugs: string[] }
   { game: { ko: '누리카베 · 러시아장기', en: 'Nurikabe · Russian Janggi' }, href: '/nurikabe', slugs: ['ranker-hamster29'] },
   { game: { ko: '벽바둑 II', en: 'Wall Go II' }, href: '/wallgo-2', slugs: ['ranker-baksudal', 'ranker-killer'] },
   { game: { ko: '벽바둑 · 십이장기 · 블라인드 오목', en: 'Wall Go · 12 Janggi · Blind Gomoku' }, href: '/wallgo', slugs: ['ranker-killer'] },
-  { game: { ko: '퍼즐의 탑', en: 'Puzzle Tower' }, href: '/puzzle-tower', slugs: ['killer-tower-100', 'muna-tower-100', 's0-0n-tower-100', 'daramjwi17-tower-100', 'ranker-killer'] },
+  { game: { ko: '퍼즐의 탑', en: 'Puzzle Tower' }, href: '/puzzle-tower', slugs: ['killer-tower-100', 'muna-tower-100', 's0-0n-tower-100', 'daramjwi17-tower-100', 'hkr-clone-tower-100', 'ranker-killer'] },
 ];
 
 function Index({ loc }: { loc: Loc }) {

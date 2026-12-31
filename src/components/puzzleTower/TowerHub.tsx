@@ -32,6 +32,7 @@ const COPY = {
       { href: '/devlog/muna-tower-100#key-speech', kicker: '두 번째 정복', name: '무나님', title: '무나님의 소감 및 등반 기록', sub: '613번 도전' },
       { href: '/devlog/s0-0n-tower-100', kicker: '세 번째 정복', name: 's0_0n님', title: 's0_0n님의 등반 기록', sub: '450번 도전' },
       { href: '/devlog/daramjwi17-tower-100', kicker: '네 번째 정복', name: '행복한 다람쥐17님', title: '행복한 다람쥐17님의 등반 기록', sub: '700번 도전' },
+      { href: '/devlog/hkr-clone-tower-100', kicker: '다섯 번째 정복', name: '현경렬클론님', title: '현경렬클론님의 등반 기록', sub: '535번 도전' },
     ],
     summitF: '100층 · ',
     kicker: 'PUZZLTHINK ORIGINAL', title: '퍼즐의 탑', lead: '100층, 31가지 게임. 한 층에 한 판, 힌트 없이 실력만으로.',
@@ -56,6 +57,7 @@ const COPY = {
       { href: '/devlog/muna-tower-100#key-speech', kicker: 'SECOND', name: '무나', title: "무나's words and climb", sub: '613 tries' },
       { href: '/devlog/s0-0n-tower-100', kicker: 'THIRD', name: 's0_0n', title: "s0_0n's climb", sub: '450 tries' },
       { href: '/devlog/daramjwi17-tower-100', kicker: 'FOURTH', name: '행복한 다람쥐17', title: "행복한 다람쥐17's climb", sub: '700 tries' },
+      { href: '/devlog/hkr-clone-tower-100', kicker: 'FIFTH', name: '현경렬클론', title: "현경렬클론's climb", sub: '535 tries' },
     ],
     summitF: 'FLOOR 100 · ',
     kicker: 'PUZZLTHINK ORIGINAL', title: 'Puzzle Tower', lead: '100 floors, 31 games. One game per floor, no hints, skill only.',
@@ -161,11 +163,11 @@ export default function TowerHub() {
         </div>
 
         {/* the players who cleared floor 100, in order: the column about each climb (devlog <slug>-tower-100). Two to a row
-            on phones too, with the short name, so that four of them do not push the way in down the page */}
+            on phones too, with the short name, so that they do not push the way in down the page; an odd last one takes the whole row */}
         <div className="mt-6 grid grid-cols-2 gap-2" data-testid="tower-climber-banners">
           {c.summits.map((b, i) => (
             <Link key={b.href} href={b.href}
-              className="group relative flex min-w-0 items-center gap-2.5 overflow-hidden rounded-2xl bg-[linear-gradient(100deg,rgba(245,196,81,.2),rgba(143,124,255,.14)_55%,rgba(255,255,255,.04))] px-2.5 py-2 ring-1 ring-[#f5c451]/40 transition hover:ring-[#f5c451]/70">
+              className="group relative flex min-w-0 items-center last:odd:col-span-2 gap-2.5 overflow-hidden rounded-2xl bg-[linear-gradient(100deg,rgba(245,196,81,.2),rgba(143,124,255,.14)_55%,rgba(255,255,255,.04))] px-2.5 py-2 ring-1 ring-[#f5c451]/40 transition hover:ring-[#f5c451]/70">
               <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(180deg,#fff1c2,#f5b83d)] text-[#2a1903]">
                 <Crown size={15} />
                 <span aria-hidden className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#1a1f58] font-mono text-[9px] font-black text-[#ffe9a8] ring-1 ring-[#f5c451]/70">{i + 1}</span>
