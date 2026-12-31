@@ -1692,6 +1692,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '모노레일', en: 'Monorail' },
     items: [
       {
+        date: '12/31', icon: Swords,
+        ko: { title: '어려움 AI가 더 세졌어요', desc: '어려움 AI가 더 멀리 읽고, 이기는 수순을 잘 놓치지 않아요. 생각하는 시간도 짧아졌어요. 보통은 그대로예요.' },
+        en: { title: 'The Hard AI is stronger', desc: 'Hard reads further ahead and rarely misses a win. It also answers faster. Normal is unchanged.' },
+      },
+      {
         date: '12/26', icon: History,
         ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
         en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
@@ -1711,6 +1716,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   nine_mens_morris: {
     name: { ko: '나인 멘스 모리스', en: "Nine Men's Morris" },
     items: [
+      {
+        date: '12/31', icon: Swords,
+        ko: { title: '어려움 AI가 더 세지고 빨라졌어요', desc: '어려움 AI가 말을 잡는 수순을 더 깊이 읽어요. 두기 전에 화면이 멈칫하던 것도 사라졌어요. 쉬움과 보통은 그대로예요.' },
+        en: { title: 'The Hard AI is stronger and faster', desc: 'Hard follows captures more deeply, and the short freeze before its moves is gone. Easy and Normal are unchanged.' },
+      },
       {
         date: '12/26', icon: History,
         ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
@@ -1878,6 +1888,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/31', icon: Swords,
+        ko: { title: '3인전 어려움 AI가 더 세졌어요', desc: '3인전 어려움 AI가 몇 차례 앞까지 읽어요. 두 AI는 편을 먹지 않고 각자 자기 승리를 노려요. 1:1과 다른 난이도는 그대로예요.' },
+        en: { title: 'The three-player Hard AI is stronger', desc: 'In three-player games Hard now reads a few turns ahead. The two AIs never team up: each plays for its own win. 1:1 and the other levels are unchanged.' },
+      },
+      {
+        date: '12/31', icon: Swords,
         ko: { title: '매우 어려움 AI가 훨씬 강해졌어요', desc: '1:1 매우 어려움 AI를 새로 만들었어요. 한 수에 길게는 2초쯤 생각하며 더 깊이 읽고, 중반부터 끝내기까지 더 정확하게 둬요. 다른 난이도와 「1위 스타일」은 그대로예요.' },
         en: { title: 'The Very Hard AI is much stronger', desc: 'We rebuilt the 1:1 Very Hard AI. It thinks for up to about 2 seconds a turn, reads deeper and plays more precisely, from the middle game to the last wall. The other levels and the “No. 1’s style” AI are unchanged.' },
       },
@@ -1936,6 +1951,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   wallgo2: {
     name: { ko: '벽바둑 II', en: 'Wall Go II' },
     items: [
+      {
+        date: '12/31', icon: Swords,
+        ko: { title: '3인전 어려움 AI가 더 세졌어요', desc: '3인전 어려움 AI가 몇 차례 앞까지 읽어요. 두 AI는 편을 먹지 않고 각자 자기 승리를 노려요. 1:1과 다른 난이도는 그대로예요.' },
+        en: { title: 'The three-player Hard AI is stronger', desc: 'In three-player games Hard now reads a few turns ahead. The two AIs never team up: each plays for its own win. 1:1 and the other levels are unchanged.' },
+      },
       {
         date: '12/31', icon: Swords,
         ko: { title: '매우 어려움 AI가 훨씬 강해졌어요', desc: '1:1 매우 어려움 AI를 새로 만들었어요. 한 수에 길게는 2초쯤 생각하며 더 깊이 읽고, 중반부터 끝내기까지 더 정확하게 둬요. 다른 난이도와 「1위 스타일」은 그대로예요.' },

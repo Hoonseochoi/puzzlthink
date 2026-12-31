@@ -109,7 +109,6 @@ export default function MonorailGame() {
   const heading = result ?? (challenge ? (myTurn ? t('challengeHeading') : t('aiProving', { name: AI_NAME }))
     : thinking ? t('aiThinking') : myTurn ? (draft.tiles.length ? t('pickMore', { n: 3 - draft.tiles.length }) : t('yourTurn')) : t('aiTurn'));
   const last = game.last ? moveText(game.last) : t('firstMove');
-  const confidence = level === 'hard' ? 80 : 50;
 
   return (
     <div className={SHELL} style={{ ...accentVars(MONORAIL_ACCENT, MONORAIL_INK), backgroundImage: fog('116, 44, 52') }}>
@@ -160,7 +159,7 @@ export default function MonorailGame() {
 
         <aside className="flex flex-col gap-4">
           <section data-focus-hide={!over && game.moveNo > 0 ? '' : undefined} className={PANEL}>
-            <div className="flex items-center justify-between"><h2 className={PANEL_TITLE}>{t('difficulty')}</h2><span className="text-[10px] font-bold text-white/35">{t('targetWin', { n: confidence })}</span></div>
+            <div className="flex items-center justify-between"><h2 className={PANEL_TITLE}>{t('difficulty')}</h2>{level === 'normal' && <span className="text-[10px] font-bold text-white/35">{t('targetWin', { n: 50 })}</span>}</div>
             <div className="mt-3 grid grid-cols-2 gap-2">{LEVELS.map((item) => <button key={item} type="button" onClick={() => restart(item)} className={`py-2.5 ${seg(level === item)}`}>{t(`level.${item}`)}</button>)}</div>
             <p className="mt-2 break-keep text-[10px] leading-4 text-white/35">{t(`levelDesc.${level}`)}</p>
           </section>

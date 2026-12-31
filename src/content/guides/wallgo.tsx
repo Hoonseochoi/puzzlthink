@@ -329,7 +329,7 @@ const guide: GameGuide = {
           { type: 'cards', items: [
             { tag: '쉬움', title: '넓게 벌리면 이겨요', body: '괜찮은 수의 절반 가운데 아무거나 골라서, 이기는 수가 있어도 지나칠 때가 있어요. 말을 벌려 놓고 갇히지만 않으면 돼요.' },
             { tag: '보통', title: '한 번의 실수를 기다리기', body: '바로 끝낼 수 있는 수는 놓치지 않지만, 그 밖에는 가장 좋아 보이는 세 수 중 하나를 무작위로 둬요. 무리하지 말고 두다가 틈이 보일 때 판을 크게 가르세요.' },
-            { tag: '어려움', title: '두 차례 뒤를 노리기', body: '내 다음 수까지는 읽지만 그 뒤는 못 봐요. 벽 두 장이 있어야 닫히는 방을 미리 준비하면 늦게 알아채요. 열린 문은 바로 닫으러 오니 오래 비워 두지 마세요.' },
+            { tag: '어려움', title: '두 차례 뒤를 노리기', body: '1:1에서는 내 다음 수까지만 읽고 그 뒤는 못 봐요. 벽 두 장이 있어야 닫히는 방을 미리 준비하면 늦게 알아채요. 열린 문은 바로 닫으러 오니 오래 비워 두지 마세요. 3인전의 어려움은 몇 차례 앞까지 읽어요.' },
             { tag: '매우 어려움', title: '끝내기 전에 앞서기', body: '주인이 정해지지 않은 땅이 좁아지면 끝까지 계산해요. 끝내기로 뒤집기는 어려우니 판이 넓은 중반에 차이를 만들어야 해요. 1:1에서만 고를 수 있어요.' },
           ] },
           { type: 'p', text: 'AI가 수를 고르는 과정은 [벽바둑 AI는 어떻게 두나](/devlog/ai-wallgo)에 그대로 적어 뒀어요.' },
@@ -609,7 +609,7 @@ const guide: GameGuide = {
           { type: 'cards', items: [
             { tag: 'EASY', title: 'Spread out', body: 'It picks freely from the better half of its moves and can walk past a winning one. Place your pieces apart and avoid being boxed in.' },
             { tag: 'NORMAL', title: 'Wait for one slip', body: 'It never misses a move that wins at once, but otherwise plays one of its three best-looking moves at random. Stay solid, then cut the board when a gap appears.' },
-            { tag: 'HARD', title: 'Aim two turns ahead', body: 'It reads your next reply and no further. Prepare a room that needs two walls to close and it notices late. It does come to shut open gates, so do not leave yours open.' },
+            { tag: 'HARD', title: 'Aim two turns ahead', body: 'In 1:1 it reads your next reply and no further. Prepare a room that needs two walls to close and it notices late. It does come to shut open gates, so do not leave yours open. In three-player games Hard reads a few turns ahead.' },
             { tag: 'VERY HARD', title: 'Lead before the endgame', body: 'Once the undecided area gets small, it calculates to the end. Late comebacks are rare, so build your lead while the board is open. It is offered in 1:1 only.' },
           ] },
           { type: 'p', text: 'How the AI picks its moves is written up in [how the Wall Go AI plays](/devlog/ai-wallgo).' },

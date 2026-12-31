@@ -1,8 +1,8 @@
 // Monorail guide. Rules and numbers follow src/lib/monorail.ts (TILE_COUNT 16, the two horizontal STATIONS side by
 // side, legalMove: 1–3 tiles in one straight contiguous row that touch the layout, rails free to mismatch while
 // playing; isComplete: one loop through every tile; declareImpossible at the start of a turn, proveCompletion with
-// any number of tiles anywhere, giveUpChallenge showing a completion that existed; chooseMonorailAction: normal and
-// hard, every AI move keeps a full loop possible, tempo on "remaining % 4") and src/lib/monorailRoom.ts (turns of
+// any number of tiles anywhere, giveUpChallenge showing a completion that existed; chooseMonorailAction: every
+// AI move keeps a full loop possible; hard reads five turns, monorailEngine.ts) and src/lib/monorailRoom.ts (turns of
 // 90/60/30 s, a timeout loses, the first player drawn at random). MonorailGame.tsx: you move first against VICKY and
 // there is no clock. Inline guide: MonorailGuide in ko/en.json. The walkthrough uses coordinates relative to the
 // left station; every placement in it was checked against legalMove and the loop shapes against PORTS.
@@ -11,7 +11,7 @@ import type { GameGuide } from './types';
 const guide: GameGuide = {
   game: 'monorail',
   origin: { kind: 'show', show: 'genius2' },
-  updated: '2026-11-26',
+  updated: '2026-12-31',
   related: ['wallgo', 'colorLinkDuel', 'blackWhite', 'nineMensMorris'],
   inlineNamespace: 'MonorailGuide',
   ko: {
@@ -146,7 +146,7 @@ const guide: GameGuide = {
           { type: 'table', head: ['모드', '알아 둘 점'], rows: [
             ['AI전', 'AI VICKY와 두고, 내가 선공이에요. 시간 제한은 없어요. 어느 난이도든 AI는 완성이 불가능해지는 수를 두지 않아서 공짜 불가능 승리는 주지 않아요. 내가 불가능을 선언하면 AI가 그 자리에서 완성해 보이거나 패배를 인정해요.'],
             ['중간', '완성 경로를 몇 개 살펴보고 좋은 수 중에서 느슨하게 골라요. 세 번에 한 번쯤은 완성만 유지하는 아무 수나 둬요.'],
-            ['어려움', '더 많은 완성 경로를 비교하고 세 수 앞까지 읽어요. 남은 칸이 4의 배수가 되게 넘기는 수를 선호해요. 똑같이 좋은 수 사이에서는 무작위로 골라 같은 판이 반복되지 않아요.'],
+            ['어려움', '남은 타일로 만들 수 있는 고리를 모두 놓고 다섯 수 앞까지 읽어요. 그 안에서 이기는 수순이 보이면 놓치지 않아요. 똑같이 좋은 수 사이에서는 무작위로 골라 같은 판이 반복되지 않아요.'],
             ['친구 방·오픈 대전', '링크·4자리 코드나 오픈 대전으로 1:1 대결해요. 선공은 무작위로 정해지고, 턴 시간(90·60·30초)이 지나면 시간패예요.'],
             ['복기', '끝난 판은 한 수씩 다시 볼 수 있어요. 어디서 4칸 일렬을 넘겨받았는지 확인해 보세요.'],
           ] },
@@ -172,7 +172,7 @@ const guide: GameGuide = {
       { q: '16장을 다 써야 하나요?', a: '아니요. 더 적은 장수로 끝내도 돼요. 다만 놓인 타일은 모두 최종 순환선에 들어가야 하고, 완성 루프의 철로 수는 항상 짝수(6~16장)예요.' },
       { q: '불가능을 선언하면 어떻게 되나요?', a: '상대가 남은 타일로 직접 완성을 시도해요. 완성하면 상대가, 포기하면 선언한 쪽이 이겨요. AI에게 선언하면 AI가 그 자리에서 완성해 보이거나 패배를 인정해요.' },
       { q: '철로가 어긋난 타일도 놓을 수 있나요?', a: '네. 기존 타일에 맞닿기만 하면 돼요. 철로 연결은 완성 순간에만 검사해요.' },
-      { q: 'AI 난이도는 어떻게 다른가요?', a: '중간은 좋은 수와 느슨한 수를 섞고, 어려움은 더 많은 완성 경로와 세 수 앞을 읽어요. 둘 다 완성이 불가능해지는 수는 두지 않아요.' },
+      { q: 'AI 난이도는 어떻게 다른가요?', a: '중간은 좋은 수와 느슨한 수를 섞고, 어려움은 가능한 고리를 모두 놓고 다섯 수 앞까지 읽어요. 둘 다 완성이 불가능해지는 수는 두지 않아요.' },
       { q: '필승법이 있나요?', a: '운이 없는 완전정보 게임이라 이론상 한쪽에 필승 수순이 있지만, 실전에서는 남은 칸의 수와 모양, 우회 여유를 끝까지 세는 쪽이 이겨요.' },
     ],
     cta: { title: '첫 곡선은 어디에 놓을까요?', body: '남은 칸이 한 줄 4칸이 되게 넘기는 감각을 AI전에서 익혀 보세요.', button: '모노레일 하러 가기' },
@@ -310,7 +310,7 @@ const guide: GameGuide = {
           { type: 'table', head: ['Mode', 'What to know'], rows: [
             ['Against the AI', 'You play VICKY and move first, with no clock. At every level the AI never makes completion impossible, so it never hands you a free Impossible win. If you declare Impossible, it either completes the loop in front of you or concedes.'],
             ['Medium', 'Looks at a few completion routes and picks loosely among good moves; about one turn in three it plays any move that keeps a completion.'],
-            ['Hard', 'Compares more completion routes and reads three moves ahead, preferring moves that leave a multiple of four cells. Between equally good moves it picks at random, so games do not repeat.'],
+            ['Hard', 'Considers every loop the remaining tiles can make and reads five moves ahead, so it does not miss a win within that range. Between equally good moves it picks at random, so games do not repeat.'],
             ['Friend rooms and open matches', 'One-on-one by link, 4-digit code or open match. The first player is drawn at random, and running out of turn time (90, 60 or 30 seconds) loses.'],
             ['Replay', 'Step through a finished game move by move and find where you were handed four in a row.'],
           ] },
@@ -336,7 +336,7 @@ const guide: GameGuide = {
       { q: 'Do I have to use all 16 tiles?', a: 'No. You may finish with fewer, but every tile laid must be in the final loop, and a finished loop always uses an even number of rail tiles (6–16).' },
       { q: 'What happens when I declare Impossible?', a: 'Your opponent tries to finish with the remaining tiles: finishing wins for them, giving up wins for you. The AI either completes it on the spot or concedes.' },
       { q: 'Can I lay a tile whose rails do not match?', a: 'Yes, as long as it touches an existing tile. Connections are checked only when the loop is complete.' },
-      { q: 'How do the AI levels differ?', a: 'Medium mixes good and loose moves; Hard reads more completion routes and three moves ahead. Neither ever makes completion impossible.' },
+      { q: 'How do the AI levels differ?', a: 'Medium mixes good and loose moves; Hard considers every possible loop and reads five moves ahead. Neither ever makes completion impossible.' },
       { q: 'Is there a winning strategy?', a: 'As a luck-free game of perfect information, one side has a winning line in theory; in practice, the player who keeps counting remaining cells, their shape and the detours left wins.' },
     ],
     cta: { title: 'Where will your first curve go?', body: 'Practise handing your opponent four cells in a row against the AI.', button: 'Play Monorail' },

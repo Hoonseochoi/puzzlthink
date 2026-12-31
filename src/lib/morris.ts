@@ -3,6 +3,7 @@
 // Three of yours in a straight line (a mill) removes one enemy piece that is not itself in a mill.
 // Down to three pieces, you may fly to any free point. Two pieces left, or no move on your turn, loses.
 // Once a player is down to three, ten turns each without a capture end the round: fewer pieces loses.
+import { readMorris } from './morrisEngine';
 
 export type Player = 0 | 1; // 0 = black (moves first in a round), 1 = white
 export type Cell = Player | null;
@@ -162,7 +163,11 @@ export const stallLeft = (s: MorrisState) => {
 // ——— AI ———
 
 export type MorrisLevel = 'easy' | 'normal' | 'hard';
-const DEPTH: Record<MorrisLevel, number> = { easy: 2, normal: 3, hard: 6 };
+type Sampled = Exclude<MorrisLevel, 'hard'>; // hard has its own engine (morrisEngine.ts)
+const DEPTH: Record<Sampled, number> = { easy: 2, normal: 3 };
+const REVIEW_DEPTH = 6;
+/** Positions hard reads per move. */
+const HARD_NODES = 3_000;
 
 function evaluate(s: MorrisState, me: Player): number {
   if (s.winner !== null) return s.winner === 'draw' ? 0 : s.winner === me ? 100_000 : -100_000;
@@ -216,18 +221,17 @@ const order = (moves: Move[]) => moves.sort((a, b) => (b.remove !== null ? 1 : 0
 // How far below its best move a level still picks (in evaluation points: a piece is 1000, a mill threat about 100).
 // Without this the AI answered a position the same way every time and a winning line could simply be replayed
 // (play data: several people at 13–16 wins out of 13–16 against hard).
-const MARGIN: Record<MorrisLevel, number> = { easy: 700, normal: 60, hard: 18 };
+const MARGIN: Record<Sampled, number> = { easy: 700, normal: 60 };
 
-/** The AI's move for the side to move. Easy looks two half-moves ahead and often slips; hard looks six half-moves on. */
+/** The AI's move for the side to move. Easy looks two half-moves ahead and often slips; hard reads far ahead with its own engine. */
 export function chooseMorrisMove(s: MorrisState, level: MorrisLevel = 'normal'): Move | null {
+  if (level === 'hard') return readMorris(s, HARD_NODES)?.move ?? null;
   const moves = legalMoves(s);
   if (!moves.length) return null;
   const me = s.turn;
-  // Fewer pieces means a smaller tree, so look deeper in the endgame.
-  const depth = DEPTH[level] + (level === 'hard' && moves.length < 12 ? 1 : 0);
   // Every move gets the same share of the node budget, so the last ones are not judged on a shallower search.
-  const share = Math.ceil((level === 'hard' ? 300_000 : 40_000) / moves.length);
-  const scored = order(moves.slice()).map((m) => ({ m, v: search(play(s, m), depth - 1, -Infinity, Infinity, me, { n: share }) + Math.random() * MARGIN[level] }));
+  const share = Math.ceil(40_000 / moves.length);
+  const scored = order(moves.slice()).map((m) => ({ m, v: search(play(s, m), DEPTH[level] - 1, -Infinity, Infinity, me, { n: share }) + Math.random() * MARGIN[level] }));
   scored.sort((a, b) => b.v - a.v);
   return scored[0].m;
 }
@@ -236,7 +240,7 @@ export function chooseMorrisMove(s: MorrisState, level: MorrisLevel = 'normal'):
  * Every legal move's value for the side to move, best first and without the AI's random choice, for the advice in 복기.
  * A piece is worth 1000 and a won round 100 000. `nodes` is shared evenly, as in chooseMorrisMove.
  */
-export function scoreMorrisMoves(s: MorrisState, depth = DEPTH.hard, nodes = 300_000): { move: Move; value: number }[] {
+export function scoreMorrisMoves(s: MorrisState, depth = REVIEW_DEPTH, nodes = 300_000): { move: Move; value: number }[] {
   const moves = order(legalMoves(s)), share = Math.ceil(nodes / Math.max(1, moves.length));
   return moves.map((move) => ({ move, value: search(play(s, move), depth - 1, -Infinity, Infinity, s.turn, { n: share }) })).sort((a, b) => b.value - a.value);
 }
