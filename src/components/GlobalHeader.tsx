@@ -6,9 +6,10 @@ import { Download, Menu, NotebookPen, Search, Skull } from 'lucide-react';
 import { usePathname, Link } from '@/i18n/routing';
 import { inJob } from '@/content/job/tabs';
 import { GAMES } from '@/lib/gameCatalog';
-import { INSTALLED_EVENT, hasPlayApp, isStandalone, isStoreVisitor, markedInstalled } from '@/lib/appPitch';
+import { INSTALLED_EVENT, hasPlayApp, inStoreCountry, isStandalone, isStoreVisitor, markedInstalled } from '@/lib/appPitch';
+import { isAndroid, isIOS } from '@/lib/appTester';
 import { HELL_LIVE } from '@/lib/hell';
-import { PLAY_STORE_URL } from '@/lib/playApp';
+import { PLAY_STORE_URL, isPlayApp } from '@/lib/playApp';
 import { countPromo } from '@/lib/promoEvents';
 import { hasTitleScreen } from '@/lib/gameTheme';
 import { HOME_TODAY, openHomeSearch } from '@/lib/homeToday';
@@ -74,12 +75,22 @@ function HeaderAppButton({ label, blog }: { label: string; blog: string }) {
   );
 }
 
-/** The same link on the home, where the header also holds the search and the profile: small, and it goes in beside the logo. */
+/** The same link on the home, in the search button's spot (owner, 12/31): the search is at the top of the phone menu for them. */
 function HomeAppButton({ label }: { label: string }) {
   return (
     <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" data-header-app onClick={() => countPromo('app_click', 'app-header', false)}
-      className="flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[linear-gradient(135deg,#ff6a5e,#e92c3c)] px-2.5 text-[11.5px] font-black leading-none tracking-[-0.03em] text-white transition active:scale-[.98]">
-      <Download size={13} className="shrink-0" />{label}
+      className="mr-1 flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(135deg,#ff6a5e,#e92c3c)] px-3 text-[12px] font-black leading-none tracking-[-0.03em] text-white transition active:scale-[.98]">
+      <Download size={14} className="shrink-0" />{label}
+    </a>
+  );
+}
+
+/** And on the desktop link row, in the blog link's spot (owner, 12/31): Google Play on a computer installs to the visitor's phone. */
+function RowAppButton({ label }: { label: string }) {
+  return (
+    <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" data-header-app onClick={() => countPromo('app_click', 'app-header-pc', false)}
+      className="ml-auto mr-3 flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(135deg,#ff6a5e,#e92c3c)] px-3.5 text-[12.5px] font-black tracking-[-0.02em] text-white transition hover:brightness-105 active:scale-[.98]">
+      <Download size={14} className="shrink-0" />{label}
     </a>
   );
 }
@@ -101,7 +112,7 @@ function HomeProfile() {
 
 /**
  * Whether the phone header offers 앱 설치: visitors the app is out for, in the browser (not the app, not the home-screen
- * version), until "이미 설치했어요" or Chrome says the app is there. The popup's 3-day rest does not touch it. False on the
+ * version), until "이미 설치했어요" or Chrome says the app is there. The popup's rest does not touch it. False on the
  * server and the first render.
  */
 function useAppShortcut() {
@@ -117,6 +128,14 @@ function useAppShortcut() {
   return on;
 }
 
+/** Whether the desktop link row offers it: a computer in a country the app is out in. False on the server, so the blog link is in the page. */
+function useRowApp() {
+  const [on, setOn] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- the device is known only in the browser
+  useEffect(() => { setOn(!isAndroid() && !isIOS() && !isPlayApp() && inStoreCountry()); }, []);
+  return on;
+}
+
 export default function GlobalHeader() {
   const pathname = usePathname();
   const t = useTranslations('Common');
@@ -129,10 +148,11 @@ export default function GlobalHeader() {
   // 이어서 하기 / 최근 플레이: every game page counts, however it was reached
   useEffect(() => { rememberVisit(pathname); }, [pathname]);
   // The header's highlighted spot is the 개발 blog (owner, 12/02), or 앱 설치 on Android phones that can get the app
-  // (owner, 12/24); the blog is in the phone menu for them. 개발자 응원하기 moved to the top of the blog and stays in the
+  // (owner, 12/24); the blog is in the phone menu for them, and in 게임 연구소 for everyone. 개발자 응원하기 moved to the top of the blog and stays in the
   // phone menu and the footer.
   const tester = useTesterHeader();
   const appShortcut = useAppShortcut();
+  const rowApp = useRowApp();
   const home = HOME_TODAY && pathname === '/';
   const headerCta = appShortcut ? <HeaderAppButton label={t('getApp')} blog={t('devBlog')} /> : <HeaderBlogButton label={t('devBlog')} onClick={() => setOpen(false)} />;
   if (HIDE_ON.some((segment) => pathname.includes(segment)) || TITLE_PATHS.includes(pathname)) return null;
@@ -158,7 +178,7 @@ export default function GlobalHeader() {
         <Link href="/" aria-label="PUZZLTHINK" className="flex shrink-0 items-center gap-2.5" onClick={() => setOpen(false)}>
           {/* eslint-disable-next-line @next/next/no-img-element -- the brand mark, a fixed small PNG */}
           <img src="/icons/icon-192.png" alt="" width={32} height={32} className="h-8 w-8 shrink-0" decoding="async" />
-          <span className={`whitespace-nowrap text-sm font-black tracking-[-0.03em] ${home ? appShortcut ? 'max-[399px]:hidden' : 'max-[339px]:hidden' : ''}`}>PUZZLTHINK</span>
+          <span className={`whitespace-nowrap text-sm font-black tracking-[-0.03em] ${home ? appShortcut ? 'max-[374px]:hidden' : 'max-[339px]:hidden' : ''}`}>PUZZLTHINK</span>
         </Link>
 
         {/* No 게임 dropdown in the link row: 바로 플레이 already lists every game. */}
@@ -174,8 +194,8 @@ export default function GlobalHeader() {
         {/* Phones, foldables: 기록실 is in the bottom tab bar, so the header keeps 개발 blog (or 앱 설치) beside the menu button. */}
         {home ? (
           <div className="ml-auto flex items-center gap-1 lg:hidden">
-            {appShortcut && <HomeAppButton label={t('getApp')} />}
-            <button type="button" aria-label={t('gameSearch')} onClick={openHomeSearch} className="flex h-11 w-11 items-center justify-center active:scale-95"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-white ring-1 ring-black/10"><Search size={17} strokeWidth={2.6} /></span></button>
+            {appShortcut ? <HomeAppButton label={t('getApp')} />
+              : <button type="button" aria-label={t('gameSearch')} onClick={openHomeSearch} className="flex h-11 w-11 items-center justify-center active:scale-95"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-white ring-1 ring-black/10"><Search size={17} strokeWidth={2.6} /></span></button>}
             <HomeProfile />
           </div>
         ) : <div className="ml-auto mr-1 lg:hidden">{job ? <JobWord /> : headerCta}</div>}
@@ -205,7 +225,8 @@ export default function GlobalHeader() {
         {links.slice(0, 2).map((item) => <Link key={item.href} href={item.href} aria-current={current(item.href)} className={rowLink(item.href)}>{item.label}</Link>)}
         <Link href="/lab" aria-current={current('/lab')} className={rowLink('/lab')}><LabMark size={15} uid="lab-nav" still />{t('gameLab')}</Link>
         {links.slice(3).map((item) => <Link key={item.href} href={item.href} aria-current={current(item.href)} className={rowLink(item.href)}>{item.label}</Link>)}
-        <Link href="/devlog" aria-current={current('/devlog')} className={rowLink('/devlog', 'ml-auto')}><NotebookPen size={14} className="text-[#c99a1e]" />{t('devBlog')}</Link>
+        {rowApp ? <RowAppButton label={t('getApp')} />
+          : <Link href="/devlog" aria-current={current('/devlog')} className={rowLink('/devlog', 'ml-auto')}><NotebookPen size={14} className="text-[#c99a1e]" />{t('devBlog')}</Link>}
       </div>
     </nav>
     </>
