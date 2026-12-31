@@ -20,6 +20,7 @@ export type PlayerColumn = {
 export const MASTERS_HUB_SLUG = 'masters-secrets';
 
 export const PLAYER_COLUMNS: PlayerColumn[] = [
+  { slug: 'candinable-tower-100', nickname: '캔디너블', tribute: true, ko: { game: '퍼즐의 탑 100층 여섯 번째 정복', title: '캔디너블님의 퍼즐의 탑 100층' }, en: { game: 'Sixth to clear Puzzle Tower floor 100', title: "캔디너블's Puzzle Tower, floor 100" } },
   { slug: 'hkr-clone-tower-100', nickname: '현경렬클론', tribute: true, ko: { game: '퍼즐의 탑 100층 다섯 번째 정복', title: '현경렬클론님의 퍼즐의 탑 100층' }, en: { game: 'Fifth to clear Puzzle Tower floor 100', title: "현경렬클론's Puzzle Tower, floor 100" } },
   { slug: 'daramjwi17-tower-100', nickname: '행복한 다람쥐17', tribute: true, ko: { game: '퍼즐의 탑 100층 네 번째 정복', title: '행복한 다람쥐17님의 퍼즐의 탑 100층' }, en: { game: 'Fourth to clear Puzzle Tower floor 100', title: "행복한 다람쥐17's Puzzle Tower, floor 100" } },
   { slug: 's0-0n-tower-100', nickname: 's0_0n', tribute: true, ko: { game: '퍼즐의 탑 100층 세 번째 정복', title: 's0_0n님의 퍼즐의 탑 100층' }, en: { game: 'Third to clear Puzzle Tower floor 100', title: "s0_0n's Puzzle Tower, floor 100" } },

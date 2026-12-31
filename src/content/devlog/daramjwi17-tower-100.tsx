@@ -58,15 +58,15 @@ function copy(loc: Loc): DevlogArticle['ko'] {
       `At 10:46 pm on 28 December, 행복한 다람쥐17 cleared **floor 100 of Puzzle Tower**, the fourth player to do so, 1 hour 43 minutes after s0_0n became the third. Of the ${T.players} players who have entered the tower, ${T.fifty} have cleared floor 50, ${T.ninety} floor 90, and now four have stood on floor 100 (as of 29 December).`,
       `The first attempt was at 1:24 am on 18 December, the day the tower opened. What followed was 10 days, 21 hours and 22 minutes and **${T.attempts} attempts**: the most tries and the longest climb of the four. We counted every one of those ${T.attempts}. And it is our way of saying: well done, and thank you.`,
     ],
-    summary: ko ? `퍼즐의 탑 100층 네 번째 정복. 열하루 동안 도전 ${T.attempts}번. 94층에서 111번을 버티고, 100층은 가장 빠른 14분 10초에 넘은 기록.` : `The fourth clear of Puzzle Tower floor 100: ${T.attempts} attempts over eleven days, 111 of them on floor 94, and the fastest floor 100 so far.`,
+    summary: ko ? `퍼즐의 탑 100층 네 번째 정복. 열하루 동안 도전 ${T.attempts}번. 94층에서 111번을 버티고, 100층은 한 번에 14분 10초로 넘은 기록.` : `The fourth clear of Puzzle Tower floor 100: ${T.attempts} attempts over eleven days, 111 of them on floor 94, and floor 100 on the first try, in 14:10.`,
     sections: [
       {
         id: 'records',
         title: ko ? '100층까지의 기록' : 'The record to floor 100',
         blocks: [
           { type: 'figure', wide: true, node: <TowerBadges items={ko
-            ? [['퍼즐의 탑', '100층 · 네 번째 정복'], ['도전 (정복자 중 최다)', `${T.attempts}번`], ['1층에서 100층까지', '10일 21시간 22분'], ['100층 (정복자 중 최단)', '14분 10초']]
-            : [['Puzzle Tower', 'Floor 100 · fourth ever'], ['Attempts (most yet)', `${T.attempts}`], ['Floor 1 to floor 100', '10 days 21 h 22 min'], ['Floor 100 (fastest yet)', '14:10']]} /> },
+            ? [['퍼즐의 탑', '100층 · 네 번째 정복'], ['도전 (정복자 중 최다)', `${T.attempts}번`], ['1층에서 100층까지', '10일 21시간 22분'], ['100층 (한 번에)', '14분 10초']]
+            : [['Puzzle Tower', 'Floor 100 · fourth ever'], ['Attempts (most yet)', `${T.attempts}`], ['Floor 1 to floor 100', '10 days 21 h 22 min'], ['Floor 100 (first try)', '14:10']]} /> },
           { type: 'p', text: ko
             ? `${T.attempts}번 가운데 **${T.clears}번이 층을 넘은 도전**이에요. ${T.fails}번은 지거나 조건을 못 맞췄고, ${T.restarts}번은 끝까지 가지 않고 나왔어요. 도전 시간을 모두 더하면 약 ${T.hours}시간이에요.`
             : `Of the ${T.attempts} attempts, **${T.clears} cleared a floor**. ${T.fails} were lost or missed the floor's condition, and ${T.restarts} were left before the end. Added up, the attempts took about ${T.hours} hours.` },

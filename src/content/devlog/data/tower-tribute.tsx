@@ -1,6 +1,7 @@
-// Shared parts of the floor-100 tribute columns from the third climber on (s0-0n-, daramjwi17- and hkr-clone-tower-100): the
+// Shared parts of the floor-100 tribute columns from the third climber on (s0-0n-, daramjwi17-, hkr-clone- and candinable-tower-100): the
 // record cards, the day / wall / last-floors tables and the comparison of everyone who has cleared floor 100.
 // Numbers are the players' own tower attempts; the first two climbers' are those published in their columns.
+import { Fragment } from 'react';
 import type { GuideBlock } from '@/content/guides/types';
 import type { Loc } from '../masters-kit';
 
@@ -61,33 +62,33 @@ export const finalTable = (loc: Loc, rows: Final[]): GuideBlock => {
 function Climbers({ loc, me, count }: { loc: Loc; me: number; count: number }) {
   const ko = loc === 'ko';
   const n = (x: number) => (ko ? `${x}번` : `${x}`);
-  const names = ['킬러', '무나', 's0_0n', '다람쥐17', '현경렬클론'].slice(0, count);
+  const names = ['킬러', '무나', 's0_0n', '다람쥐|17', '현경렬|클론', '캔디|너블'].slice(0, count); // |: where a name may break on a phone (six columns)
   const all: [string, string[]][] = [
-    [ko ? '전체 도전' : 'All attempts', [n(454), n(613), n(450), n(700), n(535)]],
-    [ko ? '1층에서 100층까지' : 'Floor 1 to 100', ko ? ['3일 8시간', '7일 18시간', '9일 5시간', '10일 21시간', '12일 4시간'] : ['3 d 8 h', '7 d 18 h', '9 d 5 h', '10 d 21 h', '12 d 4 h']],
-    [ko ? '한 번에 넘은 층' : 'First-try floors', ko ? ['54개', '40개', '34개', '37개', '34개'] : ['54', '40', '34', '37', '34']],
-    [ko ? '논리 퍼즐 47개 층' : 'Logic puzzles, 47 floors', [n(56), n(275), n(138), n(158), n(236)]],
-    [ko ? '안개 슬리더 7개 층' : 'Fog Slither, 7 floors', [n(25), n(116), n(23), n(98), n(73)]],
-    [ko ? 'AI 대전·점수 40개 층' : 'AI matches and scores, 40 floors', [n(180), n(213), n(270), n(398), n(204)]],
-    [ko ? '히든 워드 6개 층' : 'Hidden Word, 6 floors', [n(193), n(9), n(19), n(46), n(22)]],
-    [ko ? '100층을 푼 시간' : 'Floor 100 solved in', ko ? ['14분 23초', '18분 52초', '24분 16초', '14분 10초', '14분 34초'] : ['14:23', '18:52', '24:16', '14:10', '14:34']],
+    [ko ? '전체 도전' : 'All attempts', [n(454), n(613), n(450), n(700), n(535), n(417)]],
+    [ko ? '1층에서 100층까지' : 'Floor 1 to 100', ko ? ['3일 8시간', '7일 18시간', '9일 5시간', '10일 21시간', '12일 4시간', '8일 17시간'] : ['3 d 8 h', '7 d 18 h', '9 d 5 h', '10 d 21 h', '12 d 4 h', '8 d 17 h']],
+    [ko ? '한 번에 넘은 층' : 'First-try floors', ko ? ['54개', '40개', '34개', '37개', '34개', '50개'] : ['54', '40', '34', '37', '34', '50']],
+    [ko ? '논리 퍼즐 47개 층' : 'Logic puzzles, 47 floors', [n(56), n(275), n(138), n(158), n(236), n(76)]],
+    [ko ? '안개 슬리더 7개 층' : 'Fog Slither, 7 floors', [n(25), n(116), n(23), n(98), n(73), n(15)]],
+    [ko ? 'AI 대전·점수 40개 층' : 'AI matches and scores, 40 floors', [n(180), n(213), n(270), n(398), n(204), n(301)]],
+    [ko ? '히든 워드 6개 층' : 'Hidden Word, 6 floors', [n(193), n(9), n(19), n(46), n(22), n(25)]],
+    [ko ? '100층을 푼 시간' : 'Floor 100 solved in', ko ? ['14분 23초', '18분 52초', '24분 16초', '14분 10초', '14분 34초', '11분 58초'] : ['14:23', '18:52', '24:16', '14:10', '14:34', '11:58']],
   ];
   const rows = all.map(([label, cells]) => [label, cells.slice(0, count)] as const);
-  const many = count > 4;
+  const many = count > 4, six = count > 5;
   return (
     <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035]">
       <table className="w-full table-fixed border-collapse text-center text-[12px] tabular-nums sm:text-sm">
         <thead>
           <tr className="border-b border-white/10 align-bottom text-(--accent)">
             <th className={many ? 'w-[23%] sm:w-[27%]' : 'w-[27%]'} />
-            {names.map((name, i) => <th key={name} scope="col" className={`break-keep px-0.5 py-3 font-black ${many ? 'text-[10.5px] tracking-[-0.06em] sm:text-sm sm:tracking-normal' : ''} ${i === me ? 'bg-white/[0.07]' : ''}`}><span className="block text-[10.5px] font-bold text-white/45">{ko ? `${i + 1}번째` : `#${i + 1}`}</span>{name}</th>)}
+            {names.map((name, i) => <th key={name} scope="col" className={`break-keep px-0.5 py-3 font-black ${many ? 'text-[10.5px] tracking-[-0.06em] sm:text-sm sm:tracking-normal' : ''} ${i === me ? 'bg-white/[0.07]' : ''}`}><span className="block text-[10.5px] font-bold text-white/45">{ko ? `${i + 1}번째` : `#${i + 1}`}</span>{six ? name.split('|').map((part, k) => <Fragment key={part}>{k > 0 && <wbr />}{part}</Fragment>) : name.replace('|', '')}</th>)}
           </tr>
         </thead>
         <tbody>
           {rows.map(([label, cells]) => (
             <tr key={label} className="border-b border-white/5 last:border-0">
               <th scope="row" className="break-keep py-2.5 pl-3 pr-1 text-left text-[11.5px] font-bold leading-snug text-white/60 sm:text-[13px]">{label}</th>
-              {cells.map((v, i) => <td key={names[i]} className={`break-keep px-0.5 py-2.5 leading-snug ${i === me ? 'bg-white/[0.07] font-black text-white' : 'text-white/75'}`}>{v}</td>)}
+              {cells.map((v, i) => <td key={names[i]} className={`break-keep px-0.5 py-2.5 leading-snug ${six ? 'text-[11px] tracking-[-0.05em] sm:text-sm sm:tracking-normal' : ''} ${i === me ? 'bg-white/[0.07] font-black text-white' : 'text-white/75'}`}>{six ? v.replace(/(\d) ([dh])/g, '$1\u00a0$2') : v}</td>)}
             </tr>
           ))}
         </tbody>

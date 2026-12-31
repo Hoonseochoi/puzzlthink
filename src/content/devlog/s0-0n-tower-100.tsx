@@ -43,7 +43,7 @@ function copy(loc: Loc): DevlogArticle['ko'] {
   const ko = loc === 'ko';
   return {
     meta: {
-      title: ko ? 's0_0n님의 퍼즐의 탑 100층 — 450번, 가장 적은 도전으로 세 번째 정복 | 고수들의 비법' : "s0_0n's Puzzle Tower floor 100: the third clear, in the fewest attempts | Masters' secrets",
+      title: ko ? 's0_0n님의 퍼즐의 탑 100층 — 450번의 도전, 세 번째 정복 | 고수들의 비법' : "s0_0n's Puzzle Tower floor 100: the third clear, in 450 attempts | Masters' secrets",
       description: ko
         ? `퍼즐띵크 퍼즐의 탑 100층을 세 번째로 넘은 s0_0n님께 드리는 헌정 칼럼. 네 정복자 가운데 가장 적은 ${T.attempts}번의 도전을 층별·날짜별로 정리했어요. 벽바둑 세 층에서 83번을 다시 앉고, 100층은 한 번에 풀었어요.`
         : `A tribute to s0_0n, the third player to clear floor 100 of PUZZLTHINK's Puzzle Tower, in ${T.attempts} attempts, the fewest of the four climbers so far: 83 tries at three Wall Go floors, and floor 100 solved on the first.`,
@@ -65,8 +65,8 @@ function copy(loc: Loc): DevlogArticle['ko'] {
         title: ko ? '100층까지의 기록' : 'The record to floor 100',
         blocks: [
           { type: 'figure', wide: true, node: <TowerBadges items={ko
-            ? [['퍼즐의 탑', '100층 · 세 번째 정복'], ['도전 (정복자 중 최소)', `${T.attempts}번`], ['1층에서 100층까지', '9일 5시간 24분'], ['한 번에 넘은 층', `${T.firstTry}개`]]
-            : [['Puzzle Tower', 'Floor 100 · third ever'], ['Attempts (fewest yet)', `${T.attempts}`], ['Floor 1 to floor 100', '9 days 5 h 24 min'], ['Floors on the first try', `${T.firstTry}`]]} /> },
+            ? [['퍼즐의 탑', '100층 · 세 번째 정복'], ['도전', `${T.attempts}번`], ['1층에서 100층까지', '9일 5시간 24분'], ['한 번에 넘은 층', `${T.firstTry}개`]]
+            : [['Puzzle Tower', 'Floor 100 · third ever'], ['Attempts', `${T.attempts}`], ['Floor 1 to floor 100', '9 days 5 h 24 min'], ['Floors on the first try', `${T.firstTry}`]]} /> },
           { type: 'p', text: ko
             ? `${T.attempts}번 가운데 **${T.clears}번이 층을 넘은 도전**이에요. ${T.fails}번은 지거나 조건을 못 맞췄고, ${T.restarts}번은 끝까지 가지 않고 나왔어요. 도전 시간을 모두 더하면 약 ${T.hours}시간이에요. 한 층에 평균 네 번 반을 도전했어요.`
             : `Of the ${T.attempts} attempts, **${T.clears} cleared a floor**. ${T.fails} were lost or missed the floor's condition, and ${T.restarts} were left before the end. Added up, the attempts took about ${T.hours} hours: four and a half tries per floor.` },
