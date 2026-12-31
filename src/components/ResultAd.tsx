@@ -24,6 +24,11 @@ const COLLAPSE_MS = 1200;
 /** The match result (`result`) opens under a finger that was still playing: its ad comes this long after the panel, so
  *  the last tap of the game cannot land on it (owner, 12/25). */
 const MATCH_DELAY_MS = 500;
+/** Owner, 12/31: no match-result ad on phones for now. Set to false to bring it back. */
+const PHONE_MATCH_AD_OFF = true;
+const PHONE = '(max-width: 767px), (pointer: coarse)';
+const onPhone = (tell: () => void) => { const m = window.matchMedia(PHONE); m.addEventListener('change', tell); return () => m.removeEventListener('change', tell); };
+const usePhone = () => useSyncExternalStore(onPhone, () => window.matchMedia(PHONE).matches, () => true);
 const BOX = 'w-[min(300px,calc(100vw-24px))] h-[250px] rounded-xl';
 
 /**
@@ -51,6 +56,7 @@ const BOX = 'w-[min(300px,calc(100vw-24px))] h-[250px] rounded-xl';
  *   seconds, and nothing may be drawn over an ad).
  * - While it is mounted, PlayAreaAd renders nothing (useResultAdShown), so a result never shows two ads at once.
  * - 명예의 전당 특전 (src/lib/perks.ts): a member from 500 points sees none; it still counts as shown, so no play-area ad takes its place.
+ * - PHONE_MATCH_AD_OFF: on a phone the `result` unit is not placed at all; the space is as small as for those members.
  * - On a 퍼즐의 탑 floor the game's own result screen shows none: the tower's result (TowerResultView, `tower`) carries
  *   the one ad, over the game.
  */
@@ -61,7 +67,8 @@ export default function ResultAd({ placement = 'result', tone = 'dark', classNam
   /** Place the ad this long after the box appears (the box's space is held from the start). */
   delayMs?: number;
 }) {
-  const skip = !!useTowerPlay() && !tower, free = usePerkTier() > 0;
+  const perk = usePerkTier() > 0, phone = usePhone();
+  const skip = !!useTowerPlay() && !tower, free = perk || (PHONE_MATCH_AD_OFF && phone && placement === 'result');
   const ref = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(delayMs <= 0);
   const [late, setLate] = useState(false);
