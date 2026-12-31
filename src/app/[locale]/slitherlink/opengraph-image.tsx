@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { OG_SIZE, SlitherSeasonArt, ogSeason, TrendOgCard, fontsFor, ogLocale, trendText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
@@ -22,7 +22,7 @@ export async function render({ params }: { params: Promise<{ locale: string }> }
   const season = ogSeason() ?? 'none', copy = COPY[ogLocale((await params).locale)];
   const c = { ...copy, hot: copy.hot[season] };
   const fonts = await fontsFor(overText(over) + trendText(c) + '0123');
-  return new ImageResponse(
+  return cardImage(
     <TrendOgCard ratio={ratio} over={over} {...c} {...LOOK[season]} art={<SlitherSeasonArt size={430} />} />,
     { ...THUMB_SIZE[ratio], fonts },
   );

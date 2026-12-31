@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { duelTime, fetchDuel } from '@/lib/nemoDuel';
 import { OG_SIZE, cachedImage, dataKey, fontsFor } from '@/lib/og';
 
@@ -23,7 +23,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const takers = en ? `${duel.total} players so far` : `지금까지 ${duel.total}명 도전`;
   const fonts = await fontsFor(`${kicker}${who}${score}${time}${sub}${cta}${takers}PUZZLTHINKpuzzlthink.com0123456789/:.s`);
   const accent = '#c8d1e6';
-  return new ImageResponse(
+  return cardImage(
     <div style={{ display: 'flex', width: '100%', height: '100%', background: '#0b0c12', backgroundImage: 'radial-gradient(ellipse 70% 70% at 50% 45%, rgba(120,140,210,0.32), rgba(11,12,18,0) 70%)', fontFamily: 'Noto Sans KR', color: '#eef1f7', padding: 28 }}>
       <div style={{ display: 'flex', flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: `3px solid ${accent}`, borderRadius: 26, position: 'relative' }}>
         <div style={{ display: 'flex', position: 'absolute', top: 26, left: 34, fontSize: 24, fontWeight: 900, letterSpacing: 4, color: 'rgba(238,241,247,0.7)' }}>PUZZLTHINK</div>

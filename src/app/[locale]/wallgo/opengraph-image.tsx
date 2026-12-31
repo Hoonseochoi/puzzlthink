@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { OG_SIZE, WallGoBoardArt, TrendOgCard, fontsFor, ogLocale, trendText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
@@ -15,7 +15,7 @@ const COPY = {
 export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
   const fonts = await fontsFor(overText(over) + trendText(c) + '0123');
-  return new ImageResponse(
+  return cardImage(
     <TrendOgCard ratio={ratio} over={over} {...c} accent="#e0283a" glow="rgba(224,40,58,0.38)" art={<WallGoBoardArt size={430} />} />,
     { ...THUMB_SIZE[ratio], fonts },
   );

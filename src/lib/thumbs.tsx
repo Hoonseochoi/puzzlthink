@@ -2,7 +2,7 @@
 // (the `render` their opengraph-image.tsx exports); guides, articles and show pages put their own words on the card
 // of the game they are about; pages with no game get a topic drawing. Server only: /api/thumb uses it.
 import { DevilEmblem, GeniusEmblem, SocietyEmblem } from '@/components/showHub/Emblems';
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { GAMES, type GameId } from './gameCatalog';
 import { JanggiTile, SlitherBoardArt, SlitherSeasonArt, SudokuMini, THUMB_SIZE, ThumbCard, WallGoBoardArt, fontsFor, loadFont, ogText, type CardOver, type ThumbRatio } from './og';
 import { RECAP_INK, recapScene } from './recapScene';
@@ -238,7 +238,7 @@ function HomeArt() {
 /** A card with a topic drawing instead of a game's. */
 async function topicCard(ratio: ThumbRatio, c: { kicker: string; title: string; sub: string; modes: string[]; badge?: string }, look: { accent: string; glow: string; art: React.ReactNode; hanja?: string; extra?: string; artBox?: number }) {
   const fonts = await fontsFor(ogText(c, `${c.badge ?? ''}${look.extra ?? ''}0123456789,`), look.hanja ?? '');
-  return new ImageResponse(<ThumbCard ratio={ratio} {...c} accent={look.accent} glow={look.glow} art={look.art} artBox={look.artBox} />, { ...THUMB_SIZE[ratio], fonts });
+  return cardImage(<ThumbCard ratio={ratio} {...c} accent={look.accent} glow={look.glow} art={look.art} artBox={look.artBox} />, { ...THUMB_SIZE[ratio], fonts });
 }
 
 /** 나의 퍼즐 결산: one picture for everybody (the numbers of a member are only ever drawn in their own browser). */
@@ -256,7 +256,7 @@ async function recapCard(ratio: ThumbRatio, en: boolean) {
   const all = face ? [...fonts, { name: 'Black Han Sans', data: face, weight: 400 as const, style: 'normal' as const }] : fonts;
   const size = Math.min((en ? 124 : 142) * u, w * 0.11);
   const edge = (px: number) => [[-px, 0], [px, 0], [0, -px], [0, px], [-px * 0.7, -px * 0.7], [px * 0.7, -px * 0.7], [-px * 0.7, px * 0.7], [px * 0.7, px * 0.7], [0, px * 1.7]].map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px 0 ${RECAP_INK}`).join(', ');
-  return new ImageResponse(
+  return cardImage(
     <div style={{ display: 'flex', position: 'relative', width: w, height: h, fontFamily: face ? 'Black Han Sans' : 'Noto Sans KR', color: '#ffffff' }}>
       {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- drawn by ImageResponse, not a page */}
       <img src={`data:image/svg+xml;base64,${btoa(scene)}`} width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }} />

@@ -1,5 +1,6 @@
 // /llms-full.txt: every page of the site as a plain-text list, Korean first with the English page or title beside it.
 // The short, English-first file AI assistants read first is /llms.txt.
+import { cachedText } from '@/lib/edgeCache';
 import { GAMES } from '@/lib/gameCatalog';
 import { CERT_GAMES } from '@/lib/hardClear';
 import { SITE_URL } from '@/lib/seo';
@@ -33,7 +34,7 @@ const NAMES: Partial<Record<string, { ko: string; en: string }>> = {
   kakuro: { ko: '카쿠로', en: 'Kakuro' },
 };
 
-export function GET() {
+export const GET = () => cachedText('llms-full', 'text/plain; charset=utf-8', () => {
   const games = GAMES.map((g) => {
     // Games outside the shared records (no CERT_GAMES row) carry their names here.
     const c = CERT_GAMES[STATS_ID[g.href]] ?? NAMES[g.id] ?? { ko: g.id, en: g.id };
@@ -103,5 +104,5 @@ export function GET() {
     `- Contact: contact@puzzlthink.com`,
     '',
   ].join('\n');
-  return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
-}
+  return body;
+});

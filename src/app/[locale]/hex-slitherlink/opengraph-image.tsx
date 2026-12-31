@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { generate, geometry } from '@/lib/hexslither';
 import { GEMS } from '@/lib/galaxyTheme';
 import { glintPath } from '@/components/galaxy/GalaxyPieces';
@@ -31,7 +31,7 @@ export async function render({ params }: { params: Promise<{ locale: string }> }
   const W = (g.box.x1 - g.box.x0 + pad * 2) * s, H = (g.box.y1 - g.box.y0 + pad * 2) * s;
   const X = (x: number) => (x - g.box.x0 + pad) * s, Y = (y: number) => (y - g.box.y0 + pad) * s;
   const hex = (i: number) => Array.from({ length: 6 }, (_, k) => { const a = (Math.PI / 3) * k; return `${k ? 'L' : 'M'}${X(g.cells[i].x + Math.sin(a)).toFixed(1)} ${Y(g.cells[i].y - Math.cos(a)).toFixed(1)}`; }).join('') + 'Z';
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} {...c} accent={k.accent} glow={k.glow} art={
       <div style={{ display: 'flex', position: 'relative', width: W, height: H }}>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', left: 0, top: 0 }}>

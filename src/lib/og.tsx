@@ -1,8 +1,11 @@
 import { glintPath } from '@/components/galaxy/GalaxyPieces';
 import { GALAXY, GEMS } from './galaxyTheme';
 import { seasonAt } from './season';
-import { ImageResponse } from 'next/og';
+import { cachedImage, cardImage } from './cardImage';
+import { BUILD as OG_BUILD } from './edgeCache';
 import { CUTE_DIGITS, DIGIT_PEN, bulbIndex, starPath } from './slitherGlyphs';
+
+export { cachedImage };
 
 // Shared pieces for generated link-preview (Open Graph) images.
 export const OG_SIZE = { width: 1200, height: 630 };
@@ -32,32 +35,7 @@ export async function fontsFor(text: string, hanja = '') {
   return fonts;
 }
 
-/**
- * Drawing a preview image costs seconds of CPU on the edge, and chat apps give up on a slow image. This keeps
- * the finished PNG in the Cloudflare cache of that location for a week; `key` must change when the picture
- * does. Where there is no edge cache (next dev, build) it just renders.
- */
-export async function cachedImage(key: string, render: () => Promise<Response>): Promise<Response> {
-  const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
-  const url = `https://og-cache.puzzlthink.com/${encodeURIComponent(key)}`;
-  try {
-    const hit = await cache?.match(url);
-    if (hit) return new Response(hit.body, { headers: { 'Content-Type': 'image/png' } });
-  } catch { /* render instead */ }
-  const res = await render();
-  if (!cache || !res.ok) return res;
-  const png = await res.arrayBuffer();
-  try {
-    await cache.put(url, new Response(png, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800' } }));
-  } catch { /* still serve it */ }
-  return new Response(png, { headers: { 'Content-Type': 'image/png' } });
-}
-
 export const ogLocale = (locale: string) => (locale === 'en' ? 'en' : 'ko');
-
-declare const __OG_BUILD__: string | undefined;
-/** Stamped by vite.config.ts at build time, so every deploy draws the previews afresh (once per location). */
-const OG_BUILD = typeof __OG_BUILD__ === 'string' ? __OG_BUILD__ : 'dev';
 
 /**
  * The cache key of a picture drawn from data (a ranking, a certificate): the same data gives the same key, so the
@@ -294,7 +272,7 @@ export function cardRender(copy: { ko: OgCopy; en: OgCopy }, look: { accent: str
   return async function render({ params }: OgParams, ratio: ThumbRatio = 'og', over?: CardOver) {
     const c = copy[ogLocale((await params).locale)];
     const fonts = await fontsFor(overText(over) + ogText(c, look.glyphs ?? '0123456789'));
-    return new ImageResponse(<ThumbCard ratio={ratio} over={over} {...c} accent={look.accent} glow={look.glow} artBox={look.artBox} art={look.art()} />, { ...THUMB_SIZE[ratio], fonts });
+    return cardImage(<ThumbCard ratio={ratio} over={over} {...c} accent={look.accent} glow={look.glow} artBox={look.artBox} art={look.art()} />, { ...THUMB_SIZE[ratio], fonts });
   };
 }
 

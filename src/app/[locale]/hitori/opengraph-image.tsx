@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { generate } from '@/lib/hitori';
 import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
@@ -19,7 +19,7 @@ export async function render({ params }: { params: Promise<{ locale: string }> }
   const n = 6, { grid, answer } = generate(n, 20271216);
   const fonts = await fontsFor(overText(over) + ogText(c, grid.join('')));
   const cell = 58;
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} {...c} accent="#d977ff" glow="rgba(217,119,255,0.28)" art={
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: 12, borderRadius: 22, background: '#150f1b', border: '4px solid #d977ff' }}>
         {Array.from({ length: n }, (_, r) => (

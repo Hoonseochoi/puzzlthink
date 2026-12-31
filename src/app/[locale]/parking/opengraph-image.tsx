@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 import { N, parse } from '@/lib/parking';
 
@@ -25,7 +25,7 @@ export async function render({ params }: { params: Promise<{ locale: string }> }
   const cars = parse(BOARD) ?? [];
   const cell = 60, pad = 16, side = N * cell;
   const gy = pad + 2 * cell;
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} {...c} accent={ACCENT} glow="rgba(255,79,216,0.26)" art={
       <div style={{ display: 'flex', position: 'relative', width: side + pad * 2 + 52, height: side + pad * 2 }}>
         <div style={{ display: 'flex', position: 'absolute', left: 0, top: 0, width: side + pad * 2, height: side + pad * 2, borderRadius: 24, background: 'linear-gradient(160deg, #141a33 0%, #0a0c18 70%)', border: '3px solid rgba(62,232,255,0.45)', boxShadow: '0 0 40px rgba(62,232,255,0.18)' }} />

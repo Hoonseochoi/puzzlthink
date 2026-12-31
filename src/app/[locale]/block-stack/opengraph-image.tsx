@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { faceParts } from '@/lib/blockFaces';
 import { GLASS, viewsOf } from '@/lib/blockstack';
 import { cubeColor, isoSvgString } from '@/lib/blockstackIso';
@@ -43,7 +43,7 @@ export async function render({ params }: { params: Promise<{ locale: string }> }
       ))}
     </div>
   );
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} kicker={c.kicker} title={c.title} sub={c.sub} modes={c.modes} accent="#a48bff" glow="rgba(139,108,255,0.45)" art={
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
         <img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`} width={360} height={300} alt="" style={{ objectFit: 'contain' }} />

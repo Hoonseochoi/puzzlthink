@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { GameOgCard, SudokuMini, OG_SIZE, THUMB_SIZE, fontsFor, ogLocale, ogText, overText, cachedOg, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
@@ -15,7 +15,7 @@ const COPY = {
 export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
   const fonts = await fontsFor(overText(over) + ogText(c, '0123456789'));
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} {...c} accent="#6f9bff" glow="rgba(75,123,255,0.3)" artBox={400} art={<SudokuMini size={380} />} />,
     { ...THUMB_SIZE[ratio], fonts },
   );

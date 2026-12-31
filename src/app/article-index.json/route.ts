@@ -1,6 +1,7 @@
 // /article-index.json: title (ko/en) and path of every reading article by its 조회수/하트 key 'section/slug' (the
 // keys ArticleEngage and ArticleViews use). Built once at deploy; the browser fetches it only to turn the HYPE list
 // (article_hype, ids only) into one-line links (the home 「고수들의 비법」 banner, the masters hub).
+import { cachedText } from '@/lib/edgeCache';
 import { GAMES } from '@/lib/gameCatalog';
 import { CUBE_ARTICLES, cubeArticlePath } from '@/content/cube';
 import { guideListings } from '@/content/guides';
@@ -17,7 +18,7 @@ export const dynamic = 'force-static';
 
 type Ref = { path: string; ko: string; en: string };
 
-export function GET() {
+export const GET = () => cachedText('article-index', 'application/json; charset=utf-8', () => {
   const out: Record<string, Ref> = {};
   const put = (section: string, slug: string, ref: Ref) => { out[`${section}/${slug}`] = ref; };
 
@@ -39,5 +40,5 @@ export function GET() {
   for (const v of labVariants()) put('lab-sudoku', v.slug, { path: labVariantPath(v.slug), ko: v.ko.title, en: v.en.title });
   for (const a of JOB_ARTICLES) put('job', a.slug, { path: readPath(a.slug), ko: a.title, en: a.title });
 
-  return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
-}
+  return JSON.stringify(out);
+});

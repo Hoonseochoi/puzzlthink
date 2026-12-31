@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { eclipseSrc } from '@/components/hell/eclipseSvg';
 import { GameOgCard, OG_SIZE, THUMB_SIZE, fontsFor, ogLocale, ogText, overText, cachedOg, type CardOver, type ThumbRatio } from '@/lib/og';
 
@@ -25,7 +25,7 @@ export async function render({ params }: { params: Promise<{ locale: string }> }
   const c = COPY[ogLocale((await params).locale)];
   const card = { kicker: c.kicker, title: c.title, sub: `${c.sub} ${c.rule}`, modes: c.games };
   const fonts = await fontsFor(overText(over) + ogText(card));
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} {...card} accent="#ffb52e" glow="rgba(178,64,220,0.42)" artBox={400} art={ART} />,
     { ...THUMB_SIZE[ratio], fonts },
   );

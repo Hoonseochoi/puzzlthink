@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { WHITE, generate, litCells } from '@/lib/lightup';
 import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
@@ -20,7 +20,7 @@ export async function render({ params }: { params: Promise<{ locale: string }> }
   const lit = litCells({ size: n, cells }, answer);
   const fonts = await fontsFor(overText(over) + ogText(c, cells.filter((v) => v >= 0).join('')));
   const cell = 54;
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} {...c} accent="#ffd45e" glow="rgba(255,212,94,0.26)" art={
       <div style={{ display: 'flex', flexDirection: 'column', padding: 8, borderRadius: 22, background: '#0b0c12', border: '4px solid #ffd45e' }}>
         {Array.from({ length: n }, (_, r) => (

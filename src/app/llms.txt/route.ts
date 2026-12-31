@@ -1,5 +1,6 @@
 // /llms.txt: a short plain-text map of the site for AI assistants (the llmstxt.org format), English first: what the site
 // is, the page that answers each common question, and one line per well-known game. Every page is in /llms-full.txt.
+import { cachedText } from '@/lib/edgeCache';
 import { getTranslations } from 'next-intl/server';
 import { GAMES, type GameId } from '@/lib/gameCatalog';
 import { SITE_URL } from '@/lib/seo';
@@ -21,7 +22,7 @@ const PUZZLES: GameId[] = ['slitherlink', 'hexslither', 'nonogram', 'starbattle'
 const ARTICLE_PICKS = ['browser-rhythm-games', '4-key-rhythm-game', 'rhythm-game-sync', 'rhythm-game-terms', 'solved-games', 'zero-sum', 'perfect-information', 'n-in-a-row', 'morris-family', 'gomoku-renju', 'number-puzzles', 'what-to-play'];
 const THEORY_PICKS = ['nash-equilibrium', 'prisoners-dilemma', 'monty-hall-problem', 'tit-for-tat', 'dominant-strategy'];
 
-export async function GET() {
+export const GET = () => cachedText('llms', 'text/plain; charset=utf-8', async () => {
   const t = await getTranslations({ locale: 'en', namespace: 'Games' });
   const tc = await getTranslations({ locale: 'en', namespace: 'Common' });
   const url = (path: string) => `${SITE_URL}/en${path}`;
@@ -97,5 +98,5 @@ export async function GET() {
     `- [한국어 홈 (Korean home page)](${SITE_URL}/ko)`,
     '',
   ].join('\n');
-  return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
-}
+  return body;
+});

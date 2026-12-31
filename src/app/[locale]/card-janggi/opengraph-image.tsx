@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
@@ -26,7 +26,7 @@ const RED = '#ff4f5e', BLUE = '#3d8bff';
 export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
   const fonts = await fontsFor(overText(over) + ogText(c, '123'));
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} {...c} accent="#b07cff" glow="rgba(176,124,255,0.25)" art={
       <div style={{ display: 'flex', flexWrap: 'wrap', width: 340, height: 404, padding: 10, borderRadius: 18, background: '#2b2456', border: '3px solid #b07cff' }}>
         {CELLS.map((v, i) => (

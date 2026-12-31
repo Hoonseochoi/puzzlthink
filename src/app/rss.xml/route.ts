@@ -1,5 +1,6 @@
 // /rss.xml: the site's Korean articles (게임 연구소 and 취업띵크), newest first, for 네이버 서치어드바이저 and feed readers.
 // Built per request like the sitemap, so a scheduled article joins on its day; cached for an hour.
+import { cachedText } from '@/lib/edgeCache';
 import { allArticles, labCategories } from '@/content/lab';
 import { SITE_URL } from '@/lib/seo';
 
@@ -8,7 +9,7 @@ const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const day = (d: string) => new Date(`${d}T00:00:00+09:00`).toUTCString();
 const SECTION: Record<string, string> = { guides: '게임 공략', gameTheory: '게임 이론', devlog: '개발 blog', boardGames: '보드게임 백과', shows: '서바이벌 게임 정리', sudoku: '스도쿠 연구소', job: '취업띵크' };
 
-export function GET() {
+export const GET = () => cachedText('rss', 'application/rss+xml; charset=utf-8', () => {
   const items = allArticles(labCategories('ko')).filter((a) => a.date).slice(0, LIMIT);
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
@@ -25,5 +26,5 @@ ${items.map((a) => {
 </channel>
 </rss>
 `;
-  return new Response(body, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
-}
+  return body;
+});

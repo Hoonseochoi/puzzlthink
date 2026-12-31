@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
@@ -30,7 +30,7 @@ export async function render({ params }: { params: Promise<{ locale: string }> }
   });
   const hex = (x: number, y: number, r: number) => [0, 1, 2, 3, 4, 5].map((k) => { const a = Math.PI / 180 * (60 * k - 90); return `${x + r * Math.cos(a)},${y + r * Math.sin(a)}`; }).join(' ');
   const W = 5 * w, H = 8 * s;
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} {...c} accent="#e8b04a" glow="rgba(232,176,74,0.32)" art={
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 14 }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 120, borderRadius: 8, background: '#2b2414', overflow: 'hidden' }}>

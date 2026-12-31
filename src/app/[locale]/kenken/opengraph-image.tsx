@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { cageIndex, cageLabel, generate } from '@/lib/kenken';
 import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
@@ -21,7 +21,7 @@ export async function render({ params }: { params: Promise<{ locale: string }> }
   const labels = new Map(cages.map((cage) => [cage.cells[0], cageLabel(cage)]));
   const fonts = await fontsFor(overText(over) + ogText(c, answer.join('') + [...labels.values()].join('')));
   const cell = 92, wall = '#d9cd62', thin = 'rgba(255,255,255,0.08)';
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} {...c} accent="#f2e14a" glow="rgba(242,225,74,0.24)" art={
       <div style={{ display: 'flex', flexDirection: 'column', padding: 10, borderRadius: 22, background: '#14130c', border: '4px solid #f2e14a' }}>
         {Array.from({ length: n }, (_, r) => (

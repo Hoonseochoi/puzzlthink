@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 import { STONE_SVG } from '@/components/blindGomoku/stoneArt';
 
@@ -24,7 +24,7 @@ const BOARD = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w
 export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
   const fonts = await fontsFor(overText(over) + ogText(c, ''));
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} {...c} accent="#ffd166" glow="rgba(255,209,102,0.25)" art={
     <img src={BOARD} width={460} height={460} alt="" style={{ flexShrink: 0 }} />
     } />,

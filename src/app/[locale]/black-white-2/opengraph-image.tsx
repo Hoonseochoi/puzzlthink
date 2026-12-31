@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
@@ -17,7 +17,7 @@ const card = (black: boolean, label: string) => <div style={{ display: 'flex', a
 export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const copy = COPY[ogLocale((await params).locale)];
   const fonts = await fontsFor(overText(over) + ogText(copy, '99?'));
-  return new ImageResponse(<GameOgCard ratio={ratio} over={over} {...copy} accent="#ef3340" glow="rgba(239,51,64,.24)" art={<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26 }}><div style={{ display: 'flex', gap: 24 }}>{card(true, '9')}{card(false, '?')}</div><div style={{ display: 'flex', gap: 12 }}>{[0, 1, 2, 3, 4].map((index) => <i key={index} style={{ width: 20, height: 20, transform: 'rotate(45deg)', borderRadius: 3, background: index < 4 ? '#ef3340' : '#25252b', boxShadow: index < 4 ? '0 0 14px #ef3340' : 'none' }} />)}</div></div>} />, { ...THUMB_SIZE[ratio], fonts });
+  return cardImage(<GameOgCard ratio={ratio} over={over} {...copy} accent="#ef3340" glow="rgba(239,51,64,.24)" art={<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26 }}><div style={{ display: 'flex', gap: 24 }}>{card(true, '9')}{card(false, '?')}</div><div style={{ display: 'flex', gap: 12 }}>{[0, 1, 2, 3, 4].map((index) => <i key={index} style={{ width: 20, height: 20, transform: 'rotate(45deg)', borderRadius: 3, background: index < 4 ? '#ef3340' : '#25252b', boxShadow: index < 4 ? '0 0 14px #ef3340' : 'none' }} />)}</div></div>} />, { ...THUMB_SIZE[ratio], fonts });
 }
 
 export default async function Image(props: { params: Promise<{ locale: string }> }) {

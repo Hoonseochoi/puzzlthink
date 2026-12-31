@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 import { THEME } from '@/components/iceDelivery/theme';
 import { toDataUrl } from '@/components/iceDelivery/art';
@@ -23,7 +23,7 @@ export async function render({ params }: { params: Promise<{ locale: string }> }
   const fonts = await fontsFor(overText(over) + ogText(c, ''));
   const cell = 74, pad = 16, side = W * cell;
   const img = (svg: string, x: number, y: number, w: number) => <img alt="" src={toDataUrl(svg)} width={w} height={w} style={{ position: 'absolute', left: x, top: y }} />;
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} {...c} accent={ACCENT} glow="rgba(159,227,255,0.3)" art={
       <div style={{ display: 'flex', position: 'relative', width: side + pad * 2, height: side + pad * 2 }}>
         <div style={{ display: 'flex', position: 'absolute', left: 0, top: 0, width: side + pad * 2, height: side + pad * 2, borderRadius: 28, background: '#8fbde0', boxShadow: '0 0 50px rgba(159,227,255,0.3)' }} />

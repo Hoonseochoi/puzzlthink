@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { generate } from '@/lib/kakuro';
 import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
@@ -21,7 +21,7 @@ export async function render({ params }: { params: Promise<{ locale: string }> }
   const clues = [...puzzle.across, ...puzzle.down].filter(Boolean).join('');
   const fonts = await fontsFor(overText(over) + ogText(c, answer.join('') + clues));
   const cell = 62, side = n * cell;
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} {...c} accent={ACCENT} glow="rgba(255,154,92,0.26)" art={
       <div style={{ display: 'flex', padding: 10, borderRadius: 22, background: '#0a090c', border: `4px solid ${ACCENT}` }}>
         <div style={{ display: 'flex', position: 'relative', width: side, height: side }}>

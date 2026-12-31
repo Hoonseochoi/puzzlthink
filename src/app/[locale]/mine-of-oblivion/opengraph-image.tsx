@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 import { mineArt, treasureArt, walkerArt } from '@/components/mineOblivion/MineStones';
 
@@ -28,7 +28,7 @@ export async function render({ params }: { params: Promise<{ locale: string }> }
     18: walkerArt('w1', { seat: 1, size: 64 }),
     24: mineArt('m3', { size: 70, state: 'blast' }),
   };
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} {...c} accent="#ffb020" glow="rgba(255,140,40,0.28)" art={
       <div style={{ display: 'flex', padding: 10, borderRadius: 18, backgroundImage: 'repeating-linear-gradient(135deg, #f5c518 0px, #f5c518 16px, #141006 16px, #141006 32px)' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', width: CELL * 5, height: CELL * 5, borderRadius: 10, overflow: 'hidden' }}>

@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { towerSvgUri } from '@/components/puzzleTower/towerSvg';
 import { GameOgCard, OG_SIZE, THUMB_SIZE, fontsFor, ogLocale, ogText, overText, cachedOg, type CardOver, type ThumbRatio } from '@/lib/og';
 
@@ -16,7 +16,7 @@ const COPY = {
 export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
   const fonts = await fontsFor(overText(over) + ogText(c, '100F'));
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} {...c} accent="#f5c451" glow="rgba(245,196,81,0.3)" artBox={400} art={
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 400 }}>
         <img src={towerSvgUri()} width={380} height={380} alt="" style={{ borderRadius: 34 }} />

@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
@@ -24,7 +24,7 @@ export async function render({ params }: { params: Promise<{ locale: string }> }
   const c = COPY[ogLocale((await params).locale)];
   const fonts = await fontsFor(overText(over) + ogText(c, c.cards.join('') + '✓✗'));
   const P = 330, G = (P - 60) / 3;
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} kicker={c.kicker} title={c.title} sub={c.sub} modes={c.modes} accent="#b49cff" glow="rgba(155,123,255,0.42)" art={
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
         <div style={{ display: 'flex', position: 'relative', width: P, height: P, borderRadius: 26, background: 'radial-gradient(circle at 30% 0%, #1d1638 0%, #0d0a1c 55%, #06050b 100%)', border: '2px solid rgba(155,123,255,0.55)', boxShadow: '0 0 40px rgba(139,92,255,0.45)' }}>

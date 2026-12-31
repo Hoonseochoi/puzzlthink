@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 import { DEMO_BOARD, DEMO_FILL, DEMO_N, LOOK } from '@/components/puzzleSnug/SnugArt';
 import { isLetter } from '@/lib/snug';
@@ -21,7 +21,7 @@ export async function render({ params }: { params: Promise<{ locale: string }> }
   const cell = 62, pad = 18, side = DEMO_N * cell;
   const cells: { r: number; c: number; ch: string }[] = [];
   for (let i = 0; i < DEMO_N * DEMO_N; i++) cells.push({ r: Math.floor(i / DEMO_N), c: i % DEMO_N, ch: DEMO_FILL[i] });
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} {...c} accent={ACCENT} glow="rgba(150,120,255,0.3)" art={
       <div style={{ display: 'flex', position: 'relative', width: side + pad * 2, height: side + pad * 2 }}>
         <div style={{ display: 'flex', position: 'absolute', left: 0, top: 0, width: side + pad * 2, height: side + pad * 2, borderRadius: 28, background: 'linear-gradient(160deg, #1b1f5a 0%, #0b0f36 70%)', border: '3px solid rgba(180,155,255,0.5)', boxShadow: '0 0 50px rgba(150,120,255,0.25)' }} />

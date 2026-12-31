@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { CERT_GAMES } from '@/lib/hardClear';
 import { OG_SIZE, cachedImage, dataKey, fontsFor } from '@/lib/og';
 import { fetchGameRanking, gameFromSlug, podium } from '@/lib/rankings';
@@ -19,7 +19,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ game
   const empty = en ? 'No one yet — be the first' : '아직 아무도 없어요 — 첫 번째 주인공이 되어 보세요';
   const fonts = await fontsFor(`${kicker}${title}${cta}${empty}${top.map((x) => x.name + x.stat).join('')}PUZZLTHINKpuzzlthink.com123W`);
   const colors = ['#ffd36e', '#d8dde8', '#e3a46b'];
-  return new ImageResponse(
+  return cardImage(
     <div style={{ display: 'flex', width: '100%', height: '100%', background: '#0b0c10', backgroundImage: `radial-gradient(ellipse 70% 70% at 50% 40%, ${info.color}44, rgba(11,12,16,0) 70%)`, fontFamily: 'Noto Sans KR', color: '#f5f1e6', padding: 28 }}>
       <div style={{ display: 'flex', flex: 1, flexDirection: 'column', alignItems: 'center', border: '3px solid #d9b25f', borderRadius: 26, padding: '40px 60px', position: 'relative' }}>
         <div style={{ display: 'flex', position: 'absolute', top: 26, left: 34, fontSize: 24, fontWeight: 900, letterSpacing: 4, color: 'rgba(245,241,230,0.7)' }}>PUZZLTHINK</div>

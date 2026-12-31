@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { GameOgCard, JanggiTile, OG_SIZE, THUMB_SIZE, fontsFor, ogLocale, ogText, overText, cachedOg, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
@@ -22,7 +22,7 @@ const BOARD: [string, string, boolean][][] = [
 export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
   const fonts = await fontsFor(overText(over) + ogText(c), '將王相子');
-  return new ImageResponse(
+  return cardImage(
     <GameOgCard ratio={ratio} over={over} {...c} accent="#e8c170" glow="rgba(23,195,154,0.24)" artBox={430} art={
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 14, background: '#0f1116', border: '3px solid rgba(232,193,112,0.6)', borderRadius: 26 }}>
         {BOARD.map((row, r) => (

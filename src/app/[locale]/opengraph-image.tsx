@@ -1,4 +1,4 @@
-import { ImageResponse } from 'next/og';
+import { cardImage } from '@/lib/cardImage';
 import { OG_SIZE, SlitherBoardArt, WallGoBoardArt, cachedImage, fontsFor, ogLocale } from '@/lib/og';
 import { GAMES } from '@/lib/gameCatalog';
 
@@ -23,7 +23,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
 async function render(locale: 'ko' | 'en') {
   const c = COPY[locale];
   const fonts = await fontsFor(`PUZZLTHINK puzzlthink.com0123456789${c.tag}${c.line1}${c.line2}${c.sub}${c.chips.join('')}`);
-  return new ImageResponse(
+  return cardImage(
     (
       <div style={{ display: 'flex', width: '100%', height: '100%', background: '#0a0b0f', backgroundImage: 'radial-gradient(ellipse 55% 70% at 88% 35%, rgba(224,40,58,0.34), rgba(10,11,15,0) 70%), radial-gradient(ellipse 45% 55% at 70% 100%, rgba(143,124,255,0.32), rgba(10,11,15,0) 70%)', fontFamily: 'Noto Sans KR', color: '#f2f4f8', padding: '52px 0 52px 64px', overflow: 'hidden' }}>
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: 660 }}>
