@@ -129,12 +129,19 @@ function profiles(g: SniperHoldem): Map<number, Profile> {
   }
   return out;
 }
-type Tuning = { read: number; sims: number; snipeSims: number; meta: boolean; noise: number; perceive?: boolean };
+type Tuning = {
+  read: number; sims: number; snipeSims: number; meta: boolean; noise: number; perceive?: boolean;
+  /** Table play (3–5 seats against the AI): place counts as well as survival, and all-in bets are read by how often a seat makes them. */
+  table?: boolean;
+  /** With `table`: how much the finishing place weighs against merely not being the one eliminated. */
+  place?: number;
+};
 /** Level settings (exported so the arena script can try variants). */
 export const SH_TUNING: Record<string, Tuning> = {
   easy: { read: 0, sims: 0, snipeSims: 0, meta: false, noise: 0.12 },
   normal: { read: 0.7, sims: 140, snipeSims: 180, meta: false, noise: 0.03 },
   hard: { read: 1.4, sims: 220, snipeSims: 300, meta: true, noise: 0, perceive: true },
+  hardTable: { read: 1.4, sims: 220, snipeSims: 300, meta: true, noise: 0, perceive: true, table: true, place: 0.25 },
 };
 const LEVEL = SH_TUNING as Record<ShLevel, Tuning>;
 
@@ -182,6 +189,27 @@ function roundMoves(g: SniperHoldem): Move[] {
     }
   }
   return moves;
+}
+
+/**
+ * Chance a seat goes all in in a round, from the rounds seen so far and this one (public: what everyone put in).
+ * Starts from SHOVE_PRIOR and moves with what the seat does.
+ */
+const SHOVE_PRIOR = { rate: 0.25, weight: 2 };
+function shoveRates(g: SniperHoldem): number[] {
+  let before = Array(SH_SEATS).fill(g.startChips) as number[];
+  const shoves = Array(SH_SEATS).fill(0); const seen = Array(SH_SEATS).fill(0);
+  g.rounds.forEach((r, i) => {
+    const bets = r.bets ?? [];
+    const cap = Math.min(...before.filter((_, s) => bets[s] > 0));
+    // The log keeps the last 40 rounds, so the first one listed has a known starting point only in a short match.
+    if (i > 0 || r.round === 1) for (let s = 0; s < SH_SEATS; s += 1) if (bets[s] > 0) { seen[s] += 1; if (bets[s] >= cap && cap > (r.ante ?? 1)) shoves[s] += 1; }
+    before = r.chips;
+  });
+  return shoves.map((n, s) => {
+    const now = g.bets[s] >= g.cap && g.cap > g.ante ? 1 : 0;
+    return (n + now + SHOVE_PRIOR.rate * SHOVE_PRIOR.weight) / (seen[s] + 1 + SHOVE_PRIOR.weight);
+  });
 }
 
 /** How likely a holding of strength x (0–1) is to make this move. */
@@ -240,12 +268,18 @@ function sampleRunouts(left: number[], n: number, count: number): number[][] {
  * Weights over a player's possible holdings, from their bets this round (and, at `read` = 0, from nothing).
  * `left`: cards the viewer has not seen. A snipe already said suggests a hand just below it (hard only).
  */
-function posterior(g: SniperHoldem, seat: number, left: number[], read: number, moves: Move[], str: { s1: number[]; s2: number[] }, meta: boolean, feintDiscount = 0.35): number[] {
+function posterior(g: SniperHoldem, seat: number, left: number[], read: number, moves: Move[], str: { s1: number[]; s2: number[] }, meta: boolean, feintDiscount = 0.35, shove?: { cap: number; rate: number }): number[] {
   const w = PAIRS.map((p) => Math.max(0, combos(left, p)));
   if (read > 0) {
     for (const m of moves) {
       if (m.seat !== seat) continue;
       const x = m.street === 1 ? str.s1 : str.s2;
+      if (shove && m.kind === 'raise' && m.to >= shove.cap) {
+        // An all-in says "my best hands" as narrowly as the seat uses it: the exponent makes the average holding do it at that rate.
+        const e = Math.min(4.5, 1 / shove.rate - 1);
+        for (let i = 0; i < w.length; i += 1) if (w[i]) w[i] *= 0.02 + Math.pow(x[i], e);
+        continue;
+      }
       for (let i = 0; i < w.length; i += 1) if (w[i]) w[i] *= Math.pow(moveLikelihood(m, x[i]), read);
     }
   }
@@ -293,13 +327,13 @@ type View = {
   traits: ShTraits; prof: Map<number, Profile>;
 };
 
-function makeView(full: SniperHoldem, me: number, level: ShLevel, traits: ShTraits = SH_TRAITS.ace): View {
+function makeView(full: SniperHoldem, me: number, level: ShLevel, traits: ShTraits = SH_TRAITS.ace, tuning?: Tuning): View {
   // Only what this seat could see.
   const g = withSniperHoldemSecret(redactSniperHoldem(full), full.hands[me], me);
   const mine = g.hands[me] as number[];
   const board = g.board.slice(0, g.shown) as number[];
   const live = shLiveSeats(g);
-  const lv = LEVEL[level] ?? LEVEL.normal;
+  const lv = tuning ?? LEVEL[level] ?? LEVEL.normal;
   const moves = roundMoves(g);
   const leftPublic = countsWithout(board);
   const leftMine = countsWithout([...board, ...mine]);
@@ -311,13 +345,14 @@ function makeView(full: SniperHoldem, me: number, level: ShLevel, traits: ShTrai
   // Mind games: what each opponent has shown before. A player whose big bets came with weak hands is read less
   // literally; one who snipes below their own hand is not assumed to hold something under their snipe.
   const prof = profiles(g);
+  const rates = lv.table ? shoveRates(g) : null;
   for (const s of live) {
     if (s !== me) {
       const pr = prof.get(s)!;
       const k = Math.min(1, pr.n / 4) * traits.adapt;
       const read = lv.read * Math.max(0.25, Math.min(1.6, 1 + 2.4 * k * (0.25 - pr.bluffy)));
       const feint = 0.35 + 0.65 * Math.min(1, k * Math.max(0, pr.feints - 0.2) * 2.5);
-      post.set(s, posterior(g, s, leftMine, read, moves, str, lv.meta, feint));
+      post.set(s, posterior(g, s, leftMine, read, moves, str, lv.meta, feint, rates ? { cap: g.cap, rate: rates[s] } : undefined));
     }
     // The table reads everyone (me included) from public information only.
     pub.set(s, posterior(g, s, leftPublic, lv.meta ? 1 : lv.read, moves, str, lv.meta));
@@ -501,6 +536,26 @@ function pLast(stacks: Map<number, number>, me: number, target: number): number 
   return go(all);
 }
 
+/**
+ * What a set of stacks is worth to `me` at a table of three or more: whoever is over the line leaves and hands the
+ * surplus round, then the chance of not being the last one left is weighed with the place I can expect (a seat leaves
+ * before another with odds in proportion to their chips). `gone`: seats already safe.
+ */
+function tableValue(stacks: Map<number, number>, me: number, target: number, players: number, gone: number, place: number): number {
+  const rank = (p: number) => 1 - (p - 1) / Math.max(1, players - 1);
+  if ((stacks.get(me) ?? 0) >= target) return 1 - place + place * rank(gone + 1);
+  const leaving = [...stacks.values()].filter((c) => c >= target);
+  const stay = [...stacks].filter(([, c]) => c < target);
+  const surplus = leaving.reduce((a, c) => a + c - target, 0);
+  const left = new Map(stay.map(([s, c]) => [s, c + surplus / stay.length] as [number, number]));
+  const mine = left.get(me)!;
+  let expected = gone + leaving.length + 1;
+  for (const [s, c] of left) if (s !== me) expected += c + mine > 0 ? c / (c + mine) : 0.5;
+  // Nobody is out of reach yet: cap the stacks just under the line so a gift does not count as leaving.
+  for (const [s, c] of left) left.set(s, Math.min(target - 1, c));
+  return (1 - place) * (1 - pLast(left, me, target)) + place * rank(expected);
+}
+
 /** Fold-equity discount: AI and people at this table call more than a plain read suggests. */
 let FOLD_SCALE = 0.6;
 export const setShFoldScale = (x: number) => { FOLD_SCALE = x; };
@@ -551,7 +606,17 @@ function chooseBet(v: View, level: ShLevel): ShAction {
   // Utility = chance of not being the one eliminated, from everyone's stacks (chips above the line are given away).
   const others = v.others;
   const activeOthers = Array.from({ length: SH_SEATS }, (_, s) => s).filter((s) => s !== me && !g.safe[s] && !g.out[s]);
+  const gone = g.safe.filter(Boolean).length;
   const u = (mine: number, lost: number) => {
+    if (v.lv.table) {
+      // What I lose goes to one of the opponents still in the hand, likeliest one who has already matched the bet.
+      const base = new Map<number, number>([[me, mine], ...activeOthers.map((s) => [s, g.chips[s]] as [number, number])]);
+      const value = (m: Map<number, number>) => tableValue(m, me, g.target, g.players, gone, v.lv.place ?? 0);
+      if (lost <= 0 || !others.length) return value(base);
+      const weight = others.map((s) => (g.bets[s] >= g.level ? 1 : 0.15));
+      const sum = weight.reduce((a, x) => a + x, 0);
+      return others.reduce((acc, s, i) => acc + (weight[i] / sum) * value(new Map(base).set(s, base.get(s)! + lost)), 0);
+    }
     const stacks = new Map<number, number>([[me, mine]]);
     for (const s of activeOthers) stacks.set(s, g.chips[s]);
     // What I lose goes to the opponents still in the hand, evenly.
@@ -637,10 +702,13 @@ function chooseBet(v: View, level: ShLevel): ShAction {
   return shCanAct(g, me, pick) ? pick : shTimeoutAction(g, me);
 }
 
-/** The AI's move for `seat` at `level` with persona `style`. */
-export function chooseShAction(g: SniperHoldem, seat: number, level: ShLevel = 'normal', style: ShStyle = 'ace'): ShAction {
+/**
+ * The AI's move for `seat` at `level` with persona `style`. `solo`: a match against the AI only, where 어려움 at a
+ * table of three or more plays the table game (SH_TUNING.hardTable); rooms and 1:1 keep the plain level.
+ */
+export function chooseShAction(g: SniperHoldem, seat: number, level: ShLevel = 'normal', style: ShStyle = 'ace', solo = false): ShAction {
   if (g.turn !== seat) return shTimeoutAction(g, seat);
-  const v = makeView(g, seat, level, shTraitsFor(style, g.gid, seat));
+  const v = makeView(g, seat, level, shTraitsFor(style, g.gid, seat), solo && level === 'hard' && g.players > 2 ? SH_TUNING.hardTable : undefined);
   if (g.phase === 'snipe') return chooseSnipe(v, level);
   return chooseBet(v, level);
 }

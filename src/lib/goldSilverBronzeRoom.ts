@@ -223,7 +223,7 @@ export function reduceGsbRoom(state: GsbRoom, action: GsbRoomAction, seat: numbe
         break;
       }
       if (now < state.think.until) break;
-      const move = chooseGsbAction(g, who, state.level, persona);
+      const move = chooseGsbAction(g, who, state.level, persona, Math.random, !!state.solo);
       next = play(state, who, move) ?? play(state, who, gsbFallback(g, who));
       break;
     }

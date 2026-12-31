@@ -8,6 +8,7 @@ import GameUpdates from '@/components/GameUpdates';
 import { BTN, BTN_ACCENT, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog, seg } from '@/components/ui/gameUi';
 import { reportGame } from '@/lib/stats';
 import { TSP_AI_TARGET, TSP_TELLS, type TspLevel, type TspState, applyTspAction, chooseTspAiAction, newTspGame, startTspHand, tspForcedAction, tspRevealMs } from '@/lib/twoSidedPoker';
+import { chooseTspHardAction } from '@/lib/twoSidedPokerSolve';
 import { type PersonaId, type TalkEvent, drawPersonas, newPersonaSeed, personaMatch, personaName, personaTalk, shouldTalk } from '@/lib/aiPersona';
 import { PersonaReveal, PersonaRoster, PersonaTag, usePersonaSay } from '@/components/ui/AiPersona';
 import { TSP_ACCENT, TSP_GLOW_RGB, TSP_INK, tspCopy } from './copy';
@@ -47,7 +48,7 @@ export default function TwoSidedPokerGame({ locale }: { locale: string }) {
   // AI turn, with a short think.
   useEffect(() => {
     if (state.phase !== 'bet' || state.turn !== 1) return;
-    const id = window.setTimeout(() => setState((s) => (s.phase === 'bet' && s.turn === 1 ? applyTspAction(s, 1, chooseTspAiAction(s, 1, Math.random, match)) : s)), 900 + Math.random() * 700);
+    const id = window.setTimeout(() => setState((s) => (s.phase === 'bet' && s.turn === 1 ? applyTspAction(s, 1, s.level === 'hard' ? chooseTspHardAction(s, 1, Math.random, match.id) : chooseTspAiAction(s, 1, Math.random, match)) : s)), 900 + Math.random() * 700);
     return () => window.clearTimeout(id);
   }, [state, match]);
 

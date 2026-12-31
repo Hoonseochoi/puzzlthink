@@ -2677,7 +2677,7 @@
         "players": "2 players (AI or friend)",
         "pace": "Until someone is broke · 5–10 min",
         "level": "Easy · Normal · Hard AI",
-        "ai": "Three AI levels aiming at about 80%, 50% and 25% player wins",
+        "ai": "Three AI levels aiming at about 70%, 60% and 40% player wins",
         "friend": "Friend rooms and open 1v1 matches",
         "rules": [
           "Start with 40 chips and ante 1 each hand. Lose them all and you lose.",
@@ -6228,7 +6228,7 @@
       },
       {
         "title": "Three AI levels",
-        "body": "Easy, Normal and Hard aim at roughly 80%, 50% and 25% player wins. Hard counts cards and watches betting patterns."
+        "body": "Easy, Normal and Hard aim at roughly 70%, 60% and 40% player wins. Hard counts cards and works out every branch of the hand."
       },
       {
         "title": "Friends, open matches and replays",

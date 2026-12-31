@@ -145,7 +145,8 @@ export function reduceSniperHoldemRoom(state: SniperHoldemRoom, action: SniperHo
       if (!isHost || state.phase !== 'playing' || Date.now() < state.holdUntil) break;
       const actor = shWaitingOn(g).find((s) => state.ai[s]);
       if (actor === undefined) break;
-      const move = chooseShAction(g, actor, state.level, styleOf(state, actor));
+      // No turn clock = a match against the AI only (rooms keep the plain level).
+      const move = chooseShAction(g, actor, state.level, styleOf(state, actor), state.turnSec === 0);
       const game = applyShAction(g, actor, move) ?? applyShAction(g, actor, shTimeoutAction(g, actor));
       if (game) next = withGame(state, game, holdFor(move, g, game));
       break;

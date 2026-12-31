@@ -1057,6 +1057,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '금은동', en: 'Gold Silver Bronze' },
     items: [
       {
+        date: '12/31', icon: Bot,
+        ko: { title: '어려움 AI가 더 세졌어요', desc: '알을 고르고 베팅하기 전에 라운드를 더 깊이 읽어요. 1:1부터 4인전까지 모두예요. AI는 여전히 내 화면에 보이는 정보만 써요.' },
+        en: { title: 'Hard AI is tougher', desc: 'It reads each round more deeply before it picks its stones and bets, from 1:1 to four players. It still uses only what your screen shows.' },
+      },
+      {
         date: '12/02', icon: Crosshair,
         ko: { title: '어려움: 상대 카운팅은 직접 세요', desc: 'AI 어려움에서는 상대의 남은 무게, 금·은·동 범위, 추리 노트를 가려요. 저울에 오른 무게로 직접 세거나, 징표·피스 2개로 그 판이 끝날 때까지 열 수 있어요(연 판은 인증서·피스 제외).' },
         en: { title: 'Hard: count the opponents yourself', desc: 'Against the Hard AI the opponents’ weight left, gold/silver/bronze ranges and notes are covered. Count from the scale, or open them until the match ends for 2 tokens or pieces (that match earns no certificate or pieces).' },
@@ -1152,6 +1157,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '스나이퍼 홀덤', en: "Sniper Hold'em" },
     note: { ko: '의견은 언제든 버그 제보로 보내주세요. 고맙습니다!', en: 'Send us your thoughts any time with the bug report button. Thank you!' },
     items: [
+      {
+        date: '12/31', icon: Bot,
+        ko: { title: '어려움 5인전 AI가 더 세졌어요', desc: 'AI 4명이 더 끈질기게 맞서고, 순위까지 생각하며 둬요. 1:1과 친구 방은 그대로예요.' },
+        en: { title: 'Hard AI is tougher at five players', desc: 'The four AI seats hold on harder and play for their place. 1:1 and friend rooms are unchanged.' },
+      },
       {
         date: '11/27', icon: History,
         ko: { title: '복기와 게임 보기가 생겼어요', desc: '게임이 끝나면 마지막 판을 잠깐 보여준 뒤 결과가 떠요. 결과 창의 「게임 보기」로 마지막 테이블로 돌아가고, 「복기하기」로 판마다 모두의 패·공유 카드·베팅 순서·저격·팟의 주인을 다시 볼 수 있어요(친구방에서는 내가 본 패만).' },
@@ -2101,6 +2111,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   two_sided_poker: {
     name: { ko: '양면 포커', en: 'Two-Sided Poker' },
     items: [
+      {
+        date: '12/31', icon: Bot,
+        ko: { title: '어려움 AI가 더 세졌어요', desc: '한 핸드를 끝까지 읽고 면과 베팅 크기를 골라요. 내 뒷면은 여전히 보지 않아요. 쉬움과 보통은 그대로예요.' },
+        en: { title: 'Hard AI is tougher', desc: 'It reads the whole hand before it picks a face and a bet size, and still never sees your back. Easy and Normal are unchanged.' },
+      },
       {
         date: '11/27', icon: Users,
         ko: { title: 'AI 상대가 열 가지 성향으로 나와요', desc: '판마다 블러퍼·함정 설치형·막판 승부사 등 열 명 중 한 명이 나와 베팅 크기와 뒷면 블러프 빈도가 달라요. 판단력은 모두 같고, 쇼다운에서 공개된 카드로 내 뒷면 베팅이 정직했는지도 읽어요.' },
