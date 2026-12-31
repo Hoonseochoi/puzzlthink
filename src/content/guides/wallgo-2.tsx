@@ -60,7 +60,7 @@ const CORRIDOR: DiagramSpec = {
 const guide: GameGuide = {
   game: 'wallgo2',
   origin: { kind: 'show', show: 'dp3' },
-  updated: '2026-11-26',
+  updated: '2026-12-31',
   related: ['wallgo', 'pointOmok', 'colorLinkDuel', 'nineMensMorris'],
   ko: {
     meta: {
@@ -222,7 +222,7 @@ const guide: GameGuide = {
             ['AI 1:1', '2라운드 규칙이에요. 선은 매 판 무작위로 정해져요.'],
             ['쉬움', '괜찮은 수 절반 가운데서 무작위로 골라 실수가 잦아요.'],
             ['보통', '바로 끝낼 수 있는 수는 놓치지 않고, 그 밖에는 상위 세 수 중 하나를 골라요.'],
-            ['어려움', '좋은 후보마다 다음 사람의 최선 응수(3인전에서는 세 번째 사람까지)를 읽고 골라요.'],
+            ['어려움', '1:1에서는 좋은 후보마다 상대의 최선 응수를 읽고 골라요. 3인전에서는 세 사람이 각자 자기 승리를 노린다고 보고 몇 차례 앞까지 읽어요. AI 둘이 편을 먹지는 않아요.'],
             ['매우 어려움', '1:1 전용이에요. 한 차례(이동+벽)를 한 수로 보고 몇 차례 앞까지 깊게 읽어요. 한 수에 길게는 2초쯤 생각하고, 판이 단순해지면 끝까지 읽어요. AI 헬모드 페이지에서도 시작할 수 있어요.'],
             ['친구 방', '링크나 4자리 코드로 방을 만들어 실시간으로 둬요. 한 차례는 90초이고, 놓는 순서는 무작위로 정해져요. 오픈 대전에 방을 열면 모르는 사람과도 둘 수 있어요.'],
             ['복기', '끝난 판은 배치·이동·벽 하나하나를 다시 볼 수 있어요. 어디서 방이 쪼개졌는지 확인해 보세요.'],
@@ -271,7 +271,7 @@ const guide: GameGuide = {
       'Wall Go II, or Wall Go 2, is a territory game for 2 or 3 players on a 7×7 board: move a piece, build a wall beside it, and end with the largest territory. The skeleton is the same as Wall Go, but three changes transform the game: **there are square and round pieces, you can never stay put, and a tie goes to whoever has the biggest single room.** One square more or less of movement turns straight into territory.',
       'This guide starts with exactly which squares each piece reaches, then covers the tricky situations, a 1:1 setup played out move by move, strategy by level, common mistakes and notes on the AI and friend rooms. Coordinates are columns A–G and rows 1–7 from the top. The diagrams draw every piece as a disc, so the text marks them □ (square) and ○ (round).',
     ],
-    updated: '2026-12-24',
+    updated: '2026-12-31',
     gamePageTitle: "How to play Wall Go II — the rules from The Devil's Plan 3",
     summary: 'Where each piece reaches, the tiebreak, 1:1 setup and closing gates, and the Very Hard AI.',
     sections: [
@@ -428,7 +428,7 @@ const guide: GameGuide = {
             ['AI, 1:1', 'Round-2 rules. The first player is drawn at random each game.'],
             ['Easy', 'Picks at random from the better half of its moves, so it slips often.'],
             ['Normal', 'Never misses a move that ends the game in its favour; otherwise picks one of its top three moves.'],
-            ['Hard', 'For each promising move it reads the next player’s best reply (and, with three players, the third player’s too).'],
+            ['Hard', 'In 1:1 it reads the opponent’s best reply to each promising move. With three players it reads a few turns ahead, taking every player to be after their own win; the two AIs never team up.'],
             ['Very Hard', '1:1 only. It treats a whole turn (move + wall) as one ply and reads several turns deep, thinking for up to about 2 seconds a move and reading to the end once the board is simple. You can also start it from the AI Hell Mode page.'],
             ['Friend rooms', 'Create a room and share the link or 4-digit code to play live. Turns are 90 seconds and the placement order is drawn at random. Open a room in Open match to play strangers.'],
             ['Replay', 'Finished games can be stepped through placement by placement, move by move and wall by wall — find where your room was split.'],

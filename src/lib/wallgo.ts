@@ -1,3 +1,5 @@
+import { trioSearch } from './wallgoTrio';
+
 export const BOARD_SIZE = 7;
 
 export type PlayerId = 0 | 1 | 2;
@@ -457,4 +459,15 @@ export function chooseBotAction(pieces: Piece[], walls: Set<string>, player: Pla
     if (blended > bestValue) { bestValue = blended; best = candidate; }
   }
   return best;
+}
+
+/** 어려움 with three players: its own engine (wallgoTrio.ts), where every seat plays for its own win. `breaks` is on show to all. */
+export function chooseTrioAction(pieces: Piece[], walls: Set<string>, player: PlayerId, breaks: readonly boolean[], mode: GameMode = MODES.three): ReturnType<typeof chooseBotAction> {
+  const found = trioSearch({ variant: mode.variant, pieces, walls, toMove: player, breaks });
+  if (!found) return null;
+  // The engine works on its own copy of the board: check its answer against the rules before playing it.
+  const move = getMoveOptions(pieces, walls, player, breaks[player], mode.variant).find((option) => sameMove(option, found.move.pieceId, found.move.to, found.move.brokenWall));
+  const moved = move && applyMove(pieces, walls, move);
+  if (!move || !moved || !getWallOptions(moved.pieces, moved.walls, move.pieceId).some((option) => option.key === found.wall)) return chooseBotAction(pieces, walls, player, breaks[player], 'hard', mode);
+  return { move, wall: found.wall, direction: found.direction, pieces: moved.pieces, walls: new Set(moved.walls).add(found.wall), value: found.share };
 }

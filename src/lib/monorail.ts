@@ -1,6 +1,7 @@
 // 모노레일 (Venice Connection): two station tiles and sixteen double-sided rail tiles.
 // A turn places one to three tiles in one straight, contiguous row. Track ends may be left
 // unmatched while playing; the game ends only when every tile on the table belongs to one loop.
+import { readMonorail } from './monorailEngine';
 
 export type Player = 0 | 1;
 export type RailShape = 'h' | 'v' | 'ne' | 'se' | 'sw' | 'nw';
@@ -341,19 +342,19 @@ function searchPosition(state: MonorailState, depth: number, context: SearchCont
   return best;
 }
 
-const SEARCH: Record<MonorailLevel, SearchConfig> = {
-  // Medium sees the opponent's reply on a small sample of routes and chooses loosely among its safe plans.
-  normal: { depth: 2, nodes: 40, rootSamples: 4, innerSamples: 1, rootMoves: 10, innerMoves: 5 },
-  // Hard searches three plies with a wider set of alternative completion routes.
-  hard: { depth: 3, nodes: 240, rootSamples: 10, innerSamples: 2, rootMoves: 20, innerMoves: 8 },
-};
+// Medium sees the opponent's reply on a small sample of routes and chooses loosely among its safe plans.
+const SEARCH: SearchConfig = { depth: 2, nodes: 40, rootSamples: 4, innerSamples: 1, rootMoves: 10, innerMoves: 5 };
 
 /** Exact Impossible detection plus bounded adversarial look-ahead. All played moves preserve a full loop. */
 export function chooseMonorailAction(state: MonorailState, level: MonorailLevel, random = Math.random): MonorailAiAction {
+  if (level === 'hard') {
+    const tiles = readMonorail(state.tiles, random);
+    return tiles ? { t: 'move', move: { tiles } } : { t: 'impossible' };
+  }
   routeSalt = Math.floor(random() * 1_000_003);
   const probe = findCompletion(state, state.moveNo * 31);
   if (!probe) return { t: 'impossible' };
-  const config = SEARCH[level];
+  const config = SEARCH;
   const candidates = preservingMoves(state, probe, config.rootSamples, config.rootMoves);
   if (!candidates.length) {
     const fallback = candidatesFromSolution(state, probe.tiles)[0];
@@ -371,11 +372,6 @@ export function chooseMonorailAction(state: MonorailState, level: MonorailLevel,
 
   if (scored.length === 1) return { t: 'move', move: scored[0].move };
   const forced = scored[0].score >= 8_000_000; // a win (or an Impossible call) already in sight: just take it
-  if (level === 'hard') {
-    // Hard keeps its best plan, but picks at random among plans it cannot tell apart, so no game repeats.
-    const equal = forced ? [scored[0]] : scored.filter((item) => item.score >= scored[0].score - 150);
-    return { t: 'move', move: equal[Math.floor(random() * equal.length)].move };
-  }
   // Medium (tuned from play data: people won 29%, the aim is about half): it never breaks the route, but about one turn
   // in three it plays any safe move, and otherwise picks loosely among its best few searched plans.
   if (!forced && random() < 0.35) return { t: 'move', move: scored[Math.floor(random() * scored.length)].move };

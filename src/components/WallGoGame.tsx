@@ -23,6 +23,7 @@ import {
   chooseBotAction,
   chooseBotKind,
   chooseBotPlacement,
+  chooseTrioAction,
   kindsToPlace,
   MODES as MODES1,
   MODES2,
@@ -294,6 +295,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
         });
         return;
       }
+      if (difficulty === 'hard' && modeId === 'three') { act(chooseTrioAction(pieces, walls, currentPlayer, breakAvailable, mode)); return; }
       act(chooseBotAction(pieces, walls, currentPlayer, canBreak(currentPlayer), difficulty, mode));
     }, difficulty === 'easy' ? 420 : searches(difficulty) ? 300 : difficulty === 'hard' ? 900 : 700);
     return () => { cancelled = true; window.clearTimeout(timer); if (searching) cancelHell(); };

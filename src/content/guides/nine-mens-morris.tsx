@@ -1,7 +1,7 @@
 // 나인 멘스 모리스 guide. Rules and numbers follow src/lib/morris.ts (24 POINTS, 16 MILLS, ADJ along the drawn lines,
 // PIECES 9, removable: never a piece in a mill — and nothing at all when every enemy piece is in one, flying at three
 // once all are placed, settle: fewer than three or no move loses, STALL_TURNS 10 each once someone is down to three,
-// QUIET_LIMIT 120 half-moves → draw, AI depths 2 / 3 / 6 half-moves (+1 for hard in the endgame) with random margins),
+// QUIET_LIMIT 120 half-moves → draw, AI depths 2 / 3 half-moves with random margins; hard: morrisEngine.ts),
 // src/lib/morrisRoom.ts (best of three, MORRIS_WINS 2, at most 5 rounds, draws don't count, sides swap every round,
 // 90/60/30-second turns, a timeout plays a random move, three in a row lose the round) and MorrisGame.tsx (vs OTTO you
 // are black in round one, then the sides swap; no clock), plus the MorrisGuide messages.
@@ -43,7 +43,7 @@ const DOUBLE: Spec = { black: ['A7', 'A1', 'A4', 'B6', 'B2'], white: ['D7', 'C5'
 const guide: GameGuide = {
   game: 'nineMensMorris',
   origin: { kind: 'classic' },
-  updated: '2026-11-26',
+  updated: '2026-12-31',
   related: ['fourThree', 'russianJanggi', 'blindGomoku', 'wallgo2'],
   ko: {
     meta: {
@@ -182,7 +182,7 @@ const guide: GameGuide = {
             ['AI 대국 (OTTO)', '3판 2선승이고 첫 판은 내가 흑(선)이에요. 판마다 흑백이 바뀌고, 무승부 판은 세지 않으며 최대 5판까지 해요. 시간 제한은 없어요.'],
             ['하', '양쪽 합쳐 2수 앞까지만 보고, 판단에 흔들림이 커서 자주 실수해요.'],
             ['중', '3수 앞까지 읽어요. 바로 생기는 밀과 막기는 잘 보지만 긴 수순은 놓쳐요.'],
-            ['상', '6수 앞까지 읽고, 말이 줄어든 끝판에는 한 수 더 읽어요. 같은 국면에서도 비슷한 수 중 하나를 골라, 이긴 수순을 그대로 반복해도 똑같이 이기기는 어려워요.'],
+            ['상', '갈림길이 적을수록 더 깊이 읽고, 말을 잡는 수순은 끝까지 따라가 봐요. 밀 굴리기 같은 모양의 값도 따져요. 같은 국면에서도 비슷한 수 중 하나를 골라, 이긴 수순을 그대로 반복해도 똑같이 이기기는 어려워요.'],
             ['친구 방', '링크나 4자리 초대코드로 방을 만들어요. 첫 판 흑은 무작위이고 판마다 바뀌어요. 한 수 시간은 90·60·30초 중에서 고르고, 시간이 지나면 무작위 수가 두어지며 세 번 연속이면 그 판을 져요.'],
           ] },
         ],
@@ -208,7 +208,7 @@ const guide: GameGuide = {
       { q: '밀 속에 있는 말도 잡을 수 있나요?', a: '아니요. 밀 속 말은 잡을 수 없고, 상대 말이 모두 밀 속이면 그 밀로는 아무것도 잡지 못해요.' },
       { q: '한 번에 밀 두 개를 만들면 두 개를 잡나요?', a: '아니요. 한 수에 잡을 수 있는 말은 하나예요.' },
       { q: '말이 3개 남으면 어떻게 되나요?', a: '9개를 다 놓은 뒤라면 아무 빈 점으로나 날 수 있어요. 동시에 잡기 없는 10턴 교착 카운트가 시작돼요.' },
-      { q: 'AI는 얼마나 강한가요?', a: '하는 자주 실수하고, 중은 3수, 상은 6수 앞까지 읽어요. 상을 이기면 어려움 클리어 인증서를 받을 수 있어요.' },
+      { q: 'AI는 얼마나 강한가요?', a: '하는 자주 실수하고, 중은 3수 앞까지, 상은 잡는 수순을 끝까지 따라가며 더 깊이 읽어요. 상을 이기면 어려움 클리어 인증서를 받을 수 있어요.' },
       { q: '친구와 하려면 어떻게 하나요?', a: '친구와 하기로 방을 만들면 초대 링크와 4자리 초대코드가 생겨요. 친구는 링크를 열거나 코드를 넣으면 돼요.' },
     ],
     cta: { title: '밀을 굴려 볼까요?', body: '놓기 단계에서 교차점부터 잡고, 옮기기 단계에서는 상대가 막을 수 없는 쪽으로 밀을 열어 보세요.', button: '나인 멘스 모리스 하러 가기' },
@@ -350,7 +350,7 @@ const guide: GameGuide = {
             ['AI games (OTTO)', 'Best of three; you are black (first) in round one and colours swap every round. Drawn rounds do not count, up to five rounds in all. There is no clock.'],
             ['Easy', 'Looks only two half-moves ahead and its judgement wobbles a lot, so it slips often.'],
             ['Normal', 'Reads three half-moves ahead: it sees immediate mills and blocks, but misses longer plans.'],
-            ['Hard', 'Reads six half-moves ahead, one more in the endgame when few pieces are left. It picks among near-equal moves, so replaying a line that once beat it rarely wins the same way twice.'],
+            ['Hard', 'Reads deeper the fewer choices there are, follows every capture through to its end and weighs shapes such as the running mill. It picks among near-equal moves, so replaying a line that once beat it rarely wins the same way twice.'],
             ['Friend rooms', 'Create a room with a link or 4-digit invite code. Black in round one is random and swaps every round. Moves are 90, 60 or 30 seconds; on a timeout a random move is played, and three in a row lose the round.'],
           ] },
         ],
@@ -376,7 +376,7 @@ const guide: GameGuide = {
       { q: 'Can I take a piece that is in a mill?', a: 'No. Pieces in a mill are safe, and if every enemy piece is in one, your mill takes nothing.' },
       { q: 'Do two mills at once take two pieces?', a: 'No. One move removes at most one piece.' },
       { q: 'What happens when I am down to three?', a: 'If all nine have been placed, you can fly to any empty point. At the same time the 10-turn stall count begins.' },
-      { q: 'How strong is the AI?', a: 'Easy slips often, Normal reads three half-moves and Hard six. Beat Hard to earn the hard-clear certificate.' },
+      { q: 'How strong is the AI?', a: 'Easy slips often, Normal reads three half-moves, and Hard reads deeper and follows captures to the end. Beat Hard to earn the hard-clear certificate.' },
       { q: 'How do I play with a friend?', a: 'Create a room under Play with friends to get an invite link and a 4-digit code. Your friend opens the link or enters the code.' },
     ],
     cta: { title: 'Ready to run a mill?', body: 'Take the junctions while placing, and in the moving phase open your mill towards a point the opponent cannot reach.', button: 'Play Nine Men’s Morris' },
