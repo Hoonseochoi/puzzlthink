@@ -21,6 +21,7 @@ scripts/bizreport/run.sh publish                   # build, deploy, check that t
 | File | What it does |
 |---|---|
 | `collect.py` | GA4, Search Console, AdSense (through `scripts/report/make_report.py`), the live DB (SELECT in a read-only transaction), merges to main and `gameUpdates.ts` notes |
+| `adwatch.py` | odd ad clicks per unit and per buyer, and whether AdSense limits our ads; the page shows a warning and `check` wants "광고 클릭" in the summary |
 | `stock.py` | days left in each consumable puzzle pool; below 14 the page shows a warning and `check` wants "재고" in the summary |
 | `playapp.py` | the Play Store app: people who came in through it (GA referrer), installs, uninstalls and devices that have it (Play Console's files, about four days late) |
 | `reviews.py` | new stars and reviews of the day per game and per star, and the texts (no authors) that the analyst sorts by topic |

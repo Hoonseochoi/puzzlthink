@@ -24,6 +24,7 @@ from common import ADS_FIRST_FULL_DAY, ARCHIVE_START, BIZ, KST, REPO, SERIES_STA
 import make_report as mr  # noqa: E402
 import playapp  # noqa: E402
 import reviews  # noqa: E402
+import adwatch  # noqa: E402
 import stock  # noqa: E402
 
 # 퍼즐의 탑 100층: climbers whose tribute column is not out yet, and what they answered (tower_tributes; null = not answered)
@@ -321,6 +322,14 @@ def ads_day(series, day):
             "partial": str(day) < ADS_FIRST_FULL_DAY}
 
 
+def ads_watch(series, day):
+    saved = lambda d: load(os.path.join(mr.ADS_DIR, f"{d}.json"))
+    week = [_dig(series, (shift(day, -i), "ads", "total", "clicks")) for i in range(1, 8) if shift(day, -i) >= ADS_FIRST_FULL_DAY]
+    before = saved(shift(day, -1)) or {}
+    known = next((j["limited"] for j in (saved(shift(day, -i)) or {} for i in range(1, 15)) if j.get("limited") is not None), None)  # a missed morning leaves a gap
+    return adwatch.watch(saved(day), {**before, "limited": known}, [c for c in week if c is not None], mr.UNIT_KO)
+
+
 # ---------------------------------------------------------------- what shipped
 
 AD_FILE = re.compile(r"(^|/)(Ad[A-Z]\w*|ads?|adsense|PlayAreaAd|DockGameAd)", re.I)
@@ -448,6 +457,7 @@ def day_facts(series, day, ga, gsc, errors):
     f["reviews"] = attempt("reviews", lambda: reviews.collect(sql, d, GAME_KO, change(series, d, dig("reviews"))))
     f["job_login"] = attempt("job_login", lambda: job_login(d))
     f["ads"] = ads_day(series, day)
+    f["ads_watch"] = attempt("ads_watch", lambda: ads_watch(series, d))
     f["stock"] = attempt("stock", lambda: stock.collect(sql, d, GAME_KO, f["collected_at"]))
     f["tributes"] = attempt("tributes", lambda: sql(TRIBUTE_SQL))
     f["shipped"] = attempt("git", lambda: shipped(day))

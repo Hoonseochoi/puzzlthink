@@ -169,6 +169,14 @@ def ads_api(day):
     j["units"] = {r["AD_UNIT_NAME"]: vals(r) for r in gen(["AD_UNIT_NAME"], day, day)}
     j["countries"] = {r["COUNTRY_CODE"]: vals(r) for r in gen(["COUNTRY_CODE"], day, day)}
     json.dump(j, open(path, "w"), ensure_ascii=False, indent=1)
+    # for the odd-click watch (scripts/bizreport/adwatch.py): clicks per unit and buyer, and whether Google limits our ads now
+    j["networks"] = [{"unit": r["AD_UNIT_NAME"], "buyer": r["BUYER_NETWORK_NAME"], **{k: v for k, v in vals(r).items() if k in ("earnings", "impressions", "clicks")}}
+                     for r in gen(["AD_UNIT_NAME", "BUYER_NETWORK_NAME"], day, day)]
+    if day == dt.datetime.now(KST).date() - dt.timedelta(days=1):
+        al = s.get(f"https://adsense.googleapis.com/v2/{acct}/alerts", params={"languageCode": "ko"}).json()
+        if "error" not in al:
+            j["limited"] = any(x.get("type") == "adsense-traffic-throttled" for x in al.get("alerts", []))
+    json.dump(j, open(path, "w"), ensure_ascii=False, indent=1)
 
 
 def ads_data(day):

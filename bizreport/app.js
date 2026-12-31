@@ -422,6 +422,21 @@
     return s;
   }
 
+  function adWatch(w) { // odd ad clicks and Google's ad serving limit (scripts/bizreport/adwatch.py)
+    if (w === undefined) return []; // reports from before the check
+    if (!w || !w.checked) return [add(h('section', 'stock-low'), h('h3', '', '⚠ 광고 클릭을 확인하지 못했어요'), h('p', '', '애드센스 숫자가 들어오지 않았어요. 구글 로그인이 끊겼을 수 있어요.'))];
+    const out = [];
+    if (w.alerts.length) {
+      const ul = h('ul'), stop = w.alerts.some(x => x.level === 'stop');
+      w.alerts.forEach(x => ul.appendChild(add(h('li'), h('b', '', `${x.level === 'stop' ? '끄기' : '지켜보기'} · ${x.name}`), h('span', '', x.text), h('span', '', `→ ${x.do}`))));
+      out.push(add(h('section', 'stock-low'), h('h3', '', `⚠ 광고 클릭 ${stop ? '급등 경고' : '주의'} ${w.alerts.length}개`), ul, h('p', '', '잘못 눌리거나 저절로 눌린 클릭이 쌓이면 구글이 광고를 제한할 수 있어요.')));
+    }
+    if (w.limited) out.push(h('p', 'stock-ok', '⛔ 애드센스 광고 게재 제한이 걸려 있어요'));
+    else if (w.limited === false && w.was_limited) out.push(h('p', 'stock-ok', '🎉 애드센스 광고 게재 제한이 풀렸어요'));
+    if (!w.alerts.length) out.push(h('p', 'stock-ok', '✓ 이상한 광고 클릭은 없어요'));
+    return out;
+  }
+
   function stock(k) { // puzzle pools: a warning box when one runs low, else one line that says the check ran
     if (k === undefined) return null; // reports from before the check
     if (!k) return h('p', 'stock-ok', '퍼즐 재고를 확인하지 못했어요');
@@ -469,7 +484,7 @@
     });
     const ev = IDX.events.filter(e => e.start <= day && (!e.end || e.end >= day));
     const note = `${a.written_at} 작성` + (a.mode === 'backfill' ? ' · 보고서를 처음 만들 때 지난 숫자로 되짚어 쓴 글이에요' : '') + (f.errors && Object.keys(f.errors).length ? ` · 못 가져온 자료: ${Object.keys(f.errors).join(', ')}` : '');
-    app.replaceChildren(nav, h('p', 'stamp', note), ...[stock(f.stock), tributes(f.tributes)].filter(Boolean), lead, tiles(day, f.headline));
+    app.replaceChildren(nav, h('p', 'stamp', note), ...[...adWatch(f.ads_watch), stock(f.stock), tributes(f.tributes)].filter(Boolean), lead, tiles(day, f.headline));
     if (ev.length) { const c = card('숫자를 읽을 때 알아둘 것'), u = h('ul', 'imp-t'); ev.forEach(e => u.appendChild(h('li', '', e.label))); add(c, u); app.appendChild(c); }
     add(app, jump, traffic(day, f, a), search(day, f, a, D.settled), engagement(day, f, a), content(f, a), reviews(day, f, a), playApp(day, f, a, D.settled), ads(day, f, a), updates(day, D), advice(a));
     document.title = `${short(day)} · 퍼즐띵크 사업보고서`;

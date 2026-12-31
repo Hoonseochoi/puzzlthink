@@ -13,6 +13,7 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import adwatch  # noqa: E402
 import impact  # noqa: E402
 import reviews  # noqa: E402
 from common import ARCHIVE_START, BIZ, REPO, day_path, days_between, load, now, parse_day, ratio, report_days, save, shift  # noqa: E402
@@ -157,6 +158,8 @@ def brief(day):
             P(f"영어권 합계: {line(a['english'])}")
     else:
         P("\n## 광고\n- 이 날짜의 애드센스 숫자가 없어요")
+    if "ads_watch" in f:
+        P("\n## 이상한 광고 클릭\n" + "\n".join(adwatch.lines(f["ads_watch"] or adwatch.watch(None, None, [], {}))))
     if "stock" in f:
         P("\n## 퍼즐 재고 (남은 판 ÷ 최근 7일 중 가장 많이 쓴 날)")
         k = f["stock"]
@@ -247,6 +250,8 @@ def check(day, quiet=False):
         need((a.get("comments") or {}).get(s), f"comments.{s} 가 없어요")
     need(not f.get("app") or (a.get("comments") or {}).get("app"), "comments.app 이 없어요 (플레이스토어 앱 분석 한 단락)")
     need(not (f.get("stock") or {}).get("low") or any("재고" in x for x in [a.get("headline") or "", *(a.get("summary") or [])]), "재고 경고가 있어요. summary 에 '재고'를 넣어 알려 주세요")
+    if "ads_watch" in f:
+        bad.extend(adwatch.problems(f["ads_watch"] or adwatch.watch(None, None, [], {}), a))
     bad.extend(reviews.problems(f.get("reviews"), a))
     ids = {u["id"]: d for d in report_days() if d != day for u in load(day_path(d, "analysis.json"))["updates"]}
     for u in a.get("updates", []):
