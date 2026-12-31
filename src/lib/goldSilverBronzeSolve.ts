@@ -94,7 +94,7 @@ class RoundSolver {
     const { rules } = this.v;
     const alive = chips.map((c) => c >= rules.ante);
     const count = alive.filter(Boolean).length;
-    if (count === 0) return this.seats[who] === 0 ? 1 : 0; // nobody left: the same result the rules engine gives
+    if (count === 0) return 1 / this.n; // cannot happen: a tie nobody could follow is shared (endValue)
     if (!alive[who]) return 0;
     if (count === 1) return 1;
     let lead = this.nextLeader;
@@ -183,7 +183,8 @@ class RoundSolver {
       for (const i of can) { const after = chips.slice(); after[i] += node.pot; sum += this.value(who, after, left); }
       return sum / can.length;
     }
-    if (best.length === 1) chips[best[0]] += node.pot;
+    // Won, or a tie nobody could play on from: shared at once.
+    for (const i of best) chips[i] += Math.floor(node.pot / best.length);
     return this.value(who, chips, left);
   }
   private infoAt(node: BetNode, id: number): Info {

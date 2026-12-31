@@ -49,7 +49,7 @@ const guide: GameGuide = {
             '**기본 베팅**: 모두 올리고 나면 각자 3칩을 판돈에 내요. 이전 라운드의 무승부 판돈이 있으면 함께 걸려요.',
             '**베팅**: 선부터 차례로 **힛**(+3·+6·올인으로 더 걸기), **스테이**(낼 게 없으면 체크, 있으면 콜), **다이**(포기) 중 하나를 해요. 누가 힛하면 나머지는 다시 정해야 하고, 힛은 한 라운드에 두 번까지예요.',
             '**쇼다운**: 베팅이 끝나면 남은 사람의 뚜껑을 열어 **금 개수 → 은 개수 → 동 개수** 순서로 비교해요. 무게는 상관없어요.',
-            '**정산**: 이긴 사람이 판돈을 모두 가져가요. 금·은·동 개수가 모두 같으면 판돈은 다음 라운드의 승자에게 넘어가요.',
+            '**정산**: 이긴 사람이 판돈을 모두 가져가요. 금·은·동 개수가 모두 같으면 판돈은 다음 라운드의 승자에게 넘어가요. 그래서 아무도 기본 베팅을 낼 수 없게 되면, 비긴 사람끼리 판돈을 나눠 돌려받고 이어 가요.',
             '**끝**: 아래 세 경우 중 하나가 생기면 바로 끝나고, **칩이 가장 많은 사람**이 이겨요. 남은 바둑알은 칩으로 바꿔 주지 않아요.',
           ] },
           { type: 'table', caption: '게임이 끝나는 세 가지 경우', head: ['경우', '언제', '그 라운드'], rows: [
@@ -202,7 +202,7 @@ const guide: GameGuide = {
             '**Ante**: once everyone has placed, everyone puts in 3 chips (plus any pot carried from a tie).',
             '**Betting**: from the opener, **Hit** (+3, +6 or all in), **Stay** (check, or call when there is something to call) or **Die** (fold). A hit makes everyone act again; two hits a round at most.',
             '**Showdown**: the lids come off and hands compare by **gold count, then silver, then bronze**. Weight does not matter.',
-            '**Settle**: the winner takes the pot; a complete tie carries it to the next round’s winner.',
+            '**Settle**: the winner takes the pot; a complete tie carries it to the next round’s winner. If that leaves nobody able to pay the ante, the tied players share the pot and play on.',
             '**End**: in any of the three cases below the game ends at once and **the most chips** wins. Leftover stones are not turned into chips.',
           ] },
           { type: 'table', caption: 'The three ways a game ends', head: ['Case', 'When', 'That round'], rows: [

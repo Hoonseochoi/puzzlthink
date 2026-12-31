@@ -361,7 +361,7 @@ export function ShowdownPanel({ rec, names, me, t, onRow }: { rec: RoundRecord; 
       <AnimatePresence>
         {row >= stop + 1 || (reduce && row >= 3) ? (
           <motion.p key="v" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-2 text-center text-[13px] font-black text-white">
-            {decide === 'tie' || rec.winner === null ? t.tie : `${rec.winner === me ? t.youWinPot(rec.pot) : t.winsPot(names(rec.winner), rec.pot)} · ${t.decidedBy[decide ?? 'gold']}`}
+            {decide === 'tie' || rec.winner === null ? (rec.shared ? t.tieShared(rec.shared.each) : t.tie) : `${rec.winner === me ? t.youWinPot(rec.pot) : t.winsPot(names(rec.winner), rec.pot)} · ${t.decidedBy[decide ?? 'gold']}`}
           </motion.p>
         ) : null}
       </AnimatePresence>
