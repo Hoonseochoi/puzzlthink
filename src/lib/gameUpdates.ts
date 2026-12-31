@@ -1057,6 +1057,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '금은동', en: 'Gold Silver Bronze' },
     items: [
       {
+        date: '12/31', icon: Coins,
+        ko: { title: '비긴 뒤 아무도 칩이 없으면 판돈을 나눠요', desc: '무승부로 아무도 기본 베팅을 낼 수 없게 되면, 비긴 사람끼리 판돈을 나눠 돌려받고 게임을 이어 가요. AI 대전과 친구 방 모두 같아요.' },
+        en: { title: 'A tie that empties the table is shared', desc: 'When a tie leaves nobody able to pay the ante, the tied players share the pot and the game goes on, against the AI and in rooms alike.' },
+      },
+      {
         date: '12/31', icon: Bot,
         ko: { title: '어려움 AI가 더 세졌어요', desc: '알을 고르고 베팅하기 전에 라운드를 더 깊이 읽어요. 1:1부터 4인전까지 모두예요. AI는 여전히 내 화면에 보이는 정보만 써요.' },
         en: { title: 'Hard AI is tougher', desc: 'It reads each round more deeply before it picks its stones and bets, from 1:1 to four players. It still uses only what your screen shows.' },

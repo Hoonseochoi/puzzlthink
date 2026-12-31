@@ -112,6 +112,7 @@ export default function GsbTable({ room, mySeat, onAction, t, locale, rooms = fa
         const delay = last.kind === 'showdown' ? 3400 : 900;
         later(() => {
           if (rec.winner !== null) setFlights([{ key: `${k}w`, from: '[data-gsb-pot]', to: `[data-gsb-seat="${rec.winner}"]`, count: 6 }]);
+          if (rec.shared) { playChips(); setFlights(rec.shared.seats.map((s) => ({ key: `${k}s${s}`, from: '[data-gsb-pot]', to: `[data-gsb-seat="${s}"]`, count: 4 }))); }
           const iWon = rec.winner !== null && (local || rec.winner === mySeat);
           if (iWon) { playWin(); setBurst(k); } else if (rec.winner !== null && mySeat !== null && rec.seats.includes(mySeat) && !local) playLose();
         }, delay);

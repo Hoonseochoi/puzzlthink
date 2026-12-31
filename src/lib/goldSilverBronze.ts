@@ -11,7 +11,8 @@
 //          player still in can call (no side pots).
 //   [show] showdown: more gold wins, then more silver, then more bronze; the weight does not matter.
 //   [show] a fold keeps your stones hidden; stones put on the scale are used up either way.
-//   [site] a tie at the top carries the pot to the next round's winner.
+//   [site] a tie at the top carries the pot to the next round's winner. When it leaves nobody able to pay the next
+//   ante, the tied players share it at once and the game goes on.
 //   [show] a player who cannot pay the ante is out; the rest play on.
 //   [show] the game ends when someone cannot make the weight: [site] the first player has under 3 g at the start of a
 //          round, or a follower cannot make any weight in the ±2 g range (that round does not count; the first
@@ -141,6 +142,8 @@ export type RoundRecord = {
   /** Chips that came from the previous rounds' ties. */
   carried: number;
   bets: BetLog[];
+  /** A tie that left nobody able to pay the next ante: who shared the pot, and the chips each got back. */
+  shared?: { seats: number[]; each: number };
 };
 export type EndReason = 'leaderWeight' | 'followerWeight' | 'lastStanding' | 'forfeit';
 export type GameState = {
@@ -398,7 +401,20 @@ function advanceBetting(s: GameState, last: number | null) {
   b.toAct = ring.find((p) => b.pending.includes(p)) ?? b.pending[0];
 }
 
-function recordRound(s: GameState, rec: Pick<RoundRecord, 'hands' | 'outcome' | 'winner' | 'pot'>, carried: number) {
+/**
+ * A round nobody won: the pot waits for the next round's winner. If nobody could pay the next ante, there would be no
+ * next round, so the tied `seats` share it now (an odd chip stays in the pot).
+ */
+function carryTie(s: GameState, seats: number[], pot: number): Pick<RoundRecord, 'shared'> {
+  s.carry = pot;
+  if (alive(s).some((p) => s.players[p].chips >= s.rules.ante)) return {};
+  const each = Math.floor(pot / seats.length);
+  for (const p of seats) s.players[p].chips += each;
+  s.carry = pot - each * seats.length;
+  return { shared: { seats: seats.slice(), each } };
+}
+
+function recordRound(s: GameState, rec: Pick<RoundRecord, 'hands' | 'outcome' | 'winner' | 'pot' | 'shared'>, carried: number) {
   const weights = s.players.map((p) => p.placedWeight ?? 0);
   weights.forEach((w, i) => { s.usedWeight[i] += w; });
   s.history.push({ round: s.round, leader: s.leader, weights, seats: s.order.slice(), folders: s.order.filter((p) => s.players[p].folded), bets: s.betLog.slice(), carried, ...rec });
@@ -457,8 +473,8 @@ function revealBlind(s: GameState, hands: Record<number, Stones>, muck: number[]
     // Nobody showed: the pot waits for the next round's winner, like a tie.
     const pot = s.pot;
     const carried = s.bet?.carried ?? 0;
-    s.carry = pot;
-    recordRound(s, { hands: s.players.map(() => null), outcome: 'showdown', winner: null, pot }, carried);
+    const tie = carryTie(s, s.order.filter((p) => !s.players[p].out), pot);
+    recordRound(s, { hands: s.players.map(() => null), outcome: 'showdown', winner: null, pot, ...tie }, carried);
     s.pot = 0;
     s.bet = null;
     s.phase = 'roundEnd';
@@ -474,8 +490,8 @@ function showdown(s: GameState) {
   const carried = s.bet?.carried ?? 0;
   const hands = s.players.map((p, i) => (live.includes(i) && p.placed ? { ...p.placed } : null));
   if (best.length > 1) {
-    s.carry = pot;
-    recordRound(s, { hands, outcome: 'showdown', winner: null, pot }, carried);
+    const tie = carryTie(s, best, pot);
+    recordRound(s, { hands, outcome: 'showdown', winner: null, pot, ...tie }, carried);
   } else {
     s.players[best[0]].chips += pot;
     recordRound(s, { hands, outcome: 'showdown', winner: best[0], pot }, carried);
@@ -515,8 +531,8 @@ export const scoreOf = (s: GameState, p: number) => s.players[p].chips + (s.rule
 function endGame(s: GameState, reason: EndReason) {
   // A pot still on the table (a carried tie) goes back in equal shares to the players still in.
   const back = s.carry + s.pot;
-  if (back > 0) {
-    const al = alive(s);
+  const al = alive(s);
+  if (back > 0 && al.length) {
     const share = Math.floor(back / al.length);
     for (const p of al) s.players[p].chips += share;
   }
@@ -528,8 +544,9 @@ function endGame(s: GameState, reason: EndReason) {
   const sc = s.players.map((_, i) => scoreOf(s, i));
   s.finalScore = sc;
   if (reason === 'lastStanding' || reason === 'forfeit') {
-    const al = alive(s);
-    s.winners = al.length ? al : [sc.indexOf(Math.max(...sc))];
+    // Nobody left at all (a game saved before ties were shared): the top scores draw.
+    const top = Math.max(...sc);
+    s.winners = al.length ? al : sc.map((_, i) => i).filter((i) => sc[i] === top);
   } else {
     const top = Math.max(...s.players.map((p, i) => (p.out ? -Infinity : sc[i])));
     s.winners = s.players.map((_, i) => i).filter((i) => !s.players[i].out && sc[i] === top);

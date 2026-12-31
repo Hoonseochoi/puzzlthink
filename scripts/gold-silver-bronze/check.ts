@@ -108,6 +108,69 @@ it('무승부는 이월, 다음 라운드 승자가 가져감. 선후 교대', (
   assert.equal(s.history[1].carried, 6, 'the record says how much was carried in');
 });
 
+let sharedGames = 0;
+it('모두 올인하고 비겨 아무도 앤티를 못 내면 비긴 사람끼리 판돈을 나누고 이어 간다', () => {
+  // 1:1: 40 + 40 in the pot, 40 back each, and the next round opens.
+  let s = run(newGame(['A', 'B']),
+    { type: 'place', player: 0, hand: stones(1, 1, 0) }, { type: 'place', player: 1, hand: stones(1, 1, 0) },
+    { type: 'bet', player: 0, amount: 37 }, { type: 'call', player: 1 },
+  );
+  assert.deepEqual(s.players.map((p) => p.chips), [40, 40]);
+  assert.equal(s.carry, 0);
+  assert.deepEqual(s.history[0].shared, { seats: [0, 1], each: 40 });
+  s = apply(s, { type: 'next' });
+  assert.equal(s.phase, 'place');
+  assert.equal(s.round, 2);
+  // Three players, two tied at the top: they share, the odd chip waits in the pot, the third is out.
+  s = newGame(['A', 'B', 'C']);
+  s.players.forEach((p, i) => { p.chips = [10, 10, 11][i]; });
+  s = run(s,
+    { type: 'place', player: 0, hand: stones(1, 1, 0) }, { type: 'place', player: 1, hand: stones(1, 1, 0) }, { type: 'place', player: 2, hand: stones(0, 2, 1) },
+    { type: 'bet', player: 0, amount: 7 }, { type: 'call', player: 1 }, { type: 'call', player: 2 },
+  );
+  assert.deepEqual(s.players.map((p) => p.chips), [15, 15, 1]);
+  assert.equal(s.carry, 0);
+  s = apply(s, { type: 'next' });
+  assert.equal(s.phase, 'place');
+  assert.deepEqual(s.players.map((p) => p.out), [false, false, true]);
+  // Somebody can still pay: the pot is carried as before.
+  s = newGame(['A', 'B', 'C']);
+  s.players.forEach((p, i) => { p.chips = [10, 10, 30][i]; });
+  s = run(s,
+    { type: 'place', player: 0, hand: stones(1, 1, 0) }, { type: 'place', player: 1, hand: stones(1, 1, 0) }, { type: 'place', player: 2, hand: stones(0, 0, 5) },
+    { type: 'bet', player: 0, amount: 7 }, { type: 'call', player: 1 }, { type: 'fold', player: 2 },
+  );
+  assert.equal(s.carry, 23);
+  assert.equal(s.history[0].shared, undefined);
+});
+
+it('올인만 하는 무작위 판: 칩이 0인 사람이 이기지 않는다', () => {
+  for (let i = 0; i < 900; i++) {
+    const n = 2 + (i % 3);
+    let s = newGame(Array.from({ length: n }, (_, k) => `P${k}`), undefined, i % n);
+    let shared = false;
+    for (let step = 0; step < 400 && s.phase !== 'gameOver'; step++) {
+      if (s.phase === 'roundEnd') { shared ||= !!s.history.at(-1)!.shared; s = apply(s, { type: 'next' }); continue; }
+      if (s.phase === 'place') {
+        const who = s.order[s.placeIdx];
+        const lw = s.players[s.leader].placedWeight ?? 0;
+        const [lo, hi] = who === s.leader ? [3, 3 + (i % 10)] : [Math.max(1, lw - 2), lw + 2];
+        const opts = Array.from({ length: hi - lo + 1 }, (_, k) => combosOfWeight(lo + k, s.players[who].stones)).flat();
+        s = apply(s, { type: 'place', player: who, hand: opts.reduce((a, b) => (compareHands(b, a) > 0 ? b : a)) }); // the best hand every time: many ties
+        continue;
+      }
+      const who = s.bet!.toAct;
+      const lb = legalBet(s, who)!;
+      s = apply(s, lb.canBet ? { type: 'bet', player: who, amount: lb.maxAmount } : lb.canRaise ? { type: 'raise', player: who, amount: lb.maxAmount } : lb.canCheck ? { type: 'check', player: who } : { type: 'call', player: who });
+      assert.equal(s.players.reduce((a, p) => a + p.chips, 0) + s.pot + s.carry, 40 * n, 'chips are conserved');
+    }
+    assert.equal(s.phase, 'gameOver', 'the game ends');
+    assert.ok(s.winners!.length > 0 && s.winners!.every((w) => s.players[w].chips > 0), 'a winner holds chips');
+    if (shared) sharedGames += 1;
+  }
+  assert.ok(sharedGames > 100, `the rule came up (${sharedGames})`);
+});
+
 it('레이즈 최대 2회', () => {
   const s = run(newGame(['A', 'B']),
     { type: 'place', player: 0, hand: stones(0, 0, 3) },
