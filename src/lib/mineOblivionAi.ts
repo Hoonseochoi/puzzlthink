@@ -91,7 +91,7 @@ type Constraint = { cells: number[]; k: number };
 
 /**
  * Hard: constraints from every announced number, sampled with a Metropolis chain. `guess`
- * (the AI match): how likely people are to bury on each cell before any number is seen; without it every cell is equal.
+ * (the AI match): the starting weight of each cell before any number is seen; without it every cell is equal.
  */
 function hardBeliefs(k: MoKnowledge, rng: Rng, guess?: number[]): number[] {
   const size = k.size, N = size * size, nb = neighbours(size);
@@ -219,7 +219,7 @@ function normalBeliefs(k: MoKnowledge): number[] {
   return prob;
 }
 
-/** Where people tend to bury: next to treasures, and on the straight ways from the other side's start to them. */
+/** Starting weights of the cells: next to treasures, and on the straight ways from the other side's start to them. */
 function buryGuess(k: MoKnowledge, w: MoKnobs): number[] | undefined {
   if (!w.guard && !w.route) return undefined;
   const size = k.size, treasures = treasureCells(size), me = startOf(k.seat, size);

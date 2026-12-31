@@ -45,7 +45,7 @@ export function spotOf(rounds: BWRound[], me: Side, lead: BWColor | null): numbe
   return bwSpot(hand, blackLeft, diff, lead === null ? 0 : lead === 'black' ? 1 : 2, black, white, rounds.length);
 }
 
-// ── The table (public/ai/black-white.bin) ────────────────────────────────────────────────────────────────────────
+// ── The table (public/ai/black-white-v1.bin) ────────────────────────────────────────────────────────────────────────
 // Bytes: spot count (uint32), then per spot the gap to the previous spot (7 bits a byte, high bit = more follows),
 // then one 4-bit weight per tile in the hand, spots and tiles in ascending order.
 export type BwPlan = { keys: Uint32Array; at: Uint32Array; nibbles: Uint8Array };
@@ -70,6 +70,7 @@ export function encodeBwPlan(spots: { key: number; weights: number[] }[]): Uint8
 
 export function decodeBwPlan(bytes: Uint8Array): BwPlan {
   const n = bytes[0] | (bytes[1] << 8) | (bytes[2] << 16) | (bytes[3] << 24);
+  if (!(n > 0 && n < bytes.length)) throw new Error('bad plan'); // not our file (every spot takes at least a byte)
   const keys = new Uint32Array(n), at = new Uint32Array(n);
   let p = 4, key = 0, nib = 0;
   for (let i = 0; i < n; i += 1) {

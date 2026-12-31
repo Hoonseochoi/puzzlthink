@@ -7142,7 +7142,7 @@
     "levelDesc": {
       "easy": "Slips now and then",
       "normal": "Looks 3 moves ahead",
-      "hard": "Reads 5+ moves ahead"
+      "hard": "Reads several moves ahead"
     },
     "levelLocked": "The level can't change during a match.",
     "players": "Players",

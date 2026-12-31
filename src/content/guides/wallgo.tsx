@@ -115,7 +115,7 @@ const guide: GameGuide = {
             { type: 'table', head: ['난이도', '이런 분께', '모드'], fit: true, rows: [
               ['쉬움', '규칙을 막 읽은 분. AI가 실수를 자주 해요.', '3인전 · 1:1'],
               ['보통', '몇 판 둬 본 분. 처음 골라져 있는 난이도예요.', '3인전 · 1:1'],
-              ['어려움', '보통을 이기기 시작한 분. 내 다음 수까지 내다봐요.', '3인전 · 1:1'],
+              ['어려움', '보통을 이기기 시작한 분. 1:1은 내 다음 수까지, 3인전은 몇 차례 앞까지 내다봐요.', '3인전 · 1:1'],
               ['매우 어려움', '끝내기까지 겨뤄 보고 싶은 분. 몇 차례 앞을 읽어요.', '1:1만'],
             ] },
             { type: 'p', text: '난이도는 게임 화면에서 바꿔요. 매우 어려움은 [AI 헬모드](/hell)에서 바로 시작할 수도 있어요.' },
@@ -395,7 +395,7 @@ const guide: GameGuide = {
             { type: 'table', head: ['Level', 'Good for', 'Modes'], fit: true, rows: [
               ['Easy', 'You have just read the rules. The AI slips often.', '3-player · 1:1'],
               ['Normal', 'You have played a few games. This is the level you start on.', '3-player · 1:1'],
-              ['Hard', 'You are beating Normal. It looks ahead to your next move.', '3-player · 1:1'],
+              ['Hard', 'You are beating Normal. It reads your next move in 1:1, a few turns ahead in 3-player.', '3-player · 1:1'],
               ['Very Hard', 'You want a real endgame fight. It reads several turns ahead.', '1:1 only'],
             ] },
             { type: 'p', text: 'Change the level on the game screen. Very Hard can also be started from [AI Hell Mode](/hell).' },

@@ -112,7 +112,7 @@ const article: DevlogArticle = {
         title: '사람이 파고들 수 있는 틈',
         blocks: [
           { type: 'cards', items: [
-            { tag: '흑과 백', title: 'AI의 시뮬레이션 속 나는 단순해요', body: 'AI는 남은 판에서 사람이 "중간·낮은 타일을 먼저 내고, 이길 만할 때만 큰 타일을 쓰는" 사람이라고 가정해요. 초반에 큰 타일을 먼저 내는 식으로 그 가정을 벗어나면 AI의 승률 계산이 어긋나요.' },
+            { tag: '흑과 백', title: '보통 AI의 시뮬레이션 속 나는 단순해요', body: '보통 AI는 남은 판에서 사람이 "중간·낮은 타일을 먼저 내고, 이길 만할 때만 큰 타일을 쓰는" 사람이라고 가정해요. 초반에 큰 타일을 먼저 내는 식으로 그 가정을 벗어나면 AI의 승률 계산이 어긋나요.' },
             { tag: '흑과 백', title: '보통은 네 번에 한 번 감으로', body: '감으로 두는 차례는 색과 남은 타일만 봐요. 따라 낼 때 이길 확률이 30% 아래면 가장 작은 타일을 버려요. 내가 약한 색으로 먼저 내면 AI가 작은 타일을 버리는 경우가 많아요.' },
             { tag: '흑과 백 II', title: '게이지는 20점 단위', body: 'AI가 상대 점수를 좁히는 단서는 색과 20점 단위 게이지뿐이에요. 같은 칸 안에서 점수를 크게 쓰면(예: 게이지가 한 칸만 줄도록) AI의 범위 추정이 넓어져요.' },
             { tag: '흑과 백 II', title: '어려움은 단호해요', body: '온도가 0.025로 낮아서 비슷한 상황에서는 비슷한 베팅을 해요. 흑과 백이 그랬듯, 몇 판 두며 AI의 베팅 습관을 관찰하는 게 가장 효과적이에요.' },
@@ -233,7 +233,7 @@ const article: DevlogArticle = {
         title: 'Gaps a human can use',
         blocks: [
           { type: 'cards', items: [
-            { tag: 'B&W', title: 'You are simple in its simulation', body: 'The AI assumes you will lead middle and low tiles and spend big ones only when they are likely to win. Break that assumption — lead a big tile early, for instance — and its win rates are off.' },
+            { tag: 'B&W', title: 'You are simple in Normal’s simulation', body: 'Normal assumes you will lead middle and low tiles and spend big ones only when they are likely to win. Break that assumption — lead a big tile early, for instance — and its win rates are off.' },
             { tag: 'B&W', title: 'Normal plays by feel one time in four', body: 'Those turns look only at colours and remaining tiles; when following with under a 30% chance to win, it throws away its smallest tile. Lead the weaker colour and it often discards.' },
             { tag: 'B&W II', title: 'The gauge moves in 20s', body: 'Its only clues to your points are colours and a 20-point gauge. Spend big within one band (so the gauge drops just one step) and its range widens.' },
             { tag: 'B&W II', title: 'Hard is decisive', body: 'At temperature 0.025 it bets alike in similar situations. As with Black & White, watching its habits over a few games works best.' },
