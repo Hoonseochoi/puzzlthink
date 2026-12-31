@@ -40,6 +40,7 @@ import { Link } from '@/i18n/routing';
 import RegionTag from '@/components/RegionTag';
 import { boardNow } from '@/lib/boardClock';
 import ResultAd from '@/components/ResultAd';
+import { GuestMapCard } from '@/components/GuestPieceCard';
 import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import { MomentCard } from '@/components/MomentShare';
@@ -694,6 +695,7 @@ export default function SlitherGame() {
                         <SkipForward size={14} />{mode === 'practice' ? t('next') : mode === 'challenge' ? t('newAgain') : t('otherBoards')}
                       </button>
                     </div>
+                    {mode === 'practice' && phase === 'solved' && <GuestMapCard game="slitherlink" onStart={() => { switchMode('challenge'); void startRun('challenge'); }} className="mt-4" />}
                     <GuideNudge path="/slitherlink" className="mt-2"
                       lost={phase !== 'solved' || (mode === 'beat' && !!result && !result.ok && !flagReason)}
                       clear={phase !== 'solved' ? null : mode === 'practice' ? { game: 'slitherlink', level: dots, ms: endMs } : mode === 'challenge' && result?.ok ? { game: 'slitherlink', level: dots, ms: result.ms } : null} />

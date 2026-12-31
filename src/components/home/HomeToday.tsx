@@ -23,6 +23,7 @@ import AdSlot from '../AdSlot';
 import { AppTesterStrip } from '../AppTesterInvite';
 import { useAuth } from '../AuthProvider';
 import { Piece } from '../Piece';
+import PieceToday from '../PieceToday';
 import { FitTile } from '../FitTile';
 import IconCollectionLink from '../IconCollectionLink';
 import LabLink from '../LabLink';
@@ -207,7 +208,7 @@ export default function HomeToday({ shows, lab }: { shows: ShowCounts; lab: LabP
             <HomeSeasonSlot className="mx-4 mt-3 sm:mx-6 lg:mx-0 lg:mt-6" />
           </section>
 
-          <section className="mt-6 lg:mt-9"><HomeDaily board={board} region={region} owners={glance?.owners ?? null} /></section>
+          <section className="mt-6 lg:mt-9"><HomeDaily board={board} region={region} owners={glance?.owners ?? null} /><PieceToday from="home" className="mx-4 mt-4 sm:mx-6 lg:mx-0" /></section>
 
           <HomeUpdates games={all} className={SEC} onFriends={() => { setFriends(true); homeClick('quick', 'friends'); }} />
         </div>

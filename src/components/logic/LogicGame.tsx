@@ -54,6 +54,7 @@ import { useUndoKey } from '@/components/slitherlink/SlitherBoard';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { boardNow } from '@/lib/boardClock';
 import ResultAd from '@/components/ResultAd';
+import { GuestMapCard } from '@/components/GuestPieceCard';
 import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import { MomentCard } from '@/components/MomentShare';
@@ -702,6 +703,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                     </>}
                   </div>
                   </>}
+                  {mode === 'practice' && phase === 'solved' && !practiceOnly && <GuestMapCard game={game} onStart={() => { switchMode('challenge'); void startRun('challenge'); }} className="mt-4" />}
                   {(mode === 'practice' || result) && <GuideNudge className="mt-2" path={spec.path}
                     lost={mode === 'practice' ? phase !== 'solved' : !!result && !result.ok && !unsure && !flagReason}
                     clear={phase !== 'solved' ? null : mode === 'practice' ? { game, level: board?.size, ms: endMs } : mode === 'challenge' && result?.ok && !unsure ? { game, level: board?.size, ms: result.ms } : null} />}

@@ -47,7 +47,8 @@ import WallGoStyleScene, { type StyleScene } from './WallGoStyleScene';
 import { MyPieces } from './PieceStone';
 import WallGoTutorial from './WallGoTutorial';
 import { ReplayButton } from './ui/ReplayBar';
-import { LookCard, useWallLook } from './wallgo/look';
+import { LookCard, lookUnasked, useWallLook } from './wallgo/look';
+import LookAsk from './wallgo/LookAsk';
 import WallResult from './wallgo/WallResult';
 import WallTable, { WallPage, WallTools } from './wallgo/WallTable';
 import GameUpdates from '@/components/GameUpdates';
@@ -103,6 +104,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
   const [difficulty, setDifficulty] = useState<AiDifficulty>('normal');
   const [records, setRecords] = useState<MatchRecord[]>([]);
   const [showTutorial, setShowTutorial] = useState(false);
+  const [askLook, setAskLook] = useState(false);
   const [gameNo, setGameNo] = useState(0); // bumps on every new game, so the replay starts over
   const [replaying, setReplaying] = useState(false);
   const [styleScene, setStyleScene] = useState<StyleScene | null>(null); // the 1위 스타일 AI's most typical turn so far
@@ -186,6 +188,8 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
     const timer = window.setTimeout(() => {
       // A tower floor ignores links, saved mode, records and the first-visit tutorial.
       if (towerLevel) { resetGame(towerLevel, 'two'); return; }
+      // Played here before (the entry screen marks the tutorial as seen on a first visit too, so that says nothing).
+      const knows = !!(localStorage.getItem(RECORD_KEY) || localStorage.getItem(MODE_KEY));
       try { setRecords(JSON.parse(localStorage.getItem(RECORD_KEY) || '[]')); } catch { /* Optional local history. */ }
       // ?mode= from the home screen wins over the last mode played here.
       const params = new URLSearchParams(window.location.search);
@@ -199,6 +203,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
       if (requested || linked) { params.delete('mode'); window.history.replaceState(null, '', `${window.location.pathname}${params.size ? `?${params}` : ''}${window.location.hash}`); }
       if (requested === 'three') try { localStorage.setItem(MODE_KEY, 'three'); } catch { /* Optional preference. */ }
       if (!localStorage.getItem(TUTORIAL_KEY)) setShowTutorial(true);
+      else if (knows && lookUnasked()) setAskLook(true);
     }, 0);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -393,6 +398,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
   return (
     <MyPieces seat={0}><WallPage variant={variant}>
       {showTutorial && <WallGoTutorial onClose={closeTutorial} variant={variant} />}
+      {askLook && <LookAsk onClose={() => setAskLook(false)} variant={variant} />}
       <header className="wgl-head">
         <TowerBackLink><Link href="/" className="wgl-back" aria-label="PUZZLTHINK"><ArrowLeft size={17} /><span className="hidden sm:inline">PUZZLTHINK</span></Link></TowerBackLink>
         <strong className="wgl-name"><TowerTitle />{tc(GAME)}</strong>

@@ -21,7 +21,7 @@ function GoogleMark({ size = 16 }: { size?: number }) {
 
 /** Google sign-in button, or the signed-in avatar with a small menu. */
 /** `source`: where this button sits, recorded when a new member signs up through it. */
-export default function AuthButton({ full = false, large = false, source = 'other' }: { full?: boolean; /** Google's tall button (the phone menu). */ large?: boolean; source?: SignupSource }) {
+export default function AuthButton({ full = false, large = false, width, source = 'other' }: { full?: boolean; /** Google's tall button (the phone menu). */ large?: boolean; /** Google's button in a box narrower than 280px. */ width?: number; source?: SignupSource }) {
   const t = useTranslations('Auth');
   const { user, ready, configured, error, signIn, signOut, clearError, setError } = useAuth();
   const locale = useLocale();
@@ -57,7 +57,7 @@ export default function AuthButton({ full = false, large = false, source = 'othe
     return (
       <>
         {errorBox}
-        <div ref={signInRef} onPointerDown={() => markSignupSource(source)}><GoogleSignInButton width={full ? 280 : undefined} large={large} onError={setError} onFallback={() => setUseRedirect(true)} /></div>
+        <div ref={signInRef} onPointerDown={() => markSignupSource(source)}><GoogleSignInButton width={width ?? (full ? 280 : undefined)} large={large} onError={setError} onFallback={() => setUseRedirect(true)} /></div>
       </>
     );
   }

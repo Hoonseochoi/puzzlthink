@@ -995,3 +995,10 @@ html.hf-hold .hf-screen.overflow-hidden { touch-action: none; overscroll-behavio
 @keyframes hf-hero-num { 0%, 35% { opacity: 0; transform: scale(.4); } 41% { opacity: 1; transform: scale(1.16); } 45%, 80% { opacity: 1; transform: scale(1); } 86%, 100% { opacity: 0; transform: scale(.6); } }
 @media (prefers-reduced-motion: reduce) { .hf-hero-whole, .hf-hero-blade, .hf-hero-half, .hf-hero-num { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .hf-lean { transition: none; } .hf-pip, .hf-now, .hf-rise, .hf-stamp, .hf-pop, .hf-passed, .hf-rival, .hf-float, .hf-hand, .hf-ka-half, .hf-ka-num { animation: none; } .hf-ka-whole, .hf-ka-blade { animation: none; opacity: 0; } }
+
+/* GuestPieceCard: the piece waits (floats) in its dashed place, then drops in once signed in */
+.guest-piece-float { animation: guest-piece-float 2.4s ease-in-out infinite; }
+.guest-piece-in { animation: guest-piece-in .5s cubic-bezier(.2, 1.5, .4, 1) both; }
+@keyframes guest-piece-float { 50% { transform: translateY(-3px); } }
+@keyframes guest-piece-in { from { transform: translateY(-34px) scale(1.25); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .guest-piece-float, .guest-piece-in { animation: none; } }

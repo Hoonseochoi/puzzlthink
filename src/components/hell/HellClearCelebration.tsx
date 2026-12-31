@@ -7,7 +7,7 @@ import { X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { certImagePath } from '@/lib/hardClear';
 import { HELL_CLEAR_EVENT, type HellClearDetail, hellLabel } from '@/lib/hell';
-import AuthButton from '../AuthButton';
+import GuestPieceCard from '../GuestPieceCard';
 import CertShare from '../CertShare';
 import { BlackPiece } from './BlackPiece';
 import { Burst, Embers } from './Eclipse';
@@ -56,16 +56,13 @@ export default function HellClearCelebration() {
               <img src={certImagePath(shown.id!, locale)} alt={t('imageAlt', { label, n: shown.no! })} onLoad={() => setImgReady(true)} className={`h-full w-full transition-opacity duration-500 ${imgReady ? 'opacity-100' : 'opacity-0'}`} />
               {!imgReady && <span className="absolute inset-0 flex items-center justify-center text-xs text-white/40">{t('imageLoading')}</span>}
             </div>
+            <GuestPieceCard game={shown.game} className="relative mt-3" />
             <p className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-[#ffdf94]"><BlackPiece size={13} />{t('popupNudge')}</p>
             <div className="mt-3"><CertShare id={shown.id!} text={t('shareText', { n: shown.no!, label })} /></div>
             <Link href={`/cert/${shown.id}`} onClick={close} className="relative mt-3 inline-block text-[13px] font-bold text-white/75 underline-offset-4 hover:text-white hover:underline">{t('openPage')}</Link>
           </>
         ) : (
-          <div className="mt-5 relative rounded-[18px] bg-black/35 p-4">
-            <p className="hx-title text-4xl font-black">#???</p>
-            <p className="mt-2 break-keep text-[13px] leading-6 text-white/80">{t('signInPrompt')}</p>
-            <div className="mt-3 flex justify-center"><AuthButton full source="hell_clear" /></div>
-          </div>
+          <GuestPieceCard game={shown.game} source="hell_clear" cert className="relative mt-5" />
         )}
         {/* the popup's ad in its first button's place, the buttons under it (owner, 12/20) */}
         <ResultAd className="mt-1" />

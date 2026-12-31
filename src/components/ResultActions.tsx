@@ -7,6 +7,7 @@ import { usePractice } from './OpenPractice';
 import HomeButton from './ui/HomeButton';
 import { displayName, useAuth } from './AuthProvider';
 import AuthButton from './AuthButton';
+import GuestPieceCard, { useGuestPieceShown } from './GuestPieceCard';
 import { clearPendingGame } from '@/lib/stats';
 import { ResultSupportCard } from './SupportLink';
 import ResultAd from './ResultAd';
@@ -21,12 +22,13 @@ import SocialShareButtons from '@/components/ui/SocialShareButtons';
 import { useFocusResult } from './focus/focusStore';
 import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 
-/** "Keep this on record?" card with Google sign-in, shown on result screens to signed-out players. */
+/** "Keep this on record?" card with Google sign-in, for signed-out players whose game earned no piece (a loss, a draw, a room). */
 function RecordPrompt() {
   const t = useTranslations('Common');
   const { user, ready, configured } = useAuth();
   const [wasSignedOut, setWasSignedOut] = useState(false);
   const [saved, setSaved] = useState(false);
+  const piece = useGuestPieceShown();
   if (ready && !user && !wasSignedOut) setWasSignedOut(true);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ function RecordPrompt() {
     return () => window.removeEventListener('puzzlthink:game-saved', onSaved);
   }, []);
 
-  if (!ready || !configured) return null;
+  if (!ready || !configured || piece) return null; // GuestPieceCard, right under the buttons, asks instead
   if (user) {
     // Only confirm when the player signed in from this screen.
     if (!wasSignedOut && !saved) return null;
@@ -133,6 +135,7 @@ export default function ResultActions({ onAgain, waitingLabel, gamePath, primary
             {copied ? <Check size={14} /> : <Share2 size={14} />}{copied ? t('linkCopied') : t('share')}
           </button>
         </div>
+        <GuestPieceCard className="!mt-4" />
         <GuideNudge path={gamePath} lost={lost ?? won === false} best={hardWin && won === true} />
         <SocialShareButtons kakao url={`/${locale}${gamePath}`} buttonClassName="rounded-[12px]" />
       </div>

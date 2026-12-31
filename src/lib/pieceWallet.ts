@@ -6,7 +6,7 @@ import { getSupabase } from './supabase';
 /**
  * 피스 경쟁전 periods, as the SQL counts them (piece_period_of / piece_period_bounds / piece_period_cap):
  * 1W = every hard-AI win before 2026-11-25 00:00 KST (30 per game); from then on one week per period, starting
- * Wednesday 00:00 KST (2W = 11/25, 3W = 12/02, …), 5 per game; from 7W (12/30) 10 a day per game instead. When a period ends its board is frozen and every
+ * Wednesday 00:00 KST (2W = 11/25, 3W = 12/02, …), 5 per game; from 7W (12/30) 10 a day per game instead (3 in the piece_easy_win games from 2027-01-01). When a period ends its board is frozen and every
  * member's unspent pieces of it become 현자의 징표 (Sage's Tokens), 1:1, kept for good. Spending takes tokens first.
  */
 const ZERO = Date.parse('2026-11-25T00:00:00+09:00');

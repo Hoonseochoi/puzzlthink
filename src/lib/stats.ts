@@ -1,7 +1,9 @@
 // Player records stored in Supabase (only for signed-in players) plus an anonymous play counter. All calls fail quietly.
+import { walletChanged } from './pieceWallet';
 import { getSupabase } from './supabase';
 import { setMatchResult } from './matchStore';
 import { announceGameFinished } from './gameFinished';
+import { countPieces, pieceFor, setGuestPiece } from './guestPiece';
 import { HARD_CLEAR_EVENT, type HardClearDetail, isHardClear } from './hardClear';
 import { HELL_CLEAR_EVENT, type HellClearDetail, isHellClear } from './hell';
 import type { MatchMoves } from './replay/encode';
@@ -172,6 +174,8 @@ export async function reportGame(key: string, game: GameId, mode: GameMode, resu
   supabase.rpc('count_play', { p_game: game, p_mode: mode }).then(() => {});
   const { data } = await supabase.auth.getSession();
   const user = data.session?.user;
+  const piece = user ? null : pieceFor(game, mode, result, detail);
+  setGuestPiece(piece && { game, kind: piece, state: 'offer' });
   if (!user) {
     // Signed out: show the certificate teaser now; signing in from it saves this game and gives the number.
     if (isHardClear(game, mode, result, detail)) window.dispatchEvent(new CustomEvent<HardClearDetail>(HARD_CLEAR_EVENT, { detail: { game, delayMs: (opts.revealDelayMs ?? 900) + 300 } }));
@@ -237,11 +241,23 @@ export async function flushPendingGame(): Promise<boolean> {
   const { data } = (await supabase?.auth.getSession()) ?? { data: null };
   const user = data?.session?.user;
   if (!supabase || !user) return false;
-  return insertResult(supabase, user.id, pending.ticket ?? null, pending.game, pending.mode, pending.result, pending.detail, 300, pending.moves);
+  const { game, mode, result, detail } = pending;
+  const kind = pieceFor(game, mode, result, detail);
+  if (kind) setGuestPiece({ game, kind, state: 'saving' });
+  const before = kind ? await countPieces(supabase, kind, game) : null;
+  const saved = await insertResult(supabase, user.id, pending.ticket ?? null, game, mode, result, detail, 300, pending.moves);
+  if (kind) {
+    // The game's cap for today may have been used up already (a member who had signed out).
+    const after = saved ? await countPieces(supabase, kind, game) : null;
+    setGuestPiece({ game, kind, state: !saved ? 'failed' : before !== null && after !== null && after <= before ? 'full' : 'got' });
+    if (saved) walletChanged();
+  }
+  return saved;
 }
 
 /** Forgets the signed-out game (e.g. the player starts another one instead of signing in). */
 export function clearPendingGame() {
+  setGuestPiece(null);
   try { sessionStorage.removeItem(PENDING_KEY); } catch { /* storage optional */ }
 }
 
