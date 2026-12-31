@@ -15,13 +15,13 @@ import { getSupabase } from '@/lib/supabase';
 import { spotStyle, useAdClearSpot } from './useAdClearSpot';
 
 /**
- * "Add PUZZLTHINK to your home screen" (the web app), or on Android in Korea "get the app", for phones in the browser.
+ * "Add PUZZLTHINK to your home screen" (the web app), or on Android "get the app", for phones in the browser.
  * Never in the Play app, never once installed (standalone).
  *
  * Install routes (mode):
- *  - store: Android visitors in Korea, where the Google Play app is out: the after-game card leads to the Play Store and
+ *  - store: Android visitors in a country the Google Play app is out in: the after-game card leads to the Play Store and
  *    the browser's own install prompt stays quiet. There is no top bar: the launch popup (playApp/AppLaunchPopup) has
- *    that job, and the two share one 3-day rest (src/lib/appPitch.ts), so nobody gets both.
+ *    that job, and the two share one rest, about a day (src/lib/appPitch.ts), so nobody gets both.
  *  - Android anywhere else: nothing. The home-screen (web app) install is not offered on Android in any country or
  *    language, and the browser's own prompt stays quiet there too.
  *  - ios: iPhone/iPad Safari, which has no prompt: the Share → 홈 화면에 추가 steps.
@@ -180,8 +180,8 @@ export default function InstallBanner() {
 
   if (!topUp && !cardUp) return null;
 
-  const dismiss = () => {
-    if (mode === 'store') { restPitch(); gameRef.current = null; setSpot(null); return; }
+  const dismiss = (why: 'closed' | 'long' = 'closed') => {
+    if (mode === 'store') { restPitch(why); gameRef.current = null; setSpot(null); return; }
     try {
       localStorage.setItem(DISMISS_KEY, String(Date.now()));
       localStorage.setItem(CLOSES_KEY, String(num(CLOSES_KEY) + 1));
@@ -217,7 +217,7 @@ export default function InstallBanner() {
             <p className="text-[13px] font-black">{mode === 'store' ? t('storeTitle') : t('gameTitle')}</p>
             <p className="mt-0.5 text-[11px] leading-4 text-white/65">{mode === 'store' ? t('storeDesc') : mode === 'kakao' ? t('kakaoDesc') : t('gameDescIos')}</p>
           </div>
-          <button onClick={dismiss} aria-label={t('close')} className="-mr-1 -mt-1 shrink-0 p-1 text-white/45 hover:text-white"><X size={16} /></button>
+          <button onClick={() => dismiss()} aria-label={t('close')} className="-mr-1 -mt-1 shrink-0 p-1 text-white/45 hover:text-white"><X size={16} /></button>
         </div>
         {mode === 'ios' && (
           <ul className="mt-2.5 flex flex-wrap gap-1.5 text-[10.5px] font-bold text-white/80">
@@ -226,9 +226,9 @@ export default function InstallBanner() {
         )}
         {mode === 'store' ? (
           <>
-            <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" onClick={() => { countPromo('app_click', 'app-launch-card'); dismiss(); }}
+            <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" onClick={() => { countPromo('app_click', 'app-launch-card'); dismiss('long'); }}
               className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#ff6b4a] px-4 py-2.5 text-[13px] font-black text-white"><Download size={14} />{t('storeGo')}</a>
-            <button type="button" onClick={() => { countPromo('app_click', 'app-launch-card-installed'); markInstalled(); dismiss(); }} className="mx-auto mt-2 block text-[11.5px] font-bold text-white/50 hover:text-white">{t('storeDone')}</button>
+            <button type="button" onClick={() => { countPromo('app_click', 'app-launch-card-installed'); markInstalled(); dismiss('long'); }} className="mx-auto mt-2 block text-[11.5px] font-bold text-white/50 hover:text-white">{t('storeDone')}</button>
           </>
         ) : mode === 'ios' ? (
           // iOS has no install button: the two steps are the whole install, so they are shown straight away.
@@ -252,7 +252,7 @@ export default function InstallBanner() {
         <button onClick={install} className="flex shrink-0 items-center gap-1 rounded-full bg-[#ff6b4a] px-3.5 py-2 text-xs font-black text-white">
           <Download size={13} />{mode === 'kakao' ? t('openBrowser') : t('install')}
         </button>
-        <button onClick={dismiss} aria-label={t('close')} className="-mr-1 shrink-0 p-1.5 text-white/45 hover:text-white"><X size={16} /></button>
+        <button onClick={() => dismiss()} aria-label={t('close')} className="-mr-1 shrink-0 p-1.5 text-white/45 hover:text-white"><X size={16} /></button>
       </div>
       {showIosHelp && <div className="mx-auto max-w-6xl px-4 pb-3 text-[12px] leading-5 text-white/75">{iosSteps}</div>}
     </div>

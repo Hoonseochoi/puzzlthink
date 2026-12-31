@@ -4,24 +4,30 @@
  * (InstallBanner, where the home-screen install used to be).
  *  - Who: Android, outside the app, in a country the app is released in (STORE_COUNTRIES). The home-screen (PWA) version
  *    counts as outside.
- *  - Seeing or closing any of them, or going to the store, rests them all for 3 days. "이미 설치했어요" ends them on this device; so
- *    does opening the app once, which shares its storage with Chrome.
+ *  - How often: at most once a day, all of them together (owner, 12/31). Someone who has closed it three times, or has just
+ *    gone to the store, is left alone for 3 days instead. "이미 설치했어요" ends them on this device; so does opening the app
+ *    once, which shares its storage with Chrome.
  *  - Chrome can also say whether the app is installed (getInstalledRelatedApps: related_applications in the manifest and
  *    the app's asset_statements).
  */
 import { isAndroid } from './appTester';
 import { PLAY_APP_PACKAGE, isPlayApp } from './playApp';
 
-const REST_KEY = 'puzzlthink:app-pitch-rest';
+const REST_KEY = 'puzzlthink:app-pitch-rest'; // when it was last told
+const LONG_KEY = 'puzzlthink:app-pitch-long'; // '1' while the rest is the long one
+const CLOSES_KEY = 'puzzlthink:app-pitch-closes'; // how many times it was closed
 /** Also what the closed test's popup wrote for "이미 설치했어요": those members have the app. */
 const INSTALLED_KEY = 'puzzlthink:app-tester-installed';
-const REST_MS = 3 * 24 * 3600_000;
+/** Once a day: a little under 24 hours, so someone who comes at the same time every day is not skipped every other day. */
+const DAILY_MS = 20 * 3600_000;
+const LONG_MS = 3 * 24 * 3600_000;
+const CLOSES_FOR_LONG = 3;
 
 /**
- * Countries the app is released in on Google Play. ONE LINE to change when Google approves more: the app is in review for
- * the US, Canada and Australia, so then ['KR', 'US', 'CA', 'AU'].
+ * Countries the app is released in on Google Play. ONE LINE to change when Google approves more (the UK waits for its
+ * ad-consent rules).
  */
-export const STORE_COUNTRIES: readonly StoreCountry[] = ['KR'];
+export const STORE_COUNTRIES: readonly StoreCountry[] = ['KR', 'US', 'CA', 'AU'];
 
 type StoreCountry = keyof typeof IN_COUNTRY;
 /** The pages are static, so the phone's time zone tells the country (the browser's "en-US" is used all over the world). */
@@ -54,10 +60,21 @@ export function markInstalled() {
   try { localStorage.setItem(INSTALLED_KEY, '1'); } catch { /* private mode: it may come back */ }
   window.dispatchEvent(new Event(INSTALLED_EVENT));
 }
-export function restPitch() { try { localStorage.setItem(REST_KEY, String(Date.now())); } catch { /* private mode */ } }
+/** seen: it was on screen. closed: "나중에" or X. long: went to the store, or Chrome sees the app here already. */
+export function restPitch(why: 'seen' | 'closed' | 'long' = 'seen') {
+  try {
+    const closes = (Number(localStorage.getItem(CLOSES_KEY)) || 0) + (why === 'closed' ? 1 : 0);
+    if (why === 'closed') localStorage.setItem(CLOSES_KEY, String(closes));
+    localStorage.setItem(LONG_KEY, why === 'long' || closes >= CLOSES_FOR_LONG ? '1' : '');
+    localStorage.setItem(REST_KEY, String(Date.now()));
+  } catch { /* private mode */ }
+}
 /** Whether a pitch may show now. False without storage: it could never be turned off. */
 export function pitchDue(now = Date.now()): boolean {
-  try { return !localStorage.getItem(INSTALLED_KEY) && now - (Number(localStorage.getItem(REST_KEY)) || 0) >= REST_MS; } catch { return false; }
+  try {
+    const rest = localStorage.getItem(LONG_KEY) ? LONG_MS : DAILY_MS;
+    return !localStorage.getItem(INSTALLED_KEY) && now - (Number(localStorage.getItem(REST_KEY)) || 0) >= rest;
+  } catch { return false; }
 }
 
 let launchFirst = false;

@@ -1,7 +1,7 @@
 "use client";
 
-// "PUZZLTHINK 앱이 출시되었어요!": the Google Play app is out, for Android visitors in Korea on the website (the home-screen
-// version included), signed in or not. Who and how often: src/lib/appPitch.ts. Never inside the app, on a game page or on
+// "퍼즐띵크, 앱으로 더 편하게!": the Google Play app, for Android visitors on the website in a country it is released in (the
+// home-screen version included), signed in or not. Who and how often: src/lib/appPitch.ts. Never inside the app, on a game page or on
 // a reading page (devlog, guides, policies: a card over an article is what a search visitor sees first).
 // A card, not a full-screen dialog: the home page always has an ad within 150px of a phone's screen, so a dialog over the
 // whole screen would cover one. It takes the bottom or the top of the screen, whichever is clear of ads, and steps aside
@@ -28,18 +28,18 @@ const TOLD_MS = 4000;
 
 const COPY = {
   ko: {
-    title: 'PUZZLTHINK 앱이 출시되었어요!',
-    body: '이제 앱으로 접속하실 수 있어요.',
-    points: '전체 화면으로, 쓰던 계정과 기록 그대로',
+    title: '퍼즐띵크, 앱으로 더 편하게!',
+    body: '홈 화면에서 바로 열고, 주소창 없이 넓게 해요.',
+    points: '무료 · 쓰던 계정과 기록 그대로',
     go: 'Play 스토어에서 받기',
     later: '나중에',
     done: '이미 설치했어요',
     close: '닫기',
   },
   en: {
-    title: 'The PUZZLTHINK app is here!',
-    body: 'You can now play in the app.',
-    points: 'Full screen, same account and records',
+    title: 'PUZZLTHINK is better in the app',
+    body: 'Open it from your home screen, with no address bar.',
+    points: 'Free · same account and records',
     go: 'Get it on the Play Store',
     later: 'Later',
     done: 'Already installed',
@@ -68,7 +68,7 @@ export default function AppLaunchPopup() {
       setOpen(true);
     };
     // The app is here already: nothing to tell, and the announcements that wait for this popup may go on the next load.
-    hasPlayApp().then((has) => { if (has) restPitch(); else if (alive) timer = window.setTimeout(tryShow, FIRST_CHECK_MS); });
+    hasPlayApp().then((has) => { if (has) restPitch('long'); else if (alive) timer = window.setTimeout(tryShow, FIRST_CHECK_MS); });
     return () => { alive = false; window.clearTimeout(timer); };
   }, [skip, open]);
 
@@ -83,13 +83,13 @@ export default function AppLaunchPopup() {
   useEffect(() => {
     if (!seen) return;
     countPromo('app_shown', 'app-launch');
-    const timer = window.setTimeout(restPitch, TOLD_MS);
+    const timer = window.setTimeout(() => restPitch(), TOLD_MS);
     return () => window.clearTimeout(timer);
   }, [seen]);
 
   if (!up) return null;
-  const close = () => { restPitch(); setOpen(false); };
-  const later = () => { countPromo('app_click', 'app-launch-later'); close(); };
+  const close = (why: 'closed' | 'long') => { restPitch(why); setOpen(false); };
+  const later = () => { countPromo('app_click', 'app-launch-later'); close('closed'); };
   return (
     <div ref={cardRef} role="dialog" aria-labelledby="app-launch-title" aria-hidden={!seen} data-app-launch style={spotStyle(place)}
       className={`fixed inset-x-3 z-[60] mx-auto max-w-md overflow-hidden rounded-[24px] bg-[radial-gradient(120%_110%_at_88%_0%,#ff4a55_0%,#a5142a_38%,#2b0d16_72%,#15181a_100%)] text-white shadow-[0_20px_60px_rgba(0,0,0,.5)] ring-1 ring-[#ff8d86]/45 ${seen ? 'hall-pop' : 'pointer-events-none invisible opacity-0'}`}>
@@ -105,13 +105,13 @@ export default function AppLaunchPopup() {
       </div>
       <div className="relative bg-[#15181a]/70 px-4 pb-1 pt-2.5">
         <p className="break-keep text-[13px] font-bold leading-[18px]">{c.body}<span className="block text-[12px] font-medium text-white/65">{c.points}</span></p>
-        <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" onClick={() => { countPromo('app_click', 'app-launch'); close(); }}
+        <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" onClick={() => { countPromo('app_click', 'app-launch'); close('long'); }}
           className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-[14px] bg-[linear-gradient(135deg,#ff7a6b,#f0303f)] py-3 text-[14.5px] font-black text-white shadow-[0_8px_22px_rgba(240,48,63,.4)] transition hover:brightness-105 active:scale-[.99]">
           <Download size={16} />{c.go}
         </a>
         <div className="flex justify-center gap-2 text-[12px] font-bold text-white/60">
           <button type="button" onClick={later} className="px-4 py-2.5 hover:text-white">{c.later}</button>
-          <button type="button" onClick={() => { countPromo('app_click', 'app-launch-installed'); markInstalled(); close(); }} className="px-4 py-2.5 hover:text-white">{c.done}</button>
+          <button type="button" onClick={() => { countPromo('app_click', 'app-launch-installed'); markInstalled(); close('long'); }} className="px-4 py-2.5 hover:text-white">{c.done}</button>
         </div>
       </div>
       <button type="button" onClick={later} aria-label={c.close} className="absolute right-1.5 top-1.5 rounded-full bg-black/45 p-1.5 text-white/85 hover:text-white"><X size={16} /></button>
