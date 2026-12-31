@@ -470,10 +470,10 @@ function revealBlind(s: GameState, hands: Record<number, Stones>, muck: number[]
   const still = inHand(s);
   if (still.length === 1) { finishFold(s, still[0]); return; }
   if (still.length === 0) {
-    // Nobody showed: the pot waits for the next round's winner, like a tie.
+    // Nobody showed: the pot waits for the next round's winner, like a tie. (Whoever folded before has no share in it.)
     const pot = s.pot;
     const carried = s.bet?.carried ?? 0;
-    const tie = carryTie(s, s.order.filter((p) => !s.players[p].out), pot);
+    const tie = carryTie(s, live, pot);
     recordRound(s, { hands: s.players.map(() => null), outcome: 'showdown', winner: null, pot, ...tie }, carried);
     s.pot = 0;
     s.bet = null;

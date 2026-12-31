@@ -372,12 +372,14 @@ function plan<T>(options: T[], info: Info): Choice<T>[] {
 
 /** Rounds played in the head per decision, by table size and stage. */
 export const GSB_THINK = { place: 250, follow: 200, bet: 200 };
+/** Each round in the head is played once per seat, so a bigger table gets fewer: a phone must answer within a second. */
+const thinkShare = (v: View) => (v.order.length > 3 ? 0.55 : v.order.length > 2 ? 0.7 : 1);
 
 /** What to put on the scale, as a plan (choices with their chances). */
 export function planStones(v: View, rand: Rand): Choice<Stones>[] {
   const solver = new RoundSolver(v, rand);
   const first = v.order[0] === v.me;
-  solver.solve(Math.round((first ? GSB_THINK.place : GSB_THINK.follow) * (v.order.length > 2 ? 0.7 : 1)));
+  solver.solve(Math.round((first ? GSB_THINK.place : GSB_THINK.follow) * thinkShare(v)));
   return solver.stonesPlan().filter((x) => countOf(x.v) > 0);
 }
 
@@ -386,7 +388,7 @@ export function planBet(v: View, rand: Rand): Choice<GsbAction>[] {
   const lb = v.legal;
   if (!lb) return [];
   const solver = new RoundSolver(v, rand);
-  solver.solve(Math.round(GSB_THINK.bet * (v.order.length > 2 ? 0.7 : 1)));
+  solver.solve(Math.round(GSB_THINK.bet * thinkShare(v)));
   const player = v.me;
   return solver.betPlan().map(({ v: m, p }) => {
     const a: GsbAction = m.type === 'fold' ? { type: 'fold', player }

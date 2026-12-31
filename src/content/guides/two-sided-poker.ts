@@ -167,7 +167,7 @@ const guide: GameGuide = {
         title: '모드별 메모 — AI, 친구 방, 복기',
         blocks: [
           { type: 'table', head: ['모드', '알아 둘 점'], rows: [
-            ['공통', '모든 AI는 내 뒷면을 보지 못해요. 내 앞면, 자기 카드, 자기가 기억하는 슈만으로 판단하고, 절대 이길 수 없는 판에는 칩을 넣지 않아요. 괄호 안 숫자는 실제 대국 기록에서 잰 AI 승률이에요.'],
+            ['공통', '모든 AI는 내 뒷면을 보지 못해요. 내 앞면, 자기 카드, 자기가 기억하는 슈만으로 판단하고, 절대 이길 수 없는 판에는 칩을 넣지 않아요. 괄호 안 숫자는 난이도마다 목표로 삼은 AI 승률이에요.'],
             ['쉬움 (약 30%)', '슈를 기억하지 않고, 내 면 선택과 베팅 크기도 읽지 않아요. 콜이 많고 허세도 자주 해요.'],
             ['보통 (약 40%)', '슈를 일부 기억하고, 내 선택을 조금 읽어요. 아주 약한 패가 아니면 포기하지 않아요.'],
             ['어려움 (약 60%)', '슈를 정확히 세고, 한 핸드의 모든 갈래를 풀어 본 뒤 면과 베팅 크기를 골라요. 약한 패는 선에서 포기하기도 하고, 보이지 않는 뒷면으로 거짓 베팅도 섞고, 양면베팅도 노려요.'],
@@ -356,7 +356,7 @@ const guide: GameGuide = {
         title: 'Mode notes — AI, friend rooms, replays',
         blocks: [
           { type: 'table', head: ['Mode', 'What to know'], rows: [
-            ['All levels', 'No AI sees your back. It decides from your front, its own card and what it remembers of the shoe, and never puts chips into a hand that cannot win. The figures are the AI\'s measured win rates from real matches.'],
+            ['All levels', 'No AI sees your back. It decides from your front, its own card and what it remembers of the shoe, and never puts chips into a hand that cannot win. The figures are the AI win rates each level aims for.'],
             ['Easy (~30%)', 'Remembers nothing of the shoe and does not read your face choice or bet size. Calls a lot and bluffs often.'],
             ['Normal (~40%)', 'Remembers part of the shoe and reads your choice a little. Rarely folds anything but very weak hands.'],
             ['Hard (~60%)', 'Counts the shoe exactly and works out every branch of the hand before it picks a face and a size. It gives up some weak hands as first player, mixes in bluffs on the hidden back and goes for double bets.'],
