@@ -10,6 +10,7 @@ import GameHeader from '@/components/ui/GameHeader';
 import { BTN_ACCENT, HEADING, KICKER, MAIN, PANEL, PANEL_TITLE, RESULT_PRIMARY, SHELL, STAGE, accentVars, fog, seg } from '@/components/ui/gameUi';
 import { reportGame } from '@/lib/stats';
 import { type BWDifficulty, type BWRound, type Side, BW_TELLS, chooseAiTile, colorOf, isOver, nextLeader, resolveRound, winnerOf } from '@/lib/blackWhite';
+import { chooseHardTile, loadBwPlan } from '@/lib/blackWhiteHard';
 import { type PersonaId, drawPersonas, newPersonaSeed, personaMatch, personaName, personaTalk, shouldTalk } from '@/lib/aiPersona';
 import { PersonaReveal, PersonaRoster, PersonaTag, usePersonaSay } from '@/components/ui/AiPersona';
 import { Hand, MemoPad, OpponentTrack, Replay, RoundLog, Scoreboard, Table } from './BWParts';
@@ -75,12 +76,15 @@ export default function BlackWhiteGame() {
     }
   };
 
+  // 어려움 plays from a table of its own: fetched as soon as the level is picked, so it is there for the first move.
+  useEffect(() => { if (difficulty === 'hard') void loadBwPlan(); }, [difficulty]);
+
   // The AI moves after a short pause, so its choice does not feel instant.
   useEffect(() => {
     if (!aiTurn) return;
     const timer = window.setTimeout(() => {
       const leadColor = lead ? colorOf(lead.tile) : null;
-      const tile = chooseAiTile(rounds, 1, first, leadColor, difficulty, Math.random, match);
+      const tile = difficulty === 'hard' ? chooseHardTile(rounds, 1, first, leadColor, match) : chooseAiTile(rounds, 1, first, leadColor, difficulty, Math.random, match);
       // A lead line now and then, on any tile (it never says anything about the number).
       if (!lead && rounds.length > 0 && Math.random() < 0.12) talk(personaTalk(persona.id, 'bold', en));
       if (lead) resolve(0, lead.tile, tile);

@@ -1077,6 +1077,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '망각의 지뢰', en: 'Mine of Oblivion' },
     items: [
       {
+        date: '12/31', icon: Bot,
+        ko: { title: '어려움 AI가 더 세졌어요', desc: 'AI 대전 어려움 AI가 보물을 더 적극적으로 노리고, 지뢰가 있을 만한 곳을 더 조심해요. 내 지뢰를 보지 않는 것은 그대로이고, 보통과 친구 방도 그대로예요.' },
+        en: { title: 'The Hard AI is stronger', desc: 'In AI matches Hard now goes after treasure harder and is warier of where mines are likely to be. It still never sees your mines; Normal and friend rooms are unchanged.' },
+      },
+      {
         date: '11/28', icon: Coins,
         ko: { title: '12/2부터 남은 피스는 현자의 징표가 돼요', desc: '12/2(수) 3W가 시작될 때 1W·2W에 남은 피스를 현자의 징표로 한꺼번에 교환해 드리고, 그 뒤로도 매주 수요일 남은 피스가 징표로 바뀌어 계속 남아요. 힌트·아이템에는 징표가 먼저 쓰이고, 다 쓰면 이번 주 피스를 써요.' },
         en: { title: "From 12/2, leftover pieces become Sage's Tokens", desc: "When week 3 starts on Wed 12/2, your leftover week 1 and week 2 pieces are exchanged for Sage's Tokens together, and every Wednesday after that the past week's leftover pieces become tokens that stay for good. Hints and items use tokens first, then this week's pieces." },
@@ -1309,6 +1314,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   time_auction: {
     name: { ko: '시간 경매', en: 'Time Auction' },
     items: [
+      {
+        date: '12/31', icon: Bot,
+        ko: { title: '어려움 AI가 더 세졌어요', desc: 'AI 대전 어려움에서 몇몇 AI가 남은 경매를 끝까지 내다보고 시간을 나눠 써요. 그게 누구인지는 매 판 달라요. 보통과 친구 방은 그대로예요.' },
+        en: { title: 'The Hard AI is stronger', desc: 'In Hard AI matches some of the AIs now plan their time over every auction still to come, and which ones changes each match. Normal and friend rooms are unchanged.' },
+      },
       {
         date: '11/27', icon: Timer,
         ko: { title: '버튼을 계속 누르지 않아도 돼요', desc: '한 번 누르면 시작하고, 다시 누르면 멈춰요. 카운트다운 안에 다시 누르면 포기, 그 뒤에 누르면 그 시간에 입찰이 끝나요.' },
@@ -1806,6 +1816,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   black_white: {
     name: { ko: '흑과 백', en: 'Black & White' },
     items: [
+      {
+        date: '12/31', icon: Bot,
+        ko: { title: '어려움 AI가 더 세졌어요', desc: '어려움 AI가 타일을 섞어 내는 방법을 새로 배워서 읽기가 훨씬 어려워졌어요. 내 숫자를 보지 않는 것은 그대로이고, 쉬움과 보통도 그대로예요.' },
+        en: { title: 'The Hard AI is stronger', desc: 'Hard learned a new way to mix its tiles and is much harder to read. It still never sees your numbers; Easy and Normal are unchanged.' },
+      },
       {
         date: '11/27', icon: Users,
         ko: { title: 'AI 상대가 열 가지 성향으로 나와요', desc: '판마다 공격형·신중형·블러퍼·막판 승부사 등 열 명 중 한 명이 무작위로 나와요. 판단력은 모두 같고 큰 숫자를 쓰는 타이밍이 달라요. 이번 판의 내 버릇도 색과 승패로 읽고, 누구였는지는 끝나면 공개돼요.' },

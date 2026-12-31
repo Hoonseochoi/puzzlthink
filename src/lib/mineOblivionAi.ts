@@ -89,8 +89,11 @@ export function moKnowledge(g: MineOblivion, seat: MoSeat, level: MoLevel, mind?
 // ── Inference: probability of an opponent mine on each cell ─────────────────────────────────────────────────────
 type Constraint = { cells: number[]; k: number };
 
-/** Hard: constraints from every announced number, sampled with a Metropolis chain. */
-function hardBeliefs(k: MoKnowledge, rng: Rng): number[] {
+/**
+ * Hard: constraints from every announced number, sampled with a Metropolis chain. `guess`
+ * (the AI match): how likely people are to bury on each cell before any number is seen; without it every cell is equal.
+ */
+function hardBeliefs(k: MoKnowledge, rng: Rng, guess?: number[]): number[] {
   const size = k.size, N = size * size, nb = neighbours(size);
   const S = new Set(k.own);
   const allowed = buryCells(size);
@@ -166,7 +169,7 @@ function hardBeliefs(k: MoKnowledge, rng: Rng): number[] {
         const x = onL[a], y = offL[b];
         const d = delta(x, y);
         const T = it < ANNEAL ? 2 * (1 - it / ANNEAL) + 0.12 : 0.12;
-        if (d <= 0 || rng() < Math.exp(-d / T)) {
+        if (guess ? rng() < Math.exp(-d / T) * (guess[y] / guess[x]) : d <= 0 || rng() < Math.exp(-d / T)) {
           for (const i of consOf[x]) count[i] -= 1;
           for (const i of consOf[y]) count[i] += 1;
           on[x] = 0; on[y] = 1; onL[a] = y; offL[b] = x; E += d;
@@ -216,8 +219,16 @@ function normalBeliefs(k: MoKnowledge): number[] {
   return prob;
 }
 
-export function moBeliefs(k: MoKnowledge, level: MoLevel, rng: Rng = Math.random) {
-  return level === 'hard' ? hardBeliefs(k, rng) : normalBeliefs(k);
+/** Where people tend to bury: next to treasures, and on the straight ways from the other side's start to them. */
+function buryGuess(k: MoKnowledge, w: MoKnobs): number[] | undefined {
+  if (!w.guard && !w.route) return undefined;
+  const size = k.size, treasures = treasureCells(size), me = startOf(k.seat, size);
+  return Array.from({ length: size * size }, (_, c) =>
+    1 + (treasures.some((t) => dist(c, t, size) === 1) ? w.guard : 0) + (treasures.some((t) => dist(me, c, size) + dist(c, t, size) === dist(me, t, size)) ? w.route : 0));
+}
+
+export function moBeliefs(k: MoKnowledge, level: MoLevel, rng: Rng = Math.random, hard: MoKnobs = HARD) {
+  return level === 'hard' ? hardBeliefs(k, rng, buryGuess(k, hard)) : normalBeliefs(k);
 }
 
 // ── Moves ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -225,10 +236,17 @@ const TEMPO = 0.55; // points a move is worth on average, roughly
 /** Normal is bolder than the numbers say (people under-weigh a 30 % risk). */
 /** How the normal level plays (tuned with scripts/mine-oblivion/sim.ts). */
 export const NORMAL = { nerve: 0.95, tau: 0.15, depth: 2, gamma: 0.6, forget0: 0.05, forgetSlope: 0.005, forgetMax: 0.25, obsFade: 0.04, lane: 0.3, route: 0.8 };
-const PULL: Record<MoLevel, number> = { normal: 1.6, hard: 1.8 };
+/** How an 어려움 seat weighs a move: treasure pull, how much of it is left when the other side is nearer, how much the
+ * next moves count, what a turn is worth, how much an announced number is worth, and how much likelier than elsewhere
+ * a mine is next to a treasure (`guard`) and on the straight ways to one (`route`). */
+export type MoKnobs = { pull: number; race: number; gamma: number; tempo: number; num: number; guard: number; route: number };
+export const HARD: MoKnobs = { pull: 1.8, race: 0.45, gamma: 0.75, tempo: TEMPO, num: 1, guard: 0, route: 0 };
+/** The same for the AI match (rooms keep HARD). */
+export const HARD_MATCH: MoKnobs = { ...HARD, pull: 4, race: 1, guard: 1.5, route: 0.7 };
+const NORMAL_KNOBS = { pull: 1.6, race: 0.7, tempo: TEMPO, num: 1, guard: 0, route: 0 };
 /** A move onto a cell someone already scored wastes the turn. */
 const IDLE = 0.3;
-type Ctx = { k: MoKnowledge; p: number[]; own: Set<number>; level: MoLevel; opp: number };
+type Ctx = { k: MoKnowledge; p: number[]; own: Set<number>; level: MoLevel; opp: number; w: MoKnobs };
 
 /** Probability that stepping on `c` explodes, as this seat believes it. */
 const danger = (x: Ctx, c: number) => (x.own.has(c) ? 1 : x.k.craters.includes(c) || !canBury(c, x.k.size) ? 0 : Math.min(1, x.p[c] * (x.level === 'normal' ? NORMAL.nerve : 1)));
@@ -267,9 +285,9 @@ function riskDistances(x: Ctx, from: number, avoid: number) {
 function stepValue(x: Ctx, c: number, scored: Set<number>, myScore: number, oppScore: number) {
   const k = x.k;
   const d = danger(x, c);
-  const back = TEMPO * Math.max(0, dist(c, startOf(k.seat, k.size), k.size) - 1);
+  const back = x.w.tempo * Math.max(0, dist(c, startOf(k.seat, k.size), k.size) - 1);
   const t = k.treasures.find((tr) => tr.cell === c && !tr.found);
-  const num = scored.has(c) ? 0 : expectedNumber(x, c);
+  const num = scored.has(c) ? 0 : expectedNumber(x, c) * x.w.num;
   let gain = scored.has(c) ? -IDLE : num;
   if (t) {
     const val = nextTreasureValue(k);
@@ -293,7 +311,7 @@ function scoreMove(x: Ctx, c: number, rngNoise: number) {
   const d = danger(x, c);
   // Look ahead: the best follow-up from there (two plies at hard, one at normal).
   const depth = x.level === 'hard' ? 2 : NORMAL.depth;
-  const gamma = x.level === 'hard' ? 0.75 : NORMAL.gamma;
+  const gamma = x.w.gamma;
   const after = new Set(scored); after.add(c);
   const follow = (from: number, left: number, seen: Set<number>): number => {
     if (!left) return 0;
@@ -321,8 +339,8 @@ function scoreMove(x: Ctx, c: number, rngNoise: number) {
       const last = left.length === 1;
       // The last treasure is only worth chasing when taking it wins.
       const wanted = last ? (myScore + val > oppScore ? 1 : 0.05) : 1;
-      const race = mine <= theirs + 1 ? 1 : x.level === 'hard' ? 0.45 : 0.7;
-      return wanted * race * val * PULL[x.level] * (1 - Math.min(mine, 40) / 40);
+      const race = mine <= theirs + 1 ? 1 : x.w.race;
+      return wanted * race * val * x.w.pull * (1 - Math.min(mine, 40) / 40);
     }).sort((a, b) => b - a);
     if (pulls.length) v += pulls[0] + 0.25 * pulls.slice(1).reduce((a, b) => a + b, 0);
   }
@@ -331,12 +349,14 @@ function scoreMove(x: Ctx, c: number, rngNoise: number) {
   return v + rngNoise;
 }
 
+const knobsOf = (level: MoLevel, hard: MoKnobs): MoKnobs => (level === 'hard' ? hard : { ...NORMAL_KNOBS, gamma: NORMAL.gamma });
+
 /** The AI's move: a cell from legalMoves(). */
-export function chooseMoMove(g: MineOblivion, seat: MoSeat, level: MoLevel, mind?: MoMind | null, rng: Rng = Math.random): number {
+export function chooseMoMove(g: MineOblivion, seat: MoSeat, level: MoLevel, mind?: MoMind | null, rng: Rng = Math.random, hard: MoKnobs = HARD): number {
   const moves = legalMoves(g, seat);
   if (moves.length <= 1) return moves[0];
   const k = moKnowledge(g, seat, level, mind);
-  const x: Ctx = { k, p: moBeliefs(k, level, rng), own: new Set(k.own), level, opp: g.pos[other(seat)] };
+  const x: Ctx = { k, p: moBeliefs(k, level, rng, hard), own: new Set(k.own), level, opp: g.pos[other(seat)], w: knobsOf(level, hard) };
   const scored = moves.map((c) => ({ c, v: scoreMove(x, c, 0) }));
   if (level === 'hard') return scored.reduce((a, b) => (b.v > a.v ? b : a)).c;
   // Normal: softmax over the values (a person picks a good move, not always the best).
@@ -351,16 +371,16 @@ export function chooseMoMove(g: MineOblivion, seat: MoSeat, level: MoLevel, mind
 /** How likely each of `cells` is to explode, as `seat` believes (the simulation's item policy). */
 export function moDanger(g: MineOblivion, seat: MoSeat, level: MoLevel, mind: MoMind | null | undefined, cells: number[], rng: Rng = Math.random) {
   const k = moKnowledge(g, seat, level, mind);
-  const x: Ctx = { k, p: moBeliefs(k, level, rng), own: new Set(k.own), level, opp: g.pos[other(seat)] };
+  const x: Ctx = { k, p: moBeliefs(k, level, rng), own: new Set(k.own), level, opp: g.pos[other(seat)], w: knobsOf(level, HARD) };
   return cells.map((c) => danger(x, c));
 }
 
 /** After a mine: the respawn cell closest (in risk) to the best remaining treasure. */
-export function chooseMoRespawn(g: MineOblivion, seat: MoSeat, level: MoLevel, mind?: MoMind | null, rng: Rng = Math.random): number {
+export function chooseMoRespawn(g: MineOblivion, seat: MoSeat, level: MoLevel, mind?: MoMind | null, rng: Rng = Math.random, hard: MoKnobs = HARD): number {
   const opts = respawnOptions(g, seat);
   if (opts.length <= 1) return opts[0];
   const k = moKnowledge(g, seat, level, mind);
-  const x: Ctx = { k, p: level === 'hard' ? moBeliefs(k, level, rng) : normalBeliefs(k), own: new Set(k.own), level, opp: g.pos[other(seat)] };
+  const x: Ctx = { k, p: moBeliefs(k, level, rng, hard), own: new Set(k.own), level, opp: g.pos[other(seat)], w: knobsOf(level, hard) };
   let best = opts[0], bv = -Infinity;
   for (const c of opts) { const v = scoreMove(x, c, level === 'normal' ? rng() * 0.6 : 0); if (v > bv) { bv = v; best = c; } }
   return best;
@@ -372,6 +392,27 @@ function weightedPick(cands: number[], weight: (c: number) => number, rng: Rng) 
   let r = rng() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < cands.length; i += 1) { r -= w[i]; if (r <= 0) return cands[i]; }
   return cands[cands.length - 1];
+}
+
+/**
+ * Where the 어려움 AI of the AI match buries: mostly around the treasures and on the other side's half and ways to them,
+ * different every match. Every treasure keeps at least one open neighbour.
+ */
+export function chooseMatchBurial(seat: MoSeat, rng: Rng = Math.random, size = 11, mines = 15): number[] {
+  const me = startOf(seat, size), opp = startOf(other(seat), size);
+  const treasures = treasureCells(size), nb = neighbours(size);
+  const MIX = 1.1; // how far the draw strays from the best-looking cells: none is mined every match
+  const ranked = buryCells(size).map((c) => ({
+    c, v: -MIX * Math.log(-Math.log(Math.max(1e-9, rng()))) + (treasures.some((t) => dist(c, t, size) === 1) ? 2 : 0) + (dist(c, opp, size) < dist(c, me, size) ? 1.5 : 0)
+      + (treasures.some((t) => dist(opp, c, size) + dist(c, t, size) === dist(opp, t, size)) ? 1.5 : 0),
+  })).sort((a, b) => b.v - a.v);
+  const out: number[] = [];
+  for (const { c } of ranked) {
+    if (out.length === mines) break;
+    if (treasures.some((t) => nb[t].includes(c) && nb[t].filter((n) => out.includes(n)).length >= nb[t].length - 1)) continue;
+    out.push(c);
+  }
+  return out;
 }
 
 /** Where the AI buries its mines. */

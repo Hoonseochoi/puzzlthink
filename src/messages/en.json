@@ -4617,7 +4617,7 @@
     "levelDesc": {
       "easy": "Plays by feel: half the time it lays any tile.",
       "normal": "Works out your remaining numbers from colours and results.",
-      "hard": "Weighs every possible history and simulates hundreds of games, mixing its choices so it is hard to read."
+      "hard": "Mixes its tiles at odds found by playing itself over and over. The same spot gets different tiles, so it is hard to read."
     },
     "difficulty": "AI level",
     "personaTitle": "AI personality",

@@ -66,8 +66,11 @@ export const TA_PERSONA: Record<TaStyle, { name: string; nameEn: string; face: s
     win: { ko: '기다리면 오는 법.', en: 'Good things come to those who wait.' }, minus: { ko: '부엉…', en: 'Hoo…' } },
 };
 
-/** One AI seat for one match: its personality and this match's random variation. */
-export type TaMind = { style: TaStyle; aggr: number; patience: number; chaos: number; seed: number };
+/**
+ * One AI seat for one match: its personality and this match's random variation. `plan`: this seat plans the whole
+ * match ahead (src/lib/timeAuctionPlan.ts) — some seats of an 어려움 AI match, never in rooms.
+ */
+export type TaMind = { style: TaStyle; aggr: number; patience: number; chaos: number; seed: number; plan?: boolean };
 
 /** A fresh mind for a match: aggression 0.85–1.18, patience 0.7–1.3, chaos (breaking character) 3–12 %. */
 export function rollTaMind(style: TaStyle, rand: () => number = Math.random): TaMind {
@@ -111,7 +114,7 @@ export function taUpperBanks(v: TaAiView): number[] {
 }
 
 /** The style to play this auction by (the fickle one changes style with the phase of the match, by its seed). */
-function styleNow(mind: TaMind, progress: number): TaStyle {
+export function taStyleNow(mind: TaMind, progress: number): TaStyle {
   if (mind.style !== 'fickle') return mind.style;
   const phases: TaStyle[][] = [['rush', 'even', 'bluff'], ['steady', 'chaser', 'dumper'], ['snipe', 'calc', 'watcher']];
   const phase = Math.min(2, Math.floor(progress * 3));
@@ -161,7 +164,7 @@ export function chooseTaBid(v: TaAiView, who: TaMind | TaStyle, level: TaLevel, 
   const rival = Math.max(0, ...ub.filter((_, s) => s !== v.seat && v.inGame[s]));
 
   // Breaking character now and then (more often at hard: its tell is harder to exploit).
-  let style = styleNow(mind, progress);
+  let style = taStyleNow(mind, progress);
   if (rand() < mind.chaos * (hard ? 1.4 : 0.6)) {
     const other = TA_STYLES[Math.floor(rand() * TA_STYLES.length)];
     style = other === 'fickle' ? 'steady' : other;

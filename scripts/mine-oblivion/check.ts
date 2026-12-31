@@ -4,9 +4,9 @@
 import assert from 'node:assert/strict';
 import {
   MO_MOVE_LIMIT, type MineOblivion, moBreakdown, type MoSeat, buryMines, buryCells, canBury, idx, legalMoves, mineMap, moFrames, neighbours, moveTo, newMineOblivion,
-  randomBurial, respawnAt, respawnOptions, startOf, validBurial,
+  randomBurial, respawnAt, respawnOptions, startOf, treasureCells, validBurial,
 } from '../../src/lib/mineOblivion';
-import { moKnowledge } from '../../src/lib/mineOblivionAi';
+import { HARD_MATCH, chooseMatchBurial, chooseMoMove, moKnowledge } from '../../src/lib/mineOblivionAi';
 import { MO_ITEMS, applyItem, itemBlock, itemsLeft, probeTargets, usedItems } from '../../src/lib/mineOblivionItems';
 import { createMoRoom, reduceMoRoom } from '../../src/lib/mineOblivionRoom';
 import { reduceMoSolo } from '../../src/lib/mineOblivionSolo';
@@ -94,6 +94,18 @@ eq(mineMap(g)[at(5, 3)], 0, 'crater is empty');
 const N = Number(process.argv[2] ?? 500);
 const rand = rng(20261128);
 const endings: Record<string, number> = {};
+// The AI match's 어려움 burial: always legal, a way in to every treasure, no cell mined every time.
+{
+  const seen = new Map<number, number>();
+  for (let i = 0; i < 400; i += 1) {
+    const cells = chooseMatchBurial(1, rand);
+    ok(validBurial(cells), 'match burial is legal');
+    ok(treasureCells().every((t) => neighbours()[t].some((n) => !cells.includes(n))), 'every treasure keeps a way in');
+    cells.forEach((c) => seen.set(c, (seen.get(c) ?? 0) + 1));
+  }
+  ok(Math.max(...seen.values()) < 400 * 0.85 && seen.size > 45, `burials vary (${seen.size} cells used, at most ${Math.max(...seen.values())} of 400 times)`);
+  console.log(`match burial: ${seen.size} cells used, the most used one in ${(Math.max(...seen.values()) / 4).toFixed(0)}%`);
+}
 for (let game = 0; game < N; game += 1) {
   let h = newMineOblivion((game % 2) as MoSeat, `r${game}`);
   for (const s of [0, 1] as MoSeat[]) h = buryMines(h, s, randomBurial(rand))!;
@@ -126,6 +138,13 @@ for (let game = 0; game < N; game += 1) {
     ok(h.minedCells === mineMap(h).filter((v) => v > 0).length, 'public count matches the board');
     const k = moKnowledge(h, s, 'hard');
     ok(!('removed' in (k.steps.at(-1) ?? {})), 'AI view never carries the secret removed count');
+    if (game < 60 && guard % 12 === 0 && h.phase === 'walk' && h.respawn === null) {
+      // The AI match's 어려움 seat answers the same when the other side's mines lie elsewhere: it only has the numbers.
+      const me = h.turn, them = (1 - me) as MoSeat;
+      const twin = { ...h, buried: (me === 0 ? [h.buried[0], randomBurial(rand)] : [randomBurial(rand), h.buried[1]]) as [number[], number[]] };
+      const seed = 1 + Math.floor(rand() * 1e6);
+      ok(twin.buried[them].join() !== h.buried[them].join() && chooseMoMove(twin, me, 'hard', null, rng(seed), HARD_MATCH) === chooseMoMove(h, me, 'hard', null, rng(seed), HARD_MATCH), 'hard move does not depend on hidden mines');
+    }
     ok(JSON.stringify(k).includes(JSON.stringify(h.buried[(1 - s) as MoSeat])) === false || h.buried[(1 - s) as MoSeat].length === 0, 'AI view never carries the opponent’s mines');
   }
   ok(h.ending === 'treasure' || h.ending === 'moves', 'ends by treasure or the move limit');

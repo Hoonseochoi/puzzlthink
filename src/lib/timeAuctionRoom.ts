@@ -39,6 +39,7 @@ import {
   TA_COUNTDOWN_MS, TA_MAX_PLAYERS, type TaFormatId, type TimeAuction, newTimeAuction, taAllReady, taBeginCountdown, taCanBid, taHolding, taNextRound, taPress, taRelease, taSettle,
 } from './timeAuction';
 import { TA_PERSONA, TA_STYLES, type TaLevel, type TaMind, type TaStyle, chooseTaBid, pickTaStyles, rollTaMind, taAiView } from './timeAuctionAi';
+import { chooseTaPlanBid, pickTaPlanners } from './timeAuctionPlan';
 
 /** Seconds people in a room have to press before an auction (then they sit it out). Two misses in a row: the AI plays the seat. */
 export const TA_READY_SEC = 15;
@@ -133,6 +134,10 @@ function startRoom(state: TaRoom, shuffleHumans = true): TaRoom {
   const game = newTimeAuction(inGame, state.format, newSid());
   // Every seat gets a freshly rolled mind (people's are used only if the AI stands in for them).
   const mind = style.map((st) => (st ? rollTaMind(st) : null));
+  // The 어려움 AI match: some of its seats plan the whole match ahead. Rooms keep the auction-by-auction bidders.
+  if (state.solo && state.level === 'hard') {
+    for (const s of pickTaPlanners(ai.flatMap((on, i) => (on ? [i] : [])), state.format)) if (mind[s]) mind[s] = { ...mind[s], plan: true };
+  }
   return toReady({ ...state, seats, ai, style, mind, phase: 'playing', ...resetAway(N), game, liveAt: 0, revealUntil: 0, hidden: { plan: fill(null), beat: fill(0) } }, Date.now());
 }
 
@@ -151,7 +156,12 @@ function toReady(state: TaRoom, now: number): TaRoom {
 function begin(state: TaRoom, now: number): TaRoom {
   const game = taBeginCountdown(state.game);
   if (!game) return state;
-  const plan = game.joined.map((j, s) => (j && state.ai[s] ? chooseTaBid(taAiView(game, s), state.mind?.[s] ?? state.style[s] ?? 'steady', state.level) : null));
+  const plan = game.joined.map((j, s) => {
+    if (!j || !state.ai[s]) return null;
+    const mind = state.mind?.[s];
+    const view = taAiView(game, s);
+    return mind?.plan ? chooseTaPlanBid(view, mind) : chooseTaBid(view, mind ?? state.style[s] ?? 'steady', state.level);
+  });
   // An AI that sits out lets go during the countdown, like a person would.
   let g = game;
   plan.forEach((p, s) => { if (game.joined[s] && state.ai[s] && p === null) g = taRelease(g, s, -1) ?? g; });

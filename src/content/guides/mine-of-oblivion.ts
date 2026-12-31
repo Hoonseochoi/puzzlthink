@@ -9,7 +9,7 @@ import type { GameGuide } from './types';
 const guide: GameGuide = {
   game: 'mineOblivion',
   origin: { kind: 'show', show: 'dg1' },
-  updated: '2026-11-28',
+  updated: '2026-12-31',
   related: ['blindGomoku', 'hexagon', 'russianRoulette', 'timeAuction'],
   ko: {
     meta: {
@@ -133,10 +133,10 @@ const guide: GameGuide = {
             ['기억', '사람처럼 잊어요. 자기 지뢰를 처음엔 20개 중 1개꼴, 40수쯤엔 4개 중 1개꼴로 잊고, 오래된 숫자일수록 빨리 잊어요', '본 것을 모두 기억해요'],
             ['추리', '기억나는 숫자로 어림셈', '모든 숫자를 제약으로 놓고, 그에 맞는 상대 지뢰 배치를 수천 번 뽑아 칸마다 지뢰 확률을 계산해요'],
             ['수 읽기', '2수 앞, 약간의 실수', '2수 앞, 보물 경주와 마지막 보물 판단'],
-            ['지뢰 배치', '보물 근처와 상대 길목에 느슨하게', '자기 길은 비우고, 상대 길목과 보물 둘레(한 칸은 비움)에 집중'],
+            ['지뢰 배치', '보물 근처와 상대 길목에 느슨하게', '자기 길은 비우고, 상대 길목과 보물 둘레(한 칸은 비움)에 집중. AI 대전에서는 판마다 자리를 더 섞어요'],
             ['자기 지뢰 밟기', '한 판에 0.2번꼴', '거의 없음'],
           ] },
-          { type: 'p', text: 'AI끼리 400판(scripts/mine-oblivion/sim.ts)에서 어려움은 보통을 **73.8%** 이겼고, 한 판은 평균 56수, 78%는 보물 세 개로 끝났어요(나머지는 70수 제한).' },
+          { type: 'p', text: 'AI끼리 400판(scripts/mine-oblivion/sim.ts)에서 어려움은 보통을 **73.8%** 이겼고, 한 판은 평균 56수, 78%는 보물 세 개로 끝났어요(나머지는 70수 제한). 12월 31일에 AI 대전의 어려움을 더 다듬기 전에 잰 값이에요.' },
         ],
       },
       {
@@ -317,10 +317,10 @@ const guide: GameGuide = {
             ['Memory', 'Forgets like a person: one of its mines in twenty at first, one in four by move 40; older numbers fade faster', 'Remembers everything it saw'],
             ['Deduction', 'Rough arithmetic on the numbers it still remembers', 'Treats every number as a constraint, samples thousands of consistent placements of your mines and gets each cell’s odds'],
             ['Look-ahead', 'Two moves, with some slips', 'Two moves, plus the treasure race and last-treasure judgement'],
-            ['Burying', 'Loosely near treasure and your route', 'Keeps its lane clear; mines your routes and rings treasure (leaving a gap)'],
+            ['Burying', 'Loosely near treasure and your route', 'Keeps its lane clear; mines your routes and rings treasure (leaving a gap). In AI matches it varies the spots more from game to game'],
             ['Steps on its own mine', 'About 0.2 times a game', 'Almost never'],
           ] },
-          { type: 'p', text: 'In 400 AI-vs-AI games (scripts/mine-oblivion/sim.ts) Hard beat Normal **73.8%** of the time; games averaged 56 moves and 78% ended with the third treasure (the rest at 70 moves).' },
+          { type: 'p', text: 'In 400 AI-vs-AI games (scripts/mine-oblivion/sim.ts) Hard beat Normal **73.8%** of the time; games averaged 56 moves and 78% ended with the third treasure (the rest at 70 moves). Measured before the December 31 update to Hard in AI matches.' },
         ],
       },
       {
