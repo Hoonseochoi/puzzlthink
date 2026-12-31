@@ -223,7 +223,8 @@ export function playAppCss(routes: readonly string[]): string {
 /**
  * Inline script for the top of <head>. Decides app mode before the first paint, keeps the session cookie in step
  * with it, and loads AdSense only outside app mode. A member whose 명예의 전당 특전 takes ads away (src/lib/perks.ts) gets
- * <html data-perk> here, and on tier 2 no AdSense at all. `adsenseClient` is the publisher id ('' = no AdSense).
+ * <html data-perk> here, and on tier 2 no AdSense at all. A browser driven by a script (our own page checks) never
+ * loads AdSense either: a view nobody saw is invalid traffic. `adsenseClient` is the publisher id ('' = no AdSense).
  */
 export function playAppHeadScript(adsenseClient: string): string {
   const cfg = JSON.stringify({ q: PERK_KEY, p: PLAY_APP_PARAM, v: PLAY_APP_VALUE, c: PLAY_APP_COOKIE, k: STORAGE_KEY, r: `android-app://${PLAY_APP_PACKAGE}`, a: adsenseClient, h: PLAY_APP_HIDE.ads });
@@ -238,6 +239,6 @@ if(app){d.setAttribute('data-app',o.v);if(!ck)document.cookie=o.c+'='+o.v+'; pat
 if(u.searchParams.has(o.p)){u.searchParams.delete(o.p);history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}
 else if(ck){document.cookie=o.c+'=; path=/; max-age=0; samesite=lax';document.addEventListener('DOMContentLoaded',function(){if(document.querySelector('[data-ptk-rewritten]'))location.reload()})}
 }catch(e){}
-if(o.a&&!(app&&o.h)&&pk!==2){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+o.a;document.head.appendChild(s)}
+if(o.a&&!(app&&o.h)&&pk!==2&&!navigator.webdriver&&!/HeadlessChrome|Electron/.test(navigator.userAgent)){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+o.a;document.head.appendChild(s)}
 })(${cfg});`;
 }
