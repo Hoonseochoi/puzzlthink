@@ -3,6 +3,7 @@
 // Background music for the most-played games (12/25): nine tracks by mood, AI-made with Google Gemini, looped by the
 // shared player (loopMusic.ts). <GameMusic /> is the whole of it: the music and its header button. Put it first among a
 // game's header actions, in the solo page and in the friend/open room alike.
+//  - 슬리더링크 has a second track of its own (`next`, 2027-01-01): the two take turns.
 //  - One switch for all of these games (KEY), apart from each game's sound effects.
 //  - Only the game on screen plays, and only one decoded track is kept (GROUP). Two games that share a track hand it over.
 //  - A run against the clock (`timed`): the track is fetched and decoded in the lobby; if it is not in when the clock
@@ -25,6 +26,7 @@ const SETTLE = 10_000; // ms into a timed run
 const TRACKS = {
   mist: { dir: 'still-water-morning', name: 'Still Water Morning' },
   lines: { dir: 'patterns-at-the-desk', name: 'Patterns at the Desk' },
+  loops: { dir: 'patterns-at-the-desk', name: 'Patterns at the Desk', next: { dir: 'where-the-storm-breaks', name: 'Where the Storm Breaks' } },
   stars: { dir: 'the-celestial-map', name: 'The Celestial Map' },
   doors: { dir: 'the-unopened-door', name: 'The Unopened Door' },
   colours: { dir: 'sunlit-solutions', name: 'Sunlit Solutions' },
@@ -36,11 +38,12 @@ const TRACKS = {
   warBoard: { dir: 'beneath-the-winter-sun', name: 'Beneath The Winter Sun' },
 } as const;
 type TrackId = keyof typeof TRACKS;
+type Track = { dir: string; name: string; next?: { dir: string; name: string } };
 
 /** Game (records id) → track. */
 const GAME_TRACK = {
   fog_slither: 'mist',
-  slitherlink: 'lines', hexslither: 'lines', onestroke: 'lines',
+  slitherlink: 'loops', hexslither: 'lines', onestroke: 'lines',
   starbattle: 'stars',
   three_doors: 'doors',
   colorlink: 'colours', nonogram: 'colours',
@@ -71,8 +74,9 @@ function useSettled(run: boolean) {
 type ButtonProps = { playing: boolean; hold: boolean; dark: boolean };
 
 function makeButton(id: TrackId): ComponentType<ButtonProps> {
-  const { dir, name } = TRACKS[id];
-  const useTrack = makeLoopMusic(`/audio/${dir}/${dir}.m4a`, KEY, GROUP);
+  const track: Track = TRACKS[id], all = track.next ? [track, track.next] : [track];
+  const { dir } = track, name = all.map((x) => x.name).join(', ');
+  const useTrack = makeLoopMusic(all.map((x) => `/audio/${x.dir}/${x.dir}.m4a`), KEY, GROUP);
   return function TrackButton({ playing, hold, dark }: ButtonProps) {
     const t = useLocale() === 'en' ? COPY.en : COPY.ko;
     const { on, toggle } = useTrack(playing ? PLAY : LOBBY, hold);

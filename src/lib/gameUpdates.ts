@@ -1453,6 +1453,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     note: { ko: '플레이어분이 보내주신 의견을 반영했어요. 고맙습니다!', en: "Made from players' feedback. Thank you!" },
     items: [
       {
+        date: '01/01', icon: Music2,
+        ko: { title: '두 번째 배경음악이 생겼어요', desc: '새 곡 「Where the Storm Breaks」가 지금까지의 곡과 번갈아 흘러요. 위쪽 음표 버튼으로 끄고 켤 수 있어요. 음악: AI 생성 (Google Gemini)' },
+        en: { title: 'A second background track', desc: 'A new track, “Where the Storm Breaks”, now takes turns with the first one. The note button at the top turns the music off or on. Music: AI-generated (Google Gemini)' },
+      },
+      {
         date: '12/25', icon: BellRing,
         ko: { title: '내 맵을 뺏기면 알림을 받을 수 있어요', desc: '기록실의 알림 설정에서 켜면, 누가 내 맵을 가져갔을 때 휴대폰이나 PC로 알려 드려요. 처음에는 꺼져 있고, 다른 맵 뺏기 게임의 맵도 함께 알려 드려요.' },
         en: { title: 'Get a notification when your map is taken', desc: 'Turn it on in Records → Notification settings and we tell you on your phone or PC when someone takes your map. It starts off, and covers your maps in the other steal-the-map games too.' },
