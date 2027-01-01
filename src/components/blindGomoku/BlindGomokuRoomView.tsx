@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import RoomAgain from '@/components/RoomAgain';
 import { Check, Clock3, Copy, Crown, Eye, Flag, Loader2, Lock, RotateCcw, Share2, Swords, Users, WifiOff } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import StoneIconToggle from '@/components/StoneIconToggle';
@@ -204,8 +205,8 @@ export default function BlindGomokuRoomView({ code }: { code: string }) {
           <aside className="flex flex-col gap-4">
             {/* the game is over: the result's ad first, 다시 하기 under it (owner, 12/20) */}
             {finished && <ResultAd className="!pb-0" />}
-            {finished && me?.isHost && <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{t('rematch')}</button>}
-            {finished && !me?.isHost && <p className="text-center text-[11px] text-white/40">{t('rematchWait')}</p>}
+            {finished && <RoomAgain onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined}>{me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{t('rematch')}</button>
+              : <p className="text-center text-[11px] text-white/40">{t('rematchWait')}</p>}</RoomAgain>}
             {finished && <GuideNudge path="/blind-gomoku" lost={mySeat !== null && state?.winner !== 'draw' && state?.winner !== (iAmBlack ? 'black' : 'white')} />}
             {finished && <GameReviews game="blind_gomoku" />}
             <section className={PANEL}>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
+import RoomAgain from '@/components/RoomAgain';
 import { Copy, Crown, Flag, History, Loader2, RotateCcw, Share2, Swords, Trophy, Users, WifiOff } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -69,7 +70,7 @@ export default function TwoSidedPokerRoomView({ code }: { code: string }) {
             <button type="button" onClick={() => { setReplaying(false); setClosedSid(null); }} className={`${BTN} py-3 text-xs`}><Trophy size={14} />{t.end.showResult}</button>
             <button type="button" onClick={() => setReplaying(true)} className={`${BTN} py-3 text-xs`}><History size={14} />{t.end.replay}</button>
           </div>
-          {me?.isHost ? <button type="button" onClick={rematch} className={`${BTN_ACCENT} w-full py-3 text-sm`}><RotateCcw size={14} />{r.rematch}</button> : <p className="text-center text-xs text-white/45">{r.rematchWait}</p>}
+          <RoomAgain onAgain={me?.isHost ? rematch : undefined}>{me?.isHost ? <button type="button" onClick={rematch} className={`${BTN_ACCENT} w-full py-3 text-sm`}><RotateCcw size={14} />{r.rematch}</button> : <p className="text-center text-xs text-white/45">{r.rematchWait}</p>}</RoomAgain>
         </div>
       )
       : null;

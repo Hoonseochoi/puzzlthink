@@ -1,5 +1,5 @@
 import { GALAXY_FROM } from './season';
-import { ArrowUp, BellRing, Languages, CalendarDays, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, MessageSquareText, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Orbit, Smartphone, Map as MapIcon, Gavel, Target, Music2, Palette, type LucideIcon } from 'lucide-react';
+import { ArrowUp, BellRing, Languages, CalendarDays, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, MessageSquareText, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Orbit, Smartphone, Map as MapIcon, Gavel, Target, Music2, Palette, LayoutGrid, type LucideIcon } from 'lucide-react';
 import { PUZZLE_PAY, puzzleDayCap } from './puzzlePiece';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
@@ -2170,6 +2170,11 @@ const ROOM_CHAT_NOTE: GameUpdate = {
 };
 
 const ROOM_NOTES: GameUpdate[] = [
+  {
+    date: '01/01', icon: LayoutGrid,
+    ko: { title: '친구 대전이 끝나면 다른 게임으로 같이 넘어가요', desc: '결과 화면에서 방장이 「다시 하기」 옆의 「다른 게임 고르기」를 누르면 링크를 다시 보내지 않아도 모두 함께 새 방으로 가요. 세 판을 같이 하면 누가 몇 번 이겼는지도 보여 줘요.' },
+    en: { title: 'Move on to another game together after a friend match', desc: 'On the result screen the host can tap "Another game" next to "Play again", and everyone goes to the new room with no new link to send. After three games together you also see who has won how many.' },
+  },
   ROOM_CHAT_NOTE,
   {
     date: '12/19', icon: Timer,

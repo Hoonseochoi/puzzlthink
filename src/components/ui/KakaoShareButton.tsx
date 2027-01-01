@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/routing';
 import { GAMES } from '@/lib/gameCatalog';
+import RoomArrivals from '@/components/RoomArrivals';
 import { inviteCopy, playCopy, preloadKakao, shareKakao, type KakaoShareInput } from '@/lib/kakaoShare';
 
 /** KakaoTalk's speech-bubble mark, inline (no image request). */
@@ -51,6 +52,7 @@ export default function KakaoShareButton({ get, preload = false, className = '',
 /**
  * Friend/open-room invite: "{닉네임}님이 {게임} 친구 대전에 초대했어요 · 방 코드 ABCD", button 참가하기.
  * `url` defaults to the current room page (the invite link), `game` to the game of the current path.
+ * Under it, in a room the friends moved to from another game: who is still on the way (RoomArrivals).
  */
 export function KakaoInviteButton({ code, host, game, url, className = 'mt-2 w-full' }: {
   code: string; host?: string | null; game?: string; url?: string; className?: string;
@@ -58,10 +60,13 @@ export function KakaoInviteButton({ code, host, game, url, className = 'mt-2 w-f
   const en = useLocale() === 'en';
   const pathGame = useGameName();
   return (
-    <KakaoShareButton preload className={className} get={() => {
-      const name = game || pathGame || 'PUZZLTHINK';
-      return { ...inviteCopy({ game: name, code, host, en }), url: url || `${window.location.origin}${window.location.pathname}` };
-    }} />
+    <>
+      <KakaoShareButton preload className={className} get={() => {
+        const name = game || pathGame || 'PUZZLTHINK';
+        return { ...inviteCopy({ game: name, code, host, en }), url: url || `${window.location.origin}${window.location.pathname}` };
+      }} />
+      <RoomArrivals />
+    </>
   );
 }
 

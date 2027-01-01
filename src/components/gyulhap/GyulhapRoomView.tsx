@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import RoomAgain from '@/components/RoomAgain';
 import { Clock3, Copy, Crown, Flag, Info, Loader2, RotateCcw, Share2, Swords, Users, WifiOff } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import PlayAreaAd from '@/components/PlayAreaAd';
@@ -79,7 +80,7 @@ export default function GyulhapRoomView({ code }: { code: string }) {
           {state.phase === 'playing' && mySeat !== null && <div className="grid grid-cols-3 gap-2"><button title={tg('tooltips.hap')} disabled={!myTurn || selected.length !== 3} onClick={() => dispatch({ t: 'hap', picks: [...selected].sort((a, b) => a - b) as [number, number, number] })} className={`${BTN_ACCENT} py-3 disabled:opacity-35`}>{tg('hap')}</button><button title={tg('tooltips.gyeol')} disabled={!myTurn} onClick={() => dispatch({ t: 'gyeol' })} className={`${BTN} py-3`}>{tg('gyeol')}</button><button title={tg('tooltips.pass')} disabled={!myTurn} onClick={() => dispatch({ t: 'pass' })} className={`${BTN} py-3`}>{tg('pass')}</button></div>}
           {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20) */}
           {state.phase === 'finished' && <ResultAd className="!pb-1" />}
-          {state.phase === 'finished' && (me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-center text-xs text-white/45">{t('rematchWait')}</p>)}
+          {state.phase === 'finished' && <RoomAgain onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined}>{me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-center text-xs text-white/45">{t('rematchWait')}</p>}</RoomAgain>}
           {state.phase === 'finished' && <GuideNudge path="/gyulhap" lost={mySeat !== null && mySeat < state.playerCount && !state.winners.includes(mySeat)} />}
           {state.phase === 'finished' && <GameReviews game="gyulhap" />}
         </div>}

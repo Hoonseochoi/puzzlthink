@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import RoomAgain, { OtherGameButton } from '@/components/RoomAgain';
 import { Check, Clock3, Copy, Crown, Eye, Flag, History, Loader2, Lock, RotateCcw, Share2, Swords, Trophy, Users, WifiOff, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import BugReport from '@/components/BugReport';
@@ -123,13 +124,14 @@ export default function MonorailRoomView({ code }: { code: string }) {
               <div className="relative">{frame ? <MonorailBoard state={frame.state} /> : <MonorailBoard state={game} pending={draft.tiles} interactive={myTurn} onCell={draft.add} onPending={draft.remove} />}
                 <EndRevealBanner show={reveal.revealing && !frame} text={`${result} · ${reasonText}`} onSkip={reveal.skip} />
                 {/* a full-screen layer that scrolls (not a box on the board), so the result's medium ad fits above 다시 하기 */}
-                {finished && view.showResult && reveal.showResult && !frame && <ResultLayer style={accentVars(MONORAIL_ACCENT, MONORAIL_INK)} tint="bg-[#19080d]/75"><div className="relative w-full max-w-sm rounded-[18px] border border-[#f3b64a]/45 bg-[#241016]/95 p-6 text-center"><button type="button" onClick={() => setResult(false)} aria-label={tm('viewBoard')} title={tm('viewBoard')} className="absolute right-2 top-2 rounded-md p-1.5 text-white/40 hover:bg-white/10 hover:text-white"><X size={15} /></button><Trophy size={30} className="mx-auto text-[#f3b64a]" /><h2 className="mt-3 text-2xl font-black">{result}</h2><p className="mt-2 text-sm text-white/55">{reasonText}</p><ResultAd className="mt-1" />{me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{tm('rematch')}</button> : <p className="text-xs text-white/40">{t('rematchWait')}</p>}<GuideNudge path="/monorail" lost={mySeat !== null && winner !== null && winner !== mySeat} className="mt-2" /><ResultExtras canReplay={frames.length > 1} onReplay={() => setView((v) => ({ ...v, replaying: true }))} onViewBoard={() => setResult(false)} /><GameReviews game="monorail" className="mt-4" /></div></ResultLayer>}
+                {finished && view.showResult && reveal.showResult && !frame && <ResultLayer style={accentVars(MONORAIL_ACCENT, MONORAIL_INK)} tint="bg-[#19080d]/75"><div className="relative w-full max-w-sm rounded-[18px] border border-[#f3b64a]/45 bg-[#241016]/95 p-6 text-center"><button type="button" onClick={() => setResult(false)} aria-label={tm('viewBoard')} title={tm('viewBoard')} className="absolute right-2 top-2 rounded-md p-1.5 text-white/40 hover:bg-white/10 hover:text-white"><X size={15} /></button><Trophy size={30} className="mx-auto text-[#f3b64a]" /><h2 className="mt-3 text-2xl font-black">{result}</h2><p className="mt-2 text-sm text-white/55">{reasonText}</p><ResultAd className="mt-1" /><RoomAgain onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined}>{me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{tm('rematch')}</button> : <p className="text-xs text-white/40">{t('rematchWait')}</p>}</RoomAgain><GuideNudge path="/monorail" lost={mySeat !== null && winner !== null && winner !== mySeat} className="mt-2" /><ResultExtras canReplay={frames.length > 1} onReplay={() => setView((v) => ({ ...v, replaying: true }))} onViewBoard={() => setResult(false)} /><GameReviews game="monorail" className="mt-4" /></div></ResultLayer>}
               </div>
               {frame && <ReplayControls player={replay} onShowResult={() => setResult(true)} />}
               {finished && !frame && !view.showResult && reveal.showResult && <div className="mx-auto mt-3 flex max-w-[440px] flex-wrap items-center justify-center gap-2">
                 <button type="button" onClick={() => setResult(true)} className={`${BTN} py-2.5`}><Trophy size={14} />{tc('replayShowResult')}</button>
                 {frames.length > 1 && <button type="button" onClick={() => setView((v) => ({ ...v, replaying: true }))} className={`${BTN} py-2.5`}><History size={14} />{tc('replayOpen')}</button>}
                 {me?.isHost && <button type="button" onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} py-2.5`}><RotateCcw size={14} />{tm('rematch')}</button>}
+                  <OtherGameButton className={`${BTN} py-2.5`} />
               </div>}
               <p className="mt-3 px-1 text-[11px] text-white/40">{game.last ? `${tm('lastMove')}: ${moveText(game.last)}` : tm('firstMove')}</p>
               {mySeat === null && <p className="mt-2 flex items-center justify-center gap-2 text-xs text-white/45"><Eye size={14} />{t('spectating')}</p>}

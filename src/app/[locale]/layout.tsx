@@ -38,6 +38,7 @@ import RoomChat from '@/components/RoomChat';
 import FocusLayer from '@/components/focus/FocusLayer';
 import ResultTickets from '@/components/ResultTickets';
 import RoomHostNotice from '@/components/RoomHostNotice';
+import RoomNext from '@/components/RoomNext';
 import LiarQueueListener from '@/components/hiddenWordLiar/LiarQueue';
 import LanguageHint from '@/components/LanguageHint';
 import Island from '@/components/Island';
@@ -177,6 +178,7 @@ export default async function LocaleLayout({
           <Island name="FocusLayer"><FocusLayer /></Island>
           <Island name="ResultTickets"><ResultTickets /></Island>
           <Island name="RoomHostNotice"><RoomHostNotice /></Island>
+          <Island name="RoomNext"><RoomNext /></Island>
           <Island name="LiarQueueListener"><LiarQueueListener /></Island>
           <Island name="PlayAppGuard"><PlayAppGuard /></Island>
           <Island name="AppReviewPopup"><AppReviewPopup /></Island>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from 'next-intl';
+import RoomAgain from '@/components/RoomAgain';
 import { Crown, Gem, RotateCcw, ShieldAlert, ShieldCheck } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
 import GuideNudge from '@/components/GuideNudge';
@@ -42,11 +43,13 @@ function FourThreeResultInner({ room, mySeat, onAgain, waitingLabel }: {
         {mine && <p className={`mt-4 rounded-lg px-3 py-2 text-sm font-black ${mine === 'win' ? 'bg-(--accent) text-(--accent-ink)' : 'bg-white/10 text-white/70'}`}>{mine === 'win' ? t('youWin') : ok ? t('youMissed') : t('youLose')}</p>}
         {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20) */}
         <ResultAd placement="result" className="mt-1" />
-        <div className="grid grid-cols-2 gap-2">
-          <HomeButton block className="!rounded-md" />
-          {onAgain ? <button type="button" onClick={onAgain} className={`py-3 ${BTN_ACCENT}`}><RotateCcw size={14} />{t('again')}</button>
-            : <span className="flex items-center justify-center text-[11px] text-white/45">{waitingLabel}</span>}
-        </div>
+        <RoomAgain onAgain={onAgain} home="!rounded-md">
+          <div className="grid grid-cols-2 gap-2">
+            <HomeButton block className="!rounded-md" />
+            {onAgain ? <button type="button" onClick={onAgain} className={`py-3 ${BTN_ACCENT}`}><RotateCcw size={14} />{t('again')}</button>
+              : <span className="flex items-center justify-center text-[11px] text-white/45">{waitingLabel}</span>}
+          </div>
+        </RoomAgain>
         <GuideNudge path="/four-three" lost={mine === 'loss'} className="mt-2" />
         <GameReviews game="four_three" className="mt-4" />
       </section>
