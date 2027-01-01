@@ -22,7 +22,7 @@ export type Proof = {
 
 export type ChartData = { at: number[]; lane: number[]; kind: number[]; fin: number[]; dest: number[]; bar: number; starts: number; ends: number; ver: string };
 const cache = new Map<string, ChartData>();
-/** A chart as the server has it. `ver` changes with any note, so a record of an older chart never sits next to one of today's. */
+/** A chart as the server has it. `ver` changes with any note. The ranking carries on over a new version (20280101015000), each record as it was scored on its own chart. */
 export function chartData(song: Song, diff: Diff): ChartData {
   const key = `${song.id}:${diff}`, had = cache.get(key);
   if (had) return had;
