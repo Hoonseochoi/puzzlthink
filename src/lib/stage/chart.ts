@@ -46,10 +46,33 @@ export type Grid = { bpm: number; at: number };
 /** The moment a written slot is really heard: the nearest line of the track's own grid. */
 export const snap = (t: number, grid?: Grid) => (grid ? grid.at + Math.round((t - grid.at) / (15 / grid.bpm)) * (15 / grid.bpm) : t);
 
-/** Turns a chart's blocks into notes, in time order. `offset` is the first bar's downbeat, `bpm` the song's tempo. */
-export function compile(chart: Chart, bpm: number, offset: number, grid?: Grid): Note[] {
+/**
+ * A track whose tempo breathes (11번 음반): when each bar's downbeat is heard, in seconds, the last one being the line after the last bar.
+ * Between them the tempo glides (Catmull-Rom), so neither the notes nor the beat lines ever jump. `swing` is how late the odd 16ths come, as a share of a 16th.
+ */
+export type Tempo = { bars: readonly number[]; swing?: number };
+/** When a beat is heard (0 = the first downbeat, may be a fraction). Past either end the nearest bar's tempo goes on. */
+export function beatTime({ bars }: Tempo, beat: number): number {
+  const n = bars.length - 1, p = beat / 4, k = Math.min(n - 1, Math.max(0, Math.floor(p))), u = p - k, a = bars[k], b = bars[k + 1];
+  if (u < 0 || u > 1) return u < 0 ? a + u * (b - a) : b + (u - 1) * (b - a);
+  const from = k ? (b - bars[k - 1]) / 2 : b - a, to = k < n - 1 ? (bars[k + 2] - a) / 2 : b - a, v = u * u, w = v * u;
+  return a * (2 * w - 3 * v + 1) + from * (w - 2 * v + u) + b * (3 * v - 2 * w) + to * (w - v);
+}
+/** The other way round: which beat (with its fraction) the song is on at `t` seconds. */
+export function beatAt(tempo: Tempo, t: number): number {
+  const { bars } = tempo, n = bars.length - 1;
+  if (t <= bars[0]) return ((t - bars[0]) / (bars[1] - bars[0])) * 4;
+  if (t >= bars[n]) return (n + (t - bars[n]) / (bars[n] - bars[n - 1])) * 4;
+  let k = 0; while (bars[k + 1] <= t) k += 1;
+  let lo = k * 4, hi = lo + 4;
+  for (let i = 0; i < 20; i += 1) { const mid = (lo + hi) / 2; if (beatTime(tempo, mid) <= t) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
+}
+
+/** Turns a chart's blocks into notes, in time order. `offset` is the first bar's downbeat, `bpm` the song's tempo; a track with a `tempo` of its own follows that instead. */
+export function compile(chart: Chart, bpm: number, offset: number, grid?: Grid, tempo?: Tempo): Note[] {
   const beat = 60 / bpm, six = beat / 4;
-  const timeOf = (bar: number, slot: number) => snap(offset + (bar - 1) * beat * 4 + slot * six, grid);
+  const timeOf = (bar: number, slot: number) => (tempo ? beatTime(tempo, (bar - 1) * 4 + (slot + (slot % 2 ? tempo.swing ?? 0 : 0)) / 4) : snap(offset + (bar - 1) * beat * 4 + slot * six, grid));
   const out: Raw[] = [];
   const holdOpen: (number | null)[] = [null, null, null, null];
   const slideOpen: { t: number; lane: number }[] = [];

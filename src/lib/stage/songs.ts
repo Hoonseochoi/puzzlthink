@@ -4,7 +4,7 @@
 //      이어서 node scripts/stage/og.mjs 로 링크 미리보기 그림을 굽고
 //   3. node scripts/stage/preview.mjs <id> <시작 초> <길이 초> 로 미리듣기를 자르고 (후렴의 마디 첫 박부터)
 //   4. charts/<id>.ts 에 채보를 쓰고 여기 SONGS 에 한 줄 더해요.
-import { compile, type Chart, type Grid, type Note } from './chart';
+import { compile, type Chart, type Grid, type Note, type Tempo } from './chart';
 import { orangeSummer } from './charts/orange-summer';
 import { ourGalaxy } from './charts/our-galaxy';
 import { puzzlePanic } from './charts/puzzle-panic';
@@ -14,6 +14,7 @@ import { knockKnock } from './charts/knock-knock';
 import { rideTheLight } from './charts/ride-the-light';
 import { glassViolin } from './charts/glass-violin';
 import { theDuel } from './charts/the-duel';
+import { onlyYou, onlyYouTempo } from './charts/only-you';
 import { PRACTICE_BARS, practice } from './charts/practice';
 import { velocityOfHammer } from './charts/velocity-of-hammer';
 
@@ -33,6 +34,8 @@ export type Song = {
   offset: number;
   /** 소리가 마디와 조금 다른 격자에 붙어 나오는 곡만: 노트와 박자 선을 그 격자의 가장 가까운 칸에 맞춰요 */
   grid?: Grid;
+  /** 빠르기가 흔들리는 곡만: 마디마다 첫 박이 몇 초에 오는지. 노트와 박자 선이 이걸 따라가고, 이때 bpm 은 평균, offset 은 첫 값이에요 */
+  tempo?: Tempo;
   /** 곡의 중간부터 틀 때, 몇 초부터인지 (연습만 써요) */
   from?: number;
   /** 소리가 끝나는 때 (초): 결과 화면이 여기서 떠요 */
@@ -194,6 +197,21 @@ export const SONGS: readonly Song[] = [
     art: { sky: '#f3d6df', paper: '#fdf7fa', sand: '#d9e2fa', ink: '#1f0f22', sub: '#644a63', main: '#a3123c', cool: '#2a4fb0', soft: '#f7e6ec', stage: '#0c0612', line: '#ff5c86', neon: '#6f9bff' },
     charts: theDuel,
   },
+  {
+    id: 'only-you',
+    no: 11,
+    ko: { title: '너만 보여', genre: '재지 팝 R&B' },
+    en: { title: 'Only You', genre: 'Jazzy pop R&B' },
+    bpm: 112,
+    offset: onlyYouTempo.bars[0],
+    tempo: onlyYouTempo,
+    until: 118.6,
+    length: 120.84,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#fbdde3', paper: '#fff8f4', sand: '#e3f0e2', ink: '#33161d', sub: '#75505a', main: '#bf2f5c', cool: '#2f6b5a', soft: '#e7f3ec', stage: '#140a0e', line: '#ffb3c6', neon: '#a8e0c4' },
+    charts: onlyYou,
+  },
 ];
 
 export const songById = (id: string) => SONGS.find((s) => s.id === id) ?? null;
@@ -208,10 +226,10 @@ const cache = new Map<string, Note[]>();
 export function notesOf(song: Song, diff: Diff): Note[] {
   const key = `${song.id}:${song.from ?? 0}:${diff}`, chart = song.charts[diff];
   let n = cache.get(key);
-  if (!n) { n = chart ? compile(chart, song.bpm, song.offset, song.grid) : []; cache.set(key, n); }
+  if (!n) { n = chart ? compile(chart, song.bpm, song.offset, song.grid, song.tempo) : []; cache.set(key, n); }
   return n;
 }
-/** One bar, in seconds (the fever lasts a number of bars). */
+/** One bar, in seconds (the fever lasts a number of bars). A song whose tempo breathes: its average bar, here and on the server alike. */
 export const barSeconds = (song: Song) => (60 / song.bpm) * 4;
 
 /** 몇 마디가 몇 초에 시작하는지. */

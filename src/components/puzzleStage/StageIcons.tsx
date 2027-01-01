@@ -6,10 +6,10 @@
 //   st-{음반}  A on an album's hard chart: a stone made of that album, its record sliding out behind it
 // The composer's icon (someone whose song became an album) is not here and keeps the notes, pens and sheet music for itself.
 // A new album: its id in STAGE_ALBUM_TIERS and its colours in RAMPS, a branch in the drawing, its words in the messages (st_, stLine_, stDesc_), a
-// migration (copy 20280101007400_stage_the_duel.sql). scripts/stage/check.ts says so if one is missing.
+// migration (copy 20280101014100_stage_only_you.sql). scripts/stage/check.ts says so if one is missing.
 // This file is drawn all over the site, so it must not import songs.ts (every chart would come with it).
 export const STAGE_GRADE_TIERS = ['debut', '5b', '5a', '5s'] as const;
-export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock', 'ride-the-light', 'glass-violin', 'the-duel'] as const;
+export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock', 'ride-the-light', 'glass-violin', 'the-duel', 'only-you'] as const;
 export const STAGE_TIERS = [...STAGE_GRADE_TIERS, ...STAGE_ALBUM_TIERS] as const;
 export type StageTier = (typeof STAGE_TIERS)[number];
 export const isStageTier = (s: string): s is StageTier => (STAGE_TIERS as readonly string[]).includes(s);
@@ -23,7 +23,7 @@ const RAMPS: Record<StageTier, Ramp> = {
   'puzzle-panic': ['#ffb3ba', '#f0263f', '#7d0418'], 'kings-gambit': ['#e6f5ff', '#3f8fe0', '#0c2a66'],
   'stage-never-end': ['#ffd0f4', '#e83cc0', '#6a0f8a'], 'knock-knock': ['#fff0f6', '#ff9cc4', '#c4286a'],
   'ride-the-light': ['#f4fbff', '#9fd4ff', '#3956cf'], 'glass-violin': ['#f4f6ff', '#8f9bf2', '#2b2478'],
-  'the-duel': ['#ffd0da', '#e8274f', '#5c0620'],
+  'the-duel': ['#ffd0da', '#e8274f', '#5c0620'], 'only-you': ['#fffdf4', '#ffe0cc', '#d98a7c'],
 };
 const n = (v: number) => Math.round(v * 10) / 10;
 const star = (x: number, y: number, r: number, thin = 0.24) => `M${x} ${n(y - r)} L${n(x + r * thin)} ${n(y - r * thin)} L${n(x + r)} ${y} L${n(x + r * thin)} ${n(y + r * thin)} L${x} ${n(y + r)} L${n(x - r * thin)} ${n(y + r * thin)} L${n(x - r)} ${y} L${n(x - r * thin)} ${n(y - r * thin)} Z`;
@@ -39,6 +39,11 @@ const Headphones = ({ band, cup, glow }: { band: string; cup: string; glow: stri
   </>);
 /** The album's record, half out of its sleeve behind the stone. */
 const Record = ({ label, line }: { label: string; line: string }) => <g><circle cx="67" cy="38" r="31" fill="#17151f" stroke={K} strokeWidth="2.2" />{[26, 21.5, 17].map((r) => <circle key={r} cx="67" cy="38" r={r} fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="1.2" />)}<path d="M67 38 L88 16 A31 31 0 0 1 97 30 Z" fill="#fff" opacity=".2" /><circle cx="67" cy="38" r="30" fill="none" stroke={line} strokeWidth="1.8" /><circle cx="67" cy="38" r="12.4" fill={label} /></g>;
+
+/** Five notched petals, a cherry blossom. */
+const Blossom = ({ x, y, r, turn = 0 }: { x: number; y: number; r: number; turn?: number }) => <g transform={`translate(${x} ${y}) rotate(${turn}) scale(${n(r / 10 * 100) / 100})`}>{[0, 72, 144, 216, 288].map((a) => <path key={a} d="M0 0 C-7.4 -3 -6.6 -10.6 -2.2 -11.2 L0 -8.8 L2.2 -11.2 C6.6 -10.6 7.4 -3 0 0 Z" transform={`rotate(${a})`} fill="#ffc2d8" stroke={K} strokeWidth="1.9" strokeLinejoin="round" />)}<circle r="2.9" fill="#ff5c92" /><circle r="1.2" fill="#ffe08a" /></g>;
+/** A daisy. */
+const Daisy = ({ x, y, r }: { x: number; y: number; r: number }) => <g transform={`translate(${x} ${y}) scale(${n(r / 10 * 100) / 100})`}><g stroke={K} strokeWidth="4.2">{[0, 45, 90, 135].map((a) => <ellipse key={a} rx="10" ry="3.5" transform={`rotate(${a})`} fill={K} />)}</g>{[0, 45, 90, 135].map((a) => <ellipse key={a} rx="10" ry="3.5" transform={`rotate(${a})`} fill="#fff" />)}<circle r="4" fill={GOLD} stroke="#c98a00" strokeWidth="1.2" /></g>;
 
 /** Fur around a hood, as puffs on a circle, from one cheek over the head to the other. */
 const FUR = Array.from({ length: 17 }, (_, i) => { const a = Math.PI * (0.8 + i * 0.0875); return [n(CX + Math.cos(a) * 34), n(CY + Math.sin(a) * 34)] as const; });
@@ -249,6 +254,28 @@ export function StageIconStone({ id, name, size, tier }: { id: string; name: str
           <circle cx="11" cy="95" r="4.6" fill={GOLD} stroke={K} strokeWidth="2.1" /><circle cx="89" cy="95" r="4.6" fill={GOLD} stroke={K} strokeWidth="2.1" />
           <path className="st-s-glint" d={star(50, 79, 14, 0.26)} fill="#fff" stroke={K} strokeWidth="2.2" strokeLinejoin="round" />
           <path d="M10 30 L4 23 M18 20 L14 11" stroke="#ff5c86" strokeWidth="3.6" strokeLinecap="round" />
+        </>
+      ) : tier === 'only-you' ? (
+        <>
+          <Record label="#bf2f5c" line="#a8e0c4" />
+          <g transform="translate(-5 4)">
+            {/* the ribbon's tails, blown back */}
+            <path d="M24 34 Q8 40 3 58 L11 55 L13 63 Q17 47 30 39 Z M31 36 Q20 50 21 66 L27 60 L33 65 Q31 50 38 39 Z" fill="#ff6f9c" stroke={K} strokeWidth="2.3" strokeLinejoin="round" />
+            {stone}{shine(0.95)}
+            {/* only looking at you: eyes wide, a heart in each */}
+            {[38, 62].map((x) => <g key={x}><ellipse cx={x} cy="56" rx="6.2" ry="7.4" fill={K} /><path d={`M${x} 61 q-5.2 -3.6 -3.9 -6.6 q1.9 -2.5 3.9 .4 q2 -2.9 3.9 -.4 q1.3 3 -3.9 6.6 Z`} fill="#ff6f9c" /><circle cx={x - 2.2} cy="51.6" r="1.7" fill="#fff" /></g>)}
+            <circle cx="28" cy="67" r="4.6" fill="#ff7d9f" opacity=".7" /><circle cx="72" cy="67" r="4.6" fill="#ff7d9f" opacity=".7" /><Smile y={66} w={4.6} />
+            {/* the bow, and the blossom pinned to it */}
+            <g transform="translate(30 31) rotate(-32)"><path d="M0 0 Q-10 -15 -20 -10 Q-24 0 -20 10 Q-10 14 0 0 Z M0 0 Q10 -15 20 -10 Q24 0 20 10 Q10 14 0 0 Z" fill="#ff8fb3" stroke={K} strokeWidth="2.4" strokeLinejoin="round" /><path d="M-5 -2 Q-12 -7 -17 -6 M5 -2 Q12 -7 17 -6" fill="none" stroke="#ffd3e0" strokeWidth="2.6" strokeLinecap="round" /></g>
+            <Blossom x={30} y={31} r={9} turn={10} />
+          </g>
+          {/* the daisies it holds out */}
+          <g transform="translate(18 17) scale(.82)">
+            <path d="M54 76 L74 98 L95 74 Z" fill="#bfe8cf" stroke={K} strokeWidth="2.4" strokeLinejoin="round" /><path d="M63 82 L74 95 L80 84" fill="none" stroke="#6fb78f" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <Daisy x={60} y={73} r={9.4} /><Daisy x={88} y={71} r={9.4} /><Daisy x={74} y={66} r={11} />
+          </g>
+          {/* petals on the wind */}
+          <path className="st-s-glint" d="M90 14 q7 -5 9 2 q-4 6 -9 -2 Z" fill="#ffc2d8" stroke={K} strokeWidth="1.7" strokeLinejoin="round" /><path d="M8 84 q7 -6 10 1 q-4 7 -10 -1 Z" fill="#ffc2d8" stroke={K} strokeWidth="1.7" strokeLinejoin="round" />
         </>
       ) : (
         <>

@@ -37,6 +37,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
     items: [
       {
+        date: '01/01', icon: Music2,
+        ko: { title: '신곡 「너만 보여」가 나왔어요', desc: '벚꽃 핀 카페에서 흐르는 느긋한 재지 팝 R&B예요. 빠르기가 살짝 밀고 당기는 곡이라 노트와 박자 선도 드럼을 그대로 따라가요. 어려움도 돌 3개라 편하게 칠 수 있고, A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
+        en: { title: 'New song: “Only You”', desc: 'Easygoing jazzy pop R&B from a café under the cherry blossoms. Its tempo leans back and forth a little, and the notes follow the drums as they do. Even Hard is only three stones, and an A or better there opens its own icon and stage skin.' },
+      },
+      {
         date: '12/30', icon: Sparkles,
         ko: { title: 'GREAT까지 다 인정해서 등급이 후해졌어요', desc: '이제 GREAT도 PERFECT처럼 정확도 100%로 쳐서 S와 A가 더 잘 나와요. 점수와 순위는 그대로예요. 로그인하고 친 예전 기록도 새 기준으로 다시 매겼고, 새로 닿은 보상도 열어 뒀어요.' },
         en: { title: 'Kinder grades: a GREAT now counts in full', desc: 'A GREAT is now worth 100% accuracy, the same as a PERFECT, so S and A come more easily. Scores and rankings stay as they were. Past runs played signed in are graded again, and any rewards they now reach are open.' },

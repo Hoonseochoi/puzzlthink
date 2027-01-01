@@ -2,7 +2,7 @@
 // 치는 중에는 읽을 글을 두지 않아요: 숫자와 판정 한 마디뿐이고, 피버까지 얼마나 남았는지는 양쪽 레일이 차오르는 걸로 보여요.
 // 피버의 화려함은 레일 바깥에만 둬요 (폭죽, 무지개 테두리). 노트가 내려오는 안쪽은 오히려 더 어둡고 조용해야 치기 편해요 (오너 12/28).
 // 무엇으로 그릴지(스킨 · 노트 · 노트패드)는 look 으로 받아요. 자리와 크기는 look 과 상관없이 늘 같아요.
-import { snap, type Grid } from '@/lib/stage/chart';
+import { beatAt, beatTime, snap, type Grid, type Tempo } from '@/lib/stage/chart';
 import { FEVER_BARS, FEVER_COMBO, type Judge } from '@/lib/stage/play';
 import type { Note } from '@/lib/stage/chart';
 import type { Run } from './stageEngine';
@@ -65,14 +65,14 @@ export function laneOf(n: Note, time: number): number {
   const u = Math.min(1, Math.max(0, (time - n.t) / (n.end - n.t))), v = Math.min(1, Math.max(0, (u - 0.25) / 0.6));
   return n.lane + (n.toLane - n.lane) * v * v * (3 - 2 * v);
 }
-type Scene = { run: Run; /** 곡의 몇 초 */ t: number; /** 노트가 맨 위에서 판정선까지 오는 시간 (초) */ fall: number; beat: number; offset: number; /** 소리가 붙는 격자 (있는 곡만) */ grid?: Grid; tint: Tint; look?: Look; pressed: readonly number[]; fx: readonly Fx[]; /** 키보드로 칠 때만: 칸에 적는 글자 */ keys: readonly string[] | null };
+type Scene = { run: Run; /** 곡의 몇 초 */ t: number; /** 노트가 맨 위에서 판정선까지 오는 시간 (초) */ fall: number; beat: number; offset: number; /** 소리가 붙는 격자 (있는 곡만) */ grid?: Grid; /** 마디마다의 시각 (빠르기가 흔들리는 곡만) */ tempo?: Tempo; tint: Tint; look?: Look; pressed: readonly number[]; fx: readonly Fx[]; /** 키보드로 칠 때만: 칸에 적는 글자 */ keys: readonly string[] | null };
 
 /** 폭죽: 박마다 왼쪽과 오른쪽에서 번갈아, 마디 첫 박에는 양쪽에서 팡 터져요. 레일보다 먼저 그려서 안쪽으로는 넘어오지 않아요. */
-function fireworks(g: CanvasRenderingContext2D, f: Field, t: number, beat: number, offset: number, since: number, skin: Skin) {
-  const SPARK = skin.spark, now = (t - offset) / beat, life = 1 / beat; // 한 발은 1초
+function fireworks(g: CanvasRenderingContext2D, f: Field, t: number, beat: number, now: number, since: number, skin: Skin) {
+  const SPARK = skin.spark, life = 1 / beat; // 한 발은 1초
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   for (let k = Math.floor(now); k > now - life; k -= 1) {
-    if (offset + k * beat < since - beat * 0.5) break;
+    if (t - (now - k) * beat < since - beat * 0.5) break;
     const a = (now - k) / life, o = 1 - (1 - a) ** 4, first = ((k % 4) + 4) % 4 === 0;
     for (const side of first ? [-1, 1] : [k % 2 ? 1 : -1]) {
       const n = Math.abs(Math.sin(k * 12.9898 + side * 4.1)), y = f.h * (0.12 + n * 0.36), gap = Math.max(24, f.w / 2 - f.laneW * 2 * widthAt(f, y));
@@ -96,13 +96,13 @@ function flowing(c: CanvasGradient, colors: readonly string[], t: number) { cons
 
 export function draw(g: CanvasRenderingContext2D, f: Field, dpr: number, s: Scene) {
   const { w, h, line, laneW } = f, { t, run, look = PLAIN } = s, skin = skinOf(look.skin), tint = skin.tint ?? s.tint, pad: PadDesign = PADS[look.pad], fever = run.fever(t), { fall } = s, cx = w / 2, half = laneW * 2, real = performance.now();
-  const pulse = (1 - ((((t - s.offset) / s.beat) % 1) + 1) % 1) ** 2;
+  const beats = s.tempo ? beatAt(s.tempo, t) : (t - s.offset) / s.beat, pulse = (1 - ((beats % 1) + 1) % 1) ** 2;
   const at = (time: number) => { const k = scaleAt((time - t) / fall); return { k, y: heightAt(f, k) }; };
   const xOf = (lane: number, k: number) => cx + (lane - 1.5) * laneW * k;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, w, h);
   const { party } = skin, ink = inkOf(skin, tint, fever);
-  const beats = (t - s.offset) / s.beat, moment = { t, beats, pulse, fever };
+  const moment = { t, beats, pulse, fever };
   // 피버가 터지면 새 레일이 판정선에서 위로 쓸고 올라가요. 앞머리(front)를 지난 노트부터 금빛으로 바뀌어요
   const since = fever ? t - (run.feverUntil - FEVER_BARS * s.beat * 4) : 0, swept = Math.min(1, since / SWEEP), front = fever ? line * (1 - swept) ** 1.6 : Infinity;
   const floor = () => { const cut = Math.min(h, front), put = (on: boolean, y: number, tall: number) => { if (tall > 0) g.drawImage(rail(f, dpr, tint, on, look, skin), 0, y * dpr, w * dpr, tall * dpr, 0, y, w, tall); }; put(false, 0, cut); put(true, cut, h - cut); };
@@ -115,7 +115,7 @@ export function draw(g: CanvasRenderingContext2D, f: Field, dpr: number, s: Scen
   const sun = w * 1.15 * (1 + pulse * 0.08);
   g.globalAlpha = fever ? 0.22 : 0.26 + pulse * 0.2; g.drawImage(light(fever ? party : tint.neon), cx - sun / 2, -sun * 0.5, sun, sun);
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-  if (fever) fireworks(g, f, t, s.beat, s.offset, run.feverUntil - FEVER_BARS * s.beat * 4, skin);
+  if (fever) fireworks(g, f, t, s.beat, beats, run.feverUntil - FEVER_BARS * s.beat * 4, skin);
   if (skin.back) g.restore(); else floor();
   if (fever) {
     g.save(); g.beginPath(); g.rect(0, front, w, h - front); g.clip();
@@ -132,8 +132,8 @@ export function draw(g: CanvasRenderingContext2D, f: Field, dpr: number, s: Scen
   pad.live?.(g, f, ink, { pulse, beats, pressed: s.pressed });
 
   // 박 줄과 레일 옆 불빛이 같이 달려와요
-  for (let k = Math.ceil((t - s.offset) / s.beat); ; k += 1) {
-    const time = snap(s.offset + k * s.beat, s.grid), z = (time - t) / fall;
+  for (let k = Math.ceil(beats); ; k += 1) {
+    const time = s.tempo ? beatTime(s.tempo, k) : snap(s.offset + k * s.beat, s.grid), z = (time - t) / fall;
     if (z > 1) break;
     const p = at(time), first = k % 4 === 0, near = 1 - z;
     g.fillStyle = `rgba(255,255,255,${(first ? 0.34 : 0.1) * near})`; g.fillRect(cx - half * p.k, p.y - p.k, half * 2 * p.k, (first ? 2 : 1) * p.k);
