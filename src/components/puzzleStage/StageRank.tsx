@@ -7,7 +7,7 @@ import { checkNewIcons } from '@/components/IconUnlock';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import { Stone } from '@/components/StoneAvatar';
-import { DIFFS, DIFF_EN, DIFF_KO, SONGS, type Diff, type Song } from '@/lib/stage/songs';
+import { DIFFS, DIFF_EN, DIFF_KO, SHELF, type Diff, type Song } from '@/lib/stage/songs';
 import { stageBoard, stageTotal, type StageBoard, type StageRow, type StageTold } from '@/lib/stageApi';
 import StageCover from './StageCover';
 import { nameOf } from './names';
@@ -83,7 +83,7 @@ export function StageAlbumRanking({ song, diff, onPick }: { song: Song; diff: Di
   return (
     <>
       <div className="-mx-5 mt-4 flex gap-2.5 overflow-x-auto px-5 pb-2 pt-1 [scrollbar-width:none]" role="radiogroup" aria-label={t('rankAlbum')}>
-        {SONGS.map((s) => <button key={s.id} type="button" role="radio" aria-checked={s === song} aria-label={nameOf(s, ko)} onClick={() => onPick(s, diff)} className={`shrink-0 rounded-2xl p-[3px] transition ${s === song ? 'bg-[#6a22b8]' : 'opacity-60'}`}><StageCover song={s} size="s" className="block w-16 rounded-[13px]" /></button>)}
+        {SHELF.map((s) => <button key={s.id} type="button" role="radio" aria-checked={s === song} aria-label={nameOf(s, ko)} onClick={() => onPick(s, diff)} className={`shrink-0 rounded-2xl p-[3px] transition ${s === song ? 'bg-[#6a22b8]' : 'opacity-60'}`}><StageCover song={s} size="s" className="block w-16 rounded-[13px]" /></button>)}
       </div>
       <section className="mt-2 rounded-2xl bg-white p-3 shadow-sm">
         <h2 className="flex items-baseline justify-between px-1 font-black">{nameOf(song, ko)}{!!board?.players && <span className="text-xs font-bold text-(--sub)">{t('rankPlayers', { n: num(board.players) })}</span>}</h2>
@@ -103,7 +103,7 @@ export function StageTotalRanking({ onOpen }: { onOpen: (s: Song, d: Diff) => vo
       {user && board?.open && (
         <details className="group mb-3 rounded-xl bg-(--soft) text-left" data-stage-mine>
           <summary className="flex h-11 cursor-pointer list-none items-center justify-between px-3 text-sm font-black [&::-webkit-details-marker]:hidden">{t('mineByAlbum')}<ChevronDown size={18} className="transition group-open:rotate-180" aria-hidden /></summary>
-          <ul className="px-1.5 pb-1.5">{SONGS.map((s) => <li key={s.id}><button type="button" onClick={() => onOpen(s, 'hard')} className="flex h-12 w-full items-center gap-2.5 rounded-lg bg-white/70 px-2 text-sm font-bold not-last:mb-1"><StageCover song={s} size="s" className="block w-8 rounded-md" /><span className="min-w-0 flex-1 truncate text-left">{nameOf(s, ko)}</span>{board.mine[s.id] ? <b className="font-black tabular-nums">{num(board.mine[s.id])}</b> : <span className="text-(--cool)">{t('mineNone')}</span>}</button></li>)}</ul>
+          <ul className="px-1.5 pb-1.5">{SHELF.map((s) => <li key={s.id}><button type="button" onClick={() => onOpen(s, 'hard')} className="flex h-12 w-full items-center gap-2.5 rounded-lg bg-white/70 px-2 text-sm font-bold not-last:mb-1"><StageCover song={s} size="s" className="block w-8 rounded-md" /><span className="min-w-0 flex-1 truncate text-left">{nameOf(s, ko)}</span>{board.mine[s.id] ? <b className="font-black tabular-nums">{num(board.mine[s.id])}</b> : <span className="text-(--cool)">{t('mineNone')}</span>}</button></li>)}</ul>
         </details>)}
       <Rows board={board} onAgain={again} row={(r) => <Row key={r.rank} r={r} main={num(r.score)} sub={t('albumsIn', { n: r.albums })} />} />
     </section>);

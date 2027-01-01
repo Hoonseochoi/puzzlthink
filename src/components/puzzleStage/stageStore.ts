@@ -2,7 +2,7 @@
 import type { AccountBest } from '@/lib/stage/account';
 import { GRADES, gradeOf, type Grade } from '@/lib/stage/play';
 import { REWARDS, keyOf, openedBy, reaches, type Reward, type Win } from '@/lib/stage/rewards';
-import { DIFFS, SONGS, type Diff } from '@/lib/stage/songs';
+import { DIFFS, SHELF, SONGS, type Diff } from '@/lib/stage/songs';
 import { PLAIN, type Look } from './stageDraw';
 import { isNoteId } from './stageNotes';
 import { isPadId } from './stagePads';
@@ -30,6 +30,9 @@ export const setDiff = (d: Diff) => write('diff', d);
 /** 마지막으로 고른 음반 */
 export const getSong = () => read('song');
 export const setSong = (id: string) => write('song', id);
+/** 새 음반이 나온 뒤 처음 온 것인지: 그때 한 번만, 전에 고른 음반 대신 맨 앞의 새 음반에서 시작해요. */
+export const sawNewest = () => read('newest') === SHELF[0].id;
+export const setSawNewest = () => write('newest', SHELF[0].id);
 
 export const getTick = () => read('tick') !== '0';
 export const setTick = (on: boolean) => write('tick', on ? '1' : '0');

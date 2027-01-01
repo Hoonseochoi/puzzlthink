@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { RANK_ON } from '@/lib/stage/rank';
-import { DIFFS, DIFF_EN, DIFF_KO, SONGS, type Diff, type Song } from '@/lib/stage/songs';
+import { DIFFS, DIFF_EN, DIFF_KO, SHELF, SONGS, type Diff, type Song } from '@/lib/stage/songs';
 import StageCover from './StageCover';
 import { nameOf } from './names';
 import { StageAlbumRanking, StageTotalRanking } from './StageRank';
@@ -29,7 +29,7 @@ export default function StageRecords({ song, diff, first = 'mine', onOpen }: { s
         <div className="rounded-2xl bg-white py-3 shadow-sm"><dt className="text-xs font-bold text-(--sub)">{t('sumScore')}</dt><dd className="mt-0.5 text-xl font-black tabular-nums">{sum.toLocaleString('en-US')}</dd></div>
         <div className="rounded-2xl bg-white py-3 shadow-sm"><dt className="text-xs font-bold text-(--sub)">{t('doneStages')}</dt><dd className="mt-0.5 text-xl font-black tabular-nums">{done.length} / {all.length}</dd></div>
       </dl>
-      {SONGS.map((s) => (
+      {SHELF.map((s) => (
         <section key={s.id} className="mt-3 rounded-2xl bg-white p-3 shadow-sm">
           <div className="flex items-center gap-3"><StageCover song={s} size="s" className="block w-14 rounded-xl" /><h2 className="font-black leading-tight">{nameOf(s, ko)}</h2></div>
           <ul className="mt-2">

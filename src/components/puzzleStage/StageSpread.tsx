@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 import { useBackClose } from '@/hooks/useBackClose';
 import { ratingOf } from '@/lib/stage/level';
-import { SONGS, notesOf, type Diff, type Song } from '@/lib/stage/songs';
+import { SHELF, notesOf, type Diff, type Song } from '@/lib/stage/songs';
 import StageCover, { StageBy } from './StageCover';
 import StageRating from './StageRating';
 import { getBest } from './stageStore';
@@ -17,7 +17,7 @@ const LATE = 0.7, OPEN_MS = 620, CLOSE_MS = 440;
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function StageSpread({ ref, places, song, diff, from, nameOf, onPick, onGone }: { ref: Ref<Spread>; /** 선반의 음반들: 떠나고 돌아가는 자리 */ places: () => HTMLElement[]; song: Song; diff: Diff; /** 처음 펼친 만큼 */ from: number; nameOf: (s: Song) => string; onPick: (i: number) => void; onGone: () => void }) {
-  const t = useTranslations('PuzzleStage'), box = useRef<HTMLDivElement>(null), list = useRef<HTMLUListElement>(null), p = useRef(from), raf = useRef(0), mid = useRef(SONGS.indexOf(song)), gone = useRef(onGone), shelf = useRef(places);
+  const t = useTranslations('PuzzleStage'), box = useRef<HTMLDivElement>(null), list = useRef<HTMLUListElement>(null), p = useRef(from), raf = useRef(0), mid = useRef(SHELF.indexOf(song)), gone = useRef(onGone), shelf = useRef(places);
   const way = useRef<{ x: number; y: number; k: number; w: number; d: number; order: number }[]>([]);
   useEffect(() => { gone.current = onGone; shelf.current = places; });
 
@@ -69,14 +69,14 @@ export default function StageSpread({ ref, places, song, diff, from, nameOf, onP
     if (e.key === 'Tab' && at === (e.shiftKey ? 0 : all.length - 1)) { e.preventDefault(); all[e.shiftKey ? all.length - 1 : 0].focus(); }
   };
   return (
-    <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('allAlbums', { n: SONGS.length })} onKeyDown={keys} data-stage-spread className="fixed inset-0 z-20 overflow-y-auto outline-none overflow-x-hidden overscroll-contain pb-[calc(92px+env(safe-area-inset-bottom))] pt-[calc(10px+env(safe-area-inset-top))] [@media(min-width:1180px)_and_(pointer:fine)]:pr-[324px]">
+    <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('allAlbums', { n: SHELF.length })} onKeyDown={keys} data-stage-spread className="fixed inset-0 z-20 overflow-y-auto outline-none overflow-x-hidden overscroll-contain pb-[calc(92px+env(safe-area-inset-bottom))] pt-[calc(10px+env(safe-area-inset-top))] [@media(min-width:1180px)_and_(pointer:fine)]:pr-[324px]">
       <div aria-hidden className="fixed inset-0 bg-gradient-to-b from-(--sky) via-(--paper) to-(--sand)" style={{ opacity: 0 }} />
       {/* 화면보다 조금 길게: 짧을 때도 이 안에서만 밀려서, 뒤의 화면이 움직이거나 새로고침되지 않아요 */}
       <div className="relative mx-auto min-h-[calc(100%+1px)] max-w-[720px] px-5">
         <button data-late type="button" aria-label={t('allClose')} onClick={close} className="sticky top-0 z-[70] float-right -mr-2 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 shadow-md" style={{ opacity: 0 }}><X size={22} /></button>
-        <h2 data-late className="mb-1 flex h-12 items-center text-lg font-black" style={{ opacity: 0 }}>{t('allAlbums', { n: SONGS.length })}</h2>
+        <h2 data-late className="mb-1 flex h-12 items-center text-lg font-black" style={{ opacity: 0 }}>{t('allAlbums', { n: SHELF.length })}</h2>
         <ul ref={list} className="grid grid-cols-3 gap-x-3 gap-y-3.5 sm:grid-cols-5">
-          {SONGS.map((s, i) => { const b = getBest(`${s.id}:${diff}`), n = ratingOf(notesOf(s, diff)); return (
+          {SHELF.map((s, i) => { const b = getBest(`${s.id}:${diff}`), n = ratingOf(notesOf(s, diff)); return (
             <li key={s.id} className="relative">
               <div className="relative will-change-transform">
                 <button type="button" aria-label={nameOf(s)} aria-current={s === song || undefined} onClick={() => pick(i)} className="relative block w-full overflow-hidden rounded-xl shadow-[0_8px_18px_rgba(40,20,60,.26)] active:brightness-90"><StageCover song={s} className="block w-full" /><StageBy song={s} small /></button>

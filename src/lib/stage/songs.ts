@@ -214,6 +214,8 @@ export const SONGS: readonly Song[] = [
   },
 ];
 
+/** 선반·전체 음반·랭킹·기록실에서 보여 주는 순서: 11번부터는 새 음반이 앞이고, 처음 열 장은 번호대로예요 (오너 01/01). 위의 SONGS 차례는 그대로 둬요: 연습, 채보 넣기, 보상이 그 차례를 써요. */
+export const SHELF: readonly Song[] = [...SONGS.filter((s) => s.no > 10).sort((a, b) => b.no - a.no), ...SONGS.filter((s) => s.no <= 10)];
 export const songById = (id: string) => SONGS.find((s) => s.id === id) ?? null;
 /** m 640 · s 240 · bg 무대 바닥 */
 export const coverUrl = (song: Song, size: 'm' | 's' | 'bg') => `/puzzle-stage/${song.id}${size === 'm' ? '' : `-${size}`}.webp`;

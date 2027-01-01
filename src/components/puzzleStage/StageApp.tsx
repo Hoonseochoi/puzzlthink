@@ -9,7 +9,7 @@ import { RANK_ON, type Proof } from '@/lib/stage/rank';
 import { STAGE_PATH, albumPath, pctText as pct, previewImage, resultText } from '@/lib/stage/share';
 import { drawStageCard } from '@/lib/stage/shareCard';
 import type { Reward } from '@/lib/stage/rewards';
-import { DIFF_EN, DIFF_KO, PRACTICE, SONGS, hasMoves, notesOf, songById, type Diff, type Song } from '@/lib/stage/songs';
+import { DIFF_EN, DIFF_KO, PRACTICE, SHELF, SONGS, hasMoves, notesOf, songById, type Diff, type Song } from '@/lib/stage/songs';
 import { stageDone, stageFinish, stageStart, type StageTold } from '@/lib/stageApi';
 import { useBackClose } from '@/hooks/useBackClose';
 import { useAuth } from '@/components/AuthProvider';
@@ -37,7 +37,7 @@ import { breakReady, prepareBreak } from './stageBreak';
 import { forgetAsked } from './useAsked';
 import { paintOf } from './stagePaint';
 import useStageAccount from './useStageAccount';
-import { getDiff, getSong, getTouch, hasTouch, keepBest, keepWin, knowsPlay, setDiff, setKnowsPlay, setSong, setTouch } from './stageStore';
+import { getDiff, getSong, getTouch, hasTouch, keepBest, keepWin, knowsPlay, sawNewest, setDiff, setKnowsPlay, setSawNewest, setSong, setTouch } from './stageStore';
 
 /** 어긋난 가운뎃값이 이보다 크면 고쳐 주겠다고 물어요 (ms). */
 const WORTH_FIXING = 12;
@@ -81,14 +81,17 @@ export default function StageApp({ first, make = false, article }: { first?: str
   const [fit, setFit] = useState(false);
   /** 새 돌만 익히는 연습: 맞춰 둔 박자는 그대로 둬요 */
   const [keep, setKeep] = useState(false);
-  const song = picked ?? (ready ? songById(getSong() ?? '') : null) ?? SONGS[0];
+  // 새 음반이 나온 뒤 첫 방문에는 맨 앞에서 시작해요. 음반 링크로 온 분은 그 음반을 보니까, 새 음반은 다음에 보여 줘요
+  const [fresh] = useState(() => typeof window !== 'undefined' && !sawNewest());
+  useEffect(() => { if (screen === 'stage' && !first) setSawNewest(); }, [screen, first]);
+  const song = picked ?? (ready && !fresh ? songById(getSong() ?? '') : null) ?? SHELF[0];
   useStageAccount(screen === 'studio', () => redraw((n) => n + 1));
   const pickSong = (s: Song) => { setSong(s.id); setPicked(s); };
   const diff = ready ? getDiff() : 'normal', KEY = `${song.id}:${diff}`;
   const name = ko ? song.ko.title : song.en.title, level = ko ? DIFF_KO[diff] : DIFF_EN[diff];
 
   // 무대로 가는 버튼은 모두 여기로: 누른 순간에 소리를 열어요.
-  const go = () => { void unlock(); const known = knowsPlay(hasMoves(song, diff)); if (!known) setKeep(hasTouch()); setScreen(known ? 'play' : 'intro'); window.scrollTo(0, 0); };
+  const go = () => { setSong(song.id); void unlock(); const known = knowsPlay(hasMoves(song, diff)); if (!known) setKeep(hasTouch()); setScreen(known ? 'play' : 'intro'); window.scrollTo(0, 0); };
   const skip = () => { setKnowsPlay(); void unlock(); setScreen('play'); };
   const drill = () => { void unlock(); setKeep(false); setScreen('practice'); };
   const to = (s: Tab) => { setScreen(s); window.scrollTo(0, 0); };
