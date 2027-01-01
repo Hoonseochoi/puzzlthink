@@ -59,7 +59,7 @@ type HomeUpdate = { id: GameId; day: string; /** Its picture wears UPDATE and a 
 const UPDATED: readonly HomeUpdate[] = [
   // the owner asked for the 1/1 changes here; both games are still NEW: no mark, so their pictures keep NEW elsewhere
   { id: 'paintIt', day: '2027-01-01', ko: '산타의 빙판 배달이 은하 색칠 퍼즐로 바뀌었어요', en: 'Santa’s Ice Delivery is now a galaxy painting puzzle' },
-  { id: 'puzzleStage', day: '2027-01-01', ko: '신곡 「선라이트」·「골든 플로어」가 나왔어요', en: 'New songs: “Sunlight” and “Golden Floor”' },
+  { id: 'puzzleStage', day: '2027-01-01', ko: '친구랑 1:1 대결이 열렸어요. 신곡 두 곡도!', en: '1:1 duels with a friend, plus two new songs' },
   { id: 'blindGomoku', day: '2026-12-31', mark: true, ko: '모든 돌이 같은 안대를! 새 판, 새\u00a0AI', en: 'Every stone blindfolded, a new board and AI' },
   { id: 'janggi', day: '2026-12-31', mark: true, ko: '매우 어려움 AI가 훨씬 단단해졌어요', en: 'A much sturdier Very Hard AI' },
   { id: 'threeStoryOmok', day: '2026-12-31', mark: true, ko: '더 세진 매우 어려움으로 헬모드에 합류', en: 'A stronger Very Hard, now in Hell Mode' },
