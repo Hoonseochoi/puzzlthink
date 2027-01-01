@@ -16,7 +16,7 @@ import { useLocale } from 'next-intl';
 import { Music, Music2 } from 'lucide-react';
 import { makeLoopMusic, type LoopGroup } from '@/components/loopMusic';
 
-/** The one switch, and the one decoded track; also of 퍼즐하프, whose music has buttons of its own (puzzleHalf/halfMusic). */
+/** The one switch, and the one decoded track; also of 퍼즐하프 and Paint it, whose music has buttons of its own (puzzleHalf/halfMusic, paintIt/paintMusic). */
 export const KEY = 'puzzlthink_game_music';
 export const GROUP: LoopGroup = { free: null };
 const LOBBY = 0.34, PLAY = 0.24; // the files are all at -16 LUFS

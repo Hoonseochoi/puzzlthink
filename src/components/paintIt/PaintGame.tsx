@@ -107,7 +107,7 @@ export default function PaintGame() {
   const inChallenge = tab === 'challenge' && !!run;
   const inPractice = tab === 'practice' && !!practice;
   const playing = phase === 'play' && (inChallenge || inPractice);
-  const music = usePaintMusic(playing);
+  const music = usePaintMusic(playing, !shown && (phase === 'sending' || phase === 'done'));
   useFocusPlay(playing && info.pushes > 0, false);
 
   useEffect(() => {
@@ -281,7 +281,7 @@ export default function PaintGame() {
         <button type="button" aria-label={t(sound ? 'soundOff' : 'soundOn')} title={t(sound ? 'soundOff' : 'soundOn')} aria-pressed={sound}
           onClick={() => { const v = !sound; setSound(v); setPaintSound(v); wakePaintSound(); if (v) play('nudge'); }}
           className={`flex h-8 w-8 items-center justify-center rounded-lg border ${chip} ${muted}`}>{sound ? <Volume2 size={15} /> : <VolumeX size={15} />}</button>
-        <button type="button" data-music-toggle aria-label={t(music.on ? 'musicOff' : 'musicOn')} title={t(music.on ? 'musicOff' : 'musicOn')} aria-pressed={music.on} onClick={music.toggle}
+        <button type="button" data-music-toggle aria-label={t(music.on ? 'musicOff' : 'musicOn')} title={`${t(music.on ? 'musicOff' : 'musicOn')} · ${t('musicCredit')}`} aria-pressed={music.on} onClick={music.toggle}
           className={`relative flex h-8 w-8 items-center justify-center rounded-lg border ${chip} ${music.on ? 'text-[#cfc4ff]' : 'text-white/35'}`}>
           {music.on ? <Music2 size={15} /> : <Music size={15} />}{!music.on && <span aria-hidden className="absolute h-[1.5px] w-5 rotate-45 rounded bg-white/45" />}
         </button>

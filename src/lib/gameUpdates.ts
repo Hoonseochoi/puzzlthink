@@ -186,6 +186,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
         ko: { title: 'Paint it이 열렸어요', desc: '한 번 밀면 쭉 미끄러지며 지나간 칸이 모두 칠해져요. 매일 33개의 별을 은하로 완성하고, 가장 빨리 칠한 사람이 별의 주인이 돼요. 산타의 빙판 배달 자리에 새로 들어온 게임이고, 산타 기록과 아이콘은 그대로 남아 있어요.' },
         en: { title: 'Paint it is open', desc: "One push slides you all the way and paints every cell you cross. Finish 33 stars a day; the fastest painter owns each one. It takes the place of Santa's Ice Delivery, whose records and icons stay with you." },
       },
+      {
+        date: '01/02', icon: Music2,
+        ko: { title: '칠하는 동안 음악이 흘러요', desc: '통통 튀는 우주 음악 「The Velvet Palette」예요. 위쪽 음표 버튼으로 끄고 켤 수 있고, 한 번 끄면 배경음악이 있는 다른 게임에서도 꺼져 있어요. 음악: AI 생성 (Google Gemini)' },
+        en: { title: 'Music while you paint', desc: 'A bouncy space tune, "The Velvet Palette". The note button at the top turns it off or on, and off stays off in the other games with music. Music: AI-generated (Google Gemini)' },
+      },
     ],
   },
   region_war: {
