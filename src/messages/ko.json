@@ -13750,6 +13750,9 @@
     ]
   },
   "PaintIt": {
+    "musicOn": "음악 켜기",
+    "musicOff": "음악 끄기",
+    "musicCredit": "배경음악 「The Velvet Palette」 · Google Gemini로 만든 AI 음악",
     "reload": "다시 불러오기",
     "title": "Paint it",
     "tab": {

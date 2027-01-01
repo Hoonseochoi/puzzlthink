@@ -4,7 +4,7 @@
 // (슬리더링크: the next one is fetched only as the one playing nears its end, and the next visit starts with the one after). Nothing is fetched until the player's first tap
 // or key (browsers block sound before that, and the page should not wait on a 2 MB file); silent while the tab is hidden;
 // on/off is kept in localStorage under the game's own key, apart from its sound effects toggle.
-// Used by 퍼즐 스너그 (puzzleSnug/snugMusic.tsx), 퍼즐띵크 큐브 (puzzleCube/cubeMusic.tsx)
+// Used by 퍼즐 스너그 (puzzleSnug/snugMusic.tsx), 퍼즐띵크 큐브 (puzzleCube/cubeMusic.tsx), Paint it (paintIt/paintMusic.ts)
 // and, as one group with a shared switch, the most-played games (gameMusic.tsx).
 import { useEffect, useMemo, useRef, useState } from 'react';
 

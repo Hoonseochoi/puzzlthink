@@ -12,7 +12,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import {
   ArrowLeft, CalendarDays, Check, CircleAlert, Clock, Crown, Flag, GraduationCap, Loader2, Play, RotateCcw, Sparkles, Swords, Timer, TrendingUp,
-  Trophy, Undo2, Volume2, VolumeX, Waypoints, X,
+  Trophy, Undo2, Volume2, VolumeX, Waypoints, X, Music, Music2,
 } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
@@ -42,6 +42,7 @@ import PaintRoute from './PaintRoute';
 import PaintTutorial, { PaintHelp } from './PaintTutorial';
 import { PaIconStone } from './PaintIcons';
 import { PaintSky } from './PaintSky';
+import { usePaintMusic } from './paintMusic';
 import { painterSvg, toDataUrl } from './look';
 import { paintSoundOn, play, setPaintSound, wakePaintSound } from './paintSound';
 import type { Push, StageInfo } from './stage';
@@ -106,6 +107,7 @@ export default function PaintGame() {
   const inChallenge = tab === 'challenge' && !!run;
   const inPractice = tab === 'practice' && !!practice;
   const playing = phase === 'play' && (inChallenge || inPractice);
+  const music = usePaintMusic(playing);
   useFocusPlay(playing && info.pushes > 0, false);
 
   useEffect(() => {
@@ -270,7 +272,7 @@ export default function PaintGame() {
         <span className="hidden h-5 w-px shrink-0 bg-white/15 sm:block" />
         <h1 className="min-w-0 truncate text-[16px] font-black tracking-[-0.04em] text-white sm:text-[18px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={PAINTER} alt="" aria-hidden className="mr-1.5 inline-block max-[359px]:hidden h-[30px] w-[23px] -translate-y-[3px] align-middle" />{t('title')}
+          <img src={PAINTER} alt="" aria-hidden className={`mr-1.5 inline-block ${inChallenge || inPractice ? 'max-[359px]:hidden' : 'max-[429px]:hidden'} h-[30px] w-[23px] -translate-y-[3px] align-middle`} />{t('title')}
         </h1>
       </div>
       <div className="-my-2 flex min-w-0 items-center gap-1 overflow-x-auto py-2 pl-1 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -279,6 +281,10 @@ export default function PaintGame() {
         <button type="button" aria-label={t(sound ? 'soundOff' : 'soundOn')} title={t(sound ? 'soundOff' : 'soundOn')} aria-pressed={sound}
           onClick={() => { const v = !sound; setSound(v); setPaintSound(v); wakePaintSound(); if (v) play('nudge'); }}
           className={`flex h-8 w-8 items-center justify-center rounded-lg border ${chip} ${muted}`}>{sound ? <Volume2 size={15} /> : <VolumeX size={15} />}</button>
+        <button type="button" data-music-toggle aria-label={t(music.on ? 'musicOff' : 'musicOn')} title={t(music.on ? 'musicOff' : 'musicOn')} aria-pressed={music.on} onClick={music.toggle}
+          className={`relative flex h-8 w-8 items-center justify-center rounded-lg border ${chip} ${music.on ? 'text-[#cfc4ff]' : 'text-white/35'}`}>
+          {music.on ? <Music2 size={15} /> : <Music size={15} />}{!music.on && <span aria-hidden className="absolute h-[1.5px] w-5 rotate-45 rounded bg-white/45" />}
+        </button>
         <LanguageSwitcher compact dark />
       </div>
     </header>
@@ -482,6 +488,7 @@ export default function PaintGame() {
         <PaIconStone id="paclr1" tier="clear" size={34} />
         <p className="min-w-0 flex-1 break-keep text-[11px] leading-4 text-white/65">{t('iconClearNote')}</p>
       </div>
+      <p className="mt-3 text-[10.5px] leading-4 text-white/40">{t('musicCredit')}</p>
     </section>
   );
 

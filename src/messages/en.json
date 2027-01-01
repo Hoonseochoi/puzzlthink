@@ -13745,6 +13745,9 @@
     ]
   },
   "PaintIt": {
+    "musicOn": "Music on",
+    "musicOff": "Music off",
+    "musicCredit": "Music: \"The Velvet Palette\" · AI-made with Google Gemini",
     "reload": "Try again",
     "title": "Paint it",
     "tab": {
