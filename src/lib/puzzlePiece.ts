@@ -7,7 +7,7 @@ const map: PayText = { ko: '맵을 깰 때마다 1개', en: '1 for every map you
 const score = (ko: string, en: string): PayText => ({ ko: `${ko} 1개`, en: `1 for ${en}` });
 export const PUZZLE_PAY: Readonly<Record<string, PayText>> = {
   ...Object.fromEntries(['slitherlink', 'hexslither', 'nonogram', 'starbattle', 'colorlink', 'binairo', 'lightup', 'kakuro', 'kenken', 'hitori', 'masyu', 'nurikabe', 'onestroke', 'blockglass', 'blockstack', 'magicswap',
-    'puzzle_snug', 'parking', 'ice_delivery'].map((k) => [k, map])),
+    'puzzle_snug', 'parking', 'paint_it'].map((k) => [k, map])),
   fog_slither: { ko: '맵을 깰 때마다 1개, 10×10은 2개', en: '1 for every map you clear, 2 for a 10×10' },
   sudoku: solve, merge2048: { ko: '도전에서 2048을 만들 때마다 1개', en: '1 every time you make 2048 in a challenge' },
   hidden_word: win, hidden_word_plus: win, mystery_sign: { ko: '챌린지에서 하나라도 풀면 1개', en: '1 for a challenge with at least one solved' },

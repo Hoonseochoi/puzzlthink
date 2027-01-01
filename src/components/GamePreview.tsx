@@ -36,7 +36,7 @@ import { OxPreview } from './oxQuiz/OxShowcase';
 import StagePreview from './puzzleStage/StagePreview';
 import { CubePreview } from './puzzleCube/CubeShowcase';
 import { SnugPreview } from './puzzleSnug/SnugShowcase';
-import { IcePreview } from './iceDelivery/IceShowcase';
+import { PaintPreview } from './paintIt/PaintShowcase';
 import { HiddenWordPlusTile } from './hiddenWord/HiddenWordPlusArt';
 import { LiarTile } from './hiddenWordLiar/LiarHero';
 import { CjTile } from './cardJanggi/CjPreview';
@@ -239,7 +239,7 @@ export function GamePreview({ id }: { id: GameId }) {
     case 'puzzleHalf': return <HalfPreview />;
     case 'puzzleCube': return <CubePreview />;
     case 'puzzleSnug': return <SnugPreview />;
-    case 'iceDelivery': return <IcePreview />;
+    case 'paintIt': return <PaintPreview />;
     case 'parking': return <ParkingPreview />;
     case 'hexslither': return <SeasonHexArt card><HexSlitherPreview /></SeasonHexArt>;
     case 'masyu': return <MasyuPreview />;

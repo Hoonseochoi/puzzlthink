@@ -1,7 +1,7 @@
 import { OG_SIZE, cachedOg, cardRender } from '@/lib/og';
 import { HEART, HEART_CUT, LOOKS, pathOf, sideClip } from '@/components/puzzleHalf/HalfArt';
 import { pct, split, tenths } from '@/lib/half/geometry';
-import { toDataUrl } from '@/components/iceDelivery/art';
+import { toDataUrl } from '@/components/paintIt/look';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';

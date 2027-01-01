@@ -8,7 +8,7 @@ import { HalfKeyArt } from '@/components/puzzleHalf/HalfArt';
 import { OxKeyArt } from '@/components/oxQuiz/OxShowcase';
 import { CubeKeyArt } from '@/components/puzzleCube/CubeShowcase';
 import { SnugKeyArt } from '@/components/puzzleSnug/SnugShowcase';
-import { IceKeyArt } from '@/components/iceDelivery/IceShowcase';
+import { PaintKeyArt } from '@/components/paintIt/PaintShowcase';
 import { BinairoArt, BlockStackArt, ColorLinkArt, EquationTowerArt, HexSlitherArt, HitoriArt, KenKenArt, LightUpArt, MagicSwapArt, MasyuArt, Merge2048Art, NonogramArt, NurikabeArt, OneStrokeArt, PropositionGoArt, StarBattleArt, SudokuArt } from './LogicScenes';
 import SeasonHexArt from './SeasonHexArt';
 import { BlindGomokuArt, CardJanggiArt, ColorLinkDuelArt, FlipOmokArt, FourThreeArt, JanggiArt, LaserJanggiArt, MineOblivionArt, MonorailArt, MorrisArt, PointOmokArt, RussianJanggiArt, ThreeStoryOmokArt } from './BoardScenes';
@@ -23,7 +23,7 @@ import { BlackWhite2Art, BlackWhiteArt, ChoiceHoldemArt, GoldSilverBronzeArt, Gr
  */
 /** Games whose key art below is animated (the others show their still art: StillArt.tsx). */
 export const ANIMATED_ART: ReadonlySet<GameId> = new Set<GameId>([
-  'slitherlink', 'fogSlither', 'hiddenWord', 'puzzleCube', 'puzzleSnug', 'parking', 'threeDoors', 'iceDelivery', 'puzzleHalf', 'oxQuiz',
+  'slitherlink', 'fogSlither', 'hiddenWord', 'puzzleCube', 'puzzleSnug', 'parking', 'threeDoors', 'paintIt', 'puzzleHalf', 'oxQuiz',
   'nonogram', 'starbattle', 'binairo', 'colorlink', 'onestroke', 'masyu', 'sudoku', 'kenken', 'lightup', 'kakuro',
   'nurikabe', 'hitori', 'magicswap', 'merge2048', 'hexslither', 'blockstack', 'propositionGo', 'equationTower',
   'flipOmok', 'blindGomoku', 'pointOmok', 'nineMensMorris', 'laserJanggi', 'monorail',
@@ -53,7 +53,7 @@ export function KeyArt({ id }: { id: GameId }): ReactNode {
     case 'puzzleHalf': return <HalfKeyArt />;
     case 'puzzleCube': return <CubeKeyArt />;
     case 'puzzleSnug': return <SnugKeyArt />;
-    case 'iceDelivery': return <IceKeyArt />;
+    case 'paintIt': return <PaintKeyArt />;
     case 'nurikabe': return <NurikabeArt />;
     case 'hitori': return <HitoriArt />;
     case 'magicswap': return <MagicSwapArt />;

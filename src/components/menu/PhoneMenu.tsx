@@ -17,7 +17,7 @@ import { dropLayer, forgetLayer, hasLayer, pushLayer } from '@/lib/backStack';
 import type { CatalogGame } from '@/lib/gameCatalog';
 import { GENRE, GENRES, GENRE_LABEL, pickGenre, type Genre } from '@/lib/gameGenre';
 import { HELL_LIVE } from '@/lib/hell';
-import { ICE_SEASON_END, byChart, isNewGame, knownChart } from '@/lib/homeToday';
+import { byChart, isNewGame, knownChart } from '@/lib/homeToday';
 import { STATS_ID } from '@/lib/openRooms';
 import { PLAY_STORE_URL } from '@/lib/playApp';
 import { countPromo } from '@/lib/promoEvents';
@@ -138,8 +138,8 @@ export default function PhoneMenu({ app, tester, onClose, onSearch }: {
 
   // The order is fixed while the menu is open, so no picture changes places under a finger.
   const [chart] = useState(knownChart);
-  // 퍼즐 크라임's episode has its own place below; 산타's game leaves with its season
-  const games = byChart(all.filter((g) => g.id !== 'missingStudy' && (g.id !== 'iceDelivery' || now < ICE_SEASON_END)), chart);
+  // 퍼즐 크라임's episode has its own place below
+  const games = byChart(all.filter((g) => g.id !== 'missingStudy'), chart);
 
   useEffect(() => {
     closer.current?.focus({ preventScroll: true });

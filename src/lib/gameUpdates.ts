@@ -188,18 +188,18 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       },
     ],
   },
-  ice_delivery: {
-    name: { ko: '산타의 빙판 배달', en: "Santa's Ice Delivery" },
+  paint_it: {
+    name: { ko: 'Paint it', en: 'Paint it' },
     items: [
       {
-        date: '12/26', icon: Crown,
-        ko: { title: '랭킹은 모든 날의 집을 합쳐요', desc: '랭킹과 기록실의 산타 배달 순위가 오늘 것만이 아니라 지금까지 가진 집 전부의 점수로 매겨져요. 게임 안의 하루 순위와 하루 1등 아이콘은 그대로예요.' },
-        en: { title: 'The ranking adds up every day', desc: 'The Santa delivery board in Rankings and Records now counts every house you hold, not just today’s. The day ranking inside the game and the daily No.1 icon are unchanged.' },
+        date: '01/02', icon: Sparkles,
+        ko: { title: 'Paint it이 열렸어요', desc: '한 번 밀면 쭉 미끄러지며 지나간 칸이 모두 칠해져요. 매일 33개의 별을 은하로 완성하고, 가장 빨리 칠한 사람이 별의 주인이 돼요. 산타의 빙판 배달 자리에 새로 들어온 게임이고, 산타 기록과 아이콘은 그대로 남아 있어요.' },
+        en: { title: 'Paint it is open', desc: "One push slides you all the way and paints every cell you cross. Finish 33 stars a day; the fastest painter owns each one. It takes the place of Santa's Ice Delivery, whose records and icons stay with you." },
       },
       {
-        date: '12/24', icon: Sparkles,
-        ko: { title: '산타의 빙판 배달이 열렸어요', desc: '한 번 밀면 쭉 미끄러지는 산타로 모든 집에 선물을 배달해요. 매일 33곳의 배달길과 우주산타, 12월 31일까지만 받는 크리스마스 아이콘 두 개가 있어요.' },
-        en: { title: "Santa's Ice Delivery is open", desc: 'Push Santa and he slides all the way: get a present to every house. 33 houses a day, Space Santa, and two Christmas icons you can earn until Dec 31.' },
+        date: '01/02', icon: Music2,
+        ko: { title: '칠하는 동안 음악이 흘러요', desc: '통통 튀는 우주 음악 「The Velvet Palette」예요. 위쪽 음표 버튼으로 끄고 켤 수 있고, 한 번 끄면 배경음악이 있는 다른 게임에서도 꺼져 있어요. 음악: AI 생성 (Google Gemini)' },
+        en: { title: 'Music while you paint', desc: 'A bouncy space tune, "The Velvet Palette". The note button at the top turns it off or on, and off stays off in the other games with music. Music: AI-generated (Google Gemini)' },
       },
     ],
   },
@@ -2469,8 +2469,8 @@ for (const key of ['slitherlink', 'hexslither', 'starbattle', 'nonogram', 'color
 // 「공략 보시고 다시 해볼까요?」 on the result screens (src/components/GuideNudge.tsx, 12/26): every game whose own result has it.
 const NO_GUIDE_NUDGE = new Set(['puzzle_half', 'region_war', 'puzzle_tower', 'missing_study', 'puzzle_mansion', 'hidden_word_liar']);
 const TIMED_NUDGE = new Set(['slitherlink', 'fog_slither', 'masyu', 'nonogram', 'starbattle', 'binairo', 'onestroke', 'colorlink', 'magicswap', 'nurikabe', 'hitori', 'kenken',
-  'hexslither', 'lightup', 'kakuro', 'blockstack', 'blockglass', 'proposition_go', 'puzzle_cube', 'parking', 'puzzle_snug', 'ice_delivery', 'sudoku']);
-const CLEAR_ONLY = new Set(['puzzle_cube', 'parking', 'ice_delivery']); // nothing there counts as a loss
+  'hexslither', 'lightup', 'kakuro', 'blockstack', 'blockglass', 'proposition_go', 'puzzle_cube', 'parking', 'puzzle_snug', 'sudoku']);
+const CLEAR_ONLY = new Set(['puzzle_cube', 'parking']); // nothing there counts as a loss
 for (const [key, log] of Object.entries(GAME_UPDATES)) {
   if (NO_GUIDE_NUDGE.has(key)) continue;
   const when = CLEAR_ONLY.has(key) ? { ko: '평균보다 오래 걸려 클리어하면', en: 'When you clear a board slower than average' }
@@ -2569,3 +2569,6 @@ const LOG_KEY: Record<string, string> = { puzzleStage: 'puzzle-stage', blackWhit
 export const updateLogKey = (catalogId: string) => LOG_KEY[catalogId] ?? catalogId.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 /** Whether a game (catalog id) has update notes. */
 export const hasGameUpdates = (catalogId: string) => !!GAME_UPDATES[updateLogKey(catalogId)]?.items.length;
+
+// The notes above went to every game; one that opened later starts its list on its opening day.
+for (const [key, from] of [['paint_it', '01/02']] as const) GAME_UPDATES[key].items = GAME_UPDATES[key].items.filter((n) => dateKey(n.date) >= dateKey(from));

@@ -1,5 +1,5 @@
 import { OG_SIZE, cachedOg, cardRender } from '@/lib/og';
-import { toDataUrl } from '@/components/iceDelivery/art';
+import { toDataUrl } from '@/components/paintIt/look';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';

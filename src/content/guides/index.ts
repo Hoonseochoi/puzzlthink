@@ -53,7 +53,7 @@ import puzzleStage from './puzzle-stage';
 import puzzleHalf from './puzzle-half';
 import puzzleCube from './puzzle-cube';
 import puzzleSnug from './puzzle-snug';
-import iceDelivery from './ice-delivery';
+import paintIt from './paint-it';
 import twoSidedPoker from './two-sided-poker';
 import blockStack from './block-stack';
 import wallgo from './wallgo';
@@ -91,7 +91,7 @@ const REGISTRY: Partial<Record<GameId, GameGuide | null>> = {
   puzzleHalf,
   puzzleCube,
   puzzleSnug,
-  iceDelivery,
+  paintIt,
   indianPoker,
   janggi,
   laserJanggi,

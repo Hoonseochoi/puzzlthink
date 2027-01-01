@@ -57,7 +57,7 @@ const GAME_RENDERS: Record<(typeof GAME_THUMBS)[number], () => Promise<Render>> 
   'ox-quiz': () => import('@/app/[locale]/ox-quiz/opengraph-image').then((m) => m.render),
   'puzzle-half': () => import('@/app/[locale]/puzzle-half/opengraph-image').then((m) => m.render),
   'puzzle-cube': () => import('@/app/[locale]/puzzle-cube/opengraph-image').then((m) => m.render),
-  'ice-delivery': () => import('@/app/[locale]/ice-delivery/opengraph-image').then((m) => m.render),
+  'paint-it': () => import('@/app/[locale]/paint-it/opengraph-image').then((m) => m.render),
   'puzzle-snug': () => import('@/app/[locale]/puzzle-snug/opengraph-image').then((m) => m.render),
   kenken: () => import('@/app/[locale]/kenken/opengraph-image').then((m) => m.render),
   'light-up': () => import('@/app/[locale]/light-up/opengraph-image').then((m) => m.render),
