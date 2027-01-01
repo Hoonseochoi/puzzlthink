@@ -53,10 +53,13 @@ export const knownChart = () => lastChart;
 type HomeUpdate = { id: GameId; day: string; /** Its picture wears UPDATE and a border all over the home: redesign-size updates, or one the owner picks. */ mark?: boolean; ko: string; en: string };
 /**
  * 업데이트된 게임: the home's row of games that changed in a way worth coming back for (a new look, AI or mode), newest first.
- * `day` is KST; an entry leaves by itself 14 days later. Not for new games (RELEASED has them) or for small fixes. One short
+ * `day` is KST; an entry leaves by itself 14 days later. Not for new games (RELEASED has them; the owner may pick one) or for small fixes. One short
  * line each: what is different now. The full note stays in gameUpdates.ts.
  */
 const UPDATED: readonly HomeUpdate[] = [
+  // the owner asked for the 1/1 changes here; both games are still NEW: no mark, so their pictures keep NEW elsewhere
+  { id: 'paintIt', day: '2027-01-01', ko: '산타의 빙판 배달이 은하 색칠 퍼즐로 바뀌었어요', en: 'Santa’s Ice Delivery is now a galaxy painting puzzle' },
+  { id: 'puzzleStage', day: '2027-01-01', ko: '신곡 「선라이트」·「골든 플로어」가 나왔어요', en: 'New songs: “Sunlight” and “Golden Floor”' },
   { id: 'blindGomoku', day: '2026-12-31', mark: true, ko: '모든 돌이 같은 안대를! 새 판, 새\u00a0AI', en: 'Every stone blindfolded, a new board and AI' },
   { id: 'janggi', day: '2026-12-31', mark: true, ko: '매우 어려움 AI가 훨씬 단단해졌어요', en: 'A much sturdier Very Hard AI' },
   { id: 'threeStoryOmok', day: '2026-12-31', mark: true, ko: '더 세진 매우 어려움으로 헬모드에 합류', en: 'A stronger Very Hard, now in Hell Mode' },
