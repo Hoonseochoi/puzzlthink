@@ -6,10 +6,10 @@
 //   st-{음반}  A on an album's hard chart: a stone made of that album, its record sliding out behind it
 // The composer's icon (someone whose song became an album) is not here and keeps the notes, pens and sheet music for itself.
 // A new album: its id in STAGE_ALBUM_TIERS and its colours in RAMPS, a branch in the drawing, its words in the messages (st_, stLine_, stDesc_), a
-// migration (copy 20280101014100_stage_only_you.sql). scripts/stage/check.ts says so if one is missing.
+// migration (copy 20280101014200_stage_clever_fool.sql). scripts/stage/check.ts says so if one is missing.
 // This file is drawn all over the site, so it must not import songs.ts (every chart would come with it).
 export const STAGE_GRADE_TIERS = ['debut', '5b', '5a', '5s'] as const;
-export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock', 'ride-the-light', 'glass-violin', 'the-duel', 'only-you'] as const;
+export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock', 'ride-the-light', 'glass-violin', 'the-duel', 'only-you', 'clever-fool'] as const;
 export const STAGE_TIERS = [...STAGE_GRADE_TIERS, ...STAGE_ALBUM_TIERS] as const;
 export type StageTier = (typeof STAGE_TIERS)[number];
 export const isStageTier = (s: string): s is StageTier => (STAGE_TIERS as readonly string[]).includes(s);
@@ -23,7 +23,7 @@ const RAMPS: Record<StageTier, Ramp> = {
   'puzzle-panic': ['#ffb3ba', '#f0263f', '#7d0418'], 'kings-gambit': ['#e6f5ff', '#3f8fe0', '#0c2a66'],
   'stage-never-end': ['#ffd0f4', '#e83cc0', '#6a0f8a'], 'knock-knock': ['#fff0f6', '#ff9cc4', '#c4286a'],
   'ride-the-light': ['#f4fbff', '#9fd4ff', '#3956cf'], 'glass-violin': ['#f4f6ff', '#8f9bf2', '#2b2478'],
-  'the-duel': ['#ffd0da', '#e8274f', '#5c0620'], 'only-you': ['#fffdf4', '#ffe0cc', '#d98a7c'],
+  'the-duel': ['#ffd0da', '#e8274f', '#5c0620'], 'only-you': ['#fffdf4', '#ffe0cc', '#d98a7c'], 'clever-fool': ['#ff8ec6', '#b3206c', '#4a0a34'],
 };
 const n = (v: number) => Math.round(v * 10) / 10;
 const star = (x: number, y: number, r: number, thin = 0.24) => `M${x} ${n(y - r)} L${n(x + r * thin)} ${n(y - r * thin)} L${n(x + r)} ${y} L${n(x + r * thin)} ${n(y + r * thin)} L${x} ${n(y + r)} L${n(x - r * thin)} ${n(y + r * thin)} L${n(x - r)} ${y} L${n(x - r * thin)} ${n(y - r * thin)} Z`;
@@ -276,6 +276,31 @@ export function StageIconStone({ id, name, size, tier }: { id: string; name: str
           </g>
           {/* petals on the wind */}
           <path className="st-s-glint" d="M90 14 q7 -5 9 2 q-4 6 -9 -2 Z" fill="#ffc2d8" stroke={K} strokeWidth="1.7" strokeLinejoin="round" /><path d="M8 84 q7 -6 10 1 q-4 7 -10 -1 Z" fill="#ffc2d8" stroke={K} strokeWidth="1.7" strokeLinejoin="round" />
+        </>
+      ) : tier === 'clever-fool' ? (
+        <>
+          <Record label="#ffd98a" line="#ff8fc0" />
+          <g transform="translate(-5 3)">
+            {/* the ribbon's tails, thrown back by the turn */}
+            <path d="M25 30 Q8 31 0 47 L9 47 L8 56 Q16 42 31 36 Z M29 35 Q15 46 11 63 L19 59 L24 66 Q25 49 37 38 Z" fill="#ff6fae" stroke={K} strokeWidth="2.3" strokeLinejoin="round" />
+            {stone}{shine(0.7)}
+            {/* the glitter of the jacket */}
+            {([[24, 62, 1.5], [30, 76, 1.9], [41, 83, 1.4], [55, 86, 1.8], [47, 33, 1.5], [60, 31, 1.9], [72, 41, 1.4], [79, 52, 1.7], [22, 52, 1.2], [36, 79, 1], [66, 35, 1]] as const).map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="#ffd9ee" opacity=".85" />)}
+            {/* one eye on you, the other one in on it */}
+            <ellipse cx="38" cy="55" rx="6" ry="7.6" fill="#fff" stroke={K} strokeWidth="1.6" /><ellipse cx="39.4" cy="56" rx="3.9" ry="5.6" fill={K} /><circle cx="37.6" cy="53" r="1.7" fill="#fff" /><path d="M32 50 L27.5 47.5 M34.6 47.4 L31.6 43.6" stroke={K} strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M54 57 Q61 49.5 69 54.5" fill="none" stroke="#fff" strokeWidth="6.2" strokeLinecap="round" /><path d="M54 57 Q61 49.5 69 54.5 M67.6 52 L71.6 48.6 M63.6 50.4 L65.6 45.8" fill="none" stroke={K} strokeWidth="3.1" strokeLinecap="round" />
+            <circle cx="28" cy="67" r="4.4" fill="#ff8fc0" opacity=".85" /><path d="M41 69 Q48 75.5 56.5 67.5" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" />
+            {/* the bow, and the gold star pinned beside it */}
+            <g transform="translate(31 28) rotate(-28)"><path d="M0 0 Q-10 -16 -21 -11 Q-25 0 -21 11 Q-10 15 0 0 Z M0 0 Q10 -16 21 -11 Q25 0 21 11 Q10 15 0 0 Z" fill="#ff8fc4" stroke={K} strokeWidth="2.4" strokeLinejoin="round" /><path d="M-5 -2 Q-12 -8 -17 -6.5 M5 -2 Q12 -8 17 -6.5" fill="none" stroke="#ffd6ea" strokeWidth="2.8" strokeLinecap="round" /><rect x="-4.6" y="-5.4" width="9.2" height="10.8" rx="3.6" fill="#ff5ca5" stroke={K} strokeWidth="2.2" /></g>
+            <path d={five(58, 30, 8.6)} fill={GOLD} stroke={K} strokeWidth="2.1" strokeLinejoin="round" />
+          </g>
+          {/* the old chrome microphone it leans on */}
+          <g transform="translate(79 73) rotate(16)">
+            <path d="M0 14 V31" stroke={K} strokeWidth="8.4" strokeLinecap="round" /><path d="M0 14 V31" stroke="#c9cede" strokeWidth="4" strokeLinecap="round" />
+            <rect x="-11.5" y="-17" width="23" height="33" rx="11" fill="#dfe4f0" stroke={K} strokeWidth="2.4" /><path d="M-7.4 -8 H7.4 M-8 -2.6 H8 M-8 8 H8" stroke="#4a4f63" strokeWidth="2.6" strokeLinecap="round" /><rect x="-11.5" y="0.4" width="23" height="4.6" fill="#ff5ca5" stroke={K} strokeWidth="1.6" /><path d="M-6.4 -12 Q-2 -15 3 -13.6" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+          </g>
+          {/* gold confetti */}
+          <path className="st-s-glint" d={star(91, 15, 9.5)} fill="#fff3c4" stroke={K} strokeWidth="1.8" strokeLinejoin="round" /><path d="M6 78 l8 -4 l2 5 l-8 4 Z M14 92 l6 1.5 l-1.4 4.6 l-6 -1.5 Z" fill={GOLD} stroke={K} strokeWidth="1.6" strokeLinejoin="round" />
         </>
       ) : (
         <>

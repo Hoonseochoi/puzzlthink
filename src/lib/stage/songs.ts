@@ -15,6 +15,7 @@ import { rideTheLight } from './charts/ride-the-light';
 import { glassViolin } from './charts/glass-violin';
 import { theDuel } from './charts/the-duel';
 import { onlyYou, onlyYouTempo } from './charts/only-you';
+import { cleverFool, cleverFoolTempo } from './charts/clever-fool';
 import { PRACTICE_BARS, practice } from './charts/practice';
 import { velocityOfHammer } from './charts/velocity-of-hammer';
 
@@ -211,6 +212,21 @@ export const SONGS: readonly Song[] = [
     cover: true,
     art: { sky: '#fbdde3', paper: '#fff8f4', sand: '#e3f0e2', ink: '#33161d', sub: '#75505a', main: '#bf2f5c', cool: '#2f6b5a', soft: '#e7f3ec', stage: '#140a0e', line: '#ffb3c6', neon: '#a8e0c4' },
     charts: onlyYou,
+  },
+  {
+    id: 'clever-fool',
+    no: 12,
+    ko: { title: 'Clever Fool', genre: '펑키 재즈 팝' },
+    en: { title: 'Clever Fool', genre: 'Funky jazz pop' },
+    bpm: 120,
+    offset: cleverFoolTempo.bars[0],
+    tempo: cleverFoolTempo,
+    until: 118.8,
+    length: 121.4,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#f3cfe0', paper: '#fff6f2', sand: '#f6e3c4', ink: '#2e0f22', sub: '#75465f', main: '#a81e62', cool: '#1f6672', soft: '#fbe9ee', stage: '#160611', line: '#ff8fc0', neon: '#ffd98a' },
+    charts: cleverFool,
   },
 ];
 

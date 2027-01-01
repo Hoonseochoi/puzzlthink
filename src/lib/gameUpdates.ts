@@ -38,6 +38,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '01/01', icon: Music2,
+        ko: { title: '신곡 「Clever Fool」이 나왔어요', desc: '윙크 한 번으로 시작하는 120 BPM 펑키 재즈 팝이에요. 16분이 살짝 늦게 튀는 스윙 리듬이라 몸이 먼저 움직여요. 어려움은 돌 4개이고, A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
+        en: { title: 'New song: “Clever Fool”', desc: 'Funky jazz pop at 120 BPM that opens with a wink, with sixteenths that swing a little late. Hard is four stones, and an A or better there opens its own icon and stage skin.' },
+      },
+      {
+        date: '01/01', icon: Music2,
         ko: { title: '신곡 「너만 보여」가 나왔어요', desc: '벚꽃 핀 카페에서 흐르는 느긋한 재지 팝 R&B예요. 빠르기가 살짝 밀고 당기는 곡이라 노트와 박자 선도 드럼을 그대로 따라가요. 어려움도 돌 3개라 편하게 칠 수 있고, A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요. 새 음반은 이제 선반 맨 앞에 있어요.' },
         en: { title: 'New song: “Only You”', desc: 'Easygoing jazzy pop R&B from a café under the cherry blossoms. Its tempo leans back and forth a little, and the notes follow the drums as they do. Even Hard is only three stones, and an A or better there opens its own icon and stage skin. New albums now come first on the shelf.' },
       },
