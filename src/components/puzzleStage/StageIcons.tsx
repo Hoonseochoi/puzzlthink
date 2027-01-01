@@ -6,10 +6,10 @@
 //   st-{음반}  A on an album's hard chart: a stone made of that album, its record sliding out behind it
 // The composer's icon (someone whose song became an album) is not here and keeps the notes, pens and sheet music for itself.
 // A new album: its id in STAGE_ALBUM_TIERS and its colours in RAMPS, a branch in the drawing, its words in the messages (st_, stLine_, stDesc_), a
-// migration (copy 20280101014300_stage_blue_sky.sql). scripts/stage/check.ts says so if one is missing.
+// migration (copy 20280101014700_stage_golden_floor.sql). scripts/stage/check.ts says so if one is missing.
 // This file is drawn all over the site, so it must not import songs.ts (every chart would come with it).
 export const STAGE_GRADE_TIERS = ['debut', '5b', '5a', '5s'] as const;
-export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock', 'ride-the-light', 'glass-violin', 'the-duel', 'only-you', 'clever-fool', 'blue-sky'] as const;
+export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock', 'ride-the-light', 'glass-violin', 'the-duel', 'only-you', 'clever-fool', 'blue-sky', 'golden-floor'] as const;
 export const STAGE_TIERS = [...STAGE_GRADE_TIERS, ...STAGE_ALBUM_TIERS] as const;
 export type StageTier = (typeof STAGE_TIERS)[number];
 export const isStageTier = (s: string): s is StageTier => (STAGE_TIERS as readonly string[]).includes(s);
@@ -23,7 +23,7 @@ const RAMPS: Record<StageTier, Ramp> = {
   'puzzle-panic': ['#ffb3ba', '#f0263f', '#7d0418'], 'kings-gambit': ['#e6f5ff', '#3f8fe0', '#0c2a66'],
   'stage-never-end': ['#ffd0f4', '#e83cc0', '#6a0f8a'], 'knock-knock': ['#fff0f6', '#ff9cc4', '#c4286a'],
   'ride-the-light': ['#f4fbff', '#9fd4ff', '#3956cf'], 'glass-violin': ['#f4f6ff', '#8f9bf2', '#2b2478'],
-  'the-duel': ['#ffd0da', '#e8274f', '#5c0620'], 'only-you': ['#fffdf4', '#ffe0cc', '#d98a7c'], 'clever-fool': ['#ff8ec6', '#b3206c', '#4a0a34'], 'blue-sky': ['#d9f3ff', '#45adff', '#0f4fc0'],
+  'the-duel': ['#ffd0da', '#e8274f', '#5c0620'], 'only-you': ['#fffdf4', '#ffe0cc', '#d98a7c'], 'clever-fool': ['#ff8ec6', '#b3206c', '#4a0a34'], 'blue-sky': ['#d9f3ff', '#45adff', '#0f4fc0'], 'golden-floor': ['#fff8da', '#f3c460', '#9a5a1c'],
 };
 const n = (v: number) => Math.round(v * 10) / 10;
 const star = (x: number, y: number, r: number, thin = 0.24) => `M${x} ${n(y - r)} L${n(x + r * thin)} ${n(y - r * thin)} L${n(x + r)} ${y} L${n(x + r * thin)} ${n(y + r * thin)} L${x} ${n(y + r)} L${n(x - r * thin)} ${n(y + r * thin)} L${n(x - r)} ${y} L${n(x - r * thin)} ${n(y - r * thin)} Z`;
@@ -324,6 +324,31 @@ export function StageIconStone({ id, name, size, tier }: { id: string; name: str
             <path d="M-13 -4.6 V4.6" stroke={K} strokeWidth="4.2" strokeLinecap="round" /><path d="M-2 -3.6 V3.6 M5.4 -3.4 V3.4" stroke="#4a4f63" strokeWidth="2.8" strokeLinecap="round" /><path d="M-19.6 -4.4 Q-16 -9.4 -8 -9.2" fill="none" stroke="#c6fff6" strokeWidth="2.6" strokeLinecap="round" />
           </g>
           <path className="st-s-glint" d={star(91, 84, 8.5)} fill="#fff" stroke={K} strokeWidth="1.8" strokeLinejoin="round" />
+        </>
+      ) : tier === 'golden-floor' ? (
+        <>
+          <Record label="#8f1539" line="#ffcb57" />
+          {/* the lit dance floor under him */}
+          <path d="M14 80 H86 L98 99 H2 Z" fill="#6b1238" stroke={K} strokeWidth="2.2" strokeLinejoin="round" />
+          {[0, 1, 2, 3, 4].map((i) => { const at = (y: number, k: number) => n(50 + (k / 5 - 0.5) * (74 + (y - 80) * 1.2)); return <path key={i} d={`M${at(90.6, i) + 0.9} 90.6 H${at(90.6, i + 1) - 0.9} L${at(97.4, i + 1) - 0.9} 97.4 H${at(97.4, i) + 0.9} Z`} fill={i % 2 ? '#fff0bd' : GOLD} />; })}
+          <g transform="translate(-5 1)">
+            {stone}
+            {/* the mirror tiles, bent round the stone */}
+            <defs><clipPath id={`${u}m`}><circle cx={CX} cy={CY} r={R - 1} /></clipPath></defs>
+            <g clipPath={`url(#${u}m)`}>
+              {[[38, 27, '#fff'], [55, 24, '#fff3c0'], [22, 40, '#fff3c0'], [68, 34, '#ffe08a'], [20, 64, '#c98734'], [75, 58, '#a8642a'], [72, 72, '#ffe08a'], [30, 78, '#ffe08a']].map(([x, y, c]) => <rect key={`${x}-${y}`} x={Number(x) - 4.6} y={Number(y) - 4.4} width="9.6" height="9" fill={String(c)} opacity=".85" />)}
+              <path d="M14 30 Q50 21 86 30 M12 41 Q50 34 88 41 M10 53 Q50 50 90 53 M10 65 Q50 68 90 65 M12 76 Q50 83 88 76 M50 20 V94 M37 20 Q27 56 37 94 M63 20 Q73 56 63 94 M26 24 Q8 56 26 92 M74 24 Q92 56 74 92" fill="none" stroke="#8a4f18" strokeOpacity=".62" strokeWidth="1.5" />
+            </g>
+            <circle cx={CX} cy={CY} r={R} fill="none" stroke={K} strokeWidth="2.2" />
+            {/* amber shades, pushed down a little so one eye winks over them */}
+            <path d="M41 50.6 Q50 46.6 59 50.6" fill="none" stroke={K} strokeWidth="3.4" /><path d="M23.6 47.4 H44.6 Q45.6 62.4 34.6 62.4 Q23.6 61.4 23.6 47.4 Z M55.4 47.4 H76.4 Q76.4 61.4 65.4 62.4 Q54.4 62.4 55.4 47.4 Z" fill="#ffb21f" stroke={K} strokeWidth="2.8" strokeLinejoin="round" /><path d="M27.6 56.6 L35 49.8 M59.4 56.6 L66.8 49.8" stroke="#fff6c8" strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M40.6 67.4 Q50 70.6 60.4 65.6 Q59.4 77 50.6 77 Q42.4 76.6 40.6 67.4 Z" fill="#7a1420" stroke={K} strokeWidth="2.4" strokeLinejoin="round" /><path d="M43.4 69.2 Q50.6 71 57.8 67.8 L57 70.8 Q50.6 73.4 44.2 71.8 Z" fill="#fff" />
+          </g>
+          {/* the burgundy jacket, its cream lapels, and a hand thrown up to the lights */}
+          <path d="M13 72 Q22 84 45 89 Q68 84 77 71.6 Q82.4 78 81 86 Q46 103 10 86 Q8.6 78 13 72 Z" fill="#a31a44" stroke={K} strokeWidth="2.4" strokeLinejoin="round" /><path d="M25 79.6 L44.6 92.4 L37.6 82.6 Z M65 79.6 L45.4 92.4 L52.4 82.6 Z" fill="#fff3da" stroke={K} strokeWidth="2" strokeLinejoin="round" /><path d="M45 84 l-5.6 -3.2 v7.6 Z M45 84 l5.6 -3.2 v7.6 Z" fill={GOLD} stroke={K} strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M77 77 Q89 69 88 55" fill="none" stroke={K} strokeWidth="11.6" strokeLinecap="round" /><path d="M77 77 Q89 69 88 55" fill="none" stroke="#a31a44" strokeWidth="7.4" strokeLinecap="round" /><path d="M83.6 54.4 H92.6" stroke={K} strokeWidth="6.6" strokeLinecap="round" /><path d="M84.2 54.4 H92" stroke="#fff3da" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M84.4 51 Q81.6 44.6 84.6 42.4 L86.4 44 L86.8 33.6 Q89 31 91 33.6 L91.2 43 Q96 43.6 94.6 48.6 Q93.4 52 91.6 52 Z" fill="#ffe2c0" stroke={K} strokeWidth="2.2" strokeLinejoin="round" />
+          <path className="st-s-glint" d={star(14, 17, 10)} fill="#fff3c4" stroke={K} strokeWidth="1.8" strokeLinejoin="round" /><path className="st-s-glint" style={{ animationDelay: '-1.3s' }} d={star(93, 18, 6.6)} fill="#fff" stroke={K} strokeWidth="1.5" strokeLinejoin="round" />
         </>
       ) : (
         <>

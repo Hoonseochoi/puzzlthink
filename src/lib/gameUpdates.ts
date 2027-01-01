@@ -37,6 +37,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
     items: [
       {
+        date: '01/01', icon: Music2,
+        ko: { title: '신곡 「골든 플로어」가 나왔어요', desc: '미러볼 아래에서 추는 111 BPM 펑키 디스코 팝이에요. 가볍게 몸을 풀다가 베이스가 들어오면 본격적으로 달려요. 어려움은 드럼 사이의 16분까지 채운 돌 4개이고, A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
+        en: { title: 'New song: “Golden Floor”', desc: 'Funky disco pop at 111 BPM under a mirror ball. It warms up lightly, then takes off when the bass comes in. Hard is four stones, with the sixteenths between the drums filled in, and an A or better there opens its own icon and stage skin.' },
+      },
+      {
         date: '01/01', icon: ArrowUp,
         ko: { title: '콤보 숫자를 위로 옮겼어요', desc: '내려오는 노트를 읽을 때 방해되지 않게, 콤보와 판정 글자가 화면 맨 위쪽에 조금 더 작게 나와요.' },
         en: { title: 'The combo moved up', desc: 'The combo and the judgement word now sit near the top, a little smaller, so they stay out of the way while you read the notes.' },
