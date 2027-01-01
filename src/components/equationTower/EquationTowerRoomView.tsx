@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
+import RoomAgain from '@/components/RoomAgain';
 import { BellRing, Check, Copy, Crown, Loader2, Lock, RotateCcw, Share2, Swords, Timer, Trophy, Users, WifiOff, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import PlayAreaAd from '@/components/PlayAreaAd';
@@ -205,7 +206,7 @@ export default function EquationTowerRoomView({ code }: { code: string }) {
                 })}</ol>
                 {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20) */}
                 <ResultAd className="mt-1" />
-                {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{c.rematch}</button> : <p className="text-center text-xs text-white/45">{c.rematchWait}</p>}
+                <RoomAgain onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined}>{me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{c.rematch}</button> : <p className="text-center text-xs text-white/45">{c.rematchWait}</p>}</RoomAgain>
                 <GuideNudge path="/equation-tower" lost={mySeat !== null && state.players.includes(mySeat) && state.scores[mySeat] !== top} className="mt-2" />
                 <GameReviews game="equation_tower" className="mt-4" />
               </div>

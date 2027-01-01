@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import RoomAgain from '@/components/RoomAgain';
 import { Check, Copy, Crown, Loader2, RotateCcw, Share2, Timer, UserRound, WifiOff } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -226,12 +227,14 @@ export default function Merge2048RoomView({ code }: { code: string }) {
             </ol>
             {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20) */}
             <ResultAd className="mt-1" />
-            <div className="grid grid-cols-2 gap-2">
-              <HomeButton block className="!rounded-md" />
-              {me?.isHost
-                ? <button type="button" onClick={() => dispatch({ t: 'start' })} disabled={seated < M2_MIN_PLAYERS} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{to('rematch')}</button>
-                : <button type="button" onClick={() => setResultOpen(false)} className={`${BTN} py-3`}>{to('rematchWait')}</button>}
-            </div>
+            <RoomAgain onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined} disabled={seated < M2_MIN_PLAYERS} home="!rounded-md">
+              <div className="grid grid-cols-2 gap-2">
+                <HomeButton block className="!rounded-md" />
+                {me?.isHost
+                  ? <button type="button" onClick={() => dispatch({ t: 'start' })} disabled={seated < M2_MIN_PLAYERS} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{to('rematch')}</button>
+                  : <button type="button" onClick={() => setResultOpen(false)} className={`${BTN} py-3`}>{to('rematchWait')}</button>}
+              </div>
+            </RoomAgain>
             <GuideNudge path="/2048" lost={mySeat !== null && m2Outcome(state, mySeat) === 'loss'} className="mt-2" />
             {me?.isHost && (
               <div className="mt-3 grid grid-cols-2 gap-2">{M2_MINUTE_OPTIONS.map((m) => <button key={m} type="button" onClick={() => dispatch({ t: 'config', minutes: m })} className={`py-2 ${seg(state.minutes === m)}`}>{to('minutes', { n: m })}</button>)}</div>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
+import RoomAgain from '@/components/RoomAgain';
 import { Check, Copy, Crown, Loader2, Lock, RotateCcw, Share2, Swords, Timer, Trophy, Users, WifiOff } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import PlayAreaAd from '@/components/PlayAreaAd';
@@ -232,7 +233,7 @@ function RaceRoomView({ code, room }: { code: string; room: EqsRoomHook }) {
                 ))}</ul>
                 {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20) */}
                 <ResultAd className="mt-1" />
-                {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{c.rematch}</button> : <p className="text-center text-xs text-white/45">{c.rematchWait}</p>}
+                <RoomAgain onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined}>{me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{c.rematch}</button> : <p className="text-center text-xs text-white/45">{c.rematchWait}</p>}</RoomAgain>
                 <GuideNudge path="/equation-signal" lost={mySeat !== null && state.players.includes(mySeat) && state.scores[mySeat] !== top} className="mt-2" />
                 <GameReviews game="equation_signal" className="mt-4" />
               </div>

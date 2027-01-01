@@ -2,6 +2,7 @@
 
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
+import RoomAgain from '@/components/RoomAgain';
 import { ArrowRight, BookOpen, Check, Copy, Crown, KeyRound, Loader2, Lock, RotateCcw, Send, Share2, Swords, Trophy, Users, WifiOff, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
@@ -420,11 +421,13 @@ function FinalStage({ state, mySeat, name, t, p, isHost, starting, onAgain }: { 
       </ol>
       {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20); the rounds after them */}
       <ResultAd className="mt-1" />
-      {!isHost && <p className="mb-3 text-xs text-white/45">{t.room.rematchWait}</p>}
-      <div className={`grid gap-2 ${isHost ? 'grid-cols-[1fr_2fr]' : ''}`}>
-        <HomeButton block className="!rounded-md !text-sm" />
-        {isHost && <button type="button" disabled={starting} onClick={onAgain} className={`${BTN_ACCENT} w-full !py-3.5 !text-sm`}>{starting ? <Loader2 size={15} className="animate-spin" /> : <RotateCcw size={15} />}{t.room.rematch}</button>}
-      </div>
+      <RoomAgain onAgain={isHost ? onAgain : undefined} busy={starting} size="py-3.5" home="!rounded-md">
+        {!isHost && <p className="mb-3 text-xs text-white/45">{t.room.rematchWait}</p>}
+        <div className={`grid gap-2 ${isHost ? 'grid-cols-[1fr_2fr]' : ''}`}>
+          <HomeButton block className="!rounded-md !text-sm" />
+          {isHost && <button type="button" disabled={starting} onClick={onAgain} className={`${BTN_ACCENT} w-full !py-3.5 !text-sm`}>{starting ? <Loader2 size={15} className="animate-spin" /> : <RotateCcw size={15} />}{t.room.rematch}</button>}
+        </div>
+      </RoomAgain>
       <GuideNudge path="/hidden-word-plus" lost={mySeat !== null && state.players.includes(mySeat) && state.scores[mySeat] < state.scores[ranked[0]]} className="mt-2" />
       <ul className="mt-4 space-y-1 text-left">
         {state.history.map((h, i) => (

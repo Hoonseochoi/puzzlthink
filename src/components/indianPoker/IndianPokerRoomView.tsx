@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { OtherGameButton } from '@/components/RoomAgain';
 import { Clock3, Copy, Crown, Flag, Info, Loader2, RotateCcw, Share2, Swords, Trophy, Users, WifiOff } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -69,6 +70,7 @@ export default function IndianPokerRoomView({ code }: { code: string }) {
         footer={finished && <div className="grid grid-cols-2 gap-2">
           {mySeat !== null ? <button type="button" onClick={() => setClosedSid(null)} className={`${BTN} py-3 text-xs`}><Trophy size={14} />{tg('end.showResult')}</button> : <span />}
           {me?.isHost ? <button onClick={again} className={`${BTN_ACCENT} py-3 text-sm`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="self-center text-center text-xs text-white/45">{t('rematchWait')}</p>}
+          <OtherGameButton className={`${BTN} col-span-2 py-3 text-xs`} />
         </div>}
       />}
     </section><aside className="flex flex-col gap-4"><section className={PANEL}><div className="mb-3 flex items-center justify-between"><p className={PANEL_TITLE}>{t('players')}</p><span className={CHIP}><Users size={12} />{state.seats.filter(Boolean).length}/2</span></div>{[0,1].map((seat) => <div key={seat} data-chat-seat={state.seats[seat]?.id} className={`${playerRow(state.turn === seat && state.phase === 'playing')} mb-2`}><span className="h-3 w-3 rounded-full" style={{ background: seat ? '#ff5568' : ACCENT }} /><span className="min-w-0 flex-1 truncate text-sm font-black">{seatName(seat)}</span>{seat === 0 && <Crown size={12} className="text-[#f2c14e]" />}</div>)}</section>

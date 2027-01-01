@@ -2,6 +2,7 @@
 import { walletChanged } from './pieceWallet';
 import { getSupabase } from './supabase';
 import { setMatchResult } from './matchStore';
+import { noteRoomResult } from './roomNext';
 import { announceGameFinished } from './gameFinished';
 import { countPieces, pieceFor, setGuestPiece } from './guestPiece';
 import { HARD_CLEAR_EVENT, type HardClearDetail, isHardClear } from './hardClear';
@@ -160,7 +161,7 @@ export async function reportGame(key: string, game: GameId, mode: GameMode, resu
   const tsoHellWin = game === 'three_story_omok' && mode === 'ai' && result === 'win' && detail.level === 'hell';
   if ('replay' in detail && !tsoHellWin && !isHellClear(game, mode, result, detail)) { const { replay: _drop, ...rest } = detail; void _drop; detail = rest; }
   reported.add(key);
-  if (mode === 'friend') setMatchResult(result);
+  if (mode === 'friend') { setMatchResult(result); noteRoomResult(result); }
   // The "add to home screen" card listens for this and comes up once the result has landed (any result).
   announceGameFinished(result, opts.revealDelayMs);
   const opponents = mode === 'friend' ? roomOpponents : [];

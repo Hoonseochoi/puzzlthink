@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import RoomAgain from '@/components/RoomAgain';
 import { BellRing, Check, Clock3, Copy, Crown, Hand, Loader2, Lock, RotateCcw, Share2, Swords, ThumbsDown, ThumbsUp, Trophy, Users, WifiOff } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -223,7 +224,7 @@ export default function NemoRoomView({ code }: { code: string }) {
                 <p className="mt-2 text-center text-[11px] text-white/40">{t('tieRule')}</p>
                 {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20) */}
                 <ResultAd className="mt-1" />
-                {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-center text-xs text-white/45">{t('rematchWait')}</p>}
+                <RoomAgain onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined}>{me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-center text-xs text-white/45">{t('rematchWait')}</p>}</RoomAgain>
                 <GuideNudge path="/nemo-count" lost={mySeat !== null && nemoRanking(state).indexOf(mySeat) > 0} className="mt-2" />
                 <GameReviews game="nemo_count" className="mt-4" />
               </div>

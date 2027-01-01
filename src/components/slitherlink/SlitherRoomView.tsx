@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import RoomAgain from '@/components/RoomAgain';
 import { Check, Copy, Crown, Eraser, Eye, Flag, Lightbulb, Loader2, PenLine, RotateCcw, Share2, Swords, Trash2, Undo2, Users, WifiOff, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -197,7 +198,7 @@ export default function SlitherRoomView({ code }: { code: string }) {
               {mySolvedMs !== null && <SlitherShareCard puzzle={puzzle} theme={theme} ms={mySolvedMs} detail={`${puzzle.dots}×${puzzle.dots} · ${t('shareDetail', { n: state.playerCount })}`} path={`/${locale}/slitherlink`} shareText={ts('shareCardText', { size: `${puzzle.dots}×${puzzle.dots}`, time: formatClock(mySolvedMs) })} />}
               {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20); 내 풀이만 보기 after */}
               <ResultAd className="!pb-2" />
-              {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-xs text-white/45">{t('rematchWait')}</p>}
+              <RoomAgain onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined}>{me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-xs text-white/45">{t('rematchWait')}</p>}</RoomAgain>
               <GuideNudge path="/slitherlink" lost={mySeat !== null && mySeat < state.playerCount && state.winners.length > 0 && !state.winners.includes(mySeat)} />
               {check?.touched && !check.done && <button type="button" onClick={() => setShowCheck((v) => !v)} className={`${BTN} w-full py-2.5`}><Eye size={14} />{showCheck ? tk('mineOnly') : tk('compare')}</button>}
               <GameReviews game="slitherlink" className="!mt-4" />

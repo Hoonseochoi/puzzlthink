@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import RoomAgain, { OtherGameButton } from '@/components/RoomAgain';
 import { Check, Clock3, Copy, Crown, Eye, Flag, Loader2, Lock, RotateCcw, Share2, Swords, Trophy, Users, WifiOff, X } from 'lucide-react';
 import { useReplayFrames, useReplayPlayer } from '@/hooks/useReplayFrames';
 import { REVEAL_MS, useEndReveal } from '@/hooks/useEndReveal';
@@ -142,9 +143,9 @@ export default function FlipOmokRoomView({ code }: { code: string }) {
         {mySeat !== null && state.winner !== null && state.winner !== 'draw' && state.winner !== mySeat && <LossTip />}
         {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20) */}
         <ResultAd className="mt-1" />
-        {me?.isHost
+        <RoomAgain onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined}>{me?.isHost
           ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button>
-          : <p className="text-[11px] text-white/45">{t('rematchWait')}</p>}
+          : <p className="text-[11px] text-white/45">{t('rematchWait')}</p>}</RoomAgain>
         <GuideNudge path="/flip-omok" lost={mySeat !== null && state.winner !== null && state.winner !== 'draw' && state.winner !== mySeat} className="mt-2" />
         {frames.length > 1 && <ReplayButton onClick={() => setReplaying(true)} className="!mt-2" />}
         <button type="button" onClick={() => setHideResult(state.sid)} className={`${BTN} mt-2 w-full py-2.5`}><Eye size={14} />{tf('viewBoard')}</button>
@@ -233,6 +234,7 @@ export default function FlipOmokRoomView({ code }: { code: string }) {
                   <button type="button" onClick={() => setHideResult(null)} className={`${BTN} py-2.5`}><Trophy size={14} />{tc('replayShowResult')}</button>
                   {frames.length > 1 && <button type="button" onClick={() => setReplaying(true)} className={`${BTN} py-2.5`}>{tc('replayOpen')}</button>}
                   {me?.isHost && <button type="button" onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} py-2.5`}><RotateCcw size={14} />{t('rematch')}</button>}
+                  <OtherGameButton className={`${BTN} py-2.5`} />
                 </div>}
                 <p className="px-1 text-[11px] text-white/45">{state.last !== null ? t('lastMove', { player: colorName(owner(board[state.last]) as Player), at: coordinateLabel(state.last) }) : t('firstHint')}</p>
                 {mySeat === null && <p className="mt-2 flex items-center justify-center gap-2 text-xs text-white/45"><Eye size={14} />{t('spectating')}</p>}

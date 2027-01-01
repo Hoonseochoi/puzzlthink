@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import RoomAgain from '@/components/RoomAgain';
 import { Check, ChevronRight, Clock3, Copy, Crown, Eye, Flag, Loader2, Lock, RotateCcw, Share2, Swords, Trophy, Users, WifiOff, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import StoneIconToggle from '@/components/StoneIconToggle';
@@ -216,9 +217,9 @@ export default function MorrisRoomView({ code }: { code: string }) {
                         {state.phase === 'roundEnd' && <p className="mt-3 flex items-center justify-center gap-1 text-xs text-white/55"><ChevronRight size={13} />{t('nextIn', { n: breakLeft })}</p>}
                         {state.phase === 'finished' && <>
                           <ResultAd className="mt-1" />
-                          {me?.isHost
+                          <RoomAgain onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined}>{me?.isHost
                             ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button>
-                            : <p className="text-[11px] text-white/45">{t('rematchWait')}</p>}
+                            : <p className="text-[11px] text-white/45">{t('rematchWait')}</p>}</RoomAgain>
                           <GuideNudge path="/nine-mens-morris" lost={mySeat !== null && state.wins[1 - mySeat] > state.wins[mySeat]} className="mt-2" />
                           <button type="button" onClick={() => setHiddenSid(state.sid)} className={`${BTN} mt-2 w-full py-2.5`}>{tm('viewBoard')}</button>
                           <GameReviews game="nine_mens_morris" className="mt-4" />

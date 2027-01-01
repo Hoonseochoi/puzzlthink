@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Check, Hourglass, RotateCcw, Share2, Trophy } from 'lucide-react';
 import { usePractice } from './OpenPractice';
 import HomeButton from './ui/HomeButton';
+import { RoomNextButtons, RoomScore, useRoomNext } from './RoomAgain';
 import { displayName, useAuth } from './AuthProvider';
 import AuthButton from './AuthButton';
 import GuestPieceCard, { useGuestPieceShown } from './GuestPieceCard';
@@ -66,6 +67,7 @@ function RecordPrompt() {
  * `lost`: the game is on the record as a loss, which offers the game's guide under the buttons (GuideNudge). Defaults to
  *  `won === false`; pass it where that is also a draw or a middle place.
  * `hardWin`: a win over the AI at 어려움 or above, which offers a top player's column for games that have one.
+ * In a friend room the first row is 다시 하기 | 다른 게임 고르기 (RoomAgain.tsx), 홈으로 | 공유 under it.
  * `gamePath` is the game page (e.g. "/heavy13"); 홈으로 (HomeButton) leaves for the home page.
  * `moment`: the 「SNS에 공유해 주세요!」 card's moment (MomentShare), below the buttons; a win defaults to a clear
  * ("{게임} 클리어!"), `null` turns it off. The 카카오톡 / X / 스레드 row stays where it is either way (owner, 12/26).
@@ -82,6 +84,7 @@ export default function ResultActions({ onAgain, waitingLabel, gamePath, primary
   const practice = usePractice();
   const tower = useTowerPlay();
   const gameName = useGameName();
+  const friends = !!useRoomNext()?.on; // a friend room: 다시 하기 | 다른 게임 고르기, and the score over the matches
   const shown: Moment | null = practice || tower ? null : moment !== undefined ? moment
     : won && gameName ? { kind: 'clear', game: gamePath, text: ts('momentClear', { game: gameName }), url: `/${locale}${gamePath}` } : null;
   const showMoment = useMomentShare(shown);
@@ -127,14 +130,17 @@ export default function ResultActions({ onAgain, waitingLabel, gamePath, primary
       <div data-result-actions>
       <ResultAd placement="result" />
       <div className="space-y-2">
-        {!onAgain && waitingLabel && <p className="pb-1 text-center text-xs text-white/45">{waitingLabel}</p>}
-        <div className={`grid gap-2 ${onAgain ? 'grid-cols-3' : 'grid-cols-2'}`}>
+        {friends && <RoomNextButtons onAgain={onAgain && (() => { clearPendingGame(); onAgain(); })}
+          primary={`flex items-center justify-center gap-1.5 px-2 py-3 text-xs font-black disabled:opacity-50 ${primaryClass}`} second={`${secondary} px-2 !font-black !text-white`} />}
+        {!friends && !onAgain && waitingLabel && <p className="pb-1 text-center text-xs text-white/45">{waitingLabel}</p>}
+        <div className={`grid gap-2 ${onAgain && !friends ? 'grid-cols-3' : 'grid-cols-2'}`}>
           <HomeButton block onClick={clearPendingGame} />
-          {onAgain && <button onClick={() => { clearPendingGame(); onAgain(); }} className={`flex items-center justify-center gap-1.5 py-3 text-xs font-black ${primaryClass}`}><RotateCcw size={14} />{t('playAgainShort')}</button>}
+          {onAgain && !friends && <button onClick={() => { clearPendingGame(); onAgain(); }} className={`flex items-center justify-center gap-1.5 py-3 text-xs font-black ${primaryClass}`}><RotateCcw size={14} />{t('playAgainShort')}</button>}
           <button onClick={share} className={copied ? `${secondary} !border-[#3ddc97]/60 !bg-[#3ddc97]/15 !text-[#7ff0bf]` : secondary}>
             {copied ? <Check size={14} /> : <Share2 size={14} />}{copied ? t('linkCopied') : t('share')}
           </button>
         </div>
+        {friends && <RoomScore />}
         <GuestPieceCard className="!mt-4" />
         <GuideNudge path={gamePath} lost={lost ?? won === false} best={hardWin && won === true} />
         <SocialShareButtons kakao url={`/${locale}${gamePath}`} buttonClassName="rounded-[12px]" />

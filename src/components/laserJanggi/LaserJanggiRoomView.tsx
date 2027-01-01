@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import RoomAgain from '@/components/RoomAgain';
 import { Check, Clock3, History, Copy, Crown, Flag, Loader2, Lock, RotateCcw, Share2, Swords, Users, WifiOff } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -130,7 +131,7 @@ export default function LaserJanggiRoomView({ code }: { code: string }) {
       <aside className="flex flex-col gap-4">
         {/* the match is over: the result's ad first, 다시 하기 under it (owner, 12/20), then the replays */}
         {state.phase==='finished'&&<ResultAd className="!pb-0" />}
-        {state.phase==='finished'&&me?.isHost&&<button onClick={() => dispatch({t:'start'})} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14}/>{t('rematch')}</button>}
+        {state.phase==='finished'&&<RoomAgain onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined}>{me?.isHost&&<button onClick={() => dispatch({t:'start'})} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14}/>{t('rematch')}</button>}</RoomAgain>}
         {state.phase==='finished'&&<GuideNudge path="/laser-janggi" lost={mySeat !== null && state.winner !== null && state.winner !== mySeat} />}
         {state.phase==='finished'&&!showReplay&&state.shot&&<button onClick={() => setAgain((n) => n + 1)} className={`${BTN} py-2.5`}>{tg('replayFinal')}</button>}
         {state.phase==='finished'&&!showReplay&&frames.length>1&&<ReplayButton onClick={() => setReplaying(true)} className="!mt-0" />}

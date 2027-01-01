@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
+import RoomAgain from '@/components/RoomAgain';
 import { Check, Copy, Crown, EyeOff, GraduationCap, Loader2, Lock, Megaphone, RotateCcw, Share2, ShieldCheck, SkipForward, Swords, Timer, Trophy, Users, WifiOff, X, Zap } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
@@ -402,7 +403,7 @@ function RoomScreen({ code, room, c }: { code: string; room: MsnRoomHook; c: Msn
                 <p className="mt-3 text-center text-[11px] text-white/35">{c.noRulesShown}</p>
                 {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20) */}
                 <ResultAd className="mt-1" />
-                {isHost ? <button onClick={startGame} disabled={starting} className={`${BTN_ACCENT} w-full py-3`}>{starting ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}{c.rematch}</button> : <p className="text-center text-xs text-white/45">{c.rematchWait}</p>}
+                <RoomAgain onAgain={isHost ? startGame : undefined} busy={starting}>{isHost ? <button onClick={startGame} disabled={starting} className={`${BTN_ACCENT} w-full py-3`}>{starting ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}{c.rematch}</button> : <p className="text-center text-xs text-white/45">{c.rematchWait}</p>}</RoomAgain>
                 {startError && <p className="mt-2 text-center text-xs text-[#ffb0ba]">{startError}</p>}
                 <GuideNudge path="/mystery-sign" lost={mySeat !== null && state.players.includes(mySeat) && state.scores[mySeat] !== state.scores[ranking[0]]} className="mt-2" />
                 <GameReviews game="mystery_sign" className="mt-4" />

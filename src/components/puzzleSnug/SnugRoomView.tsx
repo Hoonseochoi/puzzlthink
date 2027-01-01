@@ -6,6 +6,7 @@
 // decides the order. When it is over, every board is replayed together (SnugReplay).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import RoomAgain from '@/components/RoomAgain';
 import { ArrowLeft, Copy, Crown, Flag, Loader2, RotateCcw, Share2, Swords, Timer, Trophy, UserRound, Users, Volume2, VolumeX, WifiOff } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
@@ -400,11 +401,13 @@ export default function SnugRoomView({ code }: { code: string }) {
             ))}
           </ol>
           <ResultAd placement="puzzle" className="mt-2" />
-          {me?.isHost ? (
-            <div className="flex gap-2">
-              <button type="button" onClick={() => dispatch({ t: 'lobby' })} className={cta}><RotateCcw size={14} />{t('bt.again')}</button>
-            </div>
-          ) : <p className={`text-center text-[12.5px] ${muted}`}>{t('bt.againWait')}</p>}
+          <RoomAgain onAgain={me?.isHost ? () => dispatch({ t: 'lobby' }) : undefined}>
+            {me?.isHost ? (
+              <div className="flex gap-2">
+                <button type="button" onClick={() => dispatch({ t: 'lobby' })} className={cta}><RotateCcw size={14} />{t('bt.again')}</button>
+              </div>
+            ) : <p className={`text-center text-[12.5px] ${muted}`}>{t('bt.againWait')}</p>}
+          </RoomAgain>
           {/* on a phone right under 다시 하기, before the reviews; on a wide screen beside the result */}
           {v.replay && comparing && <SnugAnswer id="p" board={v.replay.board} answer={comparing.answer} mine={comparing.mine} className="mt-4 lg:hidden" />}
           <GuideNudge path="/puzzle-snug" lost={!!mine && winnerSeat !== null && winnerSeat !== mine.seat} className="mt-2" />

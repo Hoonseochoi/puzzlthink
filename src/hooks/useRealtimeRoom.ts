@@ -11,6 +11,7 @@ import { isOpenRoom, pingLiveRoom } from '@/lib/openRooms';
 import { gameOfChannel, setMatch } from '@/lib/matchStore';
 import { type ChatBlock, cleanChat, closeChat, floodCheck, openChat, pushChat, setChatBase, setChatPeers } from '@/lib/roomChat';
 import { pushHostNotice } from '@/lib/roomHost';
+import { type NextMeta, type RoomNextController, cameAsGuest, openRoomNext } from '@/lib/roomNext';
 
 /**
  * Host-authoritative room over Supabase Realtime (broadcast + presence).
@@ -55,7 +56,7 @@ export type RoomEngine<S extends BaseRoom, A> = {
 /** How long the host may be missing from presence (a refresh takes a few seconds) before a guest takes over. */
 const HANDOFF_MS = 9000;
 const BEAT_MS = 3000; // host heartbeat, well inside HANDOFF_MS
-type HostMeta = { name: string; at: number; host: boolean; term?: number; hv?: string; pub?: string; auto?: number; autoOff?: boolean };
+type HostMeta = { name: string; at: number; host: boolean; term?: number; hv?: string; pub?: string; auto?: number; autoOff?: boolean } & NextMeta;
 /** The host that counts when two claim it: the higher term, then the one who joined first. */
 const hostRank = (a: [string, HostMeta], b: [string, HostMeta]) => (b[1].term ?? 0) - (a[1].term ?? 0) || a[1].at - b[1].at || a[0].localeCompare(b[0]);
 
@@ -150,10 +151,12 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
   const peersRef = useRef<Peer[]>([]);
   const hostSeenAt = useRef(0);
   const hostIdRef = useRef<string | null>(null);
+  const nextRef = useRef<RoomNextController | null>(null); // moving on to another game together, and the score (src/lib/roomNext.ts)
   const presenceMeta = useCallback((identity: { name: string; isHost: boolean }) => ({
     name: identity.name, at: joinedAt.current, host: identity.isHost,
     ...(identity.isHost ? { term: termRef.current, ...(hostValueRef.current ? { hv: hostValueRef.current } : {}), ...(autoRef.current.at ? { auto: autoRef.current.at } : {}), ...(autoRef.current.off ? { autoOff: true } : {}) } : {}),
     ...(pubRef.current ? { pub: pubRef.current } : {}), ...(uidRef.current ? { uid: uidRef.current } : {}),
+    ...nextRef.current?.meta(),
   }), []);
 
   const lastChange = useRef(0);
@@ -228,7 +231,8 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
   useEffect(() => {
     const id = clientId();
     joinedAt.current = Date.now();
-    const hostValue = read(hostKeyFor(engine.storage, code));
+    // (A friend who came along from another game is never the host, whatever an old room of theirs left under this code.)
+    const hostValue = cameAsGuest(`${engine.channel}-${code}`, id) ? null : read(hostKeyFor(engine.storage, code));
     const savedName = read(NAME_KEY);
     if (!savedName) write(NAME_KEY, defaultName);
     const host = { id, name: savedName || defaultName, at: joinedAt.current };
@@ -257,6 +261,24 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
 
     const channel = supabase.channel(`${engine.channel}-${code}`, { config: { presence: { key: id }, broadcast: { self: false } } });
     channelRef.current = channel;
+    const next = openRoomNext({
+      prefix: engine.channel, code, channel, meId: id,
+      isHost: () => !!meRef.current?.isHost,
+      isOpen: () => isOpenRoom(code) || !!(stateRef.current as { open?: boolean } | null)?.open,
+      // A room the friends moved to, whose host never came: the friend who takes it makes it, as the host would have.
+      claim: (value) => {
+        const self = meRef.current;
+        const made = self && !self.isHost && !stateRef.current ? engine.create(value, { id, name: self.name, at: joinedAt.current }) : null;
+        if (!made) return;
+        hostValueRef.current = value;
+        termRef.current = 1;
+        write(hostKeyFor(engine.storage, code), value);
+        hostIdRef.current = id;
+        setIdentity(true);
+        commit(engine.syncSeats(made, peersRef.current));
+      },
+    });
+    nextRef.current = next;
 
     const setIdentity = (isHost: boolean) => {
       const self = meRef.current;
@@ -321,6 +343,7 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
         }
       }
       peersRef.current = list;
+      next.presence(list, top ? { id: top[0], term: top[1].term, sk: top[1].sk } : null, presence);
       setPeers(list);
       setChatPeers(chatToken, list);
       setHostOnline(hosts.length > 0);
@@ -340,12 +363,14 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
       const current = publicRef.current;
       const term = incoming.term ?? 0;
       const known = current?.term ?? 0;
+      next.heard(term);
       if (term < known) return; // a host that has since been replaced
       hostSeenAt.current = Date.now();
       if (!current || term > known || incoming.sid !== current.sid || incoming.v >= current.v) { publicRef.current = incoming; showGuestView(); }
     });
     // The host's heartbeat: a host who is thinking (or waiting on the server) sends no state but is not gone.
     channel.on('broadcast', { event: 'beat' }, ({ payload }) => {
+      next.heard(payload?.term ?? 0);
       if (meRef.current?.isHost || (payload?.term ?? 0) < (publicRef.current?.term ?? 0)) return;
       hostSeenAt.current = Date.now();
     });
@@ -368,6 +393,7 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
       keyFor(pub).then((key) => open<A>(key, payload)).then((action) => apply(action, payload.from)).catch(() => { /* not readable */ });
     });
     channel.on('broadcast', { event: 'hello' }, () => {
+      next.hello();
       if (meRef.current?.isHost && stateRef.current) { channel.send({ type: 'broadcast', event: 'state', payload: engine.redact ? engine.redact(stateRef.current) : stateRef.current }); sendSecrets(stateRef.current); }
     });
 
@@ -405,15 +431,17 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
     channel.subscribe(async (result) => {
       if (result === 'SUBSCRIBED') {
         setStatus('online');
+        await next.ready;
         const pub = keysRef.current ? (await keysRef.current.catch(() => null))?.pub : undefined;
         pubRef.current = pub;
         uidRef.current = (await supabase.auth.getSession()).data.session?.user.id;
         await channel.track(presenceMeta(identity));
+        next.online(true);
         if (!identity.isHost) channel.send({ type: 'broadcast', event: 'hello', payload: {} });
-      } else if (result === 'CHANNEL_ERROR' || result === 'TIMED_OUT') setStatus('error');
+      } else if (result === 'CHANNEL_ERROR' || result === 'TIMED_OUT') { setStatus('error'); next.online(false); }
     });
 
-    return () => { channelRef.current = null; takeOverRef.current = null; closeChat(chatToken); supabase.removeChannel(channel); };
+    return () => { channelRef.current = null; takeOverRef.current = null; nextRef.current = null; next.close(); closeChat(chatToken); supabase.removeChannel(channel); };
   }, [engine, code, defaultName, apply, commit, sendSecrets, showGuestView, keyFor, presenceMeta]);
 
   // Guests: if the host has been gone long enough, the guest who joined first (seated players first) takes over.
@@ -437,7 +465,7 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
   // (12/19). A host whose page is frozen in the background stops beating, so the handoff still happens then.
   useEffect(() => {
     if (!me?.isHost || status !== 'online') return;
-    const beat = () => channelRef.current?.send({ type: 'broadcast', event: 'beat', payload: { term: termRef.current } });
+    const beat = () => { channelRef.current?.send({ type: 'broadcast', event: 'beat', payload: { term: termRef.current } }); nextRef.current?.heard(termRef.current); };
     beat();
     const timer = window.setInterval(beat, BEAT_MS);
     return () => window.clearInterval(timer);
@@ -505,6 +533,8 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
     setRoomOpen(isOpenRoom(code));
     return () => { setRoomOpponents([]); setRoomOpen(false); };
   }, [code]);
+
+  useEffect(() => { if (state) nextRef.current?.state(state); }, [state, me]);
 
   // "지금 플레이 중" on the home card: the host pings once a minute while a match is on — a friend room with two or more
   // people, or an open room once it has started (waiting open rooms are listed on their own).
