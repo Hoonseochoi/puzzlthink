@@ -13745,6 +13745,7 @@
     ]
   },
   "PaintIt": {
+    "reload": "Try again",
     "title": "Paint it",
     "tab": {
       "challenge": "Challenge",
@@ -13848,8 +13849,8 @@
     "rankingPast": "Final ranking of {d}",
     "rankingNote": "The total points of the stars you own: 1 for a star, 3 for a galaxy. On a tie, whoever got there first is ahead.",
     "rankingEmpty": "Nobody owns a star yet. Be the first!",
-    "pt": " pts",
-    "starsShort": "{n} stars",
+    "pt": " pt",
+    "starsShort": "{n, plural, one {# star} other {# stars}}",
     "yesterdayWinner": "#1 on {d}",
     "iconClearNote": "Finish any challenge star to get the Galaxy Painter icon. Once you have it, it's yours for good.",
     "iconFirstNote": "Be #1 when a day's ranking closes to get the Galaxy No.1 icon. Once you have it, it's yours for good.",

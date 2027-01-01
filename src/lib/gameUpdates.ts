@@ -2449,8 +2449,8 @@ for (const key of ['slitherlink', 'hexslither', 'starbattle', 'nonogram', 'color
 // 「공략 보시고 다시 해볼까요?」 on the result screens (src/components/GuideNudge.tsx, 12/26): every game whose own result has it.
 const NO_GUIDE_NUDGE = new Set(['puzzle_half', 'region_war', 'puzzle_tower', 'missing_study', 'puzzle_mansion', 'hidden_word_liar']);
 const TIMED_NUDGE = new Set(['slitherlink', 'fog_slither', 'masyu', 'nonogram', 'starbattle', 'binairo', 'onestroke', 'colorlink', 'magicswap', 'nurikabe', 'hitori', 'kenken',
-  'hexslither', 'lightup', 'kakuro', 'blockstack', 'blockglass', 'proposition_go', 'puzzle_cube', 'parking', 'puzzle_snug', 'paint_it', 'sudoku']);
-const CLEAR_ONLY = new Set(['puzzle_cube', 'parking', 'paint_it']); // nothing there counts as a loss
+  'hexslither', 'lightup', 'kakuro', 'blockstack', 'blockglass', 'proposition_go', 'puzzle_cube', 'parking', 'puzzle_snug', 'sudoku']);
+const CLEAR_ONLY = new Set(['puzzle_cube', 'parking']); // nothing there counts as a loss
 for (const [key, log] of Object.entries(GAME_UPDATES)) {
   if (NO_GUIDE_NUDGE.has(key)) continue;
   const when = CLEAR_ONLY.has(key) ? { ko: '평균보다 오래 걸려 클리어하면', en: 'When you clear a board slower than average' }
@@ -2549,3 +2549,6 @@ const LOG_KEY: Record<string, string> = { puzzleStage: 'puzzle-stage', blackWhit
 export const updateLogKey = (catalogId: string) => LOG_KEY[catalogId] ?? catalogId.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 /** Whether a game (catalog id) has update notes. */
 export const hasGameUpdates = (catalogId: string) => !!GAME_UPDATES[updateLogKey(catalogId)]?.items.length;
+
+// The notes above went to every game; one that opened later starts its list on its opening day.
+for (const [key, from] of [['paint_it', '01/02']] as const) GAME_UPDATES[key].items = GAME_UPDATES[key].items.filter((n) => dateKey(n.date) >= dateKey(from));

@@ -55,6 +55,7 @@ const writeLs = (k: string, v: string) => { try { localStorage.setItem(k, v); } 
 const modeOf = (m: string | null): Tab => (m === 'practice' ? 'practice' : m === 'tutorial' ? 'tutorial' : 'challenge');
 const clockNow = () => performance.now();
 const PAINTER = toDataUrl(painterSvg({ eyes: 'happy', p: 'ttl' }));
+const LOST = toDataUrl(painterSvg({ eyes: 'worry', color: '#8a95d6', p: 'lst' }));
 const EMPTY: StageInfo = { pushes: 0, left: 0, total: 0, done: false, stuck: false, brush: 0 };
 
 export default function PaintGame() {
@@ -70,6 +71,7 @@ export default function PaintGame() {
   // challenge
   const [day, setDay] = useState<string | null>(null);      // null = today
   const [lobby, setLobby] = useState<Lobby | null>(null);
+  const [lobbyErr, setLobbyErr] = useState<string | null>(null);   // the road could not be read: said in its place, with a button
   const [days, setDays] = useState<PaintDay[] | null>(null);
   const [linkMap] = useState(() => Number(params.get('map')) || null); // ?map=: one stop of today's road (a notification)
   const [confirm, setConfirm] = useState<PaintMap | null>(null);
@@ -121,8 +123,8 @@ export default function PaintGame() {
   // ── the lobby ──
   const loadLobby = useCallback(async (d: string | null) => {
     const r = await paintLobby(d);
-    if (r.data) setLobby(r.data);
-    else if (r.error) showToast(errText(r.error));
+    if (r.data) { setLobby(r.data); setLobbyErr(null); }
+    else if (r.error) { setLobbyErr(errText(r.error)); showToast(errText(r.error)); }
   }, [errText, showToast]);
   useEffect(() => {
     if (!authReady) return;
@@ -157,7 +159,13 @@ export default function PaintGame() {
   const ended = phase === 'done' && shown;
   useEffect(() => {
     if (!ended) return;
-    const id = window.setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 350);
+    const id = window.setTimeout(() => {
+      // just far enough to read the card: the finished picture, the prize, stays at least half on screen
+      const top = resultRef.current?.getBoundingClientRect().top, pic = playRef.current?.getBoundingClientRect();
+      if (top === undefined || !pic) return;
+      const by = Math.min(top - window.innerHeight * 0.42, pic.bottom - pic.height * 0.5);
+      if (by > 0) window.scrollBy({ top: by, behavior: 'smooth' });
+    }, 350);
     return () => window.clearTimeout(id);
   }, [ended]);
 
@@ -262,7 +270,7 @@ export default function PaintGame() {
         <span className="hidden h-5 w-px shrink-0 bg-white/15 sm:block" />
         <h1 className="min-w-0 truncate text-[16px] font-black tracking-[-0.04em] text-white sm:text-[18px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={PAINTER} alt="" aria-hidden className="mr-1.5 inline-block h-[30px] w-[23px] -translate-y-[3px] align-middle" />{t('title')}
+          <img src={PAINTER} alt="" aria-hidden className="mr-1.5 inline-block max-[359px]:hidden h-[30px] w-[23px] -translate-y-[3px] align-middle" />{t('title')}
         </h1>
       </div>
       <div className="-my-2 flex min-w-0 items-center gap-1 overflow-x-auto py-2 pl-1 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -494,7 +502,12 @@ export default function PaintGame() {
       <button type="button" onClick={() => void newPractice(level)} className="pa-cta rounded-2xl px-6 py-3 text-[14px] font-black text-white">{t('newBoard')}</button>
     </div>
   ) : (
-    <>{signIn}{summary}{dayStrip}{route ?? <div className={`flex aspect-[8/9] items-center justify-center rounded-[28px] border ${card}`}><div className="pa-loader" /></div>}</>
+    <>{signIn}{summary}{dayStrip}{route ?? <div className={`flex aspect-[8/9] flex-col items-center justify-center gap-4 rounded-[28px] border px-6 ${card}`}>{!lobbyErr ? <div className="pa-loader" /> : <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={LOST} alt="" aria-hidden className="h-[92px] w-[72px]" />
+      <p className="break-keep text-center text-[13.5px] font-bold leading-6 text-white/80">{lobbyErr}</p>
+      <button type="button" onClick={() => { setLobbyErr(null); void loadLobby(day); }} className="pa-cta flex items-center gap-1.5 rounded-2xl px-6 py-3 text-[14px] font-black text-white"><RotateCcw size={15} />{t('reload')}</button>
+    </>}</div>}</>
   );
 
   const showAside = !(inChallenge || inPractice) || ended;

@@ -20,7 +20,7 @@ type Pt = { x: number; y: number };
 const VW = 400;
 const BOTTOM = 130, STEP = 88, GAP = 150, FAR_STEP = 122, TOP = 150;
 /** Stops shown on each side of the painter's, and the room (viewBox units) kept below and above them (buttons lie there). */
-const NEAR = 5, EDGE = 78, EDGE_TOP = 132;
+const NEAR = 5, EDGE = 78, EDGE_TOP = 146;
 const PAINT = PALETTES.map((p) => p.paint[0]);
 
 /** Where each stop sits in the scene (viewBox units), bottom (1) to top (33). */
@@ -109,7 +109,7 @@ export default function PaintRoute({ t, maps, preview, show = null, onPick, busy
   const toggleAll = () => { setView({ at: 'me', up: 0, down: 0, all: !view.all }); setGoal({ sel: '[data-painter]', block: 'center' }); };
 
   // waiting on the road just short of the planet (it and its labels stay readable)
-  const meIx = walk ?? (allDone ? samples.length - 1 : Math.max(0, (stopAt[next] ?? 0) - (next ? 11 : 13)));
+  const meIx = walk ?? (allDone ? samples.length - 1 : Math.max(0, (stopAt[next] ?? 0) - (next ? 11 : 15)));
   const me = samples[Math.min(samples.length - 1, Math.max(0, meIx))], lit = samples.slice(0, meIx + 1);
   const pct = (x: number, y: number) => ({ left: `${(x / VW) * 100}%`, top: `${(y / H) * 100}%` });
 
@@ -121,7 +121,7 @@ export default function PaintRoute({ t, maps, preview, show = null, onPick, busy
   }, [H]);
 
   const more = (up: boolean) => (
-    <div className={`pointer-events-none absolute inset-x-0 z-10 flex h-20 justify-center from-[#080a26] to-transparent ${up ? 'top-0 bg-gradient-to-b pt-2' : 'bottom-0 items-end bg-gradient-to-t pb-2'}`}>
+    <div className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center from-[#080a26] to-transparent ${up ? 'top-0 h-28 bg-gradient-to-b pt-[50px]' : 'bottom-0 h-20 items-end bg-gradient-to-t pb-2'}`}>
       <button type="button" onClick={() => setView((v) => (up ? { ...v, up: v.up + NEAR } : { ...v, down: v.down + NEAR }))} className="pa-chip h-fit">{up ? <ChevronsUp size={13} /> : <ChevronsDown size={13} />}{t('moreStars', { n: up ? n - 1 - hi : lo })}</button>
     </div>
   );

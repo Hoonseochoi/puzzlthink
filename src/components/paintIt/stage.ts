@@ -167,7 +167,9 @@ export class Stage {
     if (this.look === 'galaxy' && part >= 1) this.queueGrain = [x, y, color];
     // under the walls the paint runs on a little (their rounded corners show it), and cells overlap by half a pixel
     const k = this.dpr, q = part >= 1 ? c * 0.18 : 0, o = 0.5 / k;
-    const l = q && !this.open(cx - 1, cy) ? q : o, t = q && !this.open(cx, cy - 1) ? q : o, r = q && !this.open(cx + 1, cy) ? q : o, b = q && !this.open(cx, cy + 1) ? q : o;
+    // (never past the board itself: it would peep out at the slab's round corners)
+    const run = (nx: number, ny: number) => (q && nx >= 0 && ny >= 0 && nx < this.board.w && ny < this.board.h && !this.open(nx, ny) ? q : o);
+    const l = run(cx - 1, cy), t = run(cx, cy - 1), r = run(cx + 1, cy), b = run(cx, cy + 1);
     x -= l; y -= t; w += l + r; h += t + b;
     g.drawImage(tile, x * k, y * k, w * k, h * k, x, y, w, h);
     if (this.queueGrain) { this.grain(g, ...this.queueGrain); this.queueGrain = null; }

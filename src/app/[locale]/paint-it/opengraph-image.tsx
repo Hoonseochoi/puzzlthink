@@ -27,13 +27,17 @@ function boardSvg() {
     + `<rect x="${X(1)}" y="${X(1)}" width="${C * 3}" height="${C * 3}" rx="6" fill="#8c92c8"/><rect x="${X(1)}" y="${X(1) + 3}" width="${C * 3}" height="${C * 3 - 3}" rx="6" fill="#5d6190"/><rect x="${X(1) + 7}" y="${X(1) + 7}" width="${C * 3 - 14}" height="${C * 3 - 14}" rx="14" fill="${PALETTES[0].deep}"/></svg>`;
 }
 
+/** What each card size scales a drawing to (CardArt in src/lib/og.tsx). Drawn at that size: an SVG inside a scaled box is cut to its unscaled place. */
+const BOX: Record<ThumbRatio, number> = { tile: 420, og: 470.4, '16x9': 504, '1x1': 760, '4x3': 580 };
+
 export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
   const fonts = await fontsFor(overText(over) + ogText(c, ''));
-  const img = (svg: string, x: number, y: number, w: number, h = w) => <img alt="" src={toDataUrl(svg)} width={w} height={h} style={{ position: 'absolute', left: x, top: y }} />;
+  const k = BOX[ratio] / 440, px = (n: number) => Math.round(n * k);
+  const img = (svg: string, x: number, y: number, w: number, h = w) => <img alt="" src={toDataUrl(svg)} width={px(w)} height={px(h)} style={{ position: 'absolute', left: px(x), top: px(y) }} />;
   return cardImage(
-    <GameOgCard ratio={ratio} over={over} {...c} accent={ACCENT} glow="rgba(176,107,255,0.38)" art={
-      <div style={{ display: 'flex', position: 'relative', width: S, height: S + 10 }}>
+    <GameOgCard ratio={ratio} over={over} {...c} accent={ACCENT} glow="rgba(176,107,255,0.38)" artBox={BOX[ratio]} art={
+      <div style={{ display: 'flex', position: 'relative', width: px(S), height: px(S + 10) }}>
         {img(boardSvg(), 0, 0, S, S + 10)}
         {img(galaxySvg(1, true, 'og', false), X(1) - 8, X(1) - 8, C * 3 + 16)}
         {img(painterSvg({ eyes: 'happy', color: PALETTES[0].paint[0], p: 'ogp' }), X(0) - 16, X(4) - 54, 104, 133)}

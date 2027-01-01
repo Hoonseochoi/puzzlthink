@@ -13750,6 +13750,7 @@
     ]
   },
   "PaintIt": {
+    "reload": "다시 불러오기",
     "title": "Paint it",
     "tab": {
       "challenge": "챌린지",
@@ -13851,7 +13852,7 @@
     "rankingAll": "전체 순위",
     "rankingTitle": "오늘의 순위",
     "rankingPast": "{d} 최종 순위",
-    "rankingNote": "가진 별의 점수 합계예요. 보통 별 1점, 은하 3점. 같으면 먼저 차지한 사람이 앞서요.",
+    "rankingNote": "가진 별의 점수 합계예요. 별 1점, 은하 3점. 같으면 먼저 차지한 사람이 앞서요.",
     "rankingEmpty": "아직 주인이 없어요. 첫 주인이 되어 보세요!",
     "pt": "점",
     "starsShort": "별 {n}",
