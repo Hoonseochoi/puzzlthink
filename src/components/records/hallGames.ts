@@ -36,7 +36,7 @@ export const GAMES: { id: GameId; href: string; color: string }[] = [
   { id: 'choice_holdem', href: '/choice-holdem', color: '#4fe3c1' },
   { id: 'three_doors', href: '/three-doors', color: '#ffcf7a' },
   { id: 'fog_slither', href: '/fog-slither', color: '#ffb547' },
-  { id: 'ice_delivery', href: '/ice-delivery', color: '#ff5a5f' },
+  { id: 'paint_it', href: '/paint-it', color: '#b06bff' },
   { id: 'puzzle_stage', href: '/puzzle-stage', color: '#a56bff' },
   { id: 'ox_quiz', href: '/ox-quiz', color: '#e4203a' },
   { id: 'puzzle_half', href: '/puzzle-half', color: '#ff6b57' },
@@ -50,5 +50,5 @@ export const GAMES: { id: GameId; href: string; color: string }[] = [
   { id: 'sudoku', href: '/play', color: '#4b7bff' },
 ];
 /** Solo challenges have their own tab (they never appear in the AI Hall of Fame). */
-export const CHALLENGE_GAMES = new Set<GameId>(['puzzle_stage', 'ox_quiz', 'puzzle_half', 'ice_delivery', 'puzzle_cube', 'puzzle_snug', 'parking', 'three_doors', 'fog_slither', 'proposition_go', 'hidden_word', 'hidden_word_plus', 'slitherlink', 'gyulhap', 'nemo_count', 'hexagon', 'masyu', 'nonogram', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'hexslither', 'lightup', 'kakuro', 'binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack', 'blockglass', 'merge2048', 'equation_signal', 'equation_tower', 'mystery_sign']);
+export const CHALLENGE_GAMES = new Set<GameId>(['puzzle_stage', 'ox_quiz', 'puzzle_half', 'paint_it', 'ice_delivery', 'puzzle_cube', 'puzzle_snug', 'parking', 'three_doors', 'fog_slither', 'proposition_go', 'hidden_word', 'hidden_word_plus', 'slitherlink', 'gyulhap', 'nemo_count', 'hexagon', 'masyu', 'nonogram', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'hexslither', 'lightup', 'kakuro', 'binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack', 'blockglass', 'merge2048', 'equation_signal', 'equation_tower', 'mystery_sign']);
 export const HALL_GAMES = GAMES.filter((g) => !CHALLENGE_GAMES.has(g.id) && g.id !== 'hidden_word_liar');

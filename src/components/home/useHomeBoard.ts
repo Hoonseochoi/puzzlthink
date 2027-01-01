@@ -12,7 +12,8 @@ export type HomeBoard = {
   /** Stats ids, most played first. */
   chart: string[];
   region: { ends: string } | null;
-  ice: boolean;
+  /** Paint it has maps today; absent on an older database. */
+  paintOpen?: boolean;
   /** 오늘의 하프 has started; absent on an older database. */
   halfOpen?: boolean;
   /** OX:실력과운 has a quiz today; absent on an older database. */
@@ -28,8 +29,10 @@ export type HomeBoard = {
     halfMe?: { n: number; acc: number | null } | null;
     /** OX:실력과운: today's run, questions passed so far; absent on an older database. */
     oxMe?: { score: number; over: boolean; void: boolean } | null;
+    /** Paint it: today's stars painted, out of paintMaps; absent on an older database. */
+    paint?: number; paintMaps?: number;
     prop: 'running' | 'clear' | 'giveup' | 'timeout' | null;
-    parking: number; ice: number; iceMaps: number; fog: number; region: number | null;
+    parking: number; fog: number; region: number | null;
   } | null;
 };
 

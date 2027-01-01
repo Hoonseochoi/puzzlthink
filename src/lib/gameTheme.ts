@@ -6,7 +6,7 @@ import type { GameId } from './gameCatalog';
  * The switch is per game: take a game out of TITLE_SCREEN to put its page back as it was.
  */
 export const TITLE_SCREEN: ReadonlySet<GameId> = new Set<GameId>([
-  'slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord', 'puzzleCube', 'puzzleSnug', 'parking', 'threeDoors', 'iceDelivery', 'puzzleHalf', 'oxQuiz',
+  'slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord', 'puzzleCube', 'puzzleSnug', 'parking', 'threeDoors', 'paintIt', 'puzzleHalf', 'oxQuiz',
   // still key art (src/components/titleScreen/StillArt.tsx)
   'hexslither', 'nonogram', 'starbattle', 'colorlink', 'onestroke', 'binairo', 'nurikabe', 'hitori', 'kenken', 'lightup', 'kakuro', 'masyu', 'magicswap', 'blockstack', 'merge2048',
   'wallgo', 'janggi', 'russianJanggi', 'laserJanggi', 'cardJanggi', 'colorLinkDuel', 'pointOmok', 'flipOmok', 'blindGomoku', 'threeStoryOmok', 'nineMensMorris', 'monorail', 'fourThree', 'mineOblivion',
@@ -32,7 +32,7 @@ export const GAME_THEME: Partial<Record<GameId, GameTheme>> = {
   oxQuiz: { bg: '#0f0c17', stage: 'radial-gradient(ellipse 50% 60% at 22% 44%, rgba(228,32,58,.5) 0%, transparent 100%), radial-gradient(ellipse 50% 60% at 78% 44%, rgba(47,87,255,.52) 0%, transparent 100%), radial-gradient(ellipse 60% 70% at 50% 42%, #2a2040 0%, #171124 55%, transparent 100%)', loop: 6 },
   puzzleHalf: { bg: '#150e1f', stage: 'linear-gradient(100deg, rgba(255,107,87,.5) 0%, transparent 46%, transparent 54%, rgba(63,140,255,.5) 100%), radial-gradient(ellipse 60% 70% at 50% 42%, #3a2452 0%, #1e1430 55%, transparent 100%)', loop: 6 },
   puzzleCube: { bg: '#0b1424', stage: 'radial-gradient(ellipse 60% 70% at 50% 42%, #2b5c94 0%, #142a48 55%, transparent 100%)', loop: 8 },
-  iceDelivery: { bg: '#0a1636', stage: 'radial-gradient(ellipse 60% 70% at 50% 42%, #3b5c94 0%, #13285a 55%, transparent 100%)', loop: 6 },
+  paintIt: { bg: '#07081f', stage: 'radial-gradient(ellipse 62% 72% at 50% 42%, #43248f 0%, #1a1350 52%, transparent 100%)', loop: 6 },
   puzzleSnug: { bg: '#050822', stage: 'radial-gradient(ellipse 60% 70% at 50% 42%, #3a2a8a 0%, #120f3e 55%, transparent 100%)', loop: 6 },
   parking: { bg: '#06070c', stage: 'radial-gradient(ellipse 60% 70% at 50% 40%, #2a1640 0%, #0c0f1e 55%, transparent 100%)', loop: 7 },
   threeDoors: { bg: '#0b0806', stage: 'radial-gradient(ellipse 60% 70% at 50% 45%, #4a2e18 0%, #1c120a 55%, transparent 100%)', logo: 'lamp', loop: 6 },

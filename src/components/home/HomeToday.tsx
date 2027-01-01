@@ -14,7 +14,7 @@ import { joinLobby } from '@/lib/aiLobby';
 import { GAMES, type GameId } from '@/lib/gameCatalog';
 import { GENRE, GENRE_LABEL } from '@/lib/gameGenre';
 import { PUZZLE } from '@/lib/gameGroups';
-import { HOME_SEARCH_EVENT, ICE_SEASON_END, byChart, isNewGame, newGames, releaseDay, topsByGame } from '@/lib/homeToday';
+import { HOME_SEARCH_EVENT, byChart, isNewGame, newGames, releaseDay, topsByGame } from '@/lib/homeToday';
 import { PUZZLE_CRIME_ART } from '@/lib/puzzleCrime';
 import { type Glance, fetchGlance } from '@/lib/regionWar';
 import { useNow } from '@/lib/useNow';
@@ -172,8 +172,8 @@ export default function HomeToday({ shows, lab }: { shows: ShowCounts; lab: LabP
   const ends = board ? board.region?.ends ?? null : glance ? glance.ends_at : board === null && glance === null ? null : undefined;
   const region = ends && now && Date.parse(ends) <= now ? null : ends;
 
-  // 퍼즐 크라임's first episode is in the catalogue but has its own card; 산타's game leaves the rows with its season
-  const all = useAppGames().filter((g) => g.id !== 'missingStudy' && (g.id !== 'iceDelivery' || now < ICE_SEASON_END));
+  // 퍼즐 크라임's first episode is in the catalogue but has its own card
+  const all = useAppGames().filter((g) => g.id !== 'missingStudy');
   const chart = byChart(all, board?.chart);
   const tops = useMemo(() => topsByGame(board?.tops), [board?.tops]);
   const fresh = newGames(all, now);

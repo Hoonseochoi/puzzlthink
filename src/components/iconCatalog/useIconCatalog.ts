@@ -10,7 +10,6 @@ import { GAMES } from '@/lib/gameCatalog';
 import { hiddenGameOfPath, PLAY_TESTER_RECRUIT_OPEN } from '@/lib/playApp';
 import { piecePeriodOf } from '@/lib/pieceWallet';
 import { shareEventOpen } from '@/lib/shareEvent';
-import { ICE_SEASON_END } from '@/lib/homeToday';
 import { BUILT_AT } from '@/lib/season';
 import { subscribeSeason } from '@/lib/useSeason';
 import { NY27_END } from '@/lib/regionWar';
@@ -35,6 +34,7 @@ import { OX_TIERS, oxNameKey } from '../oxQuiz/OxIcons';
 import { STAGE_TIERS, stageIconNameKey } from '../puzzleStage/StageIcons';
 import { CB_TIERS, cbNameKey } from '../puzzleCube/CubeIcons';
 import { SD_TIERS, sdNameKey } from '../iceDelivery/IceIcons';
+import { PA_TIERS, paNameKey } from '../paintIt/PaintIcons';
 import { PS_TIERS, psNameKey } from '../puzzleSnug/SnugIcons';
 import { TOWER_ICON_FLOORS, towerIconNameKey } from '../puzzleTower/TowerIcons';
 import { TD_BADGE_ROOMS, tdIconNameKey } from '../threeDoors/TdIcons';
@@ -79,17 +79,17 @@ const lowToHigh = <T,>(podium: readonly T[]) => [...podium].reverse();
 const PLACES = [3, 2, 1] as const;
 
 /** What can be earned at a moment: the 피스 경쟁전 week, and whether the two dated events still run. */
-const windowsAt = (ms: number) => `${piecePeriodOf(ms)}|${shareEventOpen(ms) ? 1 : 0}|${ms < ICE_SEASON_END ? 1 : 0}|${ms < NY27_END ? 1 : 0}`;
+const windowsAt = (ms: number) => `${piecePeriodOf(ms)}|${shareEventOpen(ms) ? 1 : 0}|${ms < NY27_END ? 1 : 0}`;
 /** Read on the player's clock; while hydrating, as of the build, like every dated thing on a stored page (useSeason). */
 function useWindows() {
-  const [week, share, ice, ny27] = useSyncExternalStore(subscribeSeason, () => windowsAt(Date.now()), () => windowsAt(BUILT_AT)).split('|').map(Number);
-  return { week, share: share === 1, ice: ice === 1, ny27: ny27 === 1 };
+  const [week, share, ny27] = useSyncExternalStore(subscribeSeason, () => windowsAt(Date.now()), () => windowsAt(BUILT_AT)).split('|').map(Number);
+  return { week, share: share === 1, ny27: ny27 === 1 };
 }
 
 /**
  * The 아이콘 컬렉션's contents: every profile icon with how it is earned and where to go for it, in rows, in sections.
  * What cannot be earned any more moves to the last section by itself as its window closes (piecePeriodOf, SHARE_EVENT_END,
- * ICE_SEASON_END, PLAY_TESTER_RECRUIT_OPEN).
+ * PLAY_TESTER_RECRUIT_OPEN).
  * `appGift`: show the Play app's welcome gift (the website never advertises it). `ep3`: show 퍼즐 크라임 EP.3's set.
  * `stage`: show PUZZLSTAGE's set (lib/stage/open.ts).
  */
@@ -99,7 +99,7 @@ export function useIconCatalog({ appGift, ep3, stage }: { appGift: boolean; ep3:
   const tr = useTranslations('Records');
   const champ = useChampName();
   const en = useLocale() === 'en';
-  const { week, share, ice, ny27 } = useWindows();
+  const { week, share, ny27 } = useWindows();
 
   return useMemo(() => {
     const keep = t('noteKeep');
@@ -137,6 +137,7 @@ export function useIconCatalog({ appGift, ep3, stage }: { appGift: boolean; ep3:
       ...(ep3 ? [row('crime3', t('rowCrime', { n: 3 }), crime('pg', 'contestDesc', contestNameKey, '/puzzle-contest', { base: CONTEST_CASE, grades: CONTEST_GRADES, badges: CONTEST_BADGES, ranks: CONTEST_RANKS }))] : []),
       row('region', t('rowRegion'), REGION_ORDER.filter((x) => ny27 || !REGION_NY27.includes(x)).map((x) => icon(`rw-${x}`, ti(regionNameKey(x)), t(`regionDesc_${regionKey(x)}`), [{ label: t('goRegion'), href: '/region-war' }]))),
       row('parking', t('rowParking'), PK_TIERS.map((x) => icon(`pk-${x}`, ti(pkNameKey(x)), t(`pkDesc_${x}`), [game('/parking')]))),
+      row('paint', t('rowPaint'), PA_TIERS.map((x) => icon(`pa-${x}`, ti(paNameKey(x)), t(`paDesc_${x}`), [game('/paint-it')], keep))),
       row('snug', t('rowSnug'), PS_TIERS.map((x) => icon(`ps-${x}`, ti(psNameKey(x)), t(`psDesc_${x}`), [game('/puzzle-snug')]))),
       row('doors', t('rowDoors'), [
         ...TD_BADGE_ROOMS.map((n) => icon(`td-${n}`, ti(tdIconNameKey(n)), t('tdDesc', { n }), [game('/three-doors')], `${t(`tdOdds_${n}`)} · ${keep}`)),
@@ -183,14 +184,13 @@ export function useIconCatalog({ appGift, ep3, stage }: { appGift: boolean; ep3:
       icon('ev-share-a', ti('ev_shareA'), t('evShareADesc'), share ? [{ label: t('evShareJoin'), share: true }] : []),
       icon('ev-share', ti('ev_share'), t('evShareDesc'), share ? [{ label: t('evShareBest'), share: true }] : []),
     ];
-    const santaIcons = SD_TIERS.map((x) => icon(`sd-${x}`, ti(sdNameKey(x)), t(`sdDesc_${x}`), [game('/ice-delivery')], t('noteSanta')));
+    const santaIcons = SD_TIERS.map((x) => icon(`sd-${x}`, ti(sdNameKey(x)), t(`sdDesc_${x}`), []));
     const testerIcons = TESTER_TIERS.map((tier) => {
       const key = tier === 'tester' ? 'Tester' : tier === '14d' ? '14d' : 'Founder';
       return icon(`pt-${tier}`, t(`tester${key}`), t(`tester${key}Desc`), []);
     });
     const event: CatalogRow[] = [
       ...mission,
-      ...(ice ? [row('santa', t('rowSanta'), santaIcons)] : []),
       ...(share ? [row('share', t('rowShare'), shareIcons)] : []),
       ...(PLAY_TESTER_RECRUIT_OPEN ? [row('tester', t('rowTester'), testerIcons)] : []),
       ...(appGift ? [row('app', t('rowApp'), [icon('app-welcome', ti('app_welcome'), t('appWelcomeDesc'), [])])] : []),
@@ -200,7 +200,7 @@ export function useIconCatalog({ appGift, ep3, stage }: { appGift: boolean; ep3:
         .flatMap((w) => PLACES.map((place) => gone(piece(w, place, t('howPastPiece', { week: w, place }), '')))))] : []),
       row('pastRegion', t('rowPastRegion'), REGION_OVER.map((x) => gone(icon(`rw-${x}`, ti(regionNameKey(x)), t('howPastRegionWin'), [{ label: t('goRegion'), href: '/region-war' }])))),
       ...(ny27 ? [] : [row('pastRegionNy27', t('rowPastRegion'), REGION_NY27.map((x) => gone(icon(`rw-${x}`, ti(regionNameKey(x)), t(`regionDesc_${regionKey(x)}`), [{ label: t('goRegion'), href: '/region-war' }]))))]),
-      ...(ice ? [] : [row('santa', t('rowSanta'), santaIcons.map(gone))]),
+      row('santa', t('rowSanta'), santaIcons.map(gone)),
       ...(share ? [] : [row('share', t('rowShare'), shareIcons.map(gone))]),
       ...(PLAY_TESTER_RECRUIT_OPEN ? [] : [row('tester', t('rowTester'), testerIcons.map(gone))]),
     ];
@@ -216,5 +216,5 @@ export function useIconCatalog({ appGift, ep3, stage }: { appGift: boolean; ep3:
       { id: 'over', title: t('secOver'), rows: hide(over) },
     ];
     return sections.filter((s) => s.rows.length > 0);
-  }, [t, ti, tr, champ, en, week, share, ice, ny27, appGift, ep3, stage]);
+  }, [t, ti, tr, champ, en, week, share, ny27, appGift, ep3, stage]);
 }

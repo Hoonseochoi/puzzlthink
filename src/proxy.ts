@@ -29,6 +29,9 @@ export default function proxy(request: NextRequest) {
     const url = new URL(`/${region[1] ?? routing.defaultLocale}/region-war${request.nextUrl.search}`, request.url);
     return NextResponse.redirect(url, 308);
   }
+  // 산타의 빙판 배달 ended on 2026-12-31 and Paint it took its place. ?map= named a Santa map, so it does not come along.
+  const santa = pathname.match(/^(?:\/(ko|en))?(\/ranking)?\/ice-delivery(\/guide)?\/?$/);
+  if (santa) return NextResponse.redirect(new URL(`/${santa[1] ?? routing.defaultLocale}${santa[2] ?? ''}/paint-it${santa[2] ? '' : santa[3] ?? ''}`, request.url), 308);
   // 퍼즐스테이지's trial address (shared links exist): ?song= and ?make=1 come along.
   const stage = pathname.match(/^(?:\/(ko|en))?\/puzzlstage\/?$/);
   if (stage) return NextResponse.redirect(new URL(`/${stage[1] ?? routing.defaultLocale}/puzzle-stage${request.nextUrl.search}`, request.url), 308);

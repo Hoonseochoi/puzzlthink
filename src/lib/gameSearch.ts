@@ -4,7 +4,7 @@ import type { GameId } from './gameCatalog';
 
 /** [Korean, English, other words people type]. The first two follow Common.<id> in src/messages. */
 export const GAME_NAMES: Record<GameId, readonly [ko: string, en: string, also?: string]> = {
-  iceDelivery: ['산타의 빙판 배달', 'Santa\'s Ice Delivery', '산타 배달 크리스마스'],
+  paintIt: ['Paint it', 'Paint it', '페인트 잇 은하 색칠 퍼즐 색칠하기 물감 칠하기 paint puzzle galaxy color'],
   fogSlither: ['안개 슬리더', 'Fog Slither'],
   puzzleSnug: ['퍼즐 스너그', 'Puzzle Snug'],
   parking: ['오늘의 주차장', 'Today’s Parking Lot', '주차 car'],

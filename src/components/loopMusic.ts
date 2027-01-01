@@ -4,8 +4,8 @@
 // (슬리더링크: the next one is fetched only as the one playing nears its end, and the next visit starts with the one after). Nothing is fetched until the player's first tap
 // or key (browsers block sound before that, and the page should not wait on a 2 MB file); silent while the tab is hidden;
 // on/off is kept in localStorage under the game's own key, apart from its sound effects toggle.
-// Used by 퍼즐 스너그 (puzzleSnug/snugMusic.tsx), 퍼즐띵크 큐브 (puzzleCube/cubeMusic.tsx), 산타의 빙판 배달
-// (iceDelivery/iceMusic.tsx) and, as one group with a shared switch, the most-played games (gameMusic.tsx).
+// Used by 퍼즐 스너그 (puzzleSnug/snugMusic.tsx), 퍼즐띵크 큐브 (puzzleCube/cubeMusic.tsx)
+// and, as one group with a shared switch, the most-played games (gameMusic.tsx).
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 const FADE = 2.5; // seconds of crossfade at the loop point
@@ -179,7 +179,7 @@ export function makeLoopMusic(SRC: string | readonly string[], KEY: string, grou
       const tap = (ev: Event) => {
         if ((ev.target as Element | null)?.closest?.('[data-music-toggle]')) return; // its own click decides
         armed = true;
-        // a track held at 0 is not fetched until it is wanted (산타의 빙판 배달 keeps two, one per look)
+        // a track held at 0 is not fetched until it is wanted (a page may keep two, one per look)
         if (!onRef.current || levelRef.current <= 0) return;
         if (engine?.buffer && engine.ctx.state === 'running') return;
         const e = open();

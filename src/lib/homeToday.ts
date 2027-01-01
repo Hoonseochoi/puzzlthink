@@ -7,7 +7,7 @@ export const HOME_TODAY = true;
 
 /** The day each game opened (KST). NEW lasts 14 days from it; a game not listed is older than that. A new game: add its line. */
 const RELEASED: Partial<Record<GameId, string>> = {
-  puzzleStage: '2026-12-28', oxQuiz: '2026-12-28', puzzleHalf: '2026-12-27', iceDelivery: '2026-12-24', puzzleCube: '2026-12-23', puzzleSnug: '2026-12-22', parking: '2026-12-19', threeDoors: '2026-12-18',
+  paintIt: '2027-01-02', puzzleStage: '2026-12-28', oxQuiz: '2026-12-28', puzzleHalf: '2026-12-27', puzzleCube: '2026-12-23', puzzleSnug: '2026-12-22', parking: '2026-12-19', threeDoors: '2026-12-18',
   lightup: '2026-12-17', kakuro: '2026-12-17', fogSlither: '2026-12-16', hexslither: '2026-12-12', kenken: '2026-12-11', hitori: '2026-12-11',
   threeStoryOmok: '2026-12-11', nurikabe: '2026-12-11', mysterySign: '2026-12-05',
 };
@@ -23,9 +23,6 @@ export const newGames = (games: readonly CatalogGame[], now: number) => {
   const at = now || Math.max(...Object.keys(RELEASED).map((id) => releasedAt(id as GameId)));
   return games.filter((g) => isNewGame(g.id, at)).sort((a, b) => releasedAt(b.id) - releasedAt(a.id));
 };
-
-/** 산타의 빙판 배달 deals maps until the end of 2026 (KST); after that the daily row and the shelves drop it. */
-export const ICE_SEASON_END = Date.parse('2027-01-01T00:00:00+09:00');
 
 /**
  * 지금 많이 하는 게임 before (or without) home_board(): the order of the last three full days when this was written (12/25–12/27).

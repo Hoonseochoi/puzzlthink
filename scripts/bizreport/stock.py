@@ -26,8 +26,8 @@ select json_build_object(
   'region', (select json_agg(json_build_object('size', x.size, 'cells', x.cells, 'left', (select count(*) from public.fog_boards b where b.purpose = 'region' and b.n = x.size and not b.used))) from mix x))
 """
 
-# 산타의 빙판 배달 (its own query, so the rest still works before the migration is on the database)
-ICE_SQL = "select json_agg(json_build_object('level', level, 'left', unused)) from public.ice_pool_status() where purpose = 'map'"
+# Paint it (its own query, so the rest still works before the migration is on the database)
+PAINT_SQL = "select json_agg(json_build_object('level', level, 'left', unused)) from public.paint_pool_status()"
 
 # 지역대전 from the 2027 New Year season: eight games (its own query for the same reason). per_season = cells + retakes of a week
 RW_SQL = "select json_agg(row_to_json(x)) from public.rw_pool_status() x"
@@ -53,8 +53,8 @@ def pools(raw, names):
             row("parking_hidden", "오늘의 주차장 히든", m["left"], 3, REPEAT)
     for m in raw["snug"]:  # 27 + 3 maps a day (snug_pool_status)
         row(f"snug_{m['level']}", "퍼즐 스너그 " + ("블랙홀" if m["level"] == "hole" else "기본"), m["left"], 3 if m["level"] == "hole" else 27, REPEAT)
-    for m in raw.get("ice") or []:  # 30 + 3 maps a day (ice_pool_status)
-        row(f"ice_{m['level']}", "산타의 빙판 배달 " + ("우주산타" if m["level"] == "space" else "어려움"), m["left"], 3 if m["level"] == "space" else 30, REPEAT)
+    for m in raw.get("paint") or []:  # 30 + 3 maps a day (paint_pool_status)
+        row(f"paint_{m['level']}", "Paint it " + ("은하" if m["level"] == "galaxy" else "어려움"), m["left"], 3 if m["level"] == "galaxy" else 30, REPEAT)
     row("prop", "명제 바둑", raw["prop"], 1, FAIL)
     for m in raw.get("rw") or []:  # a season deals a week's boards at once (rw_pool_status)
         row(f"region_{m['game']}_{m['size']}", f"지역대전 {RW_NAMES.get(m['game'], m['game'])} {m['size']}", m["unused"], m["per_season"] / 7, "새 시즌이 옛 세 게임 지도로 열려요")
@@ -67,9 +67,9 @@ def pools(raw, names):
 def collect(sql, day, names, as_of):
     raw = sql(SQL.format(d=day))
     try:
-        raw["ice"] = sql(ICE_SQL)
+        raw["paint"] = sql(PAINT_SQL)
     except Exception:  # noqa: BLE001 — not on the database yet
-        raw["ice"] = None
+        raw["paint"] = None
     try:
         raw["rw"] = sql(RW_SQL)
     except Exception:  # noqa: BLE001 — not on the database yet

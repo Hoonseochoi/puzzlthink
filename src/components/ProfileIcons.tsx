@@ -23,6 +23,7 @@ import { type StageTier, isStageTier } from './puzzleStage/StageIcons';
 import { type CbTier, isCbTier } from './puzzleCube/CubeIcons';
 import { type PsTier, isPsTier } from './puzzleSnug/SnugIcons';
 import { type SdTier, isSdTier } from './iceDelivery/IceIcons';
+import { type PaTier, isPaTier } from './paintIt/PaintIcons';
 import type { TowerIconFloor } from './puzzleTower/TowerIcons';
 import type { TdBadgeRooms } from './threeDoors/TdIcons';
 
@@ -52,6 +53,7 @@ export type IconRef =
   | { kind: 'half'; tier: HfTier } // hf-*: 퍼즐하프, a day's ten cuts, a day's 1st place, an exact half on a hard shape (puzzleHalf/HalfIcons)
   | { kind: 'ox'; tier: OxTier } // ox-*: OX:실력과운, 12 / 16 / all 20 passed, a day's 1st place, right answers in solo (oxQuiz/OxIcons)
   | { kind: 'cube'; tier: CbTier } // cb-*: 퍼즐띵크 큐브, a numbered cube solved (kept) and the last period's 1st place (3 days) (CubeIcons)
+  | { kind: 'paint'; tier: PaTier } // pa-*: Paint it, a challenge map finished and a day's 1st place (paintIt/PaintIcons)
   | { kind: 'santa'; tier: SdTier } // sd-*: 산타의 빙판 배달, a challenge house delivered and a day's 1st place, until 2026-12-31 (iceDelivery/IceIcons)
   | { kind: 'snug'; tier: PsTier } // ps-*: 퍼즐 스너그 maps won (1/10/50/100), a 블랙홀 owned, a clear under a minute (SnugIcons)
   | { kind: 'parking'; tier: PkTier } // pk-*: 오늘의 주차장 lots won (1/10/50/100), a lot locked at the fewest, a special clear (ParkingIcons)
@@ -95,6 +97,7 @@ export function parseIcon(stone: string | null | undefined): IconRef | null {
   if (stone.startsWith('hf-') && isHfTier(stone.slice(3))) return { kind: 'half', tier: stone.slice(3) as HfTier };
   if (stone.startsWith('ox-') && isOxTier(stone.slice(3))) return { kind: 'ox', tier: stone.slice(3) as OxTier };
   if (stone.startsWith('cb-') && isCbTier(stone.slice(3))) return { kind: 'cube', tier: stone.slice(3) as CbTier };
+  if (stone.startsWith('pa-') && isPaTier(stone.slice(3))) return { kind: 'paint', tier: stone.slice(3) as PaTier };
   if (stone.startsWith('sd-') && isSdTier(stone.slice(3))) return { kind: 'santa', tier: stone.slice(3) as SdTier };
   if (stone.startsWith('ps-') && isPsTier(stone.slice(3))) return { kind: 'snug', tier: stone.slice(3) as PsTier };
   const tw = /^tw-(10|20|30|40|50|60|70|80|90|100)$/.exec(stone);
@@ -285,6 +288,7 @@ export const EMBLEMS: Record<GameId, (c: string) => React.ReactNode> = {
   // 오늘의 주차장: the pearl hypercar leaving the neon lot through the magenta light gate.
   parking: (c) => <><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="#141230" stroke={K} strokeWidth="1.3" /><path d="M7 4.5 V7.6 M11 4.5 V7.6 M7 16.4 V19.5 M11 16.4 V19.5" stroke="#3ee8ff" strokeWidth="1.1" strokeLinecap="round" /><rect x="16.2" y="8.2" width="1.6" height="7.6" rx=".8" fill="#ff4fd8" /><rect x="3.6" y="9.4" width="11.4" height="5.2" rx="2.2" fill="#f6f2ff" stroke={K} strokeWidth="1" /><rect x="7.6" y="10.3" width="4" height="3.4" rx="1.1" fill="#1c2340" /><path d="M14.6 10.4 V13.6" stroke={c} strokeWidth="1" strokeLinecap="round" /><path d="M18.8 10 l2 2 -2 2" fill="none" stroke="#3ee8ff" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></>,
   // 산타의 빙판 배달: a present sliding over the ice, skid lines behind it.
+  paint_it: (c) => <><path d="M3 20 C6 14 9 21 13 17 S19 15 21 18" fill="none" stroke={c} strokeWidth="4" strokeLinecap="round" /><circle cx="12" cy="11.5" r="6" fill={W} stroke={K} strokeWidth="1.5" /><path d="M12 6 C8.6 5 9.4 2 12 0.6 C14.6 2 15.4 5 12 6z" fill={c} stroke={K} strokeWidth="1.3" /><path d="M9.9 10.4 v2.4 M14.1 10.4 v2.4" stroke={K} strokeWidth="1.6" strokeLinecap="round" /></>,
   ice_delivery: (c) => <><path d="M2 13 H7 M3 17 H8" stroke={K} strokeWidth="1.8" strokeLinecap="round" /><rect x="8.5" y="8" width="13" height="12" rx="2" fill={c} stroke={K} strokeWidth="1.5" /><path d="M15 8 V20" stroke={W} strokeWidth="2.2" /><path d="M15 8 c-3 -4 -6 -1 -3 0.6 M15 8 c3 -4 6 -1 3 0.6" fill="none" stroke={K} strokeWidth="1.4" strokeLinecap="round" /><path d="M3 21.5 H22" stroke={K} strokeWidth="1.3" strokeLinecap="round" /></>,
   // 퍼즐띵크 큐브: the cube from its corner, a stone in each face.
   puzzle_stage: (c) => <><path d="M9 17.4 V5.6 L19 3.4 V15.2" fill="none" stroke={K} strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" /><path d="M9 17.4 V5.6 L19 3.4 V15.2" fill="none" stroke={c} strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" /><circle cx="6.6" cy="17.8" r="3.4" fill={c} stroke={K} strokeWidth="1.4" /><circle cx="16.6" cy="15.6" r="3.4" fill={c} stroke={K} strokeWidth="1.4" /></>,

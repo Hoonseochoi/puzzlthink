@@ -21,6 +21,7 @@ import { OxIconStone } from './oxQuiz/OxIcons';
 import { CbIconStone } from './puzzleCube/CubeIcons';
 import { PsIconStone } from './puzzleSnug/SnugIcons';
 import { SdIconStone } from './iceDelivery/IceIcons';
+import { PaIconStone } from './paintIt/PaintIcons';
 import { StageIconStone } from './puzzleStage/StageIcons';
 import { HpIconStone } from './HallPerkIcons';
 import { PieceChampionStone, series2Edition } from './PieceChampionIcons';
@@ -283,6 +284,7 @@ function StoneFace({ name, size, pieceRank = null, champion, stone, icon }: Ston
   if (ref?.kind === 'ox') return <OxIconStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'cube') return <CbIconStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'santa') return <SdIconStone id={id} name={name} size={size} tier={ref.tier} />;
+  if (ref?.kind === 'paint') return <PaIconStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'snug') return <PsIconStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'ptower') return <TowerIconStone id={id} name={name} size={size} floor={ref.floor} />;
   if (ref?.kind === 'luck') return <TdIconStone id={id} name={name} size={size} rooms={ref.rooms} />;

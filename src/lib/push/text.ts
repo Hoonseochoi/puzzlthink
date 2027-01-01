@@ -19,7 +19,8 @@ export const PUSH_GAMES: Record<string, [string, string, (map: string, day?: str
   fog_slither: ['안개 슬리더', 'Fog Slither', (m) => `/fog-slither?mode=beat&map=${m}#play`],
   parking: ['오늘의 주차장', 'Today’s Parking Lot', (m) => `/parking?lot=${m}#play`],
   puzzle_snug: ['퍼즐 스너그', 'Puzzle Snug', (m) => `/puzzle-snug?mode=challenge&map=${m}#play`],
-  ice_delivery: ['산타의 빙판 배달', 'Santa’s Ice Delivery', (m) => `/ice-delivery?mode=challenge&map=${m}#play`],
+  paint_it: ['Paint it', 'Paint it', (m) => `/paint-it?mode=challenge&map=${m}#play`],
+  ice_delivery: ['산타의 빙판 배달', 'Santa’s Ice Delivery', () => '/paint-it?mode=challenge#play'], // over: a steal on its last night may still be on its way
   masyu: ['마슈', 'Masyu', beat('/masyu')],
   nonogram: ['노노그램', 'Nonogram', beat('/nonogram')],
   binairo: ['비나이로', 'Binairo', beat('/binairo')],
@@ -40,7 +41,7 @@ const DAILY: Record<string, { path: string; ko: [string, string]; en: [string, s
   puzzle_cube: { path: '/puzzle-cube#play', ko: ['오늘의 큐브가 열렸어요', '오늘 큐브의 기회는 세 번이에요.'], en: ['Today’s cube is open', 'You have three tries at today’s cube.'] },
   puzzle_snug: { path: '/puzzle-snug?mode=challenge#play', ko: ['오늘의 새 맵이 열렸어요', '퍼즐 스너그에 오늘 맵이 올라왔어요.'], en: ['Today’s maps are open', 'New maps are up in Puzzle Snug.'] },
   parking: { path: '/parking#play', ko: ['오늘의 주차장이 열렸어요', '오늘 풀 주차장이 새로 올라왔어요.'], en: ['Today’s parking lot is open', 'New lots are up for today.'] },
-  ice_delivery: { path: '/ice-delivery?mode=challenge#play', ko: ['오늘의 배달길이 열렸어요', '산타의 빙판 배달에 오늘 맵이 올라왔어요.'], en: ['Today’s delivery route is open', 'New stops are up in Santa’s Ice Delivery.'] },
+  paint_it: { path: '/paint-it?mode=challenge#play', ko: ['오늘의 별길이 열렸어요', 'Paint it에 새로 칠할 별 33개가 떴어요.'], en: ['Today’s star road is open', '33 new stars are waiting for paint in Paint it.'] },
 };
 const SENDER = 'PUZZLTHINK';
 

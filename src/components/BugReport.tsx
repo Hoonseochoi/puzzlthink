@@ -56,7 +56,7 @@ const GAMES: { path: string; id: string; label: string }[] = [
   { path: '/ox-quiz', id: 'ox_quiz', label: 'oxQuiz' },
   { path: '/puzzle-half', id: 'puzzle_half', label: 'puzzleHalf' },
   { path: '/puzzle-cube', id: 'puzzle_cube', label: 'puzzleCube' },
-  { path: '/ice-delivery', id: 'ice_delivery', label: 'iceDelivery' },
+  { path: '/paint-it', id: 'paint_it', label: 'paintIt' },
   { path: '/puzzle-snug', id: 'puzzle_snug', label: 'puzzleSnug' },
   { path: '/parking', id: 'parking', label: 'parking' },
   { path: '/mystery-sign', id: 'mystery_sign', label: 'mysterySign' },
