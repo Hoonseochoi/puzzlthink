@@ -65,7 +65,7 @@ export function laneOf(n: Note, time: number): number {
   const u = Math.min(1, Math.max(0, (time - n.t) / (n.end - n.t))), v = Math.min(1, Math.max(0, (u - 0.25) / 0.6));
   return n.lane + (n.toLane - n.lane) * v * v * (3 - 2 * v);
 }
-type Scene = { run: Run; /** 곡의 몇 초 */ t: number; /** 노트가 맨 위에서 판정선까지 오는 시간 (초) */ fall: number; beat: number; offset: number; /** 소리가 붙는 격자 (있는 곡만) */ grid?: Grid; /** 마디마다의 시각 (빠르기가 흔들리는 곡만) */ tempo?: Tempo; tint: Tint; look?: Look; pressed: readonly number[]; fx: readonly Fx[]; /** 키보드로 칠 때만: 칸에 적는 글자 */ keys: readonly string[] | null };
+type Scene = { run: Run; /** 곡의 몇 초 */ t: number; /** 노트가 맨 위에서 판정선까지 오는 시간 (초) */ fall: number; beat: number; offset: number; /** 소리가 붙는 격자 (있는 곡만) */ grid?: Grid; /** 마디마다의 시각 (빠르기가 흔들리는 곡만) */ tempo?: Tempo; tint: Tint; look?: Look; pressed: readonly number[]; fx: readonly Fx[]; /** 키보드로 칠 때만: 칸에 적는 글자 */ keys: readonly string[] | null; /** 연습: 위쪽은 안내 글 자리라 콤보를 그 아래에 */ low?: boolean };
 
 /** 폭죽: 박마다 왼쪽과 오른쪽에서 번갈아, 마디 첫 박에는 양쪽에서 팡 터져요. 레일보다 먼저 그려서 안쪽으로는 넘어오지 않아요. */
 function fireworks(g: CanvasRenderingContext2D, f: Field, t: number, beat: number, now: number, since: number, skin: Skin) {
@@ -160,26 +160,27 @@ export function draw(g: CanvasRenderingContext2D, f: Field, dpr: number, s: Scen
   }
   if (s.keys) { g.textAlign = 'center'; g.font = `800 20px ${FONT}`; const y = (line + h) / 2 + 14, k = widthAt(f, y); s.keys.forEach((key, i) => { g.fillStyle = s.pressed.includes(i) ? '#ffffff' : 'rgba(255,255,255,.6)'; g.fillText(key, xOf(i, k), y); }); }
 
-  // 콤보와 판정은 노트 뒤에 깔려요: 내려오는 노트를 가리지 않아요
+  // 콤보와 판정은 노트 뒤에 깔려요. 노트를 읽는 눈높이를 비워 두려고 맨 위, 점수 줄 바로 아래에 둬요 (연습은 그 자리에 안내 글이 있어서 더 아래예요)
+  const word = h * (s.low ? 0.345 : 0.17), burst = fever && since < 0.9;
   let last: Fx | null = null;
   for (const e of s.fx) if (!last || e.at >= last.at) last = e;
   g.textAlign = 'center'; g.lineJoin = 'round';
-  if (run.combo >= 5) {
+  if (run.combo >= 5 && !burst) {
     const pop = last ? Math.max(0, 1 - (real - last.at) / 120) : 0;
-    g.font = `italic 900 ${Math.round(66 * (1 + pop * 0.14))}px ${FONT}`; g.globalAlpha = fever ? 0.45 : 0.92;
-    const c = g.createLinearGradient(0, h * 0.27, 0, h * 0.35); c.addColorStop(0, '#ffffff'); c.addColorStop(1, fever ? GOLD : tint.neon);
-    g.fillStyle = c; g.fillText(String(run.combo), cx - 3, h * 0.345); g.globalAlpha = 1;
+    g.font = `italic 900 ${Math.round(56 * (1 + pop * 0.14))}px ${FONT}`; g.globalAlpha = fever ? 0.45 : 0.92;
+    const c = g.createLinearGradient(0, word - 48, 0, word); c.addColorStop(0, '#ffffff'); c.addColorStop(1, fever ? GOLD : tint.neon);
+    g.fillStyle = c; g.fillText(String(run.combo), cx - 3, word); g.globalAlpha = 1;
   }
   if (last && real - last.at < 460) {
-    const a = (real - last.at) / 460, big = 1 + Math.max(0, 1 - a * 6) * 0.3, y = h * 0.345 + 38;
-    g.globalAlpha = 1 - a ** 4; g.font = `italic 900 ${Math.round(27 * big)}px ${FONT}`; g.lineWidth = 5; g.strokeStyle = 'rgba(4,6,14,.8)'; g.strokeText(WORD[last.judge], cx - 2, y);
+    const a = (real - last.at) / 460, big = 1 + Math.max(0, 1 - a * 6) * 0.3, y = word + 31;
+    g.globalAlpha = 1 - a ** 4; g.font = `italic 900 ${Math.round(24 * big)}px ${FONT}`; g.lineWidth = 5; g.strokeStyle = 'rgba(4,6,14,.8)'; g.strokeText(WORD[last.judge], cx - 2, y);
     if (last.judge === 'perfect') { const c = g.createLinearGradient(cx - 62, 0, cx + 62, 0); c.addColorStop(0, '#7df0ff'); c.addColorStop(0.5, '#fff7c2'); c.addColorStop(1, '#ff9be0'); g.fillStyle = c; } else g.fillStyle = GLOW[last.judge];
     g.fillText(WORD[last.judge], cx - 2, y); g.globalAlpha = 1;
   }
 
-  // 피버가 터지는 순간에만 한 번. 노트 뒤에 깔려요
-  if (fever && since < 0.9) {
-    const a = since / 0.9, y = h * 0.2; g.globalAlpha = a < 0.7 ? 1 : (1 - a) / 0.3; g.font = `italic 900 ${Math.round(58 * (1 + Math.max(0, 1 - a * 7) * 0.5))}px ${FONT}`;
+  // 피버가 터지는 순간에만 한 번. 콤보 숫자 자리에 대신 나와요
+  if (burst) {
+    const a = since / 0.9, y = word; g.globalAlpha = a < 0.7 ? 1 : (1 - a) / 0.3; g.font = `italic 900 ${Math.round(58 * (1 + Math.max(0, 1 - a * 7) * 0.5))}px ${FONT}`;
     const c = g.createLinearGradient(cx - 110, 0, cx + 110, 0); c.addColorStop(0, '#ff5fa2'); c.addColorStop(0.5, '#fff3b0'); c.addColorStop(1, '#ff8a2a');
     g.lineWidth = 8; g.strokeStyle = 'rgba(4,6,14,.75)'; g.strokeText('FEVER', cx - 3, y); g.fillStyle = c; g.fillText('FEVER', cx - 3, y); g.globalAlpha = 1;
   }

@@ -1,5 +1,5 @@
 import { GALAXY_FROM } from './season';
-import { BellRing, Languages, CalendarDays, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, MessageSquareText, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Orbit, Smartphone, Map as MapIcon, Gavel, Target, Music2, Palette, type LucideIcon } from 'lucide-react';
+import { ArrowUp, BellRing, Languages, CalendarDays, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, MessageSquareText, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Orbit, Smartphone, Map as MapIcon, Gavel, Target, Music2, Palette, type LucideIcon } from 'lucide-react';
 import { PUZZLE_PAY, puzzleDayCap } from './puzzlePiece';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
@@ -36,6 +36,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   'puzzle-stage': {
     name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
     items: [
+      {
+        date: '01/01', icon: ArrowUp,
+        ko: { title: '콤보 숫자를 위로 옮겼어요', desc: '내려오는 노트를 읽을 때 방해되지 않게, 콤보와 판정 글자가 화면 맨 위쪽에 조금 더 작게 나와요.' },
+        en: { title: 'The combo moved up', desc: 'The combo and the judgement word now sit near the top, a little smaller, so they stay out of the way while you read the notes.' },
+      },
       {
         date: '01/01', icon: Music2,
         ko: { title: '신곡 「푸른 하늘로 달려」가 나왔어요', desc: '시작하자마자 후렴으로 달려 나가는 186 BPM J팝 걸밴드 록이에요. 원래 제목은 「青い空へ走れ」예요. 어려움은 기타와 드럼을 따라 반 박을 쉴 틈 없이 치는 돌 4개이고, A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
