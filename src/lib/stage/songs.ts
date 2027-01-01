@@ -17,6 +17,7 @@ import { theDuel } from './charts/the-duel';
 import { onlyYou, onlyYouTempo } from './charts/only-you';
 import { cleverFool, cleverFoolTempo } from './charts/clever-fool';
 import { blueSky, blueSkyTempo } from './charts/blue-sky';
+import { goldenFloor, goldenFloorTempo } from './charts/golden-floor';
 import { PRACTICE_BARS, practice } from './charts/practice';
 import { velocityOfHammer } from './charts/velocity-of-hammer';
 
@@ -246,6 +247,21 @@ export const SONGS: readonly Song[] = [
     cover: true,
     art: { sky: '#b9dcfb', paper: '#f5fbff', sand: '#ffeccd', ink: '#0d2340', sub: '#45607f', main: '#0f62c4', cool: '#0a6f78', soft: '#e0f3f7', stage: '#04122a', line: '#4fe3e6', neon: '#ffd257' },
     charts: blueSky,
+  },
+  {
+    id: 'golden-floor',
+    no: 14,
+    ko: { title: '골든 플로어', genre: '펑키 디스코 팝' },
+    en: { title: 'Golden Floor', genre: 'Funky disco pop' },
+    bpm: 111,
+    offset: goldenFloorTempo.bars[0],
+    tempo: goldenFloorTempo,
+    until: 161,
+    length: 163.4,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#f6d88f', paper: '#fffaf0', sand: '#f0d3d3', ink: '#2c0e1c', sub: '#6b4650', main: '#8f1539', cool: '#6a4300', soft: '#fdf0d2', stage: '#170913', line: '#ffcb57', neon: '#e39bff' },
+    charts: goldenFloor,
   },
 ];
 
