@@ -38,6 +38,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '01/01', icon: Music2,
+        ko: { title: '신곡 「선라이트」가 나왔어요', desc: '햇살 좋은 거리를 걷는 듯한 110 BPM 댄스 팝이에요. 2절에서는 엇박이 앞으로 나와서 리듬이 확 바뀌어요. 어려움은 16분까지 채운 돌 4개이고, A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
+        en: { title: 'New song: “Sunlight”', desc: 'Sunny dance pop at 110 BPM, like a walk down a bright street. The second verse turns the rhythm around with offbeats up front. Hard is four stones, filled in to the sixteenths, and an A or better there opens its own icon and stage skin.' },
+      },
+      {
+        date: '01/01', icon: Music2,
         ko: { title: '신곡 「골든 플로어」가 나왔어요', desc: '미러볼 아래에서 추는 111 BPM 펑키 디스코 팝이에요. 가볍게 몸을 풀다가 베이스가 들어오면 본격적으로 달려요. 어려움은 드럼 사이의 16분까지 채운 돌 4개이고, A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
         en: { title: 'New song: “Golden Floor”', desc: 'Funky disco pop at 111 BPM under a mirror ball. It warms up lightly, then takes off when the bass comes in. Hard is four stones, with the sixteenths between the drums filled in, and an A or better there opens its own icon and stage skin.' },
       },
