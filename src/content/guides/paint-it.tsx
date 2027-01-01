@@ -18,7 +18,7 @@ const steps = (items: { title: string; body: string }[]): GuideCard[] => {
 const guide: GameGuide = {
   game: 'paintIt',
   origin: { kind: 'original' },
-  updated: '2027-01-02',
+  updated: '2027-01-01',
   related: ['parking', 'puzzleSnug', 'onestroke', 'colorlink'],
   ko: {
     meta: {
