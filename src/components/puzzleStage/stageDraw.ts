@@ -10,6 +10,8 @@ import { TOP, type Field, type Tint, fade, fieldOf, heightAt, lens, light, scale
 import { FLOW, HOLD, HOT, type NoteId, arrows, flickHi, flickRim, noteSheet } from './stageNotes';
 import { PADS, type PadDesign, type PadId, type PadInk, neonBar } from './stagePads';
 import { type Skin, skinOf, sparkSheet } from './stageSkins';
+import { drawCombos } from './stageDuelDraw';
+import type { Rival } from './useDuelLive';
 
 export { fieldOf, type Field };
 /** 고른 꾸미기 한 벌. */
@@ -65,7 +67,7 @@ export function laneOf(n: Note, time: number): number {
   const u = Math.min(1, Math.max(0, (time - n.t) / (n.end - n.t))), v = Math.min(1, Math.max(0, (u - 0.25) / 0.6));
   return n.lane + (n.toLane - n.lane) * v * v * (3 - 2 * v);
 }
-type Scene = { run: Run; /** 곡의 몇 초 */ t: number; /** 노트가 맨 위에서 판정선까지 오는 시간 (초) */ fall: number; beat: number; offset: number; /** 소리가 붙는 격자 (있는 곡만) */ grid?: Grid; /** 마디마다의 시각 (빠르기가 흔들리는 곡만) */ tempo?: Tempo; tint: Tint; look?: Look; pressed: readonly number[]; fx: readonly Fx[]; /** 키보드로 칠 때만: 칸에 적는 글자 */ keys: readonly string[] | null; /** 연습: 위쪽은 안내 글 자리라 콤보를 그 아래에 */ low?: boolean };
+type Scene = { run: Run; /** 곡의 몇 초 */ t: number; /** 노트가 맨 위에서 판정선까지 오는 시간 (초) */ fall: number; beat: number; offset: number; /** 소리가 붙는 격자 (있는 곡만) */ grid?: Grid; /** 마디마다의 시각 (빠르기가 흔들리는 곡만) */ tempo?: Tempo; tint: Tint; look?: Look; pressed: readonly number[]; fx: readonly Fx[]; /** 키보드로 칠 때만: 칸에 적는 글자 */ keys: readonly string[] | null; /** 연습: 위쪽은 안내 글 자리라 콤보를 그 아래에 */ low?: boolean; /** 친구와 대결: 콤보와 판정을 양옆에 나란히. top 은 점수 줄의 아래 끝 (px) */ duel?: { rival: Rival; top: number } };
 
 /** 폭죽: 박마다 왼쪽과 오른쪽에서 번갈아, 마디 첫 박에는 양쪽에서 팡 터져요. 레일보다 먼저 그려서 안쪽으로는 넘어오지 않아요. */
 function fireworks(g: CanvasRenderingContext2D, f: Field, t: number, beat: number, now: number, since: number, skin: Skin) {
@@ -164,6 +166,8 @@ export function draw(g: CanvasRenderingContext2D, f: Field, dpr: number, s: Scen
   const word = h * (s.low ? 0.345 : 0.17), burst = fever && since < 0.9;
   let last: Fx | null = null;
   for (const e of s.fx) if (!last || e.at >= last.at) last = e;
+  if (s.duel) drawCombos(g, w, Math.max(word, s.duel.top + 50), { combo: run.combo, fever, burst: burst ? since / 0.9 : null, last }, s.duel.rival, real);
+  else {
   g.textAlign = 'center'; g.lineJoin = 'round';
   if (run.combo >= 5 && !burst) {
     const pop = last ? Math.max(0, 1 - (real - last.at) / 120) : 0;
@@ -183,6 +187,7 @@ export function draw(g: CanvasRenderingContext2D, f: Field, dpr: number, s: Scen
     const a = since / 0.9, y = word; g.globalAlpha = a < 0.7 ? 1 : (1 - a) / 0.3; g.font = `italic 900 ${Math.round(58 * (1 + Math.max(0, 1 - a * 7) * 0.5))}px ${FONT}`;
     const c = g.createLinearGradient(cx - 110, 0, cx + 110, 0); c.addColorStop(0, '#ff5fa2'); c.addColorStop(0.5, '#fff3b0'); c.addColorStop(1, '#ff8a2a');
     g.lineWidth = 8; g.strokeStyle = 'rgba(4,6,14,.75)'; g.strokeText('FEVER', cx - 3, y); g.fillStyle = c; g.fillText('FEVER', cx - 3, y); g.globalAlpha = 1;
+  }
   }
 
   // 치는 자리

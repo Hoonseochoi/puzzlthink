@@ -37,6 +37,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
     items: [
       {
+        date: '01/01', icon: Swords,
+        ko: { title: '친구랑 1:1 대결이 열렸어요', desc: '같은 노래를 동시에 치면서 점수로 서로 밀어내요. 피버에는 더 빠르게 밀어내요. 링크 하나면 로그인 없이 바로 붙고, 둘 다 로그인하면 기록실의 친구대전 랭킹에 승점이 쌓여요. 공유 버튼도 화면마다 생겼어요.' },
+        en: { title: '1:1 duels with a friend', desc: 'Play the same song at once and push each other back with your score, faster in a fever. One link is enough, no sign-in needed. When you are both signed in, wins earn points in the new duel ranking in Records. Every screen has a share button now, too.' },
+      },
+      {
         date: '01/01', icon: Music2,
         ko: { title: '신곡 「선라이트」가 나왔어요', desc: '햇살 좋은 거리를 걷는 듯한 110 BPM 댄스 팝이에요. 2절에서는 엇박이 앞으로 나와서 리듬이 확 바뀌어요. 어려움은 16분까지 채운 돌 4개이고, A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
         en: { title: 'New song: “Sunlight”', desc: 'Sunny dance pop at 110 BPM, like a walk down a bright street. The second verse turns the rhythm around with offbeats up front. Hard is four stones, filled in to the sixteenths, and an A or better there opens its own icon and stage skin.' },
