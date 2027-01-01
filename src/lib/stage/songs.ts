@@ -18,6 +18,7 @@ import { onlyYou, onlyYouTempo } from './charts/only-you';
 import { cleverFool, cleverFoolTempo } from './charts/clever-fool';
 import { blueSky, blueSkyTempo } from './charts/blue-sky';
 import { goldenFloor, goldenFloorTempo } from './charts/golden-floor';
+import { sunlight } from './charts/sunlight';
 import { PRACTICE_BARS, practice } from './charts/practice';
 import { velocityOfHammer } from './charts/velocity-of-hammer';
 
@@ -262,6 +263,20 @@ export const SONGS: readonly Song[] = [
     cover: true,
     art: { sky: '#f6d88f', paper: '#fffaf0', sand: '#f0d3d3', ink: '#2c0e1c', sub: '#6b4650', main: '#8f1539', cool: '#6a4300', soft: '#fdf0d2', stage: '#170913', line: '#ffcb57', neon: '#e39bff' },
     charts: goldenFloor,
+  },
+  {
+    id: 'sunlight',
+    no: 15,
+    ko: { title: '선라이트', genre: '화창한 댄스 팝' },
+    en: { title: 'Sunlight', genre: 'Sunny dance pop' },
+    bpm: 110,
+    offset: 0.47,
+    until: 118.9,
+    length: 121.6,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#bfe6f5', paper: '#fffef4', sand: '#ffe9a8', ink: '#12323a', sub: '#48656b', main: '#0b6f75', cool: '#a8265f', soft: '#fdf1c6', stage: '#07191d', line: '#ffe066', neon: '#5fe6d2' },
+    charts: sunlight,
   },
 ];
 

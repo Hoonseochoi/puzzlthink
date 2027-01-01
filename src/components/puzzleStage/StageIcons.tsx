@@ -6,10 +6,10 @@
 //   st-{음반}  A on an album's hard chart: a stone made of that album, its record sliding out behind it
 // The composer's icon (someone whose song became an album) is not here and keeps the notes, pens and sheet music for itself.
 // A new album: its id in STAGE_ALBUM_TIERS and its colours in RAMPS, a branch in the drawing, its words in the messages (st_, stLine_, stDesc_), a
-// migration (copy 20280101014700_stage_golden_floor.sql). scripts/stage/check.ts says so if one is missing.
+// migration (copy 20280101014800_stage_sunlight.sql). scripts/stage/check.ts says so if one is missing.
 // This file is drawn all over the site, so it must not import songs.ts (every chart would come with it).
 export const STAGE_GRADE_TIERS = ['debut', '5b', '5a', '5s'] as const;
-export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock', 'ride-the-light', 'glass-violin', 'the-duel', 'only-you', 'clever-fool', 'blue-sky', 'golden-floor'] as const;
+export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock', 'ride-the-light', 'glass-violin', 'the-duel', 'only-you', 'clever-fool', 'blue-sky', 'golden-floor', 'sunlight'] as const;
 export const STAGE_TIERS = [...STAGE_GRADE_TIERS, ...STAGE_ALBUM_TIERS] as const;
 export type StageTier = (typeof STAGE_TIERS)[number];
 export const isStageTier = (s: string): s is StageTier => (STAGE_TIERS as readonly string[]).includes(s);
@@ -23,7 +23,7 @@ const RAMPS: Record<StageTier, Ramp> = {
   'puzzle-panic': ['#ffb3ba', '#f0263f', '#7d0418'], 'kings-gambit': ['#e6f5ff', '#3f8fe0', '#0c2a66'],
   'stage-never-end': ['#ffd0f4', '#e83cc0', '#6a0f8a'], 'knock-knock': ['#fff0f6', '#ff9cc4', '#c4286a'],
   'ride-the-light': ['#f4fbff', '#9fd4ff', '#3956cf'], 'glass-violin': ['#f4f6ff', '#8f9bf2', '#2b2478'],
-  'the-duel': ['#ffd0da', '#e8274f', '#5c0620'], 'only-you': ['#fffdf4', '#ffe0cc', '#d98a7c'], 'clever-fool': ['#ff8ec6', '#b3206c', '#4a0a34'], 'blue-sky': ['#d9f3ff', '#45adff', '#0f4fc0'], 'golden-floor': ['#fff8da', '#f3c460', '#9a5a1c'],
+  'the-duel': ['#ffd0da', '#e8274f', '#5c0620'], 'only-you': ['#fffdf4', '#ffe0cc', '#d98a7c'], 'clever-fool': ['#ff8ec6', '#b3206c', '#4a0a34'], 'blue-sky': ['#d9f3ff', '#45adff', '#0f4fc0'], 'golden-floor': ['#fff8da', '#f3c460', '#9a5a1c'], 'sunlight': ['#ffffff', '#fff1bd', '#f2ab3c'],
 };
 const n = (v: number) => Math.round(v * 10) / 10;
 const star = (x: number, y: number, r: number, thin = 0.24) => `M${x} ${n(y - r)} L${n(x + r * thin)} ${n(y - r * thin)} L${n(x + r)} ${y} L${n(x + r * thin)} ${n(y + r * thin)} L${x} ${n(y + r)} L${n(x - r * thin)} ${n(y + r * thin)} L${n(x - r)} ${y} L${n(x - r * thin)} ${n(y - r * thin)} Z`;
@@ -44,6 +44,12 @@ const Record = ({ label, line }: { label: string; line: string }) => <g><circle 
 const Blossom = ({ x, y, r, turn = 0 }: { x: number; y: number; r: number; turn?: number }) => <g transform={`translate(${x} ${y}) rotate(${turn}) scale(${n(r / 10 * 100) / 100})`}>{[0, 72, 144, 216, 288].map((a) => <path key={a} d="M0 0 C-7.4 -3 -6.6 -10.6 -2.2 -11.2 L0 -8.8 L2.2 -11.2 C6.6 -10.6 7.4 -3 0 0 Z" transform={`rotate(${a})`} fill="#ffc2d8" stroke={K} strokeWidth="1.9" strokeLinejoin="round" />)}<circle r="2.9" fill="#ff5c92" /><circle r="1.2" fill="#ffe08a" /></g>;
 /** A daisy. */
 const Daisy = ({ x, y, r }: { x: number; y: number; r: number }) => <g transform={`translate(${x} ${y}) scale(${n(r / 10 * 100) / 100})`}><g stroke={K} strokeWidth="4.2">{[0, 45, 90, 135].map((a) => <ellipse key={a} rx="10" ry="3.5" transform={`rotate(${a})`} fill={K} />)}</g>{[0, 45, 90, 135].map((a) => <ellipse key={a} rx="10" ry="3.5" transform={`rotate(${a})`} fill="#fff" />)}<circle r="4" fill={GOLD} stroke="#c98a00" strokeWidth="1.2" /></g>;
+
+/** Stained glass round a stone's rim: each pane runs from the lead line round the face out to the edge. */
+const PANES = (() => {
+  const turn = [0, 31, 70, 104, 140, 172, 214, 246, 287, 322], deep = [23.5, 26, 23, 26.5, 24, 26, 23.5, 21, 20.5, 21.5], at = (a: number, r: number) => `${n(CX + Math.cos((a * Math.PI) / 180) * r)} ${n(CY + Math.sin((a * Math.PI) / 180) * r)}`;
+  return turn.map((a, i) => { const j = (i + 1) % turn.length, b = j ? turn[j] : 360; return `M${at(a, deep[i])} L${at(a + (i % 2 ? 5 : -5), 46)} L${at((a + b) / 2, 50)} L${at(b + (j % 2 ? 5 : -5), 46)} L${at(b, deep[j])} Z`; });
+})();
 
 /** Fur around a hood, as puffs on a circle, from one cheek over the head to the other. */
 const FUR = Array.from({ length: 17 }, (_, i) => { const a = Math.PI * (0.8 + i * 0.0875); return [n(CX + Math.cos(a) * 34), n(CY + Math.sin(a) * 34)] as const; });
@@ -349,6 +355,25 @@ export function StageIconStone({ id, name, size, tier }: { id: string; name: str
           <path d="M77 77 Q89 69 88 55" fill="none" stroke={K} strokeWidth="11.6" strokeLinecap="round" /><path d="M77 77 Q89 69 88 55" fill="none" stroke="#a31a44" strokeWidth="7.4" strokeLinecap="round" /><path d="M83.6 54.4 H92.6" stroke={K} strokeWidth="6.6" strokeLinecap="round" /><path d="M84.2 54.4 H92" stroke="#fff3da" strokeWidth="3.2" strokeLinecap="round" />
           <path d="M84.4 51 Q81.6 44.6 84.6 42.4 L86.4 44 L86.8 33.6 Q89 31 91 33.6 L91.2 43 Q96 43.6 94.6 48.6 Q93.4 52 91.6 52 Z" fill="#ffe2c0" stroke={K} strokeWidth="2.2" strokeLinejoin="round" />
           <path className="st-s-glint" d={star(14, 17, 10)} fill="#fff3c4" stroke={K} strokeWidth="1.8" strokeLinejoin="round" /><path className="st-s-glint" style={{ animationDelay: '-1.3s' }} d={star(93, 18, 6.6)} fill="#fff" stroke={K} strokeWidth="1.5" strokeLinejoin="round" />
+        </>
+      ) : tier === 'sunlight' ? (
+        <>
+          <Record label="#ff6fa8" line="#4fd9c8" />
+          {/* the sun coming up behind */}
+          {[7, 3.4].map((w) => <path key={w} d="M9 46 H2.6 M10.6 33 L4 29.6 M17 21.6 L11.6 15.6 M28 14 L25 6.6 M41 10.6 L40.6 3.4" stroke={w > 4 ? K : GOLD} strokeWidth={w} strokeLinecap="round" />)}
+          <g transform="translate(-4 2)">
+            {stone}
+            <defs><clipPath id={`${u}g`}><circle cx={CX} cy={CY} r={R - 0.8} /></clipPath></defs>
+            <g clipPath={`url(#${u}g)`}>{PANES.map((d, i) => <path key={d} d={d} fill={['#ff7fb0', '#ffd84a', '#48cfe0', '#ff9ec4', '#5fe0b8', '#ffc53a', '#ff6fa8', '#4fc4f5', '#ffe16b', '#4fdcc8'][i]} stroke="#5a3a22" strokeWidth="2" strokeLinejoin="round" />)}</g>
+            <circle cx={CX} cy={CY} r={R} fill="none" stroke={K} strokeWidth="2.2" />
+            <path d="M25 40 Q32 29.6 43 27" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".8" />
+            <Eyes y={48} gap={10} /><circle cx="33.6" cy="65" r="3.7" fill="#ff7a8a" opacity=".8" /><circle cx="66.4" cy="65" r="3.7" fill="#ff7a8a" opacity=".8" /><path d="M42.6 64 Q50 66 57.4 64 Q57 75.6 50 75.6 Q43 75.6 42.6 64 Z" fill="#7a1420" stroke={K} strokeWidth="2.3" strokeLinejoin="round" /><path d="M45.4 72.4 Q50 69 54.6 72.4 Q52.8 75 50 75 Q47.2 75 45.4 72.4 Z" fill="#ff7a8a" />
+          </g>
+          {/* the mint scarf tied on top, its ends in the breeze */}
+          <g transform="translate(62 25) rotate(18)"><path d="M2 2 Q14 2 20 10 Q26 16 35 13 L31 24 Q20 26 13 17 Q8 10 0 7 Z" fill="#35b892" stroke={K} strokeWidth="2.2" strokeLinejoin="round" /><path d="M14 9.4 L18 15.4 M23 15.6 L23.4 21.6" stroke="#fff4c9" strokeWidth="2.2" strokeLinecap="round" /><path d="M0 0 Q-7 -13 -17 -9 Q-21 1 -16 9 Q-7 11 0 0 Z M0 0 Q5 -14 15 -12 Q20 -4 15 3 Q8 6 0 0 Z" fill="#62dcb4" stroke={K} strokeWidth="2.3" strokeLinejoin="round" /><path d="M-5 -2.4 Q-9 -6.6 -13.6 -5 M4.6 -4 Q8.6 -8.6 13 -7.6" fill="none" stroke="#dffff2" strokeWidth="2.4" strokeLinecap="round" /><circle r="4.8" fill="#35b892" stroke={K} strokeWidth="2.1" /></g>
+          {/* the coloured light on the pavement */}
+          <path d="M14 95.4 L24 88.6 L35 94 L26 99 Z" fill="#ff8fbc" stroke={K} strokeWidth="1.9" strokeLinejoin="round" /><path d="M64 94 L75 88 L87 93.4 L76 99 Z" fill="#62d8ea" stroke={K} strokeWidth="1.9" strokeLinejoin="round" /><path d="M39 95.6 L50 90.6 L60.4 95.4 L50 99.4 Z" fill="#ffd84a" stroke={K} strokeWidth="1.9" strokeLinejoin="round" />
+          <path className="st-s-glint" d={star(91, 74, 8)} fill="#fff" stroke={K} strokeWidth="1.8" strokeLinejoin="round" />
         </>
       ) : (
         <>
