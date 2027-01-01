@@ -1,6 +1,6 @@
 // 링크 미리보기 그림 (1200×630)을 미리 구워요. 요청마다 그리지 않아서 서버 비용이 없어요.
 //   node scripts/stage/og.mjs [내보낼 폴더]
-//   음반마다 <id>-og.jpg, 게임 주소와 곡 신청 안내에는 stage-og.jpg. 자켓(<id>.webp)을 뽑은 다음에 돌려요.
+//   음반마다 <id>-og.jpg, 게임 주소와 곡 신청 안내에는 stage-og.jpg, 친구랑 1:1 대결에는 duel-og.jpg. 자켓(<id>.webp)을 뽑은 다음에 돌려요.
 // 글자는 이 컴퓨터의 글꼴로 그려요. 곡 이름, BPM, 주소만 들어가서 한국어와 영어가 같이 써요.
 import { readFileSync, statSync } from 'node:fs';
 import sharp from 'sharp';
@@ -49,3 +49,10 @@ await save('stage-og.jpg', fan.at(-1).id, [
   { input: svg(`${word(64, 340, 76)}<text x="68" y="402" ${FONT} font-size="34" fill="#fff" opacity=".85">Rhythm game</text><text x="66" y="568" ${FONT} font-size="28" fill="#fff" opacity=".7">puzzlthink.com</text>`) },
   { input: await sharp(`${DIR}/mark.webp`).resize(150, 150).png().toBuffer(), left: 62, top: 100 },
   ...order.map((i) => ({ input: cards[i].b, left: Math.round(at[i][0] + 150 - cards[i].w / 2), top: Math.round(315 + Math.abs(at[i][1]) * 3 - cards[i].h / 2) }))]);
+// 친구랑 1:1 대결: 위에는 밀어내는 게이지, 가운데는 돌 둘과 VS, 양옆은 콤보
+const stone = (cx, a, b, ring) => `<defs><radialGradient id="s${cx}" cx=".36" cy=".3" r=".75"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><circle cx="${cx}" cy="330" r="116" fill="url(#s${cx})" stroke="${ring}" stroke-width="12"/>`;
+await save('duel-og.jpg', fan.at(-1).id, [{ input: svg(`<defs><linearGradient id="m"><stop stop-color="#1fd8b4"/><stop offset="1" stop-color="#38e8ff"/></linearGradient><linearGradient id="f"><stop stop-color="#ff9a5c"/><stop offset="1" stop-color="#ff4f79"/></linearGradient></defs>
+<path d="M0 0H738L716 64H0Z" fill="url(#m)"/><path d="M738 0H1200V64H716Z" fill="url(#f)"/><path d="M742 -6L712 70" stroke="#fff" stroke-width="8"/><text x="694" y="46" text-anchor="end" font-family="Helvetica Neue, Arial" font-weight="900" font-style="italic" font-size="40" fill="#04231f">+12,340</text>
+${stone(330, '#7a8099', '#0d0e17', '#2fe0c8')}${stone(870, '#ffffff', '#c9c5d6', '#ff6a86')}<text x="600" y="368" text-anchor="middle" font-family="Helvetica Neue, Arial" font-weight="900" font-style="italic" font-size="120" fill="#fff">VS</text>
+<text x="330" y="186" text-anchor="middle" font-family="Helvetica Neue, Arial" font-weight="900" font-style="italic" font-size="84" fill="#7df5de">128</text><text x="870" y="186" text-anchor="middle" font-family="Helvetica Neue, Arial" font-weight="900" font-style="italic" font-size="84" fill="#ff9db0" opacity=".5">97</text>
+<text x="600" y="548" text-anchor="middle" font-family="Helvetica Neue, Arial" font-weight="900" font-style="italic" font-size="64" letter-spacing="-1" fill="#fff">PUZZL<tspan fill="#d9b3ff">STAGE</tspan></text><text x="600" y="594" text-anchor="middle" ${FONT} font-size="28" fill="#fff" opacity=".75">puzzlthink.com</text>`) }]);

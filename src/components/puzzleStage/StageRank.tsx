@@ -39,7 +39,7 @@ export function StageGuest({ className = '' }: { className?: string }) {
   return <div className={`rounded-2xl bg-white p-4 text-center shadow-sm ${className}`}><p className="mb-3 text-[15px] font-bold">{t('signIn')}</p><AuthButton full source="puzzle_stage" /></div>;
 }
 
-function Row({ r, main, sub }: { r: { rank: number; name: string; stone: string | null; me: boolean }; main: string; sub: ReactNode }) {
+export function Row({ r, main, sub }: { r: { rank: number; name: string; stone: string | null; me: boolean }; main: string; sub: ReactNode }) {
   return (
     <li className={`flex h-12 items-center gap-2.5 rounded-xl px-2.5 ${r.me ? 'bg-[#6a22b8] text-white' : r.rank <= 3 ? 'bg-[#6a22b8]/[.07]' : ''}`} data-stage-row={r.rank}>
       <span className={`w-6 shrink-0 text-center text-sm font-black tabular-nums ${r.me ? '' : r.rank <= 3 ? 'text-[#6a22b8]' : 'text-(--sub)'}`}>{r.rank}</span>
@@ -50,11 +50,11 @@ function Row({ r, main, sub }: { r: { rank: number; name: string; stone: string 
 }
 
 type Loaded<R> = StageBoard<R> | null | undefined;
-function Rows<R extends { rank: number; me: boolean }>({ board, row, onAgain }: { board: Loaded<R>; row: (r: R) => ReactNode; onAgain: () => void }) {
+export function Rows<R extends { rank: number; me: boolean }>({ board, row, onAgain, empty }: { board: Loaded<R>; row: (r: R) => ReactNode; onAgain: () => void; /** 아직 아무도 없을 때의 글 */ empty?: string }) {
   const t = useTranslations('PuzzleStage');
   if (board === undefined) return <Loader2 size={24} className="mx-auto my-16 animate-spin text-(--sub)" aria-label={t('rankWait')} />;
   if (!board) return <div className="py-12 text-center"><p className="text-sm font-bold text-(--sub)">{t('rankError')}</p><button type="button" onClick={onAgain} className="mt-3 h-11 rounded-full bg-(--soft) px-6 text-sm font-black text-(--cool)">{t('retry')}</button></div>;
-  if (!board.ranking.length) return <p className="py-14 text-center text-sm font-bold text-(--sub)">{t(board.open ? 'rankEmpty' : 'rankClosed')}</p>;
+  if (!board.ranking.length) return <p className="py-14 text-center text-sm font-bold text-(--sub)">{board.open && empty ? empty : t(board.open ? 'rankEmpty' : 'rankClosed')}</p>;
   return <><ol className="space-y-1">{board.ranking.map(row)}</ol>{board.me && !board.ranking.some((r) => r.me) && <ol className="mt-1 border-t border-dashed border-black/15 pt-1">{row(board.me)}</ol>}</>;
 }
 

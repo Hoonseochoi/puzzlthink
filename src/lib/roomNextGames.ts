@@ -38,6 +38,7 @@ export const NEXT_GAMES: readonly NextGame[] = [
   // The rest, in catalogue order.
   one('colorLinkDuel', 'color-link-duel', 'colorlinkduel', 2, 2),
   one('puzzleSnug', 'puzzle-snug', 'puzzlesnug', 2, 4),
+  one('puzzleStage', 'puzzle-stage', 'puzzle-stage', 2, 2),
   one('janggi', 'janggi', 'janggi', 2, 2),
   logic('hexslither'),
   { id: 'wallgo', rooms: [{ v: 0, channel: 'wallgo-room', host: 'two', min: 2, max: 2 }, { v: 1, channel: 'wallgo-room', host: 'three', min: 3, max: 3 }] },

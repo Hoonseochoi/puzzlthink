@@ -43,3 +43,21 @@ export const stageFinish = (run: string, p: Proof) => insist<StageTold>('stage_f
 export const stageBoard = (song: Song, diff: Diff) => insist<StageBoard<StageRow>>('stage_board', { p_song: song.id, p_diff: diff }, [0, 500]);
 export const stageTotal = () => insist<StageTotalBoard>('stage_total', {}, [0, 500]);
 export const stagePopular = () => insist<{ week: string; songs: SongPlays[] }>('stage_popular', {}, [0, 500]);
+
+// 친구대전 (supabase/migrations/20280101014900_stage_duel.sql). A duel is two runs under one id; the server reads the result from them.
+export type DuelTally = { win: number; draw: number; loss: number };
+export type DuelTold = { state: 'wait' | 'guest' | 'out' } | { state: 'done'; /** one of today's first five with this friend */ counted: boolean; points: number; versus: DuelTally; week: { rank: number; points: number; players: number } | null };
+export type DuelRow = Who & DuelTally & { points: number };
+export const stageDuelJoin = (duel: string, run: string) => insist<boolean>('stage_duel_join', { p_duel: duel, p_run: run }, [0, 700, 2000]);
+export const stageDuelVersus = (user: string) => insist<DuelTally>('stage_duel_versus', { p_user: user }, [0, 800]);
+export const stageDuelBoard = (period: 'week' | 'all') => insist<StageBoard<DuelRow>>('stage_duel_board', { p_period: period }, [0, 500]);
+/** The friend's run may come in a little later than mine: asks until it is known, for about twenty seconds. */
+export async function stageDuelTold(duel: string): Promise<DuelTold | null> {
+  let last: DuelTold | null = null;
+  for (const wait of [0, 1500, 2500, 4000, 6000, 8000]) {
+    if (wait) await new Promise((ok) => setTimeout(ok, wait));
+    last = await insist<DuelTold>('stage_duel_told', { p_duel: duel }, [0, 500]);
+    if (!last || last.state !== 'wait') return last;
+  }
+  return last;
+}

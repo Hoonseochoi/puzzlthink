@@ -8,7 +8,7 @@ import { KeysFigure, StoneFigure } from '@/components/puzzleStage/StageFigures';
 const guide: GameGuide = {
   game: 'puzzleStage',
   origin: { kind: 'original' },
-  updated: '2026-12-30',
+  updated: '2027-01-01',
   related: ['oxQuiz', 'puzzleHalf', 'blockstack', 'fogSlither'],
   ko: {
     meta: {
@@ -111,6 +111,15 @@ const guide: GameGuide = {
           '**프로필 아이콘**도 있어요. 돌 2개 이상 무대에서 B를 받으면 「데뷔 무대」, 돌 5개 무대에서는 B · A · S마다 하나씩, 음반의 어려움에서 A 이상이면 그 음반의 아이콘을 받아요. 아이콘은 로그인하고 친 판으로만 받아요.',
         ] },
       ] },
+      { id: 'duel', onGamePage: true, title: '친구랑 1:1 대결하는 법', lead: '같은 노래를 동시에 치고, 점수로 서로 밀어내요.', blocks: [
+        { type: 'list', ordered: true, items: [
+          'STAGE 화면의 **「친구랑 1:1 대결」**에서 방을 만들고, 링크나 초대 코드 4자리를 친구에게 보내요. 로그인하지 않아도 할 수 있어요.',
+          '노래와 난이도는 둘 다 고를 수 있어요. **둘 다 준비를 누르면** 3, 2, 1 하고 같은 순간에 시작해요.',
+          '맨 위 게이지는 점수 차이예요. 앞선 쪽이 밀어내고, **피버일 때는 밀어내는 속도가 더 빨라요.** 내 콤보는 왼쪽, 친구 콤보는 오른쪽에 옅게 보여요.',
+          '노래가 끝났을 때 점수가 높은 사람이 이겨요. 대결은 멈출 수 없고, 중간에 나가면 져요.',
+        ] },
+        { type: 'p', text: '둘 다 로그인했다면 기록실의 **친구대전 랭킹**에 승점이 쌓여요. 이기면 3점, 비기면 1점이고, 같은 친구와는 하루 다섯 판까지 점수가 돼요. 주간 순위는 월요일 0시(한국 시간)에 새로 시작해요.' },
+      ] },
       { id: 'your-song', title: '내 노래로 무대 만들기', blocks: [
         { type: 'p', text: '퍼즐스테이지의 노래는 AI로 만들었어요 (Google Gemini). 여러분이 **AI로 만든 노래**도 받아요. 첫 화면 아래의 「여러분이 직접 퍼즐스테이지를 만들어 보세요!」를 누르면 보내는 양식과 AI로 노래 만드는 법이 있어요.' },
         { type: 'list', items: [
@@ -122,6 +131,7 @@ const guide: GameGuide = {
     ],
     faq: [
       { q: '설치하거나 가입해야 하나요?', a: '아니요. 휴대폰과 PC의 브라우저에서 바로 할 수 있고, 로그인하지 않아도 모든 음반과 난이도를 칠 수 있어요. 무료예요.' },
+      { q: '친구랑 같이 할 수 있나요?', a: '네. 「친구랑 1:1 대결」에서 방을 만들어 링크를 보내면, 같은 노래를 동시에 치면서 점수로 밀어내는 대결을 할 수 있어요. 로그인하지 않아도 돼요.' },
       { q: '몇 키 리듬게임인가요? 키보드로도 할 수 있나요?', a: '네 줄짜리 4키 리듬게임이에요. PC에서는 키보드 A · S · K · L로 치고, 휴대폰에서는 같은 네 줄을 손가락으로 쳐요. 키를 D · F · J · K로 바꾸는 설정은 아직 없어요.' },
       { q: '5키, 6키, 7키로도 할 수 있나요?', a: '아니요. 퍼즐스테이지는 모든 무대가 4키예요. 6키나 7키가 되는 다른 웹 리듬게임은 보드게임 백과의 「웹 리듬게임 추천」 글에 정리해 두었어요.' },
       { q: '휴대폰에서 하면 데이터를 많이 쓰나요?', a: '노래 파일은 한 곡에 3MB쯤이에요. 고른 노래만 받고, 다른 노래를 미리 다 내려받지는 않아요.' },
@@ -235,6 +245,15 @@ const guide: GameGuide = {
           '**Profile icons** are given too: one for a B on a stage of 2 stones or more, one each for B, A and S on a 5-stone stage, and one for each album when you get an A or better on its Hard. Icons only come from runs played signed in.',
         ] },
       ] },
+      { id: 'duel', onGamePage: true, title: 'How to duel a friend 1:1', lead: 'Play the same song at once and push each other back.', blocks: [
+        { type: 'list', ordered: true, items: [
+          'Open **1:1 duel with a friend** on the STAGE screen, make a room, and send your friend the link or the 4-digit code. No sign-in needed.',
+          'Either of you can pick the song and difficulty. **When both are ready**, it counts 3, 2, 1 and starts for both at the same moment.',
+          'The bar at the top is the score gap. Whoever leads pushes the other back, and **pushes faster in a fever.** Your combo is on the left, your friend\'s faintly on the right.',
+          'The higher score at the end wins. A duel can\'t be paused, and leaving midway loses it.',
+        ] },
+        { type: 'p', text: 'If you are both signed in, the duel earns points in the **duel ranking** in the Records tab: 3 for a win, 1 for a draw, for up to five duels a day with the same friend. The weekly ranking starts afresh on Monday at 00:00 Korean time.' },
+      ] },
       { id: 'your-song', title: 'Turn your song into a stage', blocks: [
         { type: 'p', text: 'The songs in PUZZLSTAGE are AI-generated (Google Gemini), and we take **songs you made with AI** as well. "Make a stage of your own!" on the first screen has the form to send and a short guide to making a song.' },
         { type: 'list', items: [
@@ -246,6 +265,7 @@ const guide: GameGuide = {
     ],
     faq: [
       { q: 'Do I need to install anything or sign up?', a: 'No. It runs in the browser on phones and computers, and every album and difficulty is open without signing in. It is free.' },
+      { q: 'Can I play with a friend?', a: 'Yes. Make a room in "1:1 duel with a friend" and send the link: you both play the same song at the same time and push each other back with your score. No sign-in needed.' },
       { q: 'How many keys does it use? Can I play on a keyboard?', a: 'It is a 4 key rhythm game with four lanes. On a computer you play with A, S, K and L; on a phone you tap the same four lanes with your fingers. There is no setting yet to change the keys to D, F, J and K.' },
       { q: 'Is there a 5, 6 or 7 key mode?', a: 'No, every stage has 4 keys. Our article on free browser rhythm games lists others that offer 6 or 7 keys.' },
       { q: 'Does it use a lot of mobile data?', a: 'A song file is about 3 MB. Only the song you pick is downloaded, not the whole list.' },

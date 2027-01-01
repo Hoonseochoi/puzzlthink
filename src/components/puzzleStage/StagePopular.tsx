@@ -6,7 +6,9 @@ import { Loader2, Pause, Play } from 'lucide-react';
 import { popularRows, shortNum, type PopularRow } from '@/lib/stage/popular';
 import { SONGS, songById, type Song } from '@/lib/stage/songs';
 import { stagePopular } from '@/lib/stageApi';
+import { stagePath, previewImage } from '@/lib/stage/share';
 import StageCover from './StageCover';
+import { StageHead } from './StageShareSheet';
 import { nameOf } from './names';
 import { useAsked } from './useAsked';
 import { usePreview } from './usePreview';
@@ -34,7 +36,7 @@ export default function StagePopular({ onOpen }: { onOpen: (s: Song) => void }) 
   const count = (r: PopularRow) => ({ week: t('playsWeek', { n: shortNum(r.week, ko) }), total: t('playsTotal', { n: shortNum(r.total, ko) }) });
   return (
     <div className="mx-auto w-full max-w-md px-5 pb-8 pt-7">
-      <h1 className="text-[26px] font-black">{t('popular')}</h1>
+      <StageHead title={t('popular')} share={() => { const top = songById(rows[0]?.song ?? ''); return { url: stagePath(!ko, 'popular'), text: top ? t('sharePopularText', { name: nameOf(top, ko) }) : t('shareGameText'), image: previewImage(top) }; }} />
       <p className="mt-1 text-pretty text-[15px] text-(--sub)">{t('popularLead')}</p>
       {got === undefined ? <Loader2 size={26} className="mx-auto my-24 animate-spin text-(--sub)" aria-label={t('popularWait')} />
         : !got ? <div className="py-20 text-center"><p className="text-sm font-bold text-(--sub)">{t('popularError')}</p><button type="button" onClick={again} className="mt-3 h-11 rounded-full bg-white px-6 text-sm font-black text-(--cool) shadow-sm">{t('retry')}</button></div>

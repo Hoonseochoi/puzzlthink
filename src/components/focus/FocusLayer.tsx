@@ -99,7 +99,7 @@ export default function FocusLayer() {
       )}
 
       {dialog && (
-        <div data-focus-ui role="presentation" className="fixed inset-0 z-[300] flex items-center justify-center bg-black/70 p-5 backdrop-blur-sm" onClick={(event) => { if (event.target === event.currentTarget) closeDialog(); }}>
+        <div data-focus-ui role="presentation" className="fixed inset-0 z-[10002] flex items-center justify-center bg-black/70 p-5 backdrop-blur-sm" onClick={(event) => { if (event.target === event.currentTarget) closeDialog(); }}>
           <div role="alertdialog" aria-modal="true" aria-labelledby="focus-leave-title" aria-describedby="focus-leave-body" className="focus-pop w-full max-w-[320px] rounded-[16px] border border-white/10 bg-[#121217] p-6 text-center text-[#e6e9f0] shadow-[0_24px_70px_rgba(0,0,0,.6)]">
             <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-[#ff6b5e]/15 text-[#ff8a7e]"><LogOut size={20} /></span>
             <h2 id="focus-leave-title" className="mt-3 text-lg font-black tracking-[-0.02em]">{t('title')}</h2>

@@ -13,11 +13,11 @@ import StageSpread, { type Spread } from './StageSpread';
 /** 이만큼 끌어내리면 다 펼쳐져요 (px) */
 const PULL = 240;
 
-export default function StageShelf({ song, diff, onPick, nameOf }: { song: Song; diff: Diff; onPick: (s: Song) => void; nameOf: (s: Song) => string }) {
+export default function StageShelf({ song, diff, onPick, nameOf, small = false }: { /** 대결 대기실: 위아래에 자리를 내줘요 */ small?: boolean; song: Song; diff: Diff; onPick: (s: Song) => void; nameOf: (s: Song) => string }) {
   const t = useTranslations('PuzzleStage'), box = useRef<HTMLUListElement>(null), audio = useRef<HTMLAudioElement | null>(null), [on, setOn] = useState(false);
   /** 전체 음반: 펼치기 시작한 만큼. null 이면 접혀 있어요 */
   const [spread, setSpread] = useState<number | null>(null), sheet = useRef<Spread>(null), more = useRef<HTMLButtonElement>(null);
-  const now = SHELF.indexOf(song), pick = useRef(onPick), here = useRef(now);
+  const now = SHELF.indexOf(song), pick = useRef(onPick), here = useRef(now), hand = useRef(false);
   useEffect(() => { pick.current = onPick; here.current = now; });
 
   // 손가락을 따라 기울기와 크기가 바뀌어요. 매 프레임이라 React 를 거치지 않아요
@@ -33,17 +33,28 @@ export default function StageShelf({ song, diff, onPick, nameOf }: { song: Song;
     });
     return best;
   }, []);
-  const go = useCallback((i: number, smooth = true) => { const el = box.current, li = el?.children[i] as HTMLElement | undefined; if (el && li) el.scrollTo({ left: li.offsetLeft + li.offsetWidth / 2 - el.clientWidth / 2, behavior: smooth ? 'smooth' : 'instant' }); }, []);
+  const go = useCallback((i: number, smooth = true) => { const el = box.current, li = el?.children[i] as HTMLElement | undefined; if (smooth) hand.current = true; if (el && li) el.scrollTo({ left: li.offsetLeft + li.offsetWidth / 2 - el.clientWidth / 2, behavior: smooth ? 'smooth' : 'instant' }); }, []);
 
   useEffect(() => {
-    const el = box.current!; let raf = 0, timer = 0;
-    const settle = () => pick.current(SHELF[pose()]);
+    const el = box.current!; let raf = 0, timer = 0, touching = false;
+    // 손으로 넘겼을 때만 음반을 골라요. 위아래 내용이 바뀌면 브라우저가 줄을 저절로 밀 때가 있는데, 그때는 고른 음반으로 돌아와요
+    const settle = () => {
+      const i = pose();
+      if (hand.current) { if (!touching) hand.current = false; pick.current(SHELF[i]); } else if (i !== here.current) { go(here.current, false); pose(); }
+    };
+    const grab = () => { hand.current = true; }, touch = (e: TouchEvent) => { touching = e.touches.length > 0; if (touching) grab(); else { window.clearTimeout(timer); timer = window.setTimeout(settle, 110); } };
     const scroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(pose); window.clearTimeout(timer); timer = window.setTimeout(settle, 110); };
     go(here.current, false); pose();
     // 화면 크기가 바뀌면 (돌리기, 주소창) 고른 음반을 다시 가운데로. 바뀐 자리에서 가까운 음반을 고르면 엉뚱한 음반이 돼요
     const ro = new ResizeObserver(() => { go(here.current, false); pose(); }); ro.observe(el);
     el.addEventListener('scroll', scroll, { passive: true });
-    return () => { cancelAnimationFrame(raf); window.clearTimeout(timer); ro.disconnect(); el.removeEventListener('scroll', scroll); };
+    for (const k of ['touchstart', 'touchend', 'touchcancel'] as const) el.addEventListener(k, touch, { passive: true });
+    for (const k of ['wheel', 'keydown', 'focusin'] as const) el.addEventListener(k, grab, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf); window.clearTimeout(timer); ro.disconnect(); el.removeEventListener('scroll', scroll);
+      for (const k of ['touchstart', 'touchend', 'touchcancel'] as const) el.removeEventListener(k, touch);
+      for (const k of ['wheel', 'keydown', 'focusin'] as const) el.removeEventListener(k, grab);
+    };
   }, [go, pose]);
 
   // 아래로 끌기: 화면이 맨 위에 있고 첫 움직임이 아래쪽일 때만 우리가 받아요. 그래야 옆으로 넘기기와 화면 내리기는 그대로고, 당겨서 새로고침은 걸리지 않아요
@@ -78,7 +89,7 @@ export default function StageShelf({ song, diff, onPick, nameOf }: { song: Song;
   return (
     <>
     <div className="relative -mb-[52px]" onKeyDown={(e) => { const by = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (by && SHELF[now + by]) { e.preventDefault(); go(now + by); } }}>
-      <ul ref={box} aria-label={t('shelf')} className={`relative flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-14 pt-5 [--w:min(56vw,38dvh,270px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${spread === null ? '' : 'invisible'}`} style={{ paddingInline: 'calc(50% - var(--w) / 2)' }}>
+      <ul ref={box} aria-label={t('shelf')} className={`relative flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-14 ${small ? 'pt-3 [--w:min(42vw,25dvh,230px)]' : 'pt-5 [--w:min(56vw,38dvh,270px)]'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${spread === null ? '' : 'invisible'}`} style={{ paddingInline: 'calc(50% - var(--w) / 2)' }}>
         {SHELF.map((s, i) => { const mid = i === now; return (
           <li key={s.id} className="relative w-(--w) shrink-0 snap-center">
             <div className="relative will-change-transform">

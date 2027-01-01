@@ -1,0 +1,53 @@
+// 1:1 대결의 규칙과 게이지 셈을 확인해요.  npx tsx scripts/stage/duel-check.ts
+import { cleanTick, createDuelRoom, fullScore, pushed, reduceDuelRoom, shareOf, syncDuelSeats, winnerOf, type DuelAction, type DuelOut, type DuelRoom } from '../../src/lib/stage/duel';
+
+let bad = 0;
+const check = (ok: boolean, what: string) => { if (!ok) { bad += 1; console.error('FAIL', what); } };
+const peer = (id: string, at: number) => ({ id, name: id.toUpperCase(), at }), a = peer('a', 1), b = peer('b', 2), c = peer('c', 3);
+const out = (score: number): DuelOut => ({ score, acc: 0.9, grade: 'A', combo: 10, tally: { perfect: 1, great: 0, good: 0, miss: 0 } });
+const act = (s: DuelRoom, x: DuelAction, seat: number | null, host = false) => reduceDuelRoom(s, x, seat, host) ?? s;
+const two = () => syncDuelSeats(createDuelRoom(a, 'our-galaxy', 'normal'), [a, b]);
+const begin = (s: DuelRoom) => { const r = { t: 'ready', on: true, song: s.song, diff: s.diff, secs: 120 } as const; return act(act(s, r, 0), r, 1); };
+const play = (s: DuelRoom, x: number, y: number) => { const p = begin(s); return act(act(p, { t: 'done', sid: p.sid, out: out(x) }, 0), { t: 'done', sid: p.sid, out: out(y) }, 1); };
+
+let s = two();
+check(s.seats[1]?.id === 'b', 'the friend sits down');
+check(syncDuelSeats(s, [a, b, c]).seats.every((x) => x?.id !== 'c'), 'a third one has no seat');
+s = act(s, { t: 'ready', on: true, song: 'our-galaxy', diff: 'normal', secs: 120 }, 0);
+check(s.phase === 'lobby' && s.ready.join() === 'a', 'one ready is not enough');
+check(act(s, { t: 'pick', song: 'sunlight', diff: 'hard' }, 1).ready.length === 0, 'a new song clears ready');
+check(reduceDuelRoom(act(s, { t: 'pick', song: 'sunlight', diff: 'hard' }, 1), { t: 'ready', on: true, song: 'our-galaxy', diff: 'normal', secs: 1 }, 0, false) === null, 'ready for the song before does not count');
+check(reduceDuelRoom(s, { t: 'pick', song: '../x', diff: 'hard' }, 1, false) === null, 'a song id is checked');
+check(reduceDuelRoom(s, { t: 'pick', song: 'sunlight', diff: 'hard' }, null, false) === null, 'nobody without a seat picks');
+s = play(two(), 10, 20);
+check(s.phase === 'finished' && s.last?.win === 1 && s.wins.b === 1 && !s.wins.a, 'the higher score wins');
+s = play(s, 30, 20); s = play(s, 5, 5);
+check(s.wins.a === 1 && s.wins.b === 1 && s.draws === 1 && s.last?.win === null, 'the count goes on, a draw is a draw');
+let p = begin(two());
+check(p.phase === 'playing' && !!p.duel, 'both ready: it starts');
+check(reduceDuelRoom(p, { t: 'done', sid: 'old', out: out(9) }, 0, false) === null, 'a result of another duel');
+check(reduceDuelRoom(p, { t: 'pick', song: 'sunlight', diff: 'hard' }, 0, false) === null, 'no new song while playing');
+p = act(p, { t: 'quit', sid: p.sid }, 1);
+check(p.phase === 'playing', 'the other one may finish');
+check(act(p, { t: 'done', sid: p.sid, out: out(0) }, 0).last?.win === 0, 'leaving loses, even to 0 points');
+check(act(p, { t: 'quit', sid: p.sid }, 0).phase === 'lobby' && !act(p, { t: 'quit', sid: p.sid }, 0).last, 'both left: as if not played');
+p = begin(two()); p = act(p, { t: 'done', sid: p.sid, out: out(5) }, 0);
+check(syncDuelSeats(p, [a]).last?.win === 0, 'in, and the friend is gone: over at once');
+p = syncDuelSeats(begin(two()), [a]);
+check(p.phase === 'playing' && syncDuelSeats(p, [a, b]).away.length === 0, 'a friend whose line drops may come back');
+check(reduceDuelRoom(p, { t: 'timeout' }, 0, true) === null, 'not over before its time');
+check(act({ ...p, deadline: 1 }, { t: 'timeout' }, 0, true).phase === 'lobby', 'time is up with nobody in');
+s = play(two(), 10, 20);
+check(syncDuelSeats(s, [a]).phase === 'finished' && syncDuelSeats(s, [a]).seats[1] === null, 'the result stays when the friend leaves');
+check(syncDuelSeats(syncDuelSeats(s, [a]), [a, b]).wins.b === 1, 'the same friend back: the count stays');
+const other = syncDuelSeats(syncDuelSeats(s, [a]), [a, c]);
+check(!other.last && !Object.keys(other.wins).length, 'another friend: the count starts again');
+check(winnerOf([null, 'left']) === null, 'nobody');
+
+check(shareOf(0, 0, 1e6) === 0.5 && shareOf(1e6, 0, 1e6) === 0.95 && Math.abs(shareOf(7, 3, 99) + shareOf(3, 7, 99) - 1) < 1e-9, 'the bar is fair and stays in its frame');
+check(shareOf(1000, 0, 1e6) < 0.6, 'the first note does not throw the bar');
+const slow = pushed(0.5, 0.8, 0.1, false, false), fast = pushed(0.5, 0.8, 0.1, true, false);
+check(fast - 0.5 > (slow - 0.5) * 2, 'a fever pushes faster');
+check(pushed(0.5, 0.8, 0.1, false, true) === slow, 'only the one who pushes gains from a fever');
+check(fullScore([1, 2, 3], 2) > 0 && cleanTick({ s: -5, c: 1e9, f: 1, n: 'x', j: 'hack', a: 7 })?.j === null && cleanTick(null) === null, 'what comes over the line is cleaned');
+console.log(bad ? `${bad} bad` : 'OK'); process.exit(bad ? 1 : 0);
