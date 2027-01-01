@@ -7594,6 +7594,7 @@
     "stDesc_the-duel": "Get A or better on “The Duel” Hard.",
     "stDesc_only-you": "Get A or better on “Only You” Hard.",
     "stDesc_clever-fool": "Get A or better on “Clever Fool” Hard.",
+    "stDesc_blue-sky": "Get A or better on “Run to the Blue Sky” Hard.",
     "rowPerk": "Hall of Fame Honors",
     "howPerk500": "Reach a total score of 500. Ads at the end of a game disappear too.",
     "howPerk1000": "New Year event: reach a total score of 1,000 by January 31. Every ad disappears for good.",
@@ -7872,6 +7873,7 @@
     "st_the-duel": "Rivals",
     "st_only-you": "Eyes on You",
     "st_clever-fool": "Clever Wink",
+    "st_blue-sky": "Blue Sky Vocalist",
     "stLine_debut": "The lights are on. This is where it starts.",
     "stLine_5b": "Five stones down, and the crowd wants one more.",
     "stLine_5a": "The biggest name on the poster.",
@@ -7888,6 +7890,7 @@
     "stLine_the-duel": "Neither gave ground until the last stroke of the bow.",
     "stLine_only-you": "The blossoms fell, and still they saw only one person.",
     "stLine_clever-fool": "Knew it all along, and answered with a wink.",
+    "stLine_blue-sky": "Ran to the edge of the rooftop, and the whole sky sang along.",
     "hp_500": "Radiant Stone",
     "hp_1000": "Immortal Stone"
   },

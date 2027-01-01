@@ -16,6 +16,7 @@ import { glassViolin } from './charts/glass-violin';
 import { theDuel } from './charts/the-duel';
 import { onlyYou, onlyYouTempo } from './charts/only-you';
 import { cleverFool, cleverFoolTempo } from './charts/clever-fool';
+import { blueSky, blueSkyTempo } from './charts/blue-sky';
 import { PRACTICE_BARS, practice } from './charts/practice';
 import { velocityOfHammer } from './charts/velocity-of-hammer';
 
@@ -28,6 +29,8 @@ export type Song = {
   id: string;
   /** 음반 번호 (선반에 찍혀요) */
   no: number;
+  /** 자켓에 적힌 원래 제목이 다른 글자일 때 (일본어). 수록곡 목록에서 곡 이름 아래에 한 번 적어요 */
+  original?: string;
   ko: { title: string; genre: string };
   en: { title: string; genre: string };
   bpm: number;
@@ -227,6 +230,22 @@ export const SONGS: readonly Song[] = [
     cover: true,
     art: { sky: '#f3cfe0', paper: '#fff6f2', sand: '#f6e3c4', ink: '#2e0f22', sub: '#75465f', main: '#a81e62', cool: '#1f6672', soft: '#fbe9ee', stage: '#160611', line: '#ff8fc0', neon: '#ffd98a' },
     charts: cleverFool,
+  },
+  {
+    id: 'blue-sky',
+    no: 13,
+    original: '青い空へ走れ',
+    ko: { title: '푸른 하늘로 달려', genre: 'J팝 걸밴드 록' },
+    en: { title: 'Run to the Blue Sky', genre: 'J-pop girl band rock' },
+    bpm: 186,
+    offset: blueSkyTempo.bars[0],
+    tempo: blueSkyTempo,
+    until: 149.2,
+    length: 151.3,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#b9dcfb', paper: '#f5fbff', sand: '#ffeccd', ink: '#0d2340', sub: '#45607f', main: '#0f62c4', cool: '#0a6f78', soft: '#e0f3f7', stage: '#04122a', line: '#4fe3e6', neon: '#ffd257' },
+    charts: blueSky,
   },
 ];
 

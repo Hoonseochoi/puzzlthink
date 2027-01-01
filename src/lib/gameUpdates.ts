@@ -38,6 +38,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '01/01', icon: Music2,
+        ko: { title: '신곡 「푸른 하늘로 달려」가 나왔어요', desc: '시작하자마자 후렴으로 달려 나가는 186 BPM J팝 걸밴드 록이에요. 원래 제목은 「青い空へ走れ」예요. 어려움은 기타와 드럼을 따라 반 박을 쉴 틈 없이 치는 돌 4개이고, A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
+        en: { title: 'New song: “Run to the Blue Sky”', desc: 'J-pop girl band rock at 186 BPM that opens right on the chorus. Its original title is 「青い空へ走れ」. Hard is four stones of steady eighth notes on guitar and drums, and an A or better there opens its own icon and stage skin.' },
+      },
+      {
+        date: '01/01', icon: Music2,
         ko: { title: '신곡 「Clever Fool」이 나왔어요', desc: '윙크 한 번으로 시작하는 120 BPM 펑키 재즈 팝이에요. 16분이 살짝 늦게 튀는 스윙 리듬이라 몸이 먼저 움직여요. 어려움은 돌 4개이고, A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
         en: { title: 'New song: “Clever Fool”', desc: 'Funky jazz pop at 120 BPM that opens with a wink, with sixteenths that swing a little late. Hard is four stones, and an A or better there opens its own icon and stage skin.' },
       },

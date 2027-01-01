@@ -13,4 +13,5 @@ export const SONG_TITLES: Record<string, { ko: string; en: string }> = {
   'the-duel': { ko: 'The Duel', en: 'The Duel' },
   'only-you': { ko: '너만 보여', en: 'Only You' },
   'clever-fool': { ko: 'Clever Fool', en: 'Clever Fool' },
+  'blue-sky': { ko: '푸른 하늘로 달려', en: 'Run to the Blue Sky' },
 };

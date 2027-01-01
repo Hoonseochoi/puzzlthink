@@ -43,6 +43,7 @@ export default function StageSongList({ locale }: { locale: string }) {
                     <StageCover song={song} size="s" lazy className="h-11 w-11 shrink-0 rounded-lg sm:h-14 sm:w-14" />
                     <span className="min-w-0">
                       <span className="block break-keep text-sm font-black leading-5 text-white/90 underline decoration-(--accent)/40 underline-offset-4 sm:text-base">{name(song)}</span>
+                      {song.original && <span lang="ja" className="mt-0.5 block text-xs font-bold leading-[18px] text-white/70 sm:text-[13px]">{song.original}</span>}
                       <span className="mt-0.5 block break-keep text-xs leading-[18px] text-white/55 sm:text-[13px]">{(en ? song.en : song.ko).genre}<br />{Math.round(song.bpm)} BPM · {clock(song.length)}</span>
                     </span>
                   </a>

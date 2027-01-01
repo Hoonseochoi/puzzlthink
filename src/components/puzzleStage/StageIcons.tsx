@@ -6,10 +6,10 @@
 //   st-{음반}  A on an album's hard chart: a stone made of that album, its record sliding out behind it
 // The composer's icon (someone whose song became an album) is not here and keeps the notes, pens and sheet music for itself.
 // A new album: its id in STAGE_ALBUM_TIERS and its colours in RAMPS, a branch in the drawing, its words in the messages (st_, stLine_, stDesc_), a
-// migration (copy 20280101014200_stage_clever_fool.sql). scripts/stage/check.ts says so if one is missing.
+// migration (copy 20280101014300_stage_blue_sky.sql). scripts/stage/check.ts says so if one is missing.
 // This file is drawn all over the site, so it must not import songs.ts (every chart would come with it).
 export const STAGE_GRADE_TIERS = ['debut', '5b', '5a', '5s'] as const;
-export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock', 'ride-the-light', 'glass-violin', 'the-duel', 'only-you', 'clever-fool'] as const;
+export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock', 'ride-the-light', 'glass-violin', 'the-duel', 'only-you', 'clever-fool', 'blue-sky'] as const;
 export const STAGE_TIERS = [...STAGE_GRADE_TIERS, ...STAGE_ALBUM_TIERS] as const;
 export type StageTier = (typeof STAGE_TIERS)[number];
 export const isStageTier = (s: string): s is StageTier => (STAGE_TIERS as readonly string[]).includes(s);
@@ -23,7 +23,7 @@ const RAMPS: Record<StageTier, Ramp> = {
   'puzzle-panic': ['#ffb3ba', '#f0263f', '#7d0418'], 'kings-gambit': ['#e6f5ff', '#3f8fe0', '#0c2a66'],
   'stage-never-end': ['#ffd0f4', '#e83cc0', '#6a0f8a'], 'knock-knock': ['#fff0f6', '#ff9cc4', '#c4286a'],
   'ride-the-light': ['#f4fbff', '#9fd4ff', '#3956cf'], 'glass-violin': ['#f4f6ff', '#8f9bf2', '#2b2478'],
-  'the-duel': ['#ffd0da', '#e8274f', '#5c0620'], 'only-you': ['#fffdf4', '#ffe0cc', '#d98a7c'], 'clever-fool': ['#ff8ec6', '#b3206c', '#4a0a34'],
+  'the-duel': ['#ffd0da', '#e8274f', '#5c0620'], 'only-you': ['#fffdf4', '#ffe0cc', '#d98a7c'], 'clever-fool': ['#ff8ec6', '#b3206c', '#4a0a34'], 'blue-sky': ['#d9f3ff', '#45adff', '#0f4fc0'],
 };
 const n = (v: number) => Math.round(v * 10) / 10;
 const star = (x: number, y: number, r: number, thin = 0.24) => `M${x} ${n(y - r)} L${n(x + r * thin)} ${n(y - r * thin)} L${n(x + r)} ${y} L${n(x + r * thin)} ${n(y + r * thin)} L${x} ${n(y + r)} L${n(x - r * thin)} ${n(y + r * thin)} L${n(x - r)} ${y} L${n(x - r * thin)} ${n(y - r * thin)} Z`;
@@ -301,6 +301,29 @@ export function StageIconStone({ id, name, size, tier }: { id: string; name: str
           </g>
           {/* gold confetti */}
           <path className="st-s-glint" d={star(91, 15, 9.5)} fill="#fff3c4" stroke={K} strokeWidth="1.8" strokeLinejoin="round" /><path d="M6 78 l8 -4 l2 5 l-8 4 Z M14 92 l6 1.5 l-1.4 4.6 l-6 -1.5 Z" fill={GOLD} stroke={K} strokeWidth="1.6" strokeLinejoin="round" />
+        </>
+      ) : tier === 'blue-sky' ? (
+        <>
+          <Record label="#ffd257" line="#3fd6dc" />
+          {/* the sun over the rooftop */}
+          {[6.4, 3].map((w) => <path key={w} d="M17 7.6 V3 M5.6 19 H1.4 M8.6 10.6 L5.4 7.4 M25.4 10.6 L28.6 7.4 M8.6 27.4 L5.4 30.6" stroke={w > 4 ? K : GOLD} strokeWidth={w} strokeLinecap="round" />)}<circle cx="17" cy="19" r="8.8" fill={GOLD} stroke={K} strokeWidth="2.3" />
+          <g transform="translate(-5 3)">
+            {stone}
+            {/* clouds along the foot of the sky */}
+            <path d="M17.6 62 Q19 54.6 26 57.4 Q31 50 38.6 56 Q45 60.6 43 65 Q50 61 54.6 66 Q61 59.6 67.4 64.6 Q73.6 57 82.6 61.6 A34 34 0 0 1 17.6 62 Z" fill="#fff" /><path d="M24 72 Q31 66 38 71.6 M56 74.6 Q62.6 69.6 69 74" fill="none" stroke="#b9dcfb" strokeWidth="2.8" strokeLinecap="round" /><circle cx={CX} cy={CY} r={R} fill="none" stroke={K} strokeWidth="2.2" />
+            {shine(0.9)}
+            <path d="M32 47.6 Q37 40.6 42 47.6 M57 47.6 Q62 40.6 67 47.6" fill="none" stroke={K} strokeWidth="3.3" strokeLinecap="round" /><path d="M42.4 53 Q50 51 57.6 53 Q56.6 64.6 49.8 64.6 Q43.4 64.6 42.4 53 Z" fill="#7a1420" stroke={K} strokeWidth="2.3" strokeLinejoin="round" /><path d="M45.6 61.8 Q50 58.2 54.4 61.8 Q52.4 64 49.8 64 Q47.2 64 45.6 61.8 Z" fill="#ff7a8a" />
+            <circle cx="31" cy="55.6" r="3.9" fill="#ff8f9f" opacity=".8" /><circle cx="68.6" cy="55.6" r="3.9" fill="#ff8f9f" opacity=".8" />
+          </g>
+          {/* her ribbon, the tails flying */}
+          <g transform="translate(66 23) rotate(24)"><path d="M3 2 Q16 8 18 20 L24 15 L31 19 Q27 4 8 -1 Z" fill="#19b6d2" stroke={K} strokeWidth="2.2" strokeLinejoin="round" /><path d="M0 0 Q-8 -14 -18 -10 Q-22 0 -18 9 Q-8 13 0 0 Z M0 0 Q8 -14 18 -10 Q22 0 18 9 Q8 13 0 0 Z" fill="#35d3ea" stroke={K} strokeWidth="2.3" strokeLinejoin="round" /><path d="M-4.6 -2.4 Q-10 -7.4 -14.6 -6 M4.6 -2.4 Q10 -7.4 14.6 -6" fill="none" stroke="#c9f7ff" strokeWidth="2.5" strokeLinecap="round" /><rect x="-4.2" y="-5" width="8.4" height="10" rx="3.3" fill="#0f93b4" stroke={K} strokeWidth="2.1" /></g>
+          {/* the turquoise guitar, its white plate and a maple neck reaching up */}
+          <g transform="translate(40 87.4) rotate(-28) scale(.86)">
+            <rect x="10" y="-3.3" width="38" height="6.6" fill="#7a4a2c" stroke={K} strokeWidth="2.2" /><path d="M21 -3 V3 M28 -3 V3 M35 -3 V3 M42 -3 V3" stroke="#ffe9c4" strokeWidth="1.3" /><path d="M46 -3.6 Q52 -9.6 61 -7.6 Q63.6 -3 58.6 .4 Q54 4 46 3.6 Z" fill="#ffd9a0" stroke={K} strokeWidth="2.2" strokeLinejoin="round" /><path d="M51.4 -9.4 v-3 M56 -10.4 v-3 M60.4 -10 v-3" stroke={K} strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M22 -12.6 Q15 -13.4 9 -8.6 Q2 -12.6 -6 -12 Q-22 -12.4 -24 0 Q-23 14 -8 13.4 Q1 13.4 8 8.6 Q13 12.4 19 10.6 Q20.4 6.4 13.6 4 L13.6 -4.4 Q20 -7.4 22 -12.6 Z" fill="#1fc7bd" stroke={K} strokeWidth="2.5" strokeLinejoin="round" /><path d="M13.4 -4 Q4 -8.6 -3 -6.4 Q-9 -2 -6 4.6 Q-4 9.6 3 7.4 Q9 6 13.4 3.6 Z" fill="#fff" stroke={K} strokeWidth="1.5" strokeLinejoin="round" />
+            <path d="M-13 -4.6 V4.6" stroke={K} strokeWidth="4.2" strokeLinecap="round" /><path d="M-2 -3.6 V3.6 M5.4 -3.4 V3.4" stroke="#4a4f63" strokeWidth="2.8" strokeLinecap="round" /><path d="M-19.6 -4.4 Q-16 -9.4 -8 -9.2" fill="none" stroke="#c6fff6" strokeWidth="2.6" strokeLinecap="round" />
+          </g>
+          <path className="st-s-glint" d={star(91, 84, 8.5)} fill="#fff" stroke={K} strokeWidth="1.8" strokeLinejoin="round" />
         </>
       ) : (
         <>

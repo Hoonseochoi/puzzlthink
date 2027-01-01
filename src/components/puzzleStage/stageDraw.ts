@@ -132,10 +132,11 @@ export function draw(g: CanvasRenderingContext2D, f: Field, dpr: number, s: Scen
   pad.live?.(g, f, ink, { pulse, beats, pressed: s.pressed });
 
   // 박 줄과 레일 옆 불빛이 같이 달려와요
+  const lead = s.tempo?.lead;
   for (let k = Math.ceil(beats); ; k += 1) {
     const time = s.tempo ? beatTime(s.tempo, k) : snap(s.offset + k * s.beat, s.grid), z = (time - t) / fall;
     if (z > 1) break;
-    const p = at(time), first = k % 4 === 0, near = 1 - z;
+    const p = at(time), first = (k - (lead && k < lead.until ? lead.by : 0)) % 4 === 0, near = 1 - z;
     g.fillStyle = `rgba(255,255,255,${(first ? 0.34 : 0.1) * near})`; g.fillRect(cx - half * p.k, p.y - p.k, half * 2 * p.k, (first ? 2 : 1) * p.k);
     const q = at(time + s.beat * 0.32);
     g.fillStyle = fever ? GOLD : first ? tint.line : tint.neon; g.globalAlpha = near * 0.9;
