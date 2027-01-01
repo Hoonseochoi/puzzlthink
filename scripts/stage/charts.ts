@@ -1,6 +1,7 @@
 // 채보를 서버가 읽는 모양으로 찍어요. 새 곡을 넣거나 채보를 고쳐 배포한 다음에 한 번씩 (순위가 켜져 있을 때만 필요해요):
 //   npx tsx scripts/stage/charts.ts | docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1
-// 여러 번 돌려도 같아요. 채보가 바뀌면 그 음반·난이도의 순위는 새 채보로 새로 시작해요 (지난 기록은 남아 있어요).
+// 여러 번 돌려도 같아요. 채보가 바뀌어도 그 음반·난이도의 순위는 그대로 이어져요 (마이그레이션 20280101015000).
+// 넣는 순간 옛 채보로 치고 있던 판은 몇 분 뒤에 한 번 더 돌리면 옮겨져요.
 import { ratingOf } from '../../src/lib/stage/level';
 import { chartData } from '../../src/lib/stage/rank';
 import { DIFFS, SONGS, notesOf } from '../../src/lib/stage/songs';
