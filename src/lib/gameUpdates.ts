@@ -37,6 +37,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
     items: [
       {
+        date: '01/01', icon: Music2,
+        ko: { title: '돌 4개 어려움이 더 촘촘해졌어요', desc: '「Our Galaxy」 어려움을 기준으로, 그보다 쉬웠던 여덟 곡의 어려움에 노트를 더 채웠어요. 노래에서 들리는 소리를 더 많이 치게 돼요. 채보가 바뀐 여덟 곡의 어려움은 랭킹을 새로 시작해요.' },
+        en: { title: 'Four-stone Hard stages are fuller', desc: 'Hard on “Our Galaxy” is now the measure for four stones, so the eight songs that were easier than it got more notes: you play more of what you hear. The Hard rankings of those eight songs start again.' },
+      },
+      {
         date: '01/01', icon: Swords,
         ko: { title: '친구랑 1:1 대결이 열렸어요', desc: '같은 노래를 동시에 치면서 점수로 서로 밀어내요. 피버에는 더 빠르게 밀어내요. 링크 하나면 로그인 없이 바로 붙고, 둘 다 로그인하면 기록실의 친구대전 랭킹에 승점이 쌓여요. 공유 버튼도 화면마다 생겼어요.' },
         en: { title: '1:1 duels with a friend', desc: 'Play the same song at once and push each other back with your score, faster in a fever. One link is enough, no sign-in needed. When you are both signed in, wins earn points in the new duel ranking in Records. Every screen has a share button now, too.' },

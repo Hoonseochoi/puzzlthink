@@ -17,8 +17,9 @@ export const RATING_MAX = 5;
 /**
  * 손이 하는 일이 1초에 이만큼을 넘으면 별이 하나씩 늘어요 (2점, 3점, 4점, 5점).
  * 난이도 이름이 아니라 채보로 매겨요: 느긋한 「Knock Knock」은 어려움도 3점이고, 한 단계 아래인 1 · 2 · 3이에요.
+ * 4점은 6부터예요. 「Our Galaxy」 어려움(6.36)이 4점의 본보기이고, 5점대는 3점이에요 (오너 2027-01-01).
  */
-const STEPS = [1.6, 2.8, 5.1, 6.6];
+const STEPS = [1.6, 2.8, 6, 6.6];
 const WINDOW_S = 8;
 
 export const RULES: Record<Diff, { gap: number; hand: number; perSecond: [number, number]; chords: number; moves: number; beats: number; floor: number; ceil: number }> = {
