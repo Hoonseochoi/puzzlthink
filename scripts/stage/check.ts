@@ -3,6 +3,7 @@
 import { fallOf, hands, measure, ruleBreaks } from '../../src/lib/stage/level';
 import { readFileSync, readdirSync } from 'node:fs';
 import { isNoteId } from '../../src/components/puzzleStage/stageNotes';
+import { isCountId } from '../../src/components/puzzleStage/stageCounts';
 import { isPadId } from '../../src/components/puzzleStage/stagePads';
 import { isSkinId } from '../../src/components/puzzleStage/stageSkins';
 import { STAGE_ALBUM_TIERS, isStageTier } from '../../src/components/puzzleStage/StageIcons';
@@ -28,7 +29,7 @@ for (const s of SONGS) if (SONG_TITLES[s.id]?.ko !== s.ko.title || SONG_TITLES[s
 const stuck = hands(notesOf(PRACTICE, 'easy')).stuck;
 if (stuck.length) { bad += 1; console.log(`\n15초 연습: 엄지 두 개로 못 치는 노트가 ${stuck.length}개예요`); }
 // 보상마다 그림이 있고, 두 말로 이름이 있는지
-const drawn = { skin: isSkinId, note: isNoteId, pad: isPadId }, PRE = { skin: 'rwSkin', note: 'rwNote', pad: 'rwPad' };
+const drawn = { skin: isSkinId, note: isNoteId, pad: isPadId, count: isCountId }, PRE = { skin: 'rwSkin', note: 'rwNote', pad: 'rwPad', count: 'rwCounts' };
 const words = (['ko', 'en'] as const).map((l) => (JSON.parse(readFileSync(`src/messages/${l}.json`, 'utf8')) as { PuzzleStage: Record<string, string> }).PuzzleStage);
 for (const r of REWARDS) if (r.slot !== 'icon') {
   if (!drawn[r.slot](r.id)) { bad += 1; console.log(`\n보상표: ${keyOf(r)} 그림이 없어요`); }
@@ -43,6 +44,7 @@ for (const r of REWARDS) if (r.need) {
     const tier = r.id.slice(3); if (!isStageTier(tier)) say('그림이 없어요 (StageIcons.tsx)');
     if (dict.some((d) => !d.Icons[`st_${tier}`] || !d.Icons[`stLine_${tier}`] || !d.IconCollection[`stDesc_${tier}`])) say('글이 없어요');
   }
+  if ('hard' in need) { if (![...sql.matchAll(new RegExp(`\\('${keyOf(r)}', (\\d+), '([SABC])'\\)`, 'g'))].some((m) => Number(m[1]) === need.hard && m[2] === need.grade)) say('서버 표에 없거나 조건이 달라요 (stage_reward_rules)'); continue; }
   const row = [...sql.matchAll(new RegExp(`\\('${keyOf(r)}', (null|\\d), (null|'[^']+'), (null|\\d+), '([SABC])'\\)`, 'g'))].at(-1);
   const want = ['stones' in need ? String(need.stones) : 'null', 'song' in need ? `'${need.song}'` : 'null', 'stages' in need ? String(need.stages) : 'null', need.grade];
   if (!row) say('서버 표에 없어요 (stage_reward_rules)');

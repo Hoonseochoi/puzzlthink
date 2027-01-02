@@ -1,5 +1,5 @@
 'use client';
-// 내 무대: 지금 끼고 있는 것을 작은 무대로 보고, 세 칸(마이 스킨 · 마이 노트 · 마이 노트패드)을 눌러 가진 것 가운데서 바로 바꿔요.
+// 내 무대: 지금 끼고 있는 것을 작은 무대로 보고, 네 칸(마이 스킨 · 노트 · 노트패드 · 글자)을 눌러 가진 것 가운데서 바로 바꿔요.
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
@@ -10,9 +10,9 @@ import type { Look } from '../stageDraw';
 import { useRewardText } from '../useRewardText';
 import StudioStage from './StudioStage';
 
-export const PARTS = ['skin', 'note', 'pad'] as const;
+export const PARTS = ['skin', 'note', 'pad', 'count'] as const;
 export type Part = (typeof PARTS)[number];
-const MY = { skin: 'rwMySkin', note: 'rwMyNote', pad: 'rwMyPad' } as const;
+const MY = { skin: 'rwMySkin', note: 'rwMyNote', pad: 'rwMyPad', count: 'rwMyCounts' } as const;
 
 export default function StudioMine({ song, look, opened, rest, onWear }: { song: Song; look: Look; opened: ReadonlySet<string>; rest: boolean; onWear: (part: Part, id: string) => void }) {
   const t = useTranslations('PuzzleStage'), text = useRewardText(), [part, setPart] = useState<Part>('skin'), [fever, setFever] = useState(false);
@@ -21,7 +21,7 @@ export default function StudioMine({ song, look, opened, rest, onWear }: { song:
     <section aria-labelledby="studio-mine" className="mt-4 overflow-hidden rounded-3xl bg-white shadow-[0_10px_28px_rgba(30,12,60,.18)]">
       <h2 id="studio-mine" className="px-4 pb-2.5 pt-3.5 text-lg font-black">{t('rwMine')}</h2>
       <StudioStage song={song} look={look} fever={fever} onFever={setFever} rest={rest} className="h-[min(40dvh,360px)]" />
-      <div role="tablist" aria-label={t('rwMine')} className="grid grid-cols-3 gap-2 px-3 pt-3">
+      <div role="tablist" aria-label={t('rwMine')} className="grid grid-cols-2 gap-2 px-3 pt-3">
         {PARTS.map((p) => (
           <button key={p} type="button" role="tab" aria-selected={p === part} aria-controls="studio-own" onClick={() => setPart(p)} className={`flex flex-col overflow-hidden rounded-2xl border-[3px] text-left ${p === part ? 'border-[#6a22b8] bg-[#f3eafc]' : 'border-transparent bg-(--paper)'}`}>
             <span className="flex aspect-[300/160] w-full items-center overflow-hidden bg-[#0b0f1e]"><StageTile slot={p} id={look[p]} song={song} /></span>

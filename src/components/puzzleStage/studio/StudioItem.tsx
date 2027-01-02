@@ -33,6 +33,7 @@ export default function StudioItem({ item, song, look, own, wins, onWear, onClos
         <h3 className="flex items-center gap-1.5 text-[15px] font-black">{own ? <Check size={16} strokeWidth={3.5} className="text-[#14663f]" aria-hidden /> : <Lock size={15} strokeWidth={3} aria-hidden />}{t(own ? 'rwOwnedHow' : 'rwHow')}</h3>
         <p className="mt-1 text-pretty text-[15px] font-bold leading-relaxed">{text.how(need, slot === 'icon' ? undefined : wins)}</p>
         {'stages' in need && <p className="mt-1 text-pretty text-sm leading-relaxed text-(--sub)">{t('rwStagesNote')}</p>}
+        {'hard' in need && <p className="mt-1 text-pretty text-sm leading-relaxed text-(--sub)">{t('rwHardNote')}</p>}
       </section>}
       {need && <StudioEarners reward={`${slot}:${id}`} />}
     </StudioSheet>

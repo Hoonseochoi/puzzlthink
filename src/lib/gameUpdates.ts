@@ -37,6 +37,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
     items: [
       {
+        date: '01/02', icon: Palette,
+        ko: { title: '특수 세트 네 벌이 나왔어요', desc: '별무리, 백자, 용암, 프리즘 다이아예요. 어려움에서 A 이상 받은 음반이 1장, 3장, 5장, 10장이 되면 노트, 노트패드, 콤보 글자가 한 벌로 열려요. 이미 채우셨다면 지금 작업실에서 바로 끼고, 마음대로 섞을 수 있어요.' },
+        en: { title: 'Four special sets', desc: 'Star Cluster, White Porcelain, Lava and Prism Diamond. Get an A or better on Hard on 1, 3, 5 and 10 albums, and the notes, pads and combo digits of a set unlock together. If you are already there, they are waiting in the Studio, and you can mix the parts freely.' },
+      },
+      {
         date: '01/02', icon: Music2,
         ko: { title: '신곡 세 곡이 한꺼번에 나왔어요', desc: '172 BPM 아이돌 록 「운명의 종이 울린다」, 벚꽃 밤을 달리는 124 BPM 댄스 록 「너와 나의 랩소디」, 별이 쏟아지는 꽃밭에서 부르는 120 BPM 감성 록 「별가루의 약속」이에요. 셋 다 어려움은 돌 4개이고, A 이상을 받으면 곡마다 전용 아이콘과 무대 스킨이 열려요.' },
         en: { title: 'Three new songs at once', desc: '“Bell of Destiny” is arena-sized idol rock at 172 BPM, “Our Rhapsody” is dance rock at 124 BPM for a night of cherry blossoms, and “Stardust Promise” is lyrical rock at 120 BPM, sung in a field of lilies under falling stars. Hard is four stones on all three, and an A or better there opens each song’s own icon and stage skin.' },

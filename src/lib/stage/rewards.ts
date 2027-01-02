@@ -5,7 +5,7 @@ import { GRADES, type Grade } from './play';
 import { ratingOf } from './level';
 import { DIFFS, SONGS, notesOf, songById, type Diff, type Song } from './songs';
 
-export type Slot = 'skin' | 'note' | 'pad' | 'icon';
+export type Slot = 'skin' | 'note' | 'pad' | 'count' | 'icon';
 /** 쳐 본 무대 하나와 거기서 받은 가장 높은 등급. 지금은 이 기기의 기록에서, 순위가 생기면 계정의 기록에서도 와요. */
 export type Win = { song: string; diff: Diff; grade: Grade };
 export type Need =
@@ -14,7 +14,9 @@ export type Need =
   /** 이 음반 어려움에서 이 등급 이상 */
   | { song: string; grade: Grade }
   /** 이 등급 이상 받은 무대가 이만큼 (음반과 난이도를 따로 세요) */
-  | { stages: number; grade: Grade };
+  | { stages: number; grade: Grade }
+  /** 어려움에서 이 등급 이상 받은 음반이 이만큼 */
+  | { hard: number; grade: Grade };
 export type Reward = { slot: Slot; id: string; /** 없으면 처음부터 고를 수 있어요 */ need?: Need };
 
 /** 음반마다 하나씩 생기는 무대 스킨의 이름표 */
@@ -26,6 +28,7 @@ export const REWARDS: readonly Reward[] = [
   { slot: 'skin', id: 'album' },
   { slot: 'note', id: 'stone' },
   { slot: 'pad', id: 'glass' },
+  { slot: 'count', id: 'plain' },
   // 돌 2개
   { slot: 'note', id: 'puzzle', need: { stones: 2, grade: 'B' } },
   { slot: 'icon', id: 'st-debut', need: { stones: 2, grade: 'B' } },
@@ -50,6 +53,8 @@ export const REWARDS: readonly Reward[] = [
   { slot: 'note', id: 'royal', need: { stones: 5, grade: 'S' } },
   { slot: 'pad', id: 'royal', need: { stones: 5, grade: 'S' } },
   { slot: 'icon', id: 'st-5s', need: { stones: 5, grade: 'S' } },
+  // 특수 세트: 어려움 A 이상 음반 수. 노트 · 노트패드 · 글자가 한 벌로 같이 열리고, 낄 때는 따로 섞을 수 있어요
+  ...([['star', 1], ['porcelain', 3], ['lava', 5], ['prism', 10]] as const).flatMap(([id, hard]) => (['note', 'pad', 'count'] as const).map((slot): Reward => ({ slot, id, need: { hard, grade: 'A' } }))),
   // 음반마다: 음반이 늘면 저절로 늘어요
   ...SONGS.flatMap((s): Reward[] => [
     { slot: 'skin', id: albumSkin(s.id), need: { song: s.id, grade: 'A' } },
@@ -65,9 +70,12 @@ export function meets(need: Need | undefined, wins: readonly Win[]): boolean {
   if (!need) return true;
   const good = wins.filter((w) => reaches(w.grade, need.grade));
   if ('stones' in need) return good.some((w) => stonesOf(w.song, w.diff) >= need.stones);
+  if ('hard' in need) return hardsOf(wins, need.grade) >= need.hard;
   if ('song' in need) return good.some((w) => w.song === need.song && w.diff === 'hard');
   return new Set(good.map((w) => `${w.song}:${w.diff}`)).size >= need.stages;
 }
+/** 어려움에서 이 등급 이상 받은 음반 수 */
+export const hardsOf = (wins: readonly Win[], grade: Grade) => new Set(wins.filter((w) => w.diff === 'hard' && reaches(w.grade, grade)).map((w) => w.song)).size;
 /** 이 기록으로 열리는 것 전부 (이름표로). */
 export const openedBy = (wins: readonly Win[]) => new Set(REWARDS.filter((r) => meets(r.need, wins)).map(keyOf));
 
@@ -79,6 +87,7 @@ export function tableBreaks(): string[] {
     seen.add(keyOf(r));
     if (r.need && 'stones' in r.need && r.need.stones > top) out.push(`${keyOf(r)}: 돌 ${r.need.stones}개짜리 채보가 없어요`);
     if (r.need && 'stages' in r.need && r.need.stages > SONGS.length * DIFFS.length) out.push(`${keyOf(r)}: 무대가 ${r.need.stages}곳이 안 돼요`);
+    if (r.need && 'hard' in r.need && r.need.hard > SONGS.length) out.push(`${keyOf(r)}: 음반이 ${r.need.hard}장이 안 돼요`);
   }
   return out;
 }
