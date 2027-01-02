@@ -6,6 +6,7 @@ import { DIFFS, SHELF, SONGS, type Diff } from '@/lib/stage/songs';
 import { PLAIN, type Look } from './stageDraw';
 import { isNoteId } from './stageNotes';
 import { isPadId } from './stagePads';
+import { isCountId } from './stageCounts';
 import { isSkinId } from './stageSkins';
 
 const P = 'puzzlthink_stage_';
@@ -82,7 +83,7 @@ export function keepWin(song: string, diff: Diff, grade: Grade): Reward[] {
 /** 고른 꾸미기. 없어졌거나 잠긴 것을 가리키면 기본으로 돌아가요. */
 export function getLook(): Look {
   let v: Partial<Look> = {}; try { v = (JSON.parse(read('look') ?? '{}') ?? {}) as Partial<Look>; } catch { /* 깨진 값은 기본으로 */ }
-  const open = getOpened(), { skin, note, pad } = v;
-  return { skin: skin && isSkinId(skin) && open.has(`skin:${skin}`) ? skin : PLAIN.skin, note: note && isNoteId(note) && open.has(`note:${note}`) ? note : PLAIN.note, pad: pad && isPadId(pad) && open.has(`pad:${pad}`) ? pad : PLAIN.pad };
+  const open = getOpened(), { skin, note, pad, count } = v;
+  return { skin: skin && isSkinId(skin) && open.has(`skin:${skin}`) ? skin : PLAIN.skin, note: note && isNoteId(note) && open.has(`note:${note}`) ? note : PLAIN.note, pad: pad && isPadId(pad) && open.has(`pad:${pad}`) ? pad : PLAIN.pad, count: count && isCountId(count) && open.has(`count:${count}`) ? count : PLAIN.count };
 }
 export const setLook = (look: Look) => write('look', JSON.stringify(look));

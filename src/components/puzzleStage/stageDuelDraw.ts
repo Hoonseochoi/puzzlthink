@@ -3,6 +3,8 @@
 import type { Judge } from '@/lib/stage/play';
 import type { Rival } from './useDuelLive';
 import { light } from './stageSheet';
+import { COUNTS, type CountId, drawNumber, drawWord } from './stageCounts';
+import type { CountDesign } from './stageGlyphs';
 
 export const MINE = ['#1fd8b4', '#38e8ff'] as const, THEIRS = ['#ff4f79', '#ff9a5c'] as const;
 const GOLD = ['#ffcf3f', '#fff1a8'] as const;
@@ -60,9 +62,18 @@ function column(g: CanvasRenderingContext2D, x: number, y: number, size: number,
   g.globalAlpha = 1;
 }
 /** 내 콤보와 친구 콤보를 나란히. `last`: 내 마지막 판정. */
-export function drawCombos(g: CanvasRenderingContext2D, w: number, y: number, mine: { combo: number; fever: boolean; /** 피버가 막 터졌으면 0…1 */ burst: number | null; last: { judge: Judge; at: number } | null }, rival: Rival, real: number) {
+export function drawCombos(g: CanvasRenderingContext2D, w: number, y: number, mine: { combo: number; fever: boolean; /** 피버가 막 터졌으면 0…1 */ burst: number | null; last: { judge: Judge; at: number } | null }, rival: Rival, real: number, count: CountId, dpr: number) {
   const cx = w / 2, off = Math.min(w * 0.25, 140), size = w < 350 ? 42 : 50, pop = (at: number) => Math.max(0, 1 - (real - at) / 120);
   const friend = rival.tick;
+  if (count !== 'plain') { // 콤보 글자를 바꿨으면 둘 다 그 글자로. 친구는 그대로 산호색이고 옅어요
+    const tall = Math.round(size * 0.8), rest = Math.round(tall * 0.43), mate = (real - rival.judgedAt) / 460, mineAge = mine.last ? (real - mine.last.at) / 460 : 1;
+    if (friend.c >= 5) { g.globalAlpha = friend.f ? 0.5 : 0.36; drawNumber(g, count, String(friend.c), cx + off, y, Math.round(tall * 0.86), 1 + pop(rival.judgedAt) * 0.14, friend.f ? 'fever' : 'rival', dpr); }
+    if (rival.judge && mate < 1) { g.globalAlpha = (1 - mate ** 4) * 0.5; drawWord(g, count, rival.judge, cx + off, y + size * 0.52, rest, 0.86, dpr); }
+    if (mine.burst !== null) { const a = mine.burst; g.globalAlpha = a < 0.7 ? 1 : (1 - a) / 0.3; drawWord(g, count, 'fever', cx - off, y, Math.round(tall * 0.72), 1 + Math.max(0, 1 - a * 7) * 0.3, dpr); g.globalAlpha = 1; return; }
+    if (mine.combo >= 5) { g.globalAlpha = mine.fever ? 0.7 : 0.96; const wide = drawNumber(g, count, String(mine.combo), cx - off, y, tall, 1 + (mine.last ? pop(mine.last.at) : 0) * 0.14, mine.fever ? 'fever' : 'tone', dpr), a = mine.last ? (real - mine.last.at) / 700 : 1; if (mine.combo % 50 === 0 && a < 1) (COUNTS[count] as CountDesign).cheer?.(g, cx - off, y, wide, tall, a); }
+    if (mine.last && mineAge < 1) { g.globalAlpha = 1 - mineAge ** 4; drawWord(g, count, mine.last.judge, cx - off, y + size * 0.52, rest, 1 + Math.max(0, 1 - mineAge * 6) * 0.25, dpr); }
+    g.globalAlpha = 1; return;
+  }
   column(g, cx + off, y, size * 0.86, friend.c, pop(rival.judgedAt), friend.f ? GOLD : THEIRS, friend.f ? 0.5 : 0.36, rival.judge, (real - rival.judgedAt) / 460);
   if (mine.burst !== null) {
     const a = mine.burst; g.textAlign = 'center'; g.lineJoin = 'round'; g.globalAlpha = a < 0.7 ? 1 : (1 - a) / 0.3; g.font = `italic 900 ${Math.round(size * 0.84 * (1 + Math.max(0, 1 - a * 7) * 0.4))}px ${FONT}`;

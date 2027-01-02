@@ -1,5 +1,5 @@
 'use client';
-// 전체 보기: 스킨 · 노트 · 노트패드 · 아이콘을 모두 보여요. 잠긴 것도 여는 방법과 함께 있고, 누르면 자세히 보기가 열려요.
+// 전체 보기: 스킨 · 노트 · 노트패드 · 글자 · 아이콘을 모두 보여요. 잠긴 것도 여는 방법과 함께 있고, 누르면 자세히 보기가 열려요.
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Lock } from 'lucide-react';
@@ -11,7 +11,7 @@ import type { Look } from '../stageDraw';
 import { hasReward } from '../stageStore';
 import { useRewardText } from '../useRewardText';
 
-const SLOTS = ['skin', 'note', 'pad', 'icon'] as const satisfies readonly Slot[];
+const SLOTS = ['skin', 'note', 'pad', 'count', 'icon'] as const satisfies readonly Slot[];
 /** 쓰는 중 · 가진 것 · 잠긴 것을 색과 글로 같이 알려요. */
 function Mark({ state }: { state: 'on' | 'own' | 'shut' }) {
   const t = useTranslations('PuzzleStage'), look = { on: 'bg-[#6a22b8] text-white', own: 'bg-white text-[#14663f]', shut: 'bg-black/75 text-[#ffd45e]' }[state];
@@ -24,8 +24,8 @@ export default function StudioGallery({ song, look, opened, wins, onOpen }: { so
   return (
     <section aria-labelledby="studio-all" className="mt-8">
       <div className="flex items-baseline justify-between gap-3"><h2 id="studio-all" className="text-xl font-black">{t('rwAll')}</h2><p className="text-[15px] font-black tabular-nums text-[#6a22b8]">{t('rwGot', { count: got(REWARDS) })}</p></div>
-      <div role="tablist" aria-labelledby="studio-all" className="mt-2.5 grid grid-cols-4 gap-1 rounded-2xl bg-white p-1 shadow-sm">
-        {SLOTS.map((s) => { const on = s === slot; return <button key={s} type="button" role="tab" aria-selected={on} onClick={() => setSlot(s)} className={`flex h-13 flex-col items-center justify-center rounded-xl text-[14.5px] font-black leading-tight ${on ? 'bg-[#6a22b8] text-white' : ''}`}>{text.slot(s)}<span className={`mt-0.5 text-[12px] font-bold tabular-nums ${on ? 'text-white/80' : 'text-(--sub)'}`}>{got(REWARDS.filter((r) => r.slot === s))}</span></button>; })}
+      <div role="tablist" aria-labelledby="studio-all" className="mt-2.5 grid grid-cols-5 gap-1 rounded-2xl bg-white p-1 shadow-sm">
+        {SLOTS.map((s) => { const on = s === slot; return <button key={s} type="button" role="tab" aria-selected={on} onClick={() => setSlot(s)} className={`flex h-13 flex-col items-center justify-center rounded-xl text-[14px] font-black leading-tight ${on ? 'bg-[#6a22b8] text-white' : ''}`}>{text.slot(s)}<span className={`mt-0.5 text-[12px] font-bold tabular-nums ${on ? 'text-white/80' : 'text-(--sub)'}`}>{got(REWARDS.filter((r) => r.slot === s))}</span></button>; })}
       </div>
       <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         {REWARDS.filter((r) => r.slot === slot).map((r) => { const own = hasReward(r, opened), on = r.slot !== 'icon' && own && look[r.slot] === r.id, dim = own ? '' : 'opacity-65'; return (

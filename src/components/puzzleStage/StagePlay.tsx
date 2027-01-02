@@ -14,6 +14,7 @@ import { audioContext, loadTrack, now, outLag, playTrack, stoneSound, timeOf, un
 import { PLAIN, draw, fieldOf, laneAt, warm, type Field, type Fx } from './stageDraw';
 import { Run } from './stageEngine';
 import { drawTug } from './stageDuelDraw';
+import { drawNumber } from './stageCounts';
 import type { DuelLine } from './useDuelLive';
 import StageAdSpace from './StageAdSpace';
 import StageCover from './StageCover';
@@ -57,7 +58,7 @@ export default function StagePlay({ song, diff, onBegin, onEnd, onQuit, onSkip, 
       const wide = Math.round(b.width * dpr), tall = Math.round(b.height * dpr);
       if (el.width === wide && el.height === tall && field.w === b.width && field.h === b.height) return; // 크기를 다시 넣으면 그림이 지워져요
       const head = headEl.current; if (head) { top = parseFloat(getComputedStyle(head).paddingTop) || 0; headH = head.offsetHeight; }
-      el.width = wide; el.height = tall; field = fieldOf(b.width, b.height); warm(field, dpr, song.art, look);
+      el.width = wide; el.height = tall; field = fieldOf(b.width, b.height); warm(field, dpr, song.art, look, !!match);
     };
     const paint = () => {
       if (field.laneW <= 0) return; // 아직 크기를 못 쟀어요
@@ -69,7 +70,9 @@ export default function StagePlay({ song, diff, onBegin, onEnd, onQuit, onSkip, 
         drawTug(g, field.w, top, { share, lead: run.score - rival.score, mine, theirs, t: real / 1000 });
         if (rivalEl.current) rivalEl.current.textContent = Math.round(rival.score).toLocaleString('en-US');
         const left = Math.ceil(-s), count = left > 0 && left <= 3 ? String(left) : '';
-        if (countEl.current && countEl.current.textContent !== count) countEl.current.textContent = count;
+        // 시작 전 3·2·1도 고른 글자로. 기본이면 늘 쓰던 글자예요
+        if (look.count !== 'plain') { if (count) { const u = Math.min(1, (left + s) * 5); g.globalAlpha = u; drawNumber(g, look.count, count, field.w / 2, field.h * 0.36 + 104, 96, 1.35 - u * 0.35, 'tone', dpr); g.globalAlpha = 1; } }
+        else if (countEl.current && countEl.current.textContent !== count) countEl.current.textContent = count;
         if (versusEl.current) versusEl.current.style.opacity = String(Math.min(1, Math.max(0, (-s - 2.9) * 5)));
       }
       if (scoreEl.current) scoreEl.current.textContent = run.score.toLocaleString('en-US');

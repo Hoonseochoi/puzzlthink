@@ -1,43 +1,13 @@
 // 노트패드 디자인: 판정선, 치는 자리, 그 아래 누르는 칸, 누를 때의 빛이에요. 칸의 크기와 받는 자리는 어느 디자인이든 똑같아요 (laneAt).
 // 칸 안의 그림은 어둡게 둬요. 노트는 판정선에서 끝나지만, 칸이 밝으면 내려오는 노트에서 눈이 떠나요.
 import { type Field, fade, lens, star, widthAt } from './stageSheet';
+import { type PadDesign, cell, each, mid, neonBar, solidBar } from './stageCells';
+import { star as starSet } from './sets/star';
+import { porcelain } from './sets/porcelain';
+import { lava } from './sets/lava';
+import { prism } from './sets/prism';
 
 type G = CanvasRenderingContext2D;
-/** neon 칸의 색 · line 판정선의 색 · hit 눌렀을 때 */
-export type PadInk = { neon: string; line: string; hit: string; fever: boolean };
-export type PadMoment = { pulse: number; beats: number; pressed: readonly number[] };
-export type PadDesign = {
-  /** 미리 그려 두는 칸 네 개 */
-  cells: (g: G, f: Field, k: PadInk) => void;
-  /** 판정선. 없으면 가운데가 하얗게 타는 네온 선 */
-  bar?: (g: G, f: Field, k: PadInk, dpr: number) => void;
-  /** 치는 자리 (줄마다, 가운데가 0,0). 없으면 렌즈 테두리 */
-  spot?: (g: G, laneW: number, on: boolean) => void;
-  /** 누른 칸 */
-  press: (g: G, f: Field, lane: number, k: PadInk) => void;
-  /** 매 프레임 움직이는 것 */
-  live?: (g: G, f: Field, k: PadInk, m: PadMoment) => void;
-};
-
-const GAP = 3;
-/** 칸 하나의 자리: 위는 판정선 바로 아래, 아래는 바닥까지. `in`만큼 안으로 줄여요. */
-export function cell(g: G, f: Field, lane: number, inset = 0, top = 6, bottom = 0) {
-  const cx = f.w / 2, y0 = f.line + top + inset, y1 = f.h - bottom - inset, a = widthAt(f, y0), b = widthAt(f, y1), i = lane - 2, d = GAP + inset;
-  g.beginPath(); g.moveTo(cx + i * f.laneW * a + d, y0); g.lineTo(cx + (i + 1) * f.laneW * a - d, y0); g.lineTo(cx + (i + 1) * f.laneW * b - d, y1); g.lineTo(cx + i * f.laneW * b + d, y1); g.closePath();
-}
-const mid = (f: Field, lane: number, at: number) => { const y = f.line + 6 + (f.h - f.line - 6) * at; return { x: f.w / 2 + (lane - 1.5) * f.laneW * widthAt(f, y), y, k: widthAt(f, y) }; };
-const each = (fn: (lane: number) => void) => { for (let i = 0; i < 4; i += 1) fn(i); };
-
-/** 가운데가 하얗게 타고 양옆이 색으로 번지는 선. */
-export function neonBar(g: G, f: Field, k: PadInk, dpr: number) {
-  const cx = f.w / 2, half = f.laneW * 2, c = g.createLinearGradient(cx - half, 0, cx + half, 0); c.addColorStop(0, k.line); c.addColorStop(0.5, '#ffffff'); c.addColorStop(1, k.line);
-  g.shadowColor = k.line; g.shadowBlur = 20 * dpr; g.fillStyle = c; for (let i = 0; i < 2; i += 1) g.fillRect(cx - half, f.line - 2, half * 2, 4); g.shadowBlur = 0;
-}
-/** 색을 입힌 선: 나무, 금처럼 재질이 있는 것. */
-function solidBar(g: G, f: Field, colors: readonly [string, string, string], glow: string, dpr: number, thick = 6) {
-  const cx = f.w / 2, half = f.laneW * 2; g.shadowColor = glow; g.shadowBlur = 14 * dpr; g.fillStyle = fade(g, f.line - thick / 2, f.line + thick / 2, [[0, colors[0]], [0.5, colors[1]], [1, colors[2]]]); g.fillRect(cx - half, f.line - thick / 2, half * 2, thick); g.shadowBlur = 0;
-}
-
 const glass: PadDesign = {
   cells: (g, f, k) => each((i) => { cell(g, f, i); g.fillStyle = fade(g, f.line, f.h, [[0, `${k.neon}${k.fever ? '6b' : '4d'}`], [1, `${k.neon}${k.fever ? '2b' : '14'}`]]); g.fill(); g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 1; g.stroke(); }),
   press: (g, f, i, k) => { cell(g, f, i); g.fillStyle = fade(g, f.line, f.h, [[0, `${k.hit}cc`], [1, `${k.neon}40`]]); g.fill(); },
@@ -122,6 +92,6 @@ const royal: PadDesign = {
   press: (g, f, i) => { cell(g, f, i, 4.5); g.fillStyle = fade(g, f.line, f.h, [[0, '#fff6c8f2'], [0.45, '#ffc93cc0'], [1, '#ff8a2a30']]); g.fill(); const p = mid(f, i, 0.46), w = f.laneW * 0.62; crownAt(g, p.x, p.y, w, w * 0.66); g.fillStyle = '#ffffff'; g.fill(); },
 };
 
-export const PADS = { glass, goban, piano, drum, wave, royal } satisfies Record<string, PadDesign>;
+export const PADS = { glass, goban, piano, drum, wave, royal, star: starSet.bar, porcelain: porcelain.bar, lava: lava.bar, prism: prism.bar } satisfies Record<string, PadDesign>;
 export type PadId = keyof typeof PADS;
 export const isPadId = (v: string): v is PadId => Object.hasOwn(PADS, v);

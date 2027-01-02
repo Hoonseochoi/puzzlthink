@@ -1,12 +1,15 @@
 // 노트 디자인: 네 가지 노트가 한 벌이에요. 어느 벌이든 색과 윤곽 둘 다로 갈려야 해요.
 //   돌 = 흰색, 양끝이 가는 둥근 꼴 · 이음돌 = 보라, 모서리만 둥근 네모 · 흐름돌 = 초록, 양옆이 뾰족한 육각 · 튕김돌 = 왼쪽 빨강 / 오른쪽 파랑, 가는 쪽만 뾰족
 // 새 벌을 더할 때: NOTES 에 그리는 함수 하나, 보상표(lib/stage/rewards.ts)에 한 줄, 메시지에 이름 하나.
-import { fade, lens, sheet, star } from './stageSheet';
+import { calm, fade, lens, sheet, star } from './stageSheet';
+import { type Ink, type NoteDesign, type NoteKey, type Paint, bodyOf, box, dart, dirOf, glow, outline } from './stageKinds';
+import { star as starSet } from './sets/star';
+import { porcelain } from './sets/porcelain';
+import { lava } from './sets/lava';
+import { prism } from './sets/prism';
 
 type G = CanvasRenderingContext2D;
-export type NoteKey = 'tap' | 'hold' | 'slide' | 'left' | 'right';
-/** 테두리 · 위 · 가운데 · 아래 · 진한 색 */
-type Ink = { rim: string; hi: string; mid: string; low: string; deep: string };
+export type { NoteKey };
 export const HOLD = '#c26bff', HOT = '#ff3d9a', FLOW = '#2fe08a';
 const INK: Record<Exclude<NoteKey, 'tap'>, Ink> = {
   hold: { rim: HOLD, hi: '#f7e4ff', mid: '#dc9bff', low: '#a13df0', deep: '#4a1080' },
@@ -21,20 +24,6 @@ function inkOf(key: NoteKey, neon: string, fever: boolean): Ink {
   if (key === 'hold' && fever) return { rim: HOT, hi: '#ffe3f0', mid: '#ff9cca', low: '#f0308a', deep: '#6d0a3c' };
   return INK[key];
 }
-
-// ─── 윤곽 ───────────────────────────────────────────────────────────────────────
-const box = (g: G, rx: number, ry: number, r = 0.62) => { g.beginPath(); g.roundRect(-rx * 0.95, -ry * 0.92, rx * 1.9, ry * 1.84, ry * r); };
-const hex = (g: G, rx: number, ry: number) => { g.beginPath(); g.moveTo(-rx * 1.06, 0); g.lineTo(-rx * 0.6, -ry); g.lineTo(rx * 0.6, -ry); g.lineTo(rx * 1.06, 0); g.lineTo(rx * 0.6, ry); g.lineTo(-rx * 0.6, ry); g.closePath(); };
-/** 튕김돌: 뒤는 뭉툭하고 앞은 뾰족해요. */
-const dart = (g: G, rx: number, ry: number, dir: number) => { const x = (v: number) => v * rx * dir; g.beginPath(); g.moveTo(x(1.06), 0); g.quadraticCurveTo(x(0.5), -ry * 1.12, x(-0.1), -ry); g.lineTo(x(-0.72), -ry); g.quadraticCurveTo(x(-1), -ry, x(-1), 0); g.quadraticCurveTo(x(-1), ry, x(-0.72), ry); g.lineTo(x(-0.1), ry); g.quadraticCurveTo(x(0.5), ry * 1.12, x(1.06), 0); g.closePath(); };
-const dirOf = (key: NoteKey) => (key === 'right' ? 1 : -1);
-const outline = (g: G, key: NoteKey, rx: number, ry: number) => (key === 'tap' ? lens(g, rx, ry) : key === 'hold' ? box(g, rx, ry) : key === 'slide' ? hex(g, rx, ry) : dart(g, rx, ry, dirOf(key)));
-/** 번지는 테두리를 깔아요. */
-function glow(g: G, dpr: number, color: string, path: () => void) { g.shadowColor = color; g.shadowBlur = 13 * dpr; g.fillStyle = color; path(); g.fill(); path(); g.fill(); g.shadowBlur = 0; }
-const bodyOf = (g: G, ry: number, k: Ink) => fade(g, -ry, ry, [[0, k.hi], [0.5, k.mid], [1, k.low]]);
-
-type Paint = (g: G, key: NoteKey, rx: number, ry: number, k: Ink, dpr: number) => void;
-export type NoteDesign = { paint: Paint; /** 위로 더 솟는 만큼 (납작한 돌 높이의 몇 배) */ tall?: number; /** 화살표를 앞의 몇 개나 비울지: 뒤쪽에 얼굴이나 딱지가 있는 벌 */ skip?: number };
 
 // ─── 바둑알 (기본) ───────────────────────────────────────────────────────────────
 const stone: Paint = (g, key, rx, ry, k, dpr) => {
@@ -158,15 +147,27 @@ const royal: Paint = (g, key, rx, ry, k, dpr) => {
   if (key === 'left' || key === 'right') { const s = dirOf(key); g.fillStyle = goldOf(g, -ry, ry); g.beginPath(); g.moveTo(s * rx * 1.08, 0); g.lineTo(s * rx * 0.62, -ry * 0.72); g.lineTo(s * rx * 0.74, 0); g.lineTo(s * rx * 0.62, ry * 0.72); g.closePath(); g.fill(); jewel(-s * rx * 0.72, 0, ry * 0.42, k.low); }
 };
 
-export const NOTES = { stone: { paint: stone }, puzzle: { paint: puzzle, tall: 1.5 }, face: { paint: face, tall: 1.6, skip: 1 }, lp: { paint: lp, tall: 1.25, skip: 1 }, gem: { paint: gem, tall: 1.2 }, royal: { paint: royal, tall: 1.85, skip: 1 } } satisfies Record<string, NoteDesign>;
+export const NOTES = { stone: { paint: stone }, puzzle: { paint: puzzle, tall: 1.5 }, face: { paint: face, tall: 1.6, skip: 1 }, lp: { paint: lp, tall: 1.25, skip: 1 }, gem: { paint: gem, tall: 1.2 }, royal: { paint: royal, tall: 1.85, skip: 1 }, star: starSet.note, porcelain: porcelain.note, lava: lava.note, prism: prism.note } satisfies Record<string, NoteDesign>;
 export type NoteId = keyof typeof NOTES;
 export const isNoteId = (v: string): v is NoteId => Object.hasOwn(NOTES, v);
 
 const PAD = 18;
-/** 미리 그려 둔 노트 한 장. 가운데가 노트의 자리예요. */
+/** 노트의 색. 세트마다 제 색이 있으면 그걸 써요. */
+export const noteInk = (id: NoteId, key: NoteKey, neon: string, fever: boolean): Ink => (NOTES[id] as NoteDesign).ink?.(key, fever) ?? inkOf(key, neon, fever);
+/** 미리 그려 둔 노트. 가운데가 노트의 자리예요. 움직이는 벌은 여러 장이 옆으로 이어져 있어요. */
 export function noteSheet(id: NoteId, key: NoteKey, laneW: number, dpr: number, neon: string, fever: boolean) {
-  const d: NoteDesign = NOTES[id], k = inkOf(key, neon, fever), rx = laneW * 0.47, ry = laneW * 0.21;
-  return sheet(`note:${id}:${key}:${k.rim}`, rx * 2.12 + PAD * 2, ry * 2 * (d.tall ?? 1) + PAD * 2, dpr, (g) => { g.translate(rx * 1.06 + PAD, ry * (d.tall ?? 1) + PAD); g.lineJoin = 'round'; d.paint(g, key, rx, ry, k, dpr); });
+  const d: NoteDesign = NOTES[id], k = noteInk(id, key, neon, fever), rx = laneW * 0.47, ry = laneW * 0.21, n = d.frames ?? 1, w = Math.ceil(rx * 2.12 + PAD * 2), h = ry * 2 * (d.tall ?? 1) + PAD * 2;
+  return sheet(`note:${id}:${key}:${k.rim}${d.ink ? `:${fever}` : ''}`, n > 1 ? w * n : rx * 2.12 + PAD * 2, h, dpr, (g) => {
+    g.lineJoin = 'round';
+    for (let i = 0; i < n; i += 1) { g.save(); if (n > 1) { g.beginPath(); g.rect(w * i, 0, w, h); g.clip(); } g.translate(w * i + rx * 1.06 + PAD, ry * (d.tall ?? 1) + PAD); d.paint(g, key, rx, ry, k, dpr, i / n); g.restore(); }
+  });
+}
+/** 노트 하나를 찍어요. `k`는 멀고 가까운 크기, `t`는 움직이는 벌이 몇 번째 장인지 (초). */
+export function stamp(g: G, id: NoteId, key: NoteKey, laneW: number, dpr: number, neon: string, fever: boolean, x: number, y: number, k: number, t: number) {
+  const im = noteSheet(id, key, laneW, dpr, neon, fever), d: NoteDesign = NOTES[id], n = d.frames ?? 1, w = im.width / n, iw = (w / dpr) * k, ih = (im.height / dpr) * k;
+  if (n === 1) { g.drawImage(im, x - iw / 2, y - ih / 2, iw, ih); return; }
+  const i = calm() ? 0 : ((Math.floor(t * (d.fps ?? 8)) % n) + n) % n;
+  g.drawImage(im, w * i, 0, w, im.height, x - iw / 2, y - ih / 2, iw, ih);
 }
 /** 튕김돌의 화살표: 돌 위에 하얗게 얹혀요. 박마다 움직여서 따로 그려요. */
 export function arrows(g: G, id: NoteId, x: number, y: number, k: number, laneW: number, dir: number, beat: number) {

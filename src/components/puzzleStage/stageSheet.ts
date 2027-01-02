@@ -19,7 +19,7 @@ export const heightAt = (f: Field, s: number) => f.line * (((1 + DEEP) * s - 1) 
 
 const sheets = new Map<string, HTMLCanvasElement>();
 /** 넘치면 오래된 것부터 하나씩 비워요. 한꺼번에 비우면 그 프레임에 전부 다시 그리느라 멈칫해요. */
-const KEEP = 90;
+const KEEP = 130;
 export function sheet(key: string, w: number, h: number, dpr: number, paint: (g: G) => void): HTMLCanvasElement {
   const k = `${key}:${w}:${h}:${dpr}`, old = sheets.get(k);
   if (old) return old;
@@ -41,3 +41,8 @@ export function lens(g: G, rx: number, ry: number) { g.beginPath(); g.moveTo(-rx
 export function star(g: G, x: number, y: number, r: number, thin = 0.2) { g.moveTo(x, y - r); g.lineTo(x + r * thin, y - r * thin); g.lineTo(x + r, y); g.lineTo(x + r * thin, y + r * thin); g.lineTo(x, y + r); g.lineTo(x - r * thin, y + r * thin); g.lineTo(x - r, y); g.lineTo(x - r * thin, y - r * thin); g.closePath(); }
 /** 늘 같은 자리에 흩뿌리기 (0…1). */
 export const rnd = (n: number) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+/** 두 색(#rrggbb)을 섞어요. */
+export function mix(a: string, b: string, u: number) { const v = [1, 3, 5].map((i) => { const p = parseInt(a.slice(i, i + 2), 16); return Math.round(p + (parseInt(b.slice(i, i + 2), 16) - p) * Math.min(1, Math.max(0, u))).toString(16).padStart(2, '0'); }); return `#${v.join('')}`; }
+let still: MediaQueryList | null = null;
+/** 움직임을 줄인 기기인지: 반짝임과 흐름을 멈춰요. 노트가 내려오는 건 그대로예요. */
+export const calm = () => (still ??= window.matchMedia('(prefers-reduced-motion: reduce)')).matches;
