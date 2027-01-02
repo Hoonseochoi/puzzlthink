@@ -50,10 +50,12 @@ export const snap = (t: number, grid?: Grid) => (grid ? grid.at + Math.round((t 
  * A track whose tempo breathes (11번 음반): when each bar's downbeat is heard, in seconds, the last one being the line after the last bar.
  * Between them the tempo glides (Catmull-Rom), so neither the notes nor the beat lines ever jump. `swing` is how late the odd 16ths come, as a share of a 16th.
  * `lead`: a track whose first part sits a few beats off the written bars, an odd bar having put it right (13번 음반). Before beat `until`, the strong beat line comes `by` beats after the written one.
+ * `breath`: a track that holds its breath once (18번 음반). Up to and including beat `at` everything is heard `by` seconds before `bars` says; the next beat is back on `bars`.
  */
-export type Tempo = { bars: readonly number[]; swing?: number; lead?: { until: number; by: number } };
+export type Tempo = { bars: readonly number[]; swing?: number; lead?: { until: number; by: number }; breath?: { at: number; by: number } };
 /** When a beat is heard (0 = the first downbeat, may be a fraction). Past either end the nearest bar's tempo goes on. */
-export function beatTime({ bars }: Tempo, beat: number): number {
+export function beatTime({ bars, breath }: Tempo, beat: number): number {
+  if (breath) return beatTime({ bars }, beat) - (beat <= breath.at ? breath.by : 0);
   const n = bars.length - 1, p = beat / 4, k = Math.min(n - 1, Math.max(0, Math.floor(p))), u = p - k, a = bars[k], b = bars[k + 1];
   if (u < 0 || u > 1) return u < 0 ? a + u * (b - a) : b + (u - 1) * (b - a);
   const from = k ? (b - bars[k - 1]) / 2 : b - a, to = k < n - 1 ? (bars[k + 2] - a) / 2 : b - a, v = u * u, w = v * u;
@@ -61,7 +63,8 @@ export function beatTime({ bars }: Tempo, beat: number): number {
 }
 /** The other way round: which beat (with its fraction) the song is on at `t` seconds. */
 export function beatAt(tempo: Tempo, t: number): number {
-  const { bars } = tempo, n = bars.length - 1;
+  const { bars, breath } = tempo, n = bars.length - 1;
+  if (breath) { const held = beatTime({ bars }, breath.at); return t < held - breath.by ? beatAt({ bars }, t + breath.by) : Math.max(breath.at, beatAt({ bars }, t)); }
   if (t <= bars[0]) return ((t - bars[0]) / (bars[1] - bars[0])) * 4;
   if (t >= bars[n]) return (n + (t - bars[n]) / (bars[n] - bars[n - 1])) * 4;
   let k = 0; while (bars[k + 1] <= t) k += 1;

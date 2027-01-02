@@ -21,6 +21,7 @@ import { goldenFloor, goldenFloorTempo } from './charts/golden-floor';
 import { sunlight } from './charts/sunlight';
 import { bellOfDestiny } from './charts/bell-of-destiny';
 import { rhapsody, rhapsodyTempo } from './charts/rhapsody';
+import { stardustPromise, stardustPromiseTempo } from './charts/stardust-promise';
 import { PRACTICE_BARS, practice } from './charts/practice';
 import { velocityOfHammer } from './charts/velocity-of-hammer';
 
@@ -310,6 +311,22 @@ export const SONGS: readonly Song[] = [
     cover: true,
     art: { sky: '#c3cbfb', paper: '#fff6fa', sand: '#ffdcea', ink: '#1a1645', sub: '#575488', main: '#b02a78', cool: '#3a45b8', soft: '#eceafe', stage: '#0b0a2a', line: '#ff9fd0', neon: '#62c8ff' },
     charts: rhapsody,
+  },
+  {
+    id: 'stardust-promise',
+    no: 18,
+    original: '星屑の約束',
+    ko: { title: '별가루의 약속', genre: 'J팝 감성 록' },
+    en: { title: 'Stardust Promise', genre: 'Lyrical J-pop rock' },
+    bpm: 120,
+    offset: stardustPromiseTempo.bars[0],
+    tempo: stardustPromiseTempo,
+    until: 178.4,
+    length: 180.4,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#bfdfe3', paper: '#fffdf4', sand: '#f7ead0', ink: '#0b2430', sub: '#456069', main: '#0d696c', cool: '#5b3fa0', soft: '#e3f1f1', stage: '#051824', line: '#ffdf9a', neon: '#a79bff' },
+    charts: stardustPromise,
   },
 ];
 

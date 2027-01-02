@@ -6,10 +6,10 @@
 //   st-{음반}  A on an album's hard chart: a stone made of that album, its record sliding out behind it
 // The composer's icon (someone whose song became an album) is not here and keeps the notes, pens and sheet music for itself.
 // A new album: its id in STAGE_ALBUM_TIERS and its colours in RAMPS, a branch in the drawing, its words in the messages (st_, stLine_, stDesc_), a
-// migration (copy 20280101015200_stage_rhapsody.sql). scripts/stage/check.ts says so if one is missing.
+// migration (copy 20280101015300_stage_stardust_promise.sql). scripts/stage/check.ts says so if one is missing.
 // This file is drawn all over the site, so it must not import songs.ts (every chart would come with it).
 export const STAGE_GRADE_TIERS = ['debut', '5b', '5a', '5s'] as const;
-export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock', 'ride-the-light', 'glass-violin', 'the-duel', 'only-you', 'clever-fool', 'blue-sky', 'golden-floor', 'sunlight', 'bell-of-destiny', 'rhapsody'] as const;
+export const STAGE_ALBUM_TIERS = ['orange-summer', 'velocity-of-hammer', 'our-galaxy', 'puzzle-panic', 'kings-gambit', 'stage-never-end', 'knock-knock', 'ride-the-light', 'glass-violin', 'the-duel', 'only-you', 'clever-fool', 'blue-sky', 'golden-floor', 'sunlight', 'bell-of-destiny', 'rhapsody', 'stardust-promise'] as const;
 export const STAGE_TIERS = [...STAGE_GRADE_TIERS, ...STAGE_ALBUM_TIERS] as const;
 export type StageTier = (typeof STAGE_TIERS)[number];
 export const isStageTier = (s: string): s is StageTier => (STAGE_TIERS as readonly string[]).includes(s);
@@ -23,7 +23,7 @@ const RAMPS: Record<StageTier, Ramp> = {
   'puzzle-panic': ['#ffb3ba', '#f0263f', '#7d0418'], 'kings-gambit': ['#e6f5ff', '#3f8fe0', '#0c2a66'],
   'stage-never-end': ['#ffd0f4', '#e83cc0', '#6a0f8a'], 'knock-knock': ['#fff0f6', '#ff9cc4', '#c4286a'],
   'ride-the-light': ['#f4fbff', '#9fd4ff', '#3956cf'], 'glass-violin': ['#f4f6ff', '#8f9bf2', '#2b2478'],
-  'the-duel': ['#ffd0da', '#e8274f', '#5c0620'], 'only-you': ['#fffdf4', '#ffe0cc', '#d98a7c'], 'clever-fool': ['#ff8ec6', '#b3206c', '#4a0a34'], 'blue-sky': ['#d9f3ff', '#45adff', '#0f4fc0'], 'golden-floor': ['#fff8da', '#f3c460', '#9a5a1c'], 'sunlight': ['#ffffff', '#fff1bd', '#f2ab3c'], 'bell-of-destiny': ['#e6fff8', '#4fd6bd', '#0b6e68'], 'rhapsody': ['#eef0ff', '#aab4ff', '#4a50c8'],
+  'the-duel': ['#ffd0da', '#e8274f', '#5c0620'], 'only-you': ['#fffdf4', '#ffe0cc', '#d98a7c'], 'clever-fool': ['#ff8ec6', '#b3206c', '#4a0a34'], 'blue-sky': ['#d9f3ff', '#45adff', '#0f4fc0'], 'golden-floor': ['#fff8da', '#f3c460', '#9a5a1c'], 'sunlight': ['#ffffff', '#fff1bd', '#f2ab3c'], 'bell-of-destiny': ['#e6fff8', '#4fd6bd', '#0b6e68'], 'rhapsody': ['#eef0ff', '#aab4ff', '#4a50c8'], 'stardust-promise': ['#8fe6dc', '#1d7f8c', '#0a2f55'],
 };
 const n = (v: number) => Math.round(v * 10) / 10;
 const star = (x: number, y: number, r: number, thin = 0.24) => `M${x} ${n(y - r)} L${n(x + r * thin)} ${n(y - r * thin)} L${n(x + r)} ${y} L${n(x + r * thin)} ${n(y + r * thin)} L${x} ${n(y + r)} L${n(x - r * thin)} ${n(y + r * thin)} L${n(x - r)} ${y} L${n(x - r * thin)} ${n(y - r * thin)} Z`;
@@ -421,6 +421,28 @@ export function StageIconStone({ id, name, size, tier }: { id: string; name: str
           <path d="M31 88 Q39 96.4 48 90.6 M70 84 Q62 95 51 91" fill="none" stroke={K} strokeWidth="10" strokeLinecap="round" /><path d="M31 88 Q39 96.4 47 91" fill="none" stroke="#fff" strokeWidth="5.6" strokeLinecap="round" /><path d="M70 84 Q62 95 52 91.4" fill="none" stroke="#3d45c0" strokeWidth="5.6" strokeLinecap="round" />
           <path className="st-s-glint" d={star(49.4, 90.6, 10)} fill="#ffe07a" stroke={K} strokeWidth="1.8" strokeLinejoin="round" />
           <Blossom x={13} y={18} r={9} turn={-14} /><Blossom x={90} y={88} r={7.4} turn={20} />
+        </>
+      ) : tier === 'stardust-promise' ? (
+        <>
+          <g transform="translate(2 -3)"><Record label="#8f7bff" line="#ffdf9a" /></g>
+          {/* a star falls past the record */}
+          <path d="M97 3 L74 17.6 L79.4 23.4 Z" fill="#ffe9a8" stroke={K} strokeWidth="1.9" strokeLinejoin="round" /><path d={star(74, 21.4, 9.4, 0.32)} fill="#fff3c4" stroke={K} strokeWidth="2" strokeLinejoin="round" />
+          <g transform="translate(-2 2)">
+            {/* the stone is the night itself: the Milky Way runs across it */}
+            {stone}
+            <clipPath id={`${u}n`}><circle cx={CX} cy={CY} r={R - 1.4} /></clipPath>
+            <g clipPath={`url(#${u}n)`}><path d="M14 74 Q38 58 52 42 Q66 26 88 22 L92 40 Q74 46 62 60 Q46 80 24 92 Z" fill="#8f6bff" opacity=".5" /><path d="M16 82 Q42 64 56 48 Q70 32 90 28 L92 34 Q74 40 60 54 Q44 74 20 88 Z" fill="#e3d4ff" opacity=".32" /><path d="M10 92 Q50 74 90 92 V100 H10 Z" fill="#062236" opacity=".55" /></g>
+            {[[27, 44, 2.9], [41, 33, 2.3], [77, 72, 2.6], [75, 42, 2.4], [22, 73, 2.2], [56, 30, 3.2]].map(([x, y, r]) => <path key={x} d={star(x, y, r * 1.5, 0.3)} fill="#fff6d2" />)}
+            {/* eyes shut, making a wish */}
+            <path d="M31 51.4 Q37.4 59.4 43.8 51.4 M56.2 51.4 Q62.6 59.4 69 51.4" fill="none" stroke={K} strokeWidth="7.4" strokeLinecap="round" /><path d="M31 51.4 Q37.4 59.4 43.8 51.4 M56.2 51.4 Q62.6 59.4 69 51.4" fill="none" stroke="#fff6e0" strokeWidth="3.8" strokeLinecap="round" /><circle cx="27.6" cy="61" r="4.4" fill="#ff8fa6" /><circle cx="72.4" cy="61" r="4.4" fill="#ff8fa6" />
+            <path d="M43 60 Q50 62 57 60 Q56 70.4 50 70.4 Q44 70.4 43 60 Z" fill="#7a1420" stroke={K} strokeWidth="2.5" strokeLinejoin="round" /><path d="M45.6 67 Q50 64.6 54.4 67 Q53 70 50 70 Q47 70 45.6 67 Z" fill="#ff8fa6" />
+            {/* the gold-edged ribbon and its star */}
+            <g transform="translate(25 28) rotate(-26) scale(1.04)"><path d="M-2 3 Q-13 12 -13 25 L-19.4 20 L-25 26 Q-23 9 -8 0 Z" fill="#d9c8ff" stroke={K} strokeWidth="2.3" strokeLinejoin="round" /><path d="M0 0 Q-8 -13.6 -18 -10.4 Q-22 0 -18 9.4 Q-8 13 0 0 Z M0 0 Q8 -13.6 18 -10.4 Q22 0 18 9.4 Q8 13 0 0 Z" fill="#fff6e4" stroke={K} strokeWidth="2.5" strokeLinejoin="round" /><path d="M-6 -3 Q-11 -7 -15 -5.6 M6 -3 Q11 -7 15 -5.6" fill="none" stroke="#c9b2ff" strokeWidth="2.4" strokeLinecap="round" /><path d={star(0, 0, 9, 0.36)} fill={GOLD} stroke={K} strokeWidth="1.9" strokeLinejoin="round" /></g>
+          </g>
+          <g transform="translate(13 89) rotate(-22) scale(.72)">{[-64, 64, -32, 32, 0].map((a) => <path key={a} d="M0 4 Q-7.4 -6 0 -19 Q7.4 -6 0 4 Z" transform={`rotate(${a})`} fill="#fffdf4" stroke={K} strokeWidth="2.3" strokeLinejoin="round" />)}<path d="M0 1 V-8 M-2.6 1 L-6 -6 M2.6 1 L6 -6" stroke="#f0a92c" strokeWidth="2.2" strokeLinecap="round" /></g><g transform="translate(87 88) rotate(24) scale(.76)">{[-64, 64, -32, 32, 0].map((a) => <path key={a} d="M0 4 Q-7.4 -6 0 -19 Q7.4 -6 0 4 Z" transform={`rotate(${a})`} fill="#fffdf4" stroke={K} strokeWidth="2.3" strokeLinejoin="round" />)}<path d="M0 1 V-8 M-2.6 1 L-6 -6 M2.6 1 L6 -6" stroke="#f0a92c" strokeWidth="2.2" strokeLinecap="round" /></g>
+          {/* the promise: a star held in both hands */}
+          <path className="st-s-glint" d={star(48, 86, 13, 0.34)} fill={GOLD} stroke={K} strokeWidth="2.1" strokeLinejoin="round" /><path d={star(48, 86, 5.6, 0.36)} fill="#fffdf0" />
+          <ellipse cx="34.6" cy="90.4" rx="6.6" ry="5.4" transform="rotate(28 34.6 90.4)" fill="#fff6e4" stroke={K} strokeWidth="2.3" /><ellipse cx="61.4" cy="90.4" rx="6.6" ry="5.4" transform="rotate(-28 61.4 90.4)" fill="#fff6e4" stroke={K} strokeWidth="2.3" />
         </>
       ) : (
         <>

@@ -18,4 +18,5 @@ export const SONG_TITLES: Record<string, { ko: string; en: string }> = {
   'sunlight': { ko: '선라이트', en: 'Sunlight' },
   'bell-of-destiny': { ko: '운명의 종이 울린다', en: 'Bell of Destiny' },
   'rhapsody': { ko: '너와 나의 랩소디', en: 'Our Rhapsody' },
+  'stardust-promise': { ko: '별가루의 약속', en: 'Stardust Promise' },
 };
