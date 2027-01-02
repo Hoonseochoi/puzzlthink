@@ -38,8 +38,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '01/02', icon: Music2,
-        ko: { title: '신곡 「너와 나의 랩소디」가 나왔어요', desc: '벚꽃 날리는 밤 도시를 손잡고 달리는 124 BPM J팝 댄스 록이에요. 중간에 드럼이 빠지고 후렴을 속삭이듯 부르다가, 마지막 후렴에서 끝까지 달려요. 어려움은 돌 4개이고, A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
-        en: { title: 'New song: “Our Rhapsody”', desc: 'J-pop dance rock at 124 BPM: two people running hand in hand through a night city full of cherry blossoms. The drums drop out for a hushed chorus, then the last one runs all the way to the end. Hard is four stones, and an A or better there opens its own icon and stage skin.' },
+        ko: { title: '신곡 두 곡: 「운명의 종이 울린다」, 「너와 나의 랩소디」', desc: '「운명의 종이 울린다」는 커다란 공연장을 채우는 172 BPM J팝 아이돌 록, 「너와 나의 랩소디」는 벚꽃 밤 도시를 손잡고 달리는 124 BPM J팝 댄스 록이에요. 둘 다 어려움은 돌 4개이고, A 이상을 받으면 곡마다 전용 아이콘과 무대 스킨이 열려요.' },
+        en: { title: 'Two new songs: “Bell of Destiny” and “Our Rhapsody”', desc: '“Bell of Destiny” is arena-sized J-pop idol rock at 172 BPM. “Our Rhapsody” is J-pop dance rock at 124 BPM, a run hand in hand through a night city full of cherry blossoms. Hard is four stones on both, and an A or better there opens each song’s own icon and stage skin.' },
       },
       {
         date: '01/01', icon: Music2,

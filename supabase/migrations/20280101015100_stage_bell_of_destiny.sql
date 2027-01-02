@@ -1,5 +1,5 @@
--- PUZZLSTAGE: the rewards of the sixteenth album, Our Rhapsody. A or better on its 어려움 (hard) gives the icon
--- st-rhapsody and the skin art-rhapsody. The tables and functions are those of 20280101005000_stage_icons.sql;
+-- PUZZLSTAGE: the rewards of the sixteenth album, Bell of Destiny. A or better on its 어려움 (hard) gives the icon
+-- st-bell-of-destiny and the skin art-bell-of-destiny. The tables and functions are those of 20280101005000_stage_icons.sql;
 -- this only adds the album to the two icon CHECKs, to badge_rank() (73, like every album icon) and to stage_reward_rules.
 -- The CHECKs and badge_rank are extended from their definitions at apply time, so ids from other migrations are kept.
 -- Running this twice changes nothing, and running 005000 again after it does no harm.
@@ -9,14 +9,14 @@
 -- WHEN: after 005000 and 014800, and BEFORE the deploy that has the album. Nobody can play it until then, so nothing shows, and nobody
 -- misses a reward. Applied later instead, a grade made in between is kept, but the player gets both rewards only on the next
 -- run there with A or better.
--- UNDO: delete from public.stage_reward_rules where song = 'rhapsody';  (what members already have stays)
---   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20280101015100_stage_rhapsody.sql
+-- UNDO: delete from public.stage_reward_rules where song = 'bell-of-destiny';  (what members already have stays)
+--   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20280101015100_stage_bell_of_destiny.sql
 begin;
 set local lock_timeout = '4s';
 
 do $$
 declare r record; def text; seen int := 0;
-  album constant text := 'rhapsody';
+  album constant text := 'bell-of-destiny';
   icon constant text := 'st-' || album;
 begin
   if to_regclass('public.stage_reward_rules') is null then raise exception '%: apply 20280101005000_stage_icons.sql first', album; end if;
@@ -40,8 +40,8 @@ begin
 end $$;
 
 insert into public.stage_reward_rules (reward, stones, song, stages, grade) values
-  ('skin:art-rhapsody', null, 'rhapsody', null, 'A'),
-  ('icon:st-rhapsody', null, 'rhapsody', null, 'A')
+  ('skin:art-bell-of-destiny', null, 'bell-of-destiny', null, 'A'),
+  ('icon:st-bell-of-destiny', null, 'bell-of-destiny', null, 'A')
 on conflict (reward) do update set stones = excluded.stones, song = excluded.song, stages = excluded.stages, grade = excluded.grade;
 
 -- Checks (each raises if a step did not land).
@@ -50,14 +50,14 @@ declare c text; re text;
 begin
   foreach c in array array['profile_icons_icon_check', 'stone_choices_stone_check'] loop
     select substring(pg_get_constraintdef(oid) from '''(\^.*\$)''') into re from pg_constraint where conname = c and connamespace = 'public'::regnamespace;
-    if (select bool_and(i ~ re) from unnest(array['st-rhapsody', 'st-sunlight', 'st-golden-floor', 'st-blue-sky', 'st-clever-fool', 'st-only-you', 'st-the-duel', 'st-glass-violin', 'st-ride-the-light', 'st-knock-knock', 'st-stage-never-end', 'st-kings-gambit', 'st-5s', 'stage-composer', 'dev-founder']) i) is not true or 'st-stage' ~ re or 'st-rhapsody2' ~ re then
-      raise exception 'rhapsody: % does not take the icons', c;
+    if (select bool_and(i ~ re) from unnest(array['st-bell-of-destiny', 'st-sunlight', 'st-golden-floor', 'st-blue-sky', 'st-clever-fool', 'st-only-you', 'st-the-duel', 'st-glass-violin', 'st-ride-the-light', 'st-knock-knock', 'st-stage-never-end', 'st-kings-gambit', 'st-5s', 'stage-composer', 'dev-founder']) i) is not true or 'st-stage' ~ re or 'st-bell-of-destiny2' ~ re then
+      raise exception 'bell-of-destiny: % does not take the icons', c;
     end if;
   end loop;
-  if public.badge_rank('st-rhapsody') is distinct from 73 or public.badge_rank('st-kings-gambit') is distinct from 73 or public.badge_rank('st-5s') is distinct from 145 or public.badge_rank('st-x') is not null then
-    raise exception 'rhapsody: badge_rank';
+  if public.badge_rank('st-bell-of-destiny') is distinct from 73 or public.badge_rank('st-kings-gambit') is distinct from 73 or public.badge_rank('st-5s') is distinct from 145 or public.badge_rank('st-x') is not null then
+    raise exception 'bell-of-destiny: badge_rank';
   end if;
-  if (select count(*) from public.stage_reward_rules where song = 'rhapsody' and grade = 'A') <> 2 then raise exception 'rhapsody: rules'; end if;
+  if (select count(*) from public.stage_reward_rules where song = 'bell-of-destiny' and grade = 'A') <> 2 then raise exception 'bell-of-destiny: rules'; end if;
 end $$;
 
 commit;
