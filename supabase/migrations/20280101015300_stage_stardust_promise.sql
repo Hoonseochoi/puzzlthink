@@ -13,6 +13,8 @@
 --   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20280101015300_stage_stardust_promise.sql
 begin;
 set local lock_timeout = '4s';
+-- Members write stone_choices first and profile_icons after it, so take both here in that order, up front: taken the other way round this deadlocked once (01/02).
+lock table public.stone_choices, public.profile_icons in access exclusive mode;
 
 do $$
 declare r record; def text; seen int := 0;
