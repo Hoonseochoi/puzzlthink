@@ -37,6 +37,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
     items: [
       {
+        date: '01/02', icon: Music2,
+        ko: { title: '신곡 두 곡: 「운명의 종이 울린다」, 「너와 나의 랩소디」', desc: '「운명의 종이 울린다」는 커다란 공연장을 채우는 172 BPM J팝 아이돌 록, 「너와 나의 랩소디」는 벚꽃 밤 도시를 손잡고 달리는 124 BPM J팝 댄스 록이에요. 둘 다 어려움은 돌 4개이고, A 이상을 받으면 곡마다 전용 아이콘과 무대 스킨이 열려요.' },
+        en: { title: 'Two new songs: “Bell of Destiny” and “Our Rhapsody”', desc: '“Bell of Destiny” is arena-sized J-pop idol rock at 172 BPM. “Our Rhapsody” is J-pop dance rock at 124 BPM, a run hand in hand through a night city full of cherry blossoms. Hard is four stones on both, and an A or better there opens each song’s own icon and stage skin.' },
+      },
+      {
         date: '01/01', icon: Music2,
         ko: { title: '돌 4개 어려움이 더 촘촘해졌어요', desc: '「Our Galaxy」 어려움을 기준으로, 그보다 쉬웠던 여덟 곡의 어려움에 노트를 더 채웠어요. 노래에서 들리는 소리를 더 많이 치게 돼요. 지금까지의 기록과 랭킹은 그대로 이어져요.' },
         en: { title: 'Four-stone Hard stages are fuller', desc: 'Hard on “Our Galaxy” is now the measure for four stones, so the eight songs that were easier than it got more notes: you play more of what you hear. Your records and the rankings carry on as they are.' },

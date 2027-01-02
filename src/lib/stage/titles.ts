@@ -16,4 +16,6 @@ export const SONG_TITLES: Record<string, { ko: string; en: string }> = {
   'blue-sky': { ko: '푸른 하늘로 달려', en: 'Run to the Blue Sky' },
   'golden-floor': { ko: '골든 플로어', en: 'Golden Floor' },
   'sunlight': { ko: '선라이트', en: 'Sunlight' },
+  'bell-of-destiny': { ko: '운명의 종이 울린다', en: 'Bell of Destiny' },
+  'rhapsody': { ko: '너와 나의 랩소디', en: 'Our Rhapsody' },
 };

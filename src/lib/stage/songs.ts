@@ -19,6 +19,8 @@ import { cleverFool, cleverFoolTempo } from './charts/clever-fool';
 import { blueSky, blueSkyTempo } from './charts/blue-sky';
 import { goldenFloor, goldenFloorTempo } from './charts/golden-floor';
 import { sunlight } from './charts/sunlight';
+import { bellOfDestiny } from './charts/bell-of-destiny';
+import { rhapsody, rhapsodyTempo } from './charts/rhapsody';
 import { PRACTICE_BARS, practice } from './charts/practice';
 import { velocityOfHammer } from './charts/velocity-of-hammer';
 
@@ -277,6 +279,37 @@ export const SONGS: readonly Song[] = [
     cover: true,
     art: { sky: '#bfe6f5', paper: '#fffef4', sand: '#ffe9a8', ink: '#12323a', sub: '#48656b', main: '#0b6f75', cool: '#a8265f', soft: '#fdf1c6', stage: '#07191d', line: '#ffe066', neon: '#5fe6d2' },
     charts: sunlight,
+  },
+  {
+    id: 'bell-of-destiny',
+    no: 16,
+    original: '運命の鐘が鳴る',
+    ko: { title: '운명의 종이 울린다', genre: 'J팝 아이돌 록' },
+    en: { title: 'Bell of Destiny', genre: 'J-pop idol rock' },
+    bpm: 172,
+    offset: 0.151,
+    until: 156.8,
+    length: 159.01,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#d9c9f6', paper: '#fffaf4', sand: '#ffe3c9', ink: '#24123a', sub: '#5f4f78', main: '#7b2c8c', cool: '#0b6e63', soft: '#f1e8fa', stage: '#140a24', line: '#ffd36b', neon: '#5fe8cf' },
+    charts: bellOfDestiny,
+  },
+  {
+    id: 'rhapsody',
+    no: 17,
+    original: '君と僕のラプソディ',
+    ko: { title: '너와 나의 랩소디', genre: 'J팝 댄스 록' },
+    en: { title: 'Our Rhapsody', genre: 'J-pop dance rock' },
+    bpm: 124,
+    offset: rhapsodyTempo.bars[0],
+    tempo: rhapsodyTempo,
+    until: 177,
+    length: 179.4,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#c3cbfb', paper: '#fff6fa', sand: '#ffdcea', ink: '#1a1645', sub: '#575488', main: '#b02a78', cool: '#3a45b8', soft: '#eceafe', stage: '#0b0a2a', line: '#ff9fd0', neon: '#62c8ff' },
+    charts: rhapsody,
   },
 ];
 
