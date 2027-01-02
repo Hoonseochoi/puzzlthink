@@ -44,8 +44,8 @@ function copy(loc: Loc): DevlogArticle['ko'] {
     meta: {
       title: ko ? '캔디너블님의 퍼즐의 탑 100층 — 가장 적은 417번, 여섯 번째 정복 | 고수들의 비법' : "캔디너블's Puzzle Tower floor 100: the sixth clear, in the fewest attempts | Masters' secrets",
       description: ko
-        ? `퍼즐띵크 퍼즐의 탑 100층을 여섯 번째로 넘은 캔디너블님께 드리는 헌정 칼럼. 여섯 정복자 가운데 가장 적은 ${T.attempts}번의 도전을 층별·날짜별로 정리했어요. 첫날 한자리에서 61층, 마지막 100층은 가장 빠른 11분 58초.`
-        : `A tribute to 캔디너블, the sixth player to clear floor 100 of PUZZLTHINK's Puzzle Tower, in ${T.attempts} attempts, the fewest of the six: 61 floors in the first sitting, and the fastest floor 100 at 11:58.`,
+        ? `퍼즐띵크 퍼즐의 탑 100층을 여섯 번째로 넘은 캔디너블님께 드리는 헌정 칼럼. 여섯 정복자 가운데 가장 적은 ${T.attempts}번의 도전을 층별·날짜별로 정리했어요. 첫날 한자리에서 61층, 마지막 100층은 11분 58초.`
+        : `A tribute to 캔디너블, the sixth player to clear floor 100 of PUZZLTHINK's Puzzle Tower, in ${T.attempts} attempts, the fewest of the six: 61 floors in the first sitting, and floor 100 in 11:58.`,
       keywords: ko ? ['퍼즐의 탑', '퍼즐의 탑 100층', '퍼즐의 탑 98층', '퍼즐의 탑 공략', '퍼즐띵크', '캔디너블', '고수들의 비법'] : ['Puzzle Tower', 'Puzzle Tower floor 100', 'PUZZLTHINK', 'tower challenge', 'Wall Go'],
     },
     title: ko ? '캔디너블님의 퍼즐의 탑 100층' : "캔디너블's Puzzle Tower, floor 100",
@@ -64,8 +64,8 @@ function copy(loc: Loc): DevlogArticle['ko'] {
         title: ko ? '100층까지의 기록' : 'The record to floor 100',
         blocks: [
           { type: 'figure', wide: true, node: <TowerBadges items={ko
-            ? [['퍼즐의 탑', '100층 · 여섯 번째 정복'], ['도전 (정복자 중 최소)', `${T.attempts}번`], ['1층에서 100층까지', '8일 17시간 52분'], ['100층 (정복자 중 최단)', '11분 58초']]
-            : [['Puzzle Tower', 'Floor 100 · sixth ever'], ['Attempts (fewest yet)', `${T.attempts}`], ['Floor 1 to floor 100', '8 days 17 h 52 min'], ['Floor 100 (fastest yet)', '11:58']]} /> },
+            ? [['퍼즐의 탑', '100층 · 여섯 번째 정복'], ['도전 (정복자 중 최소)', `${T.attempts}번`], ['1층에서 100층까지', '8일 17시간 52분'], ['100층 (여섯 분 중 최단)', '11분 58초']]
+            : [['Puzzle Tower', 'Floor 100 · sixth ever'], ['Attempts (fewest yet)', `${T.attempts}`], ['Floor 1 to floor 100', '8 days 17 h 52 min'], ['Floor 100 (fastest of the six)', '11:58']]} /> },
           { type: 'p', text: ko
             ? `${T.attempts}번 가운데 **${T.clears}번이 층을 넘은 도전**이에요. ${T.fails}번은 지거나 조건을 못 맞췄고, ${T.restarts}번은 끝까지 가지 않고 나왔어요. 도전 시간을 모두 더하면 약 ${T.hours}시간이에요.`
             : `Of the ${T.attempts} attempts, **${T.clears} cleared a floor**. ${T.fails} were lost or missed the floor's condition, and ${T.restarts} were left before the end. Added up, the attempts took about ${T.hours} hours.` },

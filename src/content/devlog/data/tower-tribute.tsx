@@ -1,4 +1,4 @@
-// Shared parts of the floor-100 tribute columns from the third climber on (s0-0n-, daramjwi17-, hkr-clone- and candinable-tower-100): the
+// Shared parts of the floor-100 tribute columns from the third climber on (s0-0n-, daramjwi17-, hkr-clone-, candinable- and caramel-tower-100): the
 // record cards, the day / wall / last-floors tables and the comparison of everyone who has cleared floor 100.
 // Numbers are the players' own tower attempts; the first two climbers' are those published in their columns.
 import { Fragment } from 'react';
@@ -62,18 +62,19 @@ export const finalTable = (loc: Loc, rows: Final[]): GuideBlock => {
 function Climbers({ loc, me, count }: { loc: Loc; me: number; count: number }) {
   const ko = loc === 'ko';
   const n = (x: number) => (ko ? `${x}번` : `${x}`);
-  const names = ['킬러', '무나', 's0_0n', '다람쥐|17', '현경렬|클론', '캔디|너블'].slice(0, count); // |: where a name may break on a phone (six columns)
+  const names = ['킬러', '무나', 's0_0n', '다람쥐|17', '현경렬|클론', '캔디|너블', '카라멜'].slice(0, count); // |: where a name may break on a phone (six columns)
   const all: [string, string[]][] = [
-    [ko ? '전체 도전' : 'All attempts', [n(454), n(613), n(450), n(700), n(535), n(417)]],
-    [ko ? '1층에서 100층까지' : 'Floor 1 to 100', ko ? ['3일 8시간', '7일 18시간', '9일 5시간', '10일 21시간', '12일 4시간', '8일 17시간'] : ['3 d 8 h', '7 d 18 h', '9 d 5 h', '10 d 21 h', '12 d 4 h', '8 d 17 h']],
-    [ko ? '한 번에 넘은 층' : 'First-try floors', ko ? ['54개', '40개', '34개', '37개', '34개', '50개'] : ['54', '40', '34', '37', '34', '50']],
-    [ko ? '논리 퍼즐 47개 층' : 'Logic puzzles, 47 floors', [n(56), n(275), n(138), n(158), n(236), n(76)]],
-    [ko ? '안개 슬리더 7개 층' : 'Fog Slither, 7 floors', [n(25), n(116), n(23), n(98), n(73), n(15)]],
-    [ko ? 'AI 대전·점수 40개 층' : 'AI matches and scores, 40 floors', [n(180), n(213), n(270), n(398), n(204), n(301)]],
-    [ko ? '히든 워드 6개 층' : 'Hidden Word, 6 floors', [n(193), n(9), n(19), n(46), n(22), n(25)]],
-    [ko ? '100층을 푼 시간' : 'Floor 100 solved in', ko ? ['14분 23초', '18분 52초', '24분 16초', '14분 10초', '14분 34초', '11분 58초'] : ['14:23', '18:52', '24:16', '14:10', '14:34', '11:58']],
+    [ko ? '전체 도전' : 'All attempts', [n(454), n(613), n(450), n(700), n(535), n(417), n(590)]],
+    [ko ? '1층에서 100층까지' : 'Floor 1 to 100', ko ? ['3일 8시간', '7일 18시간', '9일 5시간', '10일 21시간', '12일 4시간', '8일 17시간', '8일 15시간'] : ['3 d 8 h', '7 d 18 h', '9 d 5 h', '10 d 21 h', '12 d 4 h', '8 d 17 h', '8 d 15 h']],
+    [ko ? '한 번에 넘은 층' : 'First-try floors', ko ? ['54개', '40개', '34개', '37개', '34개', '50개', '30개'] : ['54', '40', '34', '37', '34', '50', '30']],
+    [ko ? '논리 퍼즐 47개 층' : 'Logic puzzles, 47 floors', [n(56), n(275), n(138), n(158), n(236), n(76), n(156)]],
+    [ko ? '안개 슬리더 7개 층' : 'Fog Slither, 7 floors', [n(25), n(116), n(23), n(98), n(73), n(15), n(100)]],
+    [ko ? 'AI 대전·점수 40개 층' : 'AI matches and scores, 40 floors', [n(180), n(213), n(270), n(398), n(204), n(301), n(297)]],
+    [ko ? '히든 워드 6개 층' : 'Hidden Word, 6 floors', [n(193), n(9), n(19), n(46), n(22), n(25), n(37)]],
+    [ko ? '100층을 푼 시간' : 'Floor 100 solved in', ko ? ['14분 23초', '18분 52초', '24분 16초', '14분 10초', '14분 34초', '11분 58초', '10분 5초'] : ['14:23', '18:52', '24:16', '14:10', '14:34', '11:58', '10:05']],
   ];
   const rows = all.map(([label, cells]) => [label, cells.slice(0, count)] as const);
+  if (count > 6) return <ClimbersByRow loc={loc} me={me} names={names.map((name) => name.replace('|', ''))} rows={rows} />;
   const many = count > 4, six = count > 5;
   return (
     <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035]">
@@ -97,8 +98,43 @@ function Climbers({ loc, me, count }: { loc: Loc; me: number; count: number }) {
   );
 }
 
+/** Seven climbers and more: one row each, in two tables of four numbers (side by side on a wide screen), so nothing is squeezed on a phone. */
+function ClimbersByRow({ loc, me, names, rows }: { loc: Loc; me: number; names: string[]; rows: (readonly [string, string[]])[] }) {
+  const ko = loc === 'ko';
+  // columns by their place in `rows`, with short heads; the floor counts are in the caption
+  const tables: [row: number, head: string][][] = ko
+    ? [[[0, '전체 도전'], [1, '걸린 시간'], [2, '한 번에'], [7, '100층']], [[3, '논리 퍼즐'], [4, '안개 슬리더'], [5, 'AI·점수'], [6, '히든 워드']]]
+    : [[[0, 'Tries'], [1, 'Climb'], [2, 'First try'], [7, 'Floor 100']], [[3, 'Logic'], [4, 'Fog Slither'], [5, 'AI, scores'], [6, 'Hidden Word']]];
+  return (
+    <div className="grid gap-3 lg:grid-cols-2">
+      {tables.map((cols) => (
+        <div key={cols[0][0]} className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035]">
+          <table className="h-full w-full table-fixed border-collapse text-center text-[12px] tabular-nums sm:text-[13px]">
+            <thead>
+              <tr className="border-b border-white/10 align-bottom text-(--accent)">
+                <th className="w-[27%]" />
+                {cols.map(([r, head]) => <th key={r} scope="col" className="break-keep px-0.5 py-2.5 font-black leading-snug">{head}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {names.map((name, i) => (
+                <tr key={name} className={`border-b border-white/5 last:border-0 ${i === me ? 'bg-white/[0.07] font-black text-white' : 'text-white/75'}`}>
+                  <th scope="row" className={`break-keep py-2 pl-3 pr-1 text-left leading-snug ${i === me ? 'font-black text-white' : 'font-bold text-white/80'}`}><span className="block text-[10.5px] font-bold text-white/45">{ko ? `${i + 1}번째` : `#${i + 1}`}</span>{name}</th>
+                  {cols.map(([r]) => <td key={r} className="break-keep px-0.5 py-2 leading-snug">{rows[r][1][i].replace(/(\d) ([dh])/g, '$1\u00a0$2')}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** `me`: the column's own climber, counted from 0. `count`: how many had cleared floor 100 when the column was written. */
 export const climbersTable = (loc: Loc, me: number, count = 4): GuideBlock => ({
   type: 'figure', wide: true, node: <Climbers loc={loc} me={me} count={count} />,
-  caption: loc === 'ko' ? `2026년 12월 ${count > 4 ? 31 : 29}일 기준이에요. 94층은 12월 25일에 조건이 바뀌어서, 킬러님은 바뀌기 전의 층을 넘었어요.` : `As of ${count > 4 ? 31 : 29} December 2026. Floor 94 changed on 25 December; 킬러 cleared it as it was before.`,
+  caption: loc === 'ko'
+    ? `${count > 6 ? '2027년 1월 2일' : `2026년 12월 ${count > 4 ? 31 : 29}일`} 기준이에요. ${count > 6 ? '논리 퍼즐은 47개 층, 안개 슬리더는 7개 층, AI 대전·점수 게임은 40개 층, 히든 워드는 6개 층의 도전을 더했어요. ' : ''}94층은 12월 25일에 조건이 바뀌어서, 킬러님은 바뀌기 전의 층을 넘었어요.`
+    : `As of ${count > 6 ? '2 January 2027' : `${count > 4 ? 31 : 29} December 2026`}. ${count > 6 ? 'Tries are added up over 47 logic floors, 7 Fog Slither floors, 40 floors of AI matches and score games, and 6 Hidden Word floors. ' : ''}Floor 94 changed on 25 December; 킬러 cleared it as it was before.`,
 });
