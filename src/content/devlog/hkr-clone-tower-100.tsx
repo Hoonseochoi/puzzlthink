@@ -113,8 +113,8 @@ function copy(loc: Loc): DevlogArticle['ko'] {
             ? '안개 슬리더 13×13을 실수 없이. 선 하나만 틀려도 끝나요. 12월 30일 새벽 0시 20분에 두 판을 잃고 물러났다가, **새벽 5시 18분에 다시 돌아왔어요.** 아침 9시 50분까지 서른다섯 판. 21분 26초까지 버틴 판도 있었어요.'
             : 'A 13×13 Fog Slither without a mistake: one wrong edge and it is over. After losing two boards by 12:20 am on 30 December, 현경렬클론 **was back at 5:18 am** and played thirty-five more by 9:50. One of them held out for 21 minutes 26 seconds.' },
           { type: 'p', text: ko
-            ? '오후 4시 51분에 시작한 49번째 판에서 **15분 32초 동안 한 번도 틀리지 않았어요.** 이 층을 가장 빨리 넘은 무나님과 딱 1초 차이예요.'
-            : 'On the 49th board, begun at 4:51 pm, there was **not one wrong edge in 15 minutes 32 seconds**, a single second behind 무나, the fastest on this floor.' },
+            ? '오후 4시 51분에 시작한 49번째 판에서 **15분 32초 동안 한 번도 틀리지 않았어요.** 그때까지 정복자 가운데 이 층을 가장 빨리 넘은 무나님과 딱 1초 차이예요.'
+            : 'On the 49th board, begun at 4:51 pm, there was **not one wrong edge in 15 minutes 32 seconds**, a single second behind 무나, until then the fastest of the climbers.' },
           { type: 'h3', text: ko ? '49층, 32점과 33점 사이' : 'Floor 49: between 32 points and 33' },
           { type: 'p', text: ko
             ? '결합에서 33점 이상을 얻어야 해요. 세 번째 도전에서 벌써 **32점**이 나왔어요. 딱 한 점이 모자랐죠. 그 뒤로 끝까지 채운 판은 16, 21, 29, 26, 15, 30, 29, 29점. 그 한 점을 채우는 데 새벽 두 시간이 걸렸어요. 39번째 판, 새벽 4시 14분, **35점**이었어요.'

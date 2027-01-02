@@ -59,6 +59,7 @@ import s00nTower100 from './s0-0n-tower-100';
 import daramjwi17Tower100 from './daramjwi17-tower-100';
 import hkrCloneTower100 from './hkr-clone-tower-100';
 import candinableTower100 from './candinable-tower-100';
+import caramelTower100 from './caramel-tower-100';
 import whyWeLose from './why-we-lose';
 import loseWallgo from './lose-wallgo';
 import loseWallgo2 from './lose-wallgo-2';
@@ -70,6 +71,7 @@ import loseNonogram from './lose-nonogram';
 import lose12Janggi from './lose-12-janggi';
 
 const ARTICLES: DevlogArticle[] = [
+  caramelTower100, // 2027-01-02
   candinableTower100, // 2026-12-31
   hkrCloneTower100, // 2026-12-31
   daramjwi17Tower100, // 2026-12-29
