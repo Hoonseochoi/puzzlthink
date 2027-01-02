@@ -37,6 +37,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
     items: [
       {
+        date: '01/02', icon: Music2,
+        ko: { title: '신곡 「너와 나의 랩소디」가 나왔어요', desc: '벚꽃 날리는 밤 도시를 손잡고 달리는 124 BPM J팝 댄스 록이에요. 중간에 드럼이 빠지고 후렴을 속삭이듯 부르다가, 마지막 후렴에서 끝까지 달려요. 어려움은 돌 4개이고, A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
+        en: { title: 'New song: “Our Rhapsody”', desc: 'J-pop dance rock at 124 BPM: two people running hand in hand through a night city full of cherry blossoms. The drums drop out for a hushed chorus, then the last one runs all the way to the end. Hard is four stones, and an A or better there opens its own icon and stage skin.' },
+      },
+      {
         date: '01/01', icon: Music2,
         ko: { title: '돌 4개 어려움이 더 촘촘해졌어요', desc: '「Our Galaxy」 어려움을 기준으로, 그보다 쉬웠던 여덟 곡의 어려움에 노트를 더 채웠어요. 노래에서 들리는 소리를 더 많이 치게 돼요. 지금까지의 기록과 랭킹은 그대로 이어져요.' },
         en: { title: 'Four-stone Hard stages are fuller', desc: 'Hard on “Our Galaxy” is now the measure for four stones, so the eight songs that were easier than it got more notes: you play more of what you hear. Your records and the rankings carry on as they are.' },

@@ -19,6 +19,7 @@ import { cleverFool, cleverFoolTempo } from './charts/clever-fool';
 import { blueSky, blueSkyTempo } from './charts/blue-sky';
 import { goldenFloor, goldenFloorTempo } from './charts/golden-floor';
 import { sunlight } from './charts/sunlight';
+import { rhapsody, rhapsodyTempo } from './charts/rhapsody';
 import { PRACTICE_BARS, practice } from './charts/practice';
 import { velocityOfHammer } from './charts/velocity-of-hammer';
 
@@ -277,6 +278,22 @@ export const SONGS: readonly Song[] = [
     cover: true,
     art: { sky: '#bfe6f5', paper: '#fffef4', sand: '#ffe9a8', ink: '#12323a', sub: '#48656b', main: '#0b6f75', cool: '#a8265f', soft: '#fdf1c6', stage: '#07191d', line: '#ffe066', neon: '#5fe6d2' },
     charts: sunlight,
+  },
+  {
+    id: 'rhapsody',
+    no: 16,
+    original: '君と僕のラプソディ',
+    ko: { title: '너와 나의 랩소디', genre: 'J팝 댄스 록' },
+    en: { title: 'Our Rhapsody', genre: 'J-pop dance rock' },
+    bpm: 124,
+    offset: rhapsodyTempo.bars[0],
+    tempo: rhapsodyTempo,
+    until: 177,
+    length: 179.4,
+    made: 'Google Gemini',
+    cover: true,
+    art: { sky: '#c3cbfb', paper: '#fff6fa', sand: '#ffdcea', ink: '#1a1645', sub: '#575488', main: '#b02a78', cool: '#3a45b8', soft: '#eceafe', stage: '#0b0a2a', line: '#ff9fd0', neon: '#62c8ff' },
+    charts: rhapsody,
   },
 ];
 
