@@ -37,6 +37,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐스테이지', en: 'PUZZLSTAGE' },
     items: [
       {
+        date: '01/02', icon: Music2,
+        ko: { title: '신곡 「운명의 종이 울린다」가 나왔어요', desc: '커다란 공연장을 가득 채우는 172 BPM J팝 아이돌 록이에요. 드럼이 멎고 숨을 고른 다음, 마지막 후렴에서 종이 울리듯 한꺼번에 터져요. 어려움은 돌 4개이고, A 이상을 받으면 전용 아이콘과 무대 스킨이 열려요.' },
+        en: { title: 'New song: “Bell of Destiny”', desc: 'J-pop idol rock at 172 BPM, big enough to fill an arena. The drums stop to catch their breath, then the last chorus bursts out like a ringing bell. Hard is four stones, and an A or better there opens its own icon and stage skin.' },
+      },
+      {
         date: '01/01', icon: Music2,
         ko: { title: '돌 4개 어려움이 더 촘촘해졌어요', desc: '「Our Galaxy」 어려움을 기준으로, 그보다 쉬웠던 여덟 곡의 어려움에 노트를 더 채웠어요. 노래에서 들리는 소리를 더 많이 치게 돼요. 지금까지의 기록과 랭킹은 그대로 이어져요.' },
         en: { title: 'Four-stone Hard stages are fuller', desc: 'Hard on “Our Galaxy” is now the measure for four stones, so the eight songs that were easier than it got more notes: you play more of what you hear. Your records and the rankings carry on as they are.' },
